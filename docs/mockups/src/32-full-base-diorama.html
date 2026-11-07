@@ -1,0 +1,30 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="iso.js"></script>
+<style>
+  .panel { width: 360px; } .headline { font-size: 34px; }
+  .legend { grid-template-columns: 1fr 1fr; gap: 7px 12px; font-size: 12.5px; margin-top: 14px; }
+  .legend .num { width: 22px; height: 22px; font-size: 11px; }
+  .art { position: absolute; left: 400px; top: 0; width: 880px; height: 720px; }
+  .art img { width: 880px; height: 720px; display: block; }
+  .mk { position: absolute; transform: translate(-50%, -100%); width: 24px; height: 24px; border-radius: 50%; background: var(--orange); color: #fff; font-weight: 800; font-size: 11.5px; display: grid; place-items: center; border: 2.5px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,.25); }
+</style></head>
+<body>
+<div class="panel">
+  <div class="logo">Last Light</div><div class="bar"></div>
+  <div class="label">32 · Full base · original style</div>
+  <div class="headline">Home, fully built</div>
+  <div class="copy" style="font-size:15px">The level-5 compound in the original diorama look from mockup 02: one floating island tile, flat-shaded low-poly, bright and clean, on an off-white page.</div>
+  <div class="legend" id="leg"></div>
+  <div class="foot">Walled core <b>32 × 28 m</b> · whole home area <b>about 70 × 40 m</b> · base level 5 · Three.js render</div>
+</div>
+<div class="art" id="art"><img src="../png/renders/base_dio.png"></div>
+<div class="mock-tag">Mockup 32 · full base in the original deck style</div>
+<script>
+window.__ready = false;
+const items = [['cabin', 'Safehouse'], ['mast', 'Radio mast'], ['bunk', 'Bunkhouse'], ['green', 'Greenhouse'], ['solar', 'Solar panels'], ['gen', 'Generator'], ['tanks', 'Rain tanks'], ['beds', 'Garden beds'], ['work', 'Workshop row'], ['garage', 'Garage'], ['tower', 'Watchtowers'], ['gate', 'Main gate'], ['fields', 'Fields'], ['dock', 'Dock'], ['boats', 'Boats'], ['traps', 'Fish traps']];
+document.getElementById('leg').innerHTML = items.map(([k, t], i) => `<div><span class="num">${i + 1}</span>${t}</div>`).join('');
+fetch('../png/renders/base_dio.json').then(r => r.json()).then(A => {
+  document.getElementById('art').insertAdjacentHTML('beforeend', items.map(([k], i) => `<div class="mk" style="left:${A[k][0]}px;top:${A[k][1]}px">${i + 1}</div>`).join(''));
+  window.__ready = true; });
+</script>
+</body></html>

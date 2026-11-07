@@ -7,7 +7,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const ALPHA = /^(biome|portrait|boatp)/;
+const ALPHA = /^(biome|portrait|boatp|base_dio)/;
 export const TIERS = {
   low: { pr: 0.6, shadows: false, grass: 0, ao: false, smap: 512, beams: false },
   medium: { pr: 0.85, shadows: true, grass: 0.45, ao: false, smap: 1024, beams: true },
@@ -428,13 +428,23 @@ const SHOTS = {
   base_full(scene, w, h, T) {
     K.reseed(101);
     const hf = (x, z) => (x < -21 ? -Math.min(2.5, (-21 - x) * 0.4) : (Math.abs(x) < 34 && Math.abs(z) < 20 ? 0 : (K.fbm(x * 0.05, z * 0.05) - 0.5) * 0.7));
-    K.terrain(scene, { size: 200, seg: 160, height: hf, color: (x, z, y) => y < -0.3 ? '#8E8468' : (x < -19 && x > -23) ? '#D2BE92' : (K.fbm(x * 0.07, z * 0.07) > 0.55 ? '#87A35E' : '#7A9553') });
-    K.water(scene, -60, 0, 76, 120, -0.3);
+    const D = !!T.dio, BY = D ? -0.12 : undefined;
+    if (D) { // floating diorama island (original deck style)
+      const pts = [[-40, -14], [-34, -24], [-12, -27], [22, -26], [38, -18], [42, 0], [38, 20], [20, 27], [-10, 28], [-34, 24], [-41, 10]];
+      const sh = new THREE.Shape(); pts.forEach(([x, z], i) => i ? sh.lineTo(x, -z) : sh.moveTo(x, -z));
+      const g = new THREE.ExtrudeGeometry(sh, { depth: 5, bevelEnabled: false }); g.rotateX(-Math.PI / 2); g.translate(0, -5, 0);
+      const isl = new THREE.Mesh(g, [K.mat('#9BC26E'), K.mat('#A86F3E', { r: 1 })]); isl.receiveShadow = true; scene.add(isl);
+      const rim = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.5, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, -0.5, 0), [K.mat('#9BC26E'), K.mat('#6E9A4A')]); rim.scale.set(1.002, 1, 1.002); scene.add(rim);
+      K.slab(scene, -29, 0, 20, 44, '#E3CFA0', 0.02); K.water(scene, -29.5, 0, 17, 40, 0.16, { color: '#6FA8CF', op: 0.95 });
+    } else {
+      K.terrain(scene, { size: 200, seg: 160, height: hf, color: (x, z, y) => y < -0.3 ? '#8E8468' : (x < -19 && x > -23) ? '#D2BE92' : (K.fbm(x * 0.07, z * 0.07) > 0.55 ? '#87A35E' : '#7A9553') });
+      K.water(scene, -60, 0, 76, 120, -0.3);
+    }
     // walls 32 x 28 with south gate
     K.concreteWall(scene, 0, -14, 32, 'x'); K.concreteWall(scene, -16, 0, 28, 'z', { gapAt: i => i === 8 }); K.concreteWall(scene, 16, 0, 28, 'z', { gapAt: i => i === 9 });
     K.concreteWall(scene, -9.5, 14, 13, 'x'); K.concreteWall(scene, 9.5, 14, 13, 'x');
     const gate = new THREE.Group(); [-1, 1].forEach(sd => { const l = K.mesh(new THREE.BoxGeometry(2.4, 2.1, 0.15), K.P.wood2); l.position.set(sd * 1.25, 1.05, 0); gate.add(l); }); gate.position.set(0, 0, 14); scene.add(gate);
-    K.road(scene, 0, 34, 40, 6, 'z', { curbs: false, lines: false }); K.slab(scene, 0, 4, 2.6, 20, K.P.sand, 0.04); K.slab(scene, -4, -2, 8, 2.4, K.P.sand, 0.045);
+    D ? K.road(scene, 0, 21, 12, 6, 'z', { curbs: false, lines: false }) : K.road(scene, 0, 34, 40, 6, 'z', { curbs: false, lines: false }); K.slab(scene, 0, 4, 2.6, 20, K.P.sand, 0.04); K.slab(scene, -4, -2, 8, 2.4, K.P.sand, 0.045);
     // home: two-storey cabin + roof radio mast
     K.house(scene, -8, -7.5, { w: 9, d: 6.5, h: 5.2, wall: K.P.wood, roof: K.P.roof, porch: true, windows: 'clean', doorX: 2 });
     const mast = K.mesh(new THREE.CylinderGeometry(0.08, 0.12, 6, 6), '#8B9196', { m: 0.5 }); mast.position.set(-5, 10.5, -8.5); scene.add(mast);
@@ -465,20 +475,25 @@ const SHOTS = {
     // west gate to the lake: dock, boats, fish traps
     K.slab(scene, -19, 2, 6, 2.2, K.P.sand, 0.04);
     K.dock(scene, -21.5, 2, 9, Math.PI / 2, 2);
-    K.boat(scene, -26.5, -0.3, 'rowboat', 0.05); K.boat(scene, -27.5, 4.6, 'motorboat', 0.1);
-    K.fishTrap(scene, -24, 8.5); K.fishTrap(scene, -25, -4);
+    K.boat(scene, -26.5, -0.3, 'rowboat', 0.05, { y: BY }); K.boat(scene, -27.5, 4.6, 'motorboat', 0.1, { y: BY });
+    K.fishTrap(scene, -24, 8.5, D ? 0.1 : -0.2); K.fishTrap(scene, -25, -4, D ? 0.1 : -0.2);
     // people
     K.human(scene, 0.5, 6, 'rook', { ry: Math.PI }); K.dog(scene, 1.5, 6.5, Math.PI * 0.9);
     K.human(scene, 5, -1, 'survivor', { ry: 0, shirt: '#8A4B3A' }); K.human(scene, 21, 3, 'survivor', { ry: -1, shirt: '#6E8A5A' });
     K.human(scene, 13.2, 11.3, 'survivor', { ry: 0.8, y: 3.9, shirt: '#5E6A52' }); K.human(scene, -22.5, 2.2, 'survivor', { ry: -Math.PI / 2, shirt: '#4F6B6A' });
-    for (let i = 0; i < 60; i++) { const a = (i / 60) * Math.PI * 2, r = 44 + (i % 6) * 4; const x = Math.cos(a) * r * 1.1, z = Math.sin(a) * r * 0.8; if (x < -24 || (Math.abs(x) < 5 && z > 0)) continue; (i % 4 ? K.pine : K.broadleaf)(scene, x, z, 1.3); }
-    if (T.grass) K.grass(scene, [-20, -40, 60, 40], 9000, { avoid: (x, z) => (Math.abs(x) < 16.4 && Math.abs(z) < 14.4) || (x > 17.5 && x < 34.5 && z > -10.5 && z < 9) || (Math.abs(x) < 3.5 && z > 14) || x < -18 });
-    K.lighting(scene, 'day', { target: V(2, 0, 0), shadow: 48, smap: 4096, ff: 260 });
-    const cam = K.isoCamera(w, h, V(2, 0, 1), 92, 30, 52, 45);
+    if (D) { for (let i = 0; i < 70; i++) { const a = (i / 70) * Math.PI * 2, k = 0.86 + (i % 3) * 0.05; const x = Math.cos(a) * 37 * k, z = Math.sin(a) * 23 * k; if (x < -18 || (Math.abs(x) < 5 && z > 0) || (x > 17 && x < 35 && z > -11 && z < 10)) continue; (i % 4 ? K.pine : K.broadleaf)(scene, x, z, 1.25, i % 4 ? { cols: ['#7BA857', '#6E9A4A', '#5A8441', '#4E7838'] } : {}); }
+      [[-36, -18], [-37, 17], [-31, 22], [-33, -21]].forEach(([x, z]) => K.pine(scene, x, z, 1.2, { cols: ['#7BA857', '#6E9A4A', '#5A8441', '#4E7838'] })); }
+    else for (let i = 0; i < 60; i++) { const a = (i / 60) * Math.PI * 2, r = 44 + (i % 6) * 4; const x = Math.cos(a) * r * 1.1, z = Math.sin(a) * r * 0.8; if (x < -24 || (Math.abs(x) < 5 && z > 0)) continue; (i % 4 ? K.pine : K.broadleaf)(scene, x, z, 1.3); }
+    if (T.grass) K.grass(scene, D ? [-19, -23, 38, 24] : [-20, -40, 60, 40], D ? 5000 : 9000, { color: D ? ['#A5CA78', '#9BC26E', '#8DB563', '#B2D186'] : undefined, avoid: (x, z) => (Math.abs(x) < 16.4 && Math.abs(z) < 14.4) || (x > 17.5 && x < 34.5 && z > -10.5 && z < 9) || (Math.abs(x) < 3.5 && z > 14) || x < -18 || (D && (Math.abs(x / 38) ** 2 + Math.abs(z / 24) ** 2 > 0.95)) });
+    if (D) K.lighting(scene, 'day', { target: V(0, 0, 0), shadow: 50, smap: 4096, fog: false, bg: '#F7F5F0', hemi: 1.5, si: 3.2 });
+    else K.lighting(scene, 'day', { target: V(2, 0, 0), shadow: 48, smap: 4096, ff: 260 });
+    const cam = D ? K.isoCamera(w, h, V(1, -4, 2), 150, 30, 42, 45) : K.isoCamera(w, h, V(2, 0, 1), 92, 30, 52, 45);
     const A = { cabin: V(-8, 8, -7.5), mast: V(-5, 13.6, -8.5), bunk: V(-8, 5, 4.5), green: V(3, 3.4, -10), solar: V(9.5, 1.6, -12.6), gen: V(13, 2.6, -8.5), tanks: V(-13.4, 2.6, -12), beds: V(-12.5, 0.8, 10.5), work: V(7, 2.4, -2), garage: V(10.5, 4.2, 9), tower: V(-13.2, 6.5, -1.2), gate: V(0, 2.6, 14), fields: V(26, 2.4, -2), dock: V(-25, 1.2, 2), boats: V(-27.5, 1.8, 4.6), traps: V(-24, 0.6, 8.5) };
     return { cam, anchors: A };
   },
 
+  // ---- 32: the whole base in the original deck style (floating diorama) ----
+  base_dio(scene, w, h, T) { return SHOTS.base_full(scene, w, h, { ...T, dio: true }); },
   // ---- 31: island outpost option ----
   island_outpost(scene, w, h, T) {
     K.reseed(111);

@@ -765,6 +765,7 @@ During development the team installs the *awesome-gamedev-agent-skills* **router
 | 29 | Unique features | Rekindle the Grid (lit corridors) and Horde Tides (steering map) | **New (v4)** |
 | 30 | The whole base | Fully built home at level 5, numbered layout, sizes, level growth | **New (v5)** |
 | 31 | Island option | Island outpost render, a to-scale size comparison, options | **New (v5)** |
+| 32 | Full base, original style | The same level-5 base as a floating diorama in the original deck look | **New (v5)** |
 
 ### 11.4 UI engineering (v2: following game-ui-ux)
 Anchors and containers, never absolute pixels. A reference-resolution scaling policy. **Safe-area insets.** A **screen stack** (push/pop for pause, inventory and map). The HUD **subscribes to events** (`health_changed`, `wave_started`) and does not poll state. **Full gamepad and keyboard focus navigation.** Verified at 16:9, 21:9, 4:3 and phone landscape.

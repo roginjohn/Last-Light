@@ -299,5 +299,12 @@
 "h": 560,
 "tier": "high",
 "out": "island_outpost"
+},
+{
+"shot": "base_dio",
+"w": 880,
+"h": 720,
+"tier": "high",
+"out": "base_dio"
 }
 ]

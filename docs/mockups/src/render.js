@@ -42,7 +42,7 @@ function serve() {
     const anchors = await page.evaluate(() => window.__anchors || {});
     const k = W / s.w; for (const a in anchors) anchors[a] = anchors[a].map(v => Math.round(v / k));
     fs.writeFileSync(path.join(REN, s.out + '.json'), JSON.stringify(anchors));
-    const alpha = /^(biome|portrait|boatp)/.test(s.shot);
+    const alpha = /^(biome|portrait|boatp|base_dio)/.test(s.shot);
     await page.screenshot(alpha ? { path: path.join(REN, s.out + '.png'), omitBackground: true } : { path: path.join(REN, s.out + '.jpg'), type: 'jpeg', quality: 90 });
     console.log(`${err || logs.length ? 'ERR ' + (err || logs.join(' | ')) : 'ok '} render ${s.out} (${Date.now() - t0} ms)`);
     await ctx.close();
