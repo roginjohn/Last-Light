@@ -423,6 +423,80 @@ const SHOTS = {
     const cam = K.isoCamera(w, h, V(0, 0, -3), 54, 28, 50, 45);
     return { cam, anchors: { sub: V(-14, 3, -10), lit: V(-8, 4.6, 4.4), dark: V(11, 3, 1), rook: V(-6, 2.3, 0.5) } };
   },
+
+  // ---- 30: the whole home base, fully built (base level 5) ----
+  base_full(scene, w, h, T) {
+    K.reseed(101);
+    const hf = (x, z) => (x < -21 ? -Math.min(2.5, (-21 - x) * 0.4) : (Math.abs(x) < 34 && Math.abs(z) < 20 ? 0 : (K.fbm(x * 0.05, z * 0.05) - 0.5) * 0.7));
+    K.terrain(scene, { size: 200, seg: 160, height: hf, color: (x, z, y) => y < -0.3 ? '#8E8468' : (x < -19 && x > -23) ? '#D2BE92' : (K.fbm(x * 0.07, z * 0.07) > 0.55 ? '#87A35E' : '#7A9553') });
+    K.water(scene, -60, 0, 76, 120, -0.3);
+    // walls 32 x 28 with south gate
+    K.concreteWall(scene, 0, -14, 32, 'x'); K.concreteWall(scene, -16, 0, 28, 'z', { gapAt: i => i === 8 }); K.concreteWall(scene, 16, 0, 28, 'z', { gapAt: i => i === 9 });
+    K.concreteWall(scene, -9.5, 14, 13, 'x'); K.concreteWall(scene, 9.5, 14, 13, 'x');
+    const gate = new THREE.Group(); [-1, 1].forEach(sd => { const l = K.mesh(new THREE.BoxGeometry(2.4, 2.1, 0.15), K.P.wood2); l.position.set(sd * 1.25, 1.05, 0); gate.add(l); }); gate.position.set(0, 0, 14); scene.add(gate);
+    K.road(scene, 0, 34, 40, 6, 'z', { curbs: false, lines: false }); K.slab(scene, 0, 4, 2.6, 20, K.P.sand, 0.04); K.slab(scene, -4, -2, 8, 2.4, K.P.sand, 0.045);
+    // home: two-storey cabin + roof radio mast
+    K.house(scene, -8, -7.5, { w: 9, d: 6.5, h: 5.2, wall: K.P.wood, roof: K.P.roof, porch: true, windows: 'clean', doorX: 2 });
+    const mast = K.mesh(new THREE.CylinderGeometry(0.08, 0.12, 6, 6), '#8B9196', { m: 0.5 }); mast.position.set(-5, 10.5, -8.5); scene.add(mast);
+    [0, 1, 2].forEach(i => { const b = K.mesh(new THREE.BoxGeometry(1.4 - i * 0.35, 0.06, 0.06), '#8B9196'); b.position.set(-5, 9 + i * 1.4, -8.5); scene.add(b); });
+    // bunkhouse for survivors
+    K.house(scene, -8, 4.5, { w: 6, d: 4.5, h: 2.6, wall: K.P.sidingD, roof: K.P.roofGrey, windows: 'clean', chimney: false });
+    K.greenhouse(scene, 3, -10, 6, 3.4, 2.4);
+    K.solarPanels(scene, 7.5, -12.6, 4);
+    K.generatorShed(scene, 13, -8.5, { ry: -Math.PI / 2 });
+    K.waterTank(scene, -14.2, -12, 2);
+    K.gardenBed(scene, -12.5, 9.5); K.gardenBed(scene, -12.5, 11.6);
+    // workshop row: sawhorse, scrap furnace, smoker, oil press, compost
+    const ws = (x, z, w2, h2, d2, col) => { const m = K.mesh(new THREE.BoxGeometry(w2, h2, d2), col); m.position.set(x, h2 / 2, z); scene.add(m); return m; };
+    ws(4, -2, 2.2, 0.9, 0.9, K.P.wood2); ws(7, -2, 1.4, 1.5, 1.4, '#6E6A62'); const ch = K.mesh(new THREE.CylinderGeometry(0.15, 0.2, 1.6, 6), '#4A4844'); ch.position.set(7.3, 2.2, -2); scene.add(ch);
+    K.barrel(scene, 9.6, -2, '#3A3A38'); ws(11.6, -2, 1.2, 1.3, 1.0, '#8A7A5A'); ws(-2, 9.5, 1.3, 0.9, 1.3, '#5E4B36');
+    // garage with pickup
+    ws(10.5, 6.2, 8, 3.4, 0.25, '#A99A7E'); ws(14.4, 9, 0.25, 3.4, 5.8, '#A99A7E'); const gr = K.mesh(new THREE.BoxGeometry(8.4, 0.14, 6.2), '#6B6A66'); gr.position.set(10.5, 3.45, 9); scene.add(gr);
+    K.pickup(scene, 10.4, 9.4, Math.PI / 2 + 0.05, '#5E7A8A', { ram: true, rack: true });
+    K.watchtower(scene, 13.2, 11.3, 0.9); K.watchtower(scene, -13.2, -1.2, 0.9);
+    [[-15.4, -13.4], [15.4, -13.4], [-15.4, 13.4], [15.4, 13.4]].forEach(([x, z]) => K.floodlight(scene, x, z, V(x * 0.4, 0, z * 0.4), { on: false }));
+    K.sandbags(scene, -3.6, 15.4, 2.6); K.sandbags(scene, 3.6, 15.4, 2.6);
+    [[-2.5, 17.5], [2.5, 17.5]].forEach(([x, z]) => { const s2 = K.mesh(new THREE.BoxGeometry(1.8, 0.12, 0.9), K.P.woodD); s2.position.set(x, 0.06, z); scene.add(s2); });
+    // fields east, fenced
+    K.field(scene, 22, -7, 7, 5, 'corn', 3); K.field(scene, 30, -7, 6, 5, 'sunflower', 3, 0.9);
+    K.field(scene, 22, -0.5, 7, 5, 'wheat', 3, 0.5); K.field(scene, 30, -0.5, 6, 5, 'pumpkin', (a, b) => (a > 0 ? 3 : 2), 1.0);
+    K.field(scene, 22, 6, 7, 4, 'potato', 2); K.scarecrow(scene, 26.4, 3);
+    K.woodFence(scene, 26, -10.6, 16, 0); K.woodFence(scene, 26, 9, 16, 0); K.woodFence(scene, 34, -0.8, 19.6, Math.PI / 2);
+    // west gate to the lake: dock, boats, fish traps
+    K.slab(scene, -19, 2, 6, 2.2, K.P.sand, 0.04);
+    K.dock(scene, -21.5, 2, 9, Math.PI / 2, 2);
+    K.boat(scene, -26.5, -0.3, 'rowboat', 0.05); K.boat(scene, -27.5, 4.6, 'motorboat', 0.1);
+    K.fishTrap(scene, -24, 8.5); K.fishTrap(scene, -25, -4);
+    // people
+    K.human(scene, 0.5, 6, 'rook', { ry: Math.PI }); K.dog(scene, 1.5, 6.5, Math.PI * 0.9);
+    K.human(scene, 5, -1, 'survivor', { ry: 0, shirt: '#8A4B3A' }); K.human(scene, 21, 3, 'survivor', { ry: -1, shirt: '#6E8A5A' });
+    K.human(scene, 13.2, 11.3, 'survivor', { ry: 0.8, y: 3.9, shirt: '#5E6A52' }); K.human(scene, -22.5, 2.2, 'survivor', { ry: -Math.PI / 2, shirt: '#4F6B6A' });
+    for (let i = 0; i < 60; i++) { const a = (i / 60) * Math.PI * 2, r = 44 + (i % 6) * 4; const x = Math.cos(a) * r * 1.1, z = Math.sin(a) * r * 0.8; if (x < -24 || (Math.abs(x) < 5 && z > 0)) continue; (i % 4 ? K.pine : K.broadleaf)(scene, x, z, 1.3); }
+    if (T.grass) K.grass(scene, [-20, -40, 60, 40], 9000, { avoid: (x, z) => (Math.abs(x) < 16.4 && Math.abs(z) < 14.4) || (x > 17.5 && x < 34.5 && z > -10.5 && z < 9) || (Math.abs(x) < 3.5 && z > 14) || x < -18 });
+    K.lighting(scene, 'day', { target: V(2, 0, 0), shadow: 48, smap: 4096, ff: 260 });
+    const cam = K.isoCamera(w, h, V(2, 0, 1), 92, 30, 52, 45);
+    const A = { cabin: V(-8, 8, -7.5), mast: V(-5, 13.6, -8.5), bunk: V(-8, 5, 4.5), green: V(3, 3.4, -10), solar: V(9.5, 1.6, -12.6), gen: V(13, 2.6, -8.5), tanks: V(-13.4, 2.6, -12), beds: V(-12.5, 0.8, 10.5), work: V(7, 2.4, -2), garage: V(10.5, 4.2, 9), tower: V(-13.2, 6.5, -1.2), gate: V(0, 2.6, 14), fields: V(26, 2.4, -2), dock: V(-25, 1.2, 2), boats: V(-27.5, 1.8, 4.6), traps: V(-24, 0.6, 8.5) };
+    return { cam, anchors: A };
+  },
+
+  // ---- 31: island outpost option ----
+  island_outpost(scene, w, h, T) {
+    K.reseed(111);
+    const hf = (x, z) => { const d = Math.hypot(x * 0.95, z * 1.1); return d < 10 ? 0.25 + (K.fbm(x * 0.2, z * 0.2) - 0.5) * 0.2 : 0.25 - (d - 10) * 0.6; };
+    K.terrain(scene, { size: 90, seg: 90, height: hf, color: (x, z, y) => y < -0.25 ? '#8E8468' : y < 0.3 && Math.hypot(x, z) > 8.6 ? '#D2BE92' : (K.fbm(x * 0.2, z * 0.2) > 0.5 ? '#87A35E' : '#7A9553') });
+    K.water(scene, 0, 0, 120, 120, -0.3);
+    const o = { h: 2.0 }; K.concreteWall(scene, 0, -6, 12, 'x', o); K.concreteWall(scene, -6, 0, 12, 'z', o); K.concreteWall(scene, 6, 0, 12, 'z', o); K.concreteWall(scene, -3.8, 6, 4.4, 'x', o); K.concreteWall(scene, 3.8, 6, 4.4, 'x', o);
+    K.cabin(scene, -1.8, -2.6, { w: 5, d: 3.6, h: 2.5, porch: false, doorX: 0.8 }); K.waterTank(scene, 3.4, -4.4, 1); K.gardenBed(scene, 2.6, 2.6, 2.6, 1.0);
+    K.floodlight(scene, 5.5, 5.5, V(0, 0, 9), { on: false, h: 4 }); K.floodlight(scene, -5.5, -5.5, V(-9, 0, -9), { on: false, h: 4 });
+    K.dock(scene, 0, 16.5, 7.5, 0, 1.8); K.boat(scene, 2.4, 13.4, 'rowboat', Math.PI / 2 + 0.1); K.boat(scene, -2.8, 14.4, 'motorboat', Math.PI / 2 - 0.1);
+    K.fishTrap(scene, 9.5, 3); K.crate(scene, 1.6, 4.4); K.barrel(scene, -3.8, 4.2, '#8C3A2E');
+    K.human(scene, 0, 7.4, 'rook', { ry: 0 }); K.dog(scene, 1, 7.9, 0.3);
+    [[-8.6, 3], [7.8, -5.8], [-6.5, -7.4], [8.4, 6.6]].forEach(([x, z]) => K.pine(scene, x, z, 1.05));
+    [[-12.5, 6.5], [-13.2, 4.6]].forEach(([x, z]) => K.human(scene, x, z, 'walker', { ry: 1, y: -0.75 }));
+    if (T.grass) K.grass(scene, [-11, -11, 11, 11], 1200, { avoid: (x, z) => (Math.abs(x) < 6.3 && Math.abs(z) < 6.3) || Math.hypot(x, z) > 8.4 });
+    K.lighting(scene, 'day', { target: V(0, 0, 1), shadow: 20, smap: 2048, ff: 160 });
+    return { cam: K.isoCamera(w, h, V(0, 0, 2), 36, 30, 46, 45), anchors: { walls: V(6, 2.4, 0), dock: V(0, 0.8, 12.5), drowned: V(-12.8, 1.4, 5.6) } };
+  },
   street_day(scene, w, h, T) {
     const a = street(scene, T);
     K.lighting(scene, 'day', { target: V(-1, 0, 0), shadow: 30, smap: T.smap });

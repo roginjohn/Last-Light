@@ -285,5 +285,19 @@
 "h": 240,
 "tier": "high",
 "out": "boat_trawler"
+},
+{
+"shot": "base_full",
+"w": 1280,
+"h": 720,
+"tier": "high",
+"out": "base_full"
+},
+{
+"shot": "island_outpost",
+"w": 760,
+"h": 560,
+"tier": "high",
+"out": "island_outpost"
 }
 ]

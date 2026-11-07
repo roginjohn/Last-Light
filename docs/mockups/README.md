@@ -1,4 +1,4 @@
-# Last Light: mockups 05–29
+# Last Light: mockups 05–31
 
 These pre-production UI and gameplay mockups continue the original deck (01–04).
 
@@ -31,6 +31,8 @@ These pre-production UI and gameplay mockups continue the original deck (01–04
 | `png/27-farming.png` | Farming inside and outside the walls | Three.js + HUD |
 | `png/28-fishing.png` | River fishing at dawn | Three.js + HUD |
 | `png/29-unique-features.png` | Rekindle the Grid and Horde Tides | Menu + Three.js |
+| `png/30-full-base.png` | The whole home base at level 5, with sizes | Three.js + HUD |
+| `png/31-island-option.png` | Island outpost option, to scale | Menu + Three.js |
 | `png/renders/*` | Raw render shots (`.jpg`, or `.png` when transparent) + `.json` screen anchors for overlays | Three.js |
 
 ## Re-rendering

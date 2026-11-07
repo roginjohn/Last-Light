@@ -1,5 +1,5 @@
 # Last Light: Open-World Zombie Survival (Browser)
-## Game concept and development plan, **v4** draft for review
+## Game concept and development plan, **v5** draft for review
 
 > **Status:** pre-production draft for review. No game code has been written.
 > The numbers here (night counts, timers, map sizes, stats, costs and the schedule) are **placeholders** to be tuned, not commitments.
@@ -18,7 +18,12 @@ The core concept, loop, structure and section order are the same as v1. v2 refin
 
 A per-skill list of what was adopted is in [Appendix A](#appendix-a-skill-techniques-adopted).
 
-### What changed in v4 (this update)
+### What changed in v5 (this update)
+- **Your answers are recorded (§14):** the water layout is approved, the 5-vehicle roster is approved with ramming kept limited, both unique features are kept, and fishing goes with my recommendation (§4.2).
+- **Base size made concrete (§3.3):** the walled core grows from **20 × 16 m (level 1) to 32 × 28 m (level 5)**. The whole home area is about **70 × 40 m**. Mockup **30** shows the fully built base, and mockup **31** compares the island option to scale.
+- **The roadmap (§12) is now milestones and batches,** since Claude builds it. The full coding plan is in [`BUILD_PLAN.md`](BUILD_PLAN.md).
+
+### What changed in v4
 - **Water world:** rivers, lakes, a coastline, marshes, flooded areas, islands and offshore wrecks (§2.7). Zombies can't cross deep water, so water becomes defense, a route and a resource.
 - **Vehicle building** at a garage: parts, assembly, repairs, upgrades, fuel and customization (§2.8).
 - **Shipbuilding** at a dock and shipyard: raft → rowboat → motorboat → trawler, with upgrades and storage (§2.9).
@@ -256,7 +261,24 @@ The categories are the same as v1: walls, gates, traps, light and power, food an
 Stations run on **real in-game time while you are out scavenging** (the "Stations working" panel in mockup 07). This creates a natural "come home to collect" rhythm.
 
 ### 3.3 Base levels and 3.4 outposts
-These are unchanged from v1: the safehouse goes from level 1 to 5, and outposts are small, undefended, and offer a bed, a stash and fast travel.
+> Mockup **30 · The whole base** and **31 · Island option**:
+> ![Full base](mockups/png/30-full-base.png)
+> ![Island option](mockups/png/31-island-option.png)
+
+The safehouse goes from level 1 to 5. **v5: how big the base is.**
+
+| Base level | Walled core | Wall segments (2 m) | What's typically inside |
+|---|---|---|---|
+| 1 | 20 × 16 m | 36 | Cabin, rain tank, 1 garden bed |
+| 2 | 24 × 18 m | 42 | + workbench, generator |
+| 3 | 26 × 22 m | 48 | + watchtower, bunkhouse (2 beds), **garage** |
+| 4 | 28 × 24 m | 52 | + greenhouse, solar, 3rd bed, concrete walls |
+| 5 | **32 × 28 m** (≈ 900 m²) | 60 | + second floor, roof radio mast, 4th bed, second tower |
+
+- **Outside the walls:** fenced **fields** (about 14 × 18 m) to the east, and a **west gate and dock** on Mirror Lake. The whole home area is **about 70 × 40 m**, spanning the home tile and the lake shore. Rook walks across the walled core in about 8 seconds.
+- **Every expansion means more wall to defend.** Going up a level is a real trade-off, not a free upgrade.
+- **Outposts** stay small (**12 × 12 m**, 4 wall pieces). They're undefended and offer a bed, a stash and fast travel.
+- **Island outpost (v5):** one is allowed, on Mirror Lake, after the first rowboat. Only the Drowned can reach it. The main home stays on land. An "island start" may come later as a Custom mode option.
 
 ---
 
@@ -357,6 +379,8 @@ Farming turns the existing garden beds and greenhouse into the **long-term food 
 > Mockup **28 · Fishing**: ![Fishing](mockups/png/28-fishing.png)
 
 **How it works:** pick a spot → cast → wait for a bite → **reel with a single tension bar**: hold to reel, release to ease off, slack lets the fish escape, too tight snaps the line. A catch takes 5–20 s. A one-button **"quick fish"** accessibility option skips the bar at a small yield cost.
+
+**v5 decision (Claude's recommendation, accepted):** keep it to **one tension bar**. Fish differ in how the bar behaves, not in new controls: big fish have a narrower sweet spot, trout dart (the marker jumps), and catfish pull steadily. There are no extra minigames and no button combos. It's easy to learn and still has some skill, and it's tuned at gate G3 after you've played it.
 
 **Spots and species** (about 24 per map counting junk and treasure catches):
 - **River:** trout, perch.
@@ -739,6 +763,8 @@ During development the team installs the *awesome-gamedev-agent-skills* **router
 | 27 | Farming | Fields inside and outside the walls, crop stages, plot panel, almanac | **New (v4)** |
 | 28 | Fishing | Dawn river fishing, tension bar, tackle, fish log, trap | **New (v4)** |
 | 29 | Unique features | Rekindle the Grid (lit corridors) and Horde Tides (steering map) | **New (v4)** |
+| 30 | The whole base | Fully built home at level 5, numbered layout, sizes, level growth | **New (v5)** |
+| 31 | Island option | Island outpost render, a to-scale size comparison, options | **New (v5)** |
 
 ### 11.4 UI engineering (v2: following game-ui-ux)
 Anchors and containers, never absolute pixels. A reference-resolution scaling policy. **Safe-area insets.** A **screen stack** (push/pop for pause, inventory and map). The HUD **subscribes to events** (`health_changed`, `wave_started`) and does not poll state. **Full gamepad and keyboard focus navigation.** Verified at 16:9, 21:9, 4:3 and phone landscape.
@@ -752,21 +778,26 @@ Press **P** to pause and frame a shot. The controls are a free camera, zoom, til
 
 ---
 
-## 12. Development roadmap
+## 12. Development roadmap (v5: milestones and batches, built by Claude)
 
-*It assumes a small team: about 2 developers and **1.5 artists** (v2: realistic lighting and grounded props need more art time). Part-time audio and design. All durations are estimates to discuss.*
+> The full coding plan is in **[`BUILD_PLAN.md`](BUILD_PLAN.md)**: batch workflow, code structure, rules, the full batch list, and what's needed from you.
 
-| Phase | Duration | Deliverables | Exit criteria |
-|---|---|---|---|
-| **0. Pre-production** (now) | 3–4 wks | This plan; **art-direction brief and asset manifest**; an **approved visual target** (mockup 13 → a hero scene in-engine); 3 throwaway spikes: **(a)** "Can r186 draw 300 VAT zombies + sun shadows at 60 fps on an iGPU?" **(b)** "Is the breach fight fun with greybox?" **(c)** "Does roof cut-away read clearly?" | Each spike answers its one question against kill criteria decided in advance |
-| **1. Graybox prototype** | 6–8 wks | Movement, melee, dodge, walls and repair, 1 night with 2 waves, noise and light, 9 graybox tiles, basic save, **perf scene in CI** | **"Is it fun?" playtest** with someone who hasn't been told how to play. We go ahead only if the loop holds up |
-| **2. Vertical slice** | 12–14 wks | The home compound and 2 tiles in final style, building v1 with socket snapping, crafting v1 with stations, first relay mast, HUD per the mockups (with the Dark/Light theme), audio pass, **all 3 quality tiers**, **Scout the dog**, **radio events v1**, blood effects with the gore setting, **garden-bed farming and river fishing v1**, **water rendering** | A 30-minute slice that looks like mockups 06, 07 and 14 and runs within budget on the reference devices |
-| **3. Alpha: Pinewood Hollow complete** | ~22 wks | All tiles, **all water bodies**, **vehicles and garage**, **boats and shipyard**, **full farming and fishing**, **Rekindle the Grid**, **Horde Tides**, signature sites, 6 zombie types, **weather effects**, **zombies that change over time**, progression, outposts, **survivors**, **trader**, **visible base upgrades**, **journal**, **challenges**, **photo mode**, touch controls, PWA | A full campaign is playable from start to finish |
-| **4. Beta** | ~8 wks | **Harbor City**, balancing, perf and accessibility, external playtests | Meets budgets on every tier; crash-free sessions > 99% |
-| **5. Launch 1.0** | — | 2 maps, Campaign, Endless, Custom | — |
-| **Post-launch** | every ~3 months | Frostline Pass, Saltmarsh Bayou and Dust Basin, interleaved with **seasons**, **hard mode + leaderboards**, and then **co-op** (the largest, about 4–5 months on its own) | — |
+**How it works:** the game is built in **about 51 small batches**. Each one fits in one session, ends with passing tests and a **playable browser build**, and is one pull request. Batches are grouped into **milestones**, and each milestone ends with a **gate** where you play and decide go / fix / change.
 
-Total to 1.0 is **about 17–19 months** for the assumed human team (v1: 10–12, v2: 12–14, v3: 14–16). v4 adds about 3 months for water, vehicles, boats, farming, fishing and the two unique features. **Note:** you told me I'll be the one building it, so this team-and-months estimate is for comparison only. Restructuring this section into milestones with review gates is still pending your OK. **If scope must shrink,** cut in this order: photo mode → journal → challenges → trader → trawler and deep sea (keep raft, rowboat and motorboat) → armored truck and van (keep bicycle, motorbike and pickup).
+| Milestone | Batches | What you can try at the gate |
+|---|---|---|
+| **M0 · Foundations** | B01–B04 | A lit scene that looks like mockup 16, plus the 300-zombie crowd test on your devices |
+| **M1 · Core fight** | B05–B09 | Move, fight, blood, one night wave at a wall, the HUD with the Dark/Light theme. **Is it fun?** |
+| **M2 · The loop** | B10–B16 | Day/night, scavenging, survival, building, crafting, dawn report, saves |
+| **M3 · Vertical slice** | B17–B24 | Home + 2 tiles, Brute and traps, Scout, radio, garden farming, lake/river and fishing, audio |
+| **M4 · World and travel** | B25–B33 | Full Pinewood Hollow, the map, coast and marsh, vehicles, boats, outposts, relay masts + Final Night |
+| **M5 · Depth** | B34–B43 | Survivors, trader, full farming and fishing, weather, Rekindle the Grid, Horde Tides, more zombies, sites, shipyard |
+| **M6 · Polish and launch** | B44–B51 | Harbor City, journal, challenges, photo mode, mobile, accessibility, balance, perf, release |
+| Post-launch | — | Seasons, hard mode + leaderboards, maps 3–5, co-op |
+
+**Time:** it depends mostly on review speed. At about 3 batches a week, that's roughly **4–5 months to launch**. At 1 a week, it's about a year. Add 15–25% for changes from gate feedback. These are estimates, tracked in `docs/PROGRESS.md` as we go. The old team-and-months table (17–19 months for a hired team) is kept here for comparison only.
+
+**If scope must shrink**, features sit behind flags and are cut in this order: photo mode → journal → challenges → trader → trawler and deep sea → van and armored truck.
 
 ---
 
@@ -801,7 +832,16 @@ Total to 1.0 is **about 17–19 months** for the assumed human team (v1: 10–12
 
 **Feedback on v2 (sample in mockup 16, pending your call):** a more realistic look *(sample shown)*; blood allowed on kills *(sample uses sprays and pools with an Off/Low/Full setting and no dismemberment)*; **dark HUD kept** with a player-selectable **Dark/Light theme**; **slight-perspective camera** accepted; the low-end device floor will be decided later.
 
-**New in v4**
+**Answered in v5**
+- **Water profile:** ✅ approved as proposed.
+- **Island base:** see mockups 30–31. **Recommended:** the main home stays on land, plus one island outpost on Mirror Lake. *Waiting for your confirmation.*
+- **Vehicles:** ✅ the 5-vehicle roster is approved, and **ramming stays limited** for now.
+- **Fishing:** ✅ my recommendation: one tension bar with per-fish behavior, plus quick-fish (§4.2).
+- **Unique features:** ✅ both Rekindle the Grid and Horde Tides are kept.
+- **Roadmap:** ✅ restructured into milestones and batches (§12, BUILD_PLAN.md).
+- **Still open:** enable GitHub Pages before B01, and the lowest supported device (decide at G0).
+
+**Asked in v4**
 - **Water profile:** does the Pinewood Hollow layout fit your idea (a river splitting the map, a lake by home, a coast with the lighthouse isle, a marsh, a flooded town)?
 - **Island base:** allow a small island **outpost** only (recommended), or let the main home be on an island?
 - **Vehicles:** is the 5-vehicle roster right? Should **vehicle combat** (ramming) stay limited (Brutes stop you), or be more central?
