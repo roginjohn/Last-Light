@@ -1,0 +1,26 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="iso.js"></script>
+<style>
+  .t { left: 20px; top: 20px; width: 330px; }
+  .t b.h { font-size: 18px; display: block; margin-bottom: 4px; } .t p { font-size: 12.5px; color: #DADDD4; line-height: 1.45; margin-top: 6px; } .t p b { color: #fff; }
+  .s { right: 20px; bottom: 20px; width: 300px; } .s .row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,.08); } .s .row b { color: #fff; }
+</style></head>
+<body class="hud-d">
+<div class="game" id="game"><img class="render-bg" src="../png/renders/base_v3.jpg"><div class="vignette"></div></div>
+<div class="mock-tag v2" style="top:auto;bottom:6px;left:22px">Mockup 33 · the whole base in the game's realistic style, in the open world · Three.js render</div>
+<script>
+window.__ready = false;
+fetch('../png/renders/base_v3.json').then(r => r.json()).then(A => {
+const c = (k, t, col, dy = 0) => `<div class="callout pill" style="left:${A[k][0]}px;top:${A[k][1] - 8 + dy}px"><i${col ? ` style="background:${col}"` : ''}></i>${t}</div>`;
+document.getElementById('game').insertAdjacentHTML('beforeend', `
+${c('cabin', 'Home · base level 5')}${c('fields', 'Fenced fields')}${c('dock', 'Dock', null, 0)}<div class="callout pill" style="left:150px;top:360px"><i style="background:#6FA8CF"></i>Mirror Lake</div>${c('forest', 'Pine forest · logs, hunting', '#9BC26E')}<div class="callout pill" style="left:${A.town[0] - 40}px;top:${A.town[1] - 8}px"><i style="background:#E8B83A"></i>Road to Millbrook</div>${c('walkers', 'Walkers on the road', '#E06A63', 30)}${c('southroad', 'South road → Route 9', '#E8B83A')}
+<div class="dpanel pill t"><b class="h">The game's actual look</b><h4 style="margin:0">REALISTIC + STYLIZED · OPEN WORLD</h4>
+  <p>This is the <b>same level-5 base</b> as mockups 30 and 32, rendered in the <b>v3 style you chose</b> (mockup 16): smooth-shaded characters, surface grain, golden-hour sun, long shadows and distance haze.</p>
+  <p>It sits in a <b>continuous open world</b>. The lake, road, power lines, forest and the next town carry on past the walls, and there are no tile edges or floating islands in the game.</p>
+  <p style="color:#C3C7BE">The floating-island look (mockup 32) is only for the <b>map screen and menus</b>, as a stylized overview.</p></div>
+<div class="dpanel pill s"><h4>SCALE</h4>
+  <div class="row"><span>Walled core</span><b>32 × 28 m</b></div><div class="row"><span>Home area (with fields and dock)</span><b>~70 × 40 m</b></div>
+  <div class="row"><span>Base gate → Millbrook houses</span><b>~80 m · about 20 s on foot</b></div><div class="row"><span>Whole map (Pinewood Hollow)</span><b>~576 × 576 m</b></div></div>`);
+window.__ready = true; });
+</script>
+</body></html>

@@ -306,5 +306,12 @@
 "h": 720,
 "tier": "high",
 "out": "base_dio"
+},
+{
+"shot": "base_v3",
+"w": 1280,
+"h": 720,
+"tier": "high",
+"out": "base_v3"
 }
 ]

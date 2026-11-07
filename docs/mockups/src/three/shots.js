@@ -437,8 +437,8 @@ const SHOTS = {
       const rim = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.5, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, -0.5, 0), [K.mat('#9BC26E'), K.mat('#6E9A4A')]); rim.scale.set(1.002, 1, 1.002); scene.add(rim);
       K.slab(scene, -29, 0, 20, 44, '#E3CFA0', 0.02); K.water(scene, -29.5, 0, 17, 40, 0.16, { color: '#6FA8CF', op: 0.95 });
     } else {
-      K.terrain(scene, { size: 200, seg: 160, height: hf, color: (x, z, y) => y < -0.3 ? '#8E8468' : (x < -19 && x > -23) ? '#D2BE92' : (K.fbm(x * 0.07, z * 0.07) > 0.55 ? '#87A35E' : '#7A9553') });
-      K.water(scene, -60, 0, 76, 120, -0.3);
+      K.terrain(scene, { size: T.v3 ? 440 : 200, seg: T.v3 ? 240 : 160, height: hf, color: (x, z, y) => y < -0.3 ? '#8E8468' : (x < -19 && x > -23) ? '#D2BE92' : (K.fbm(x * 0.07, z * 0.07) > 0.55 ? '#87A35E' : '#7A9553') });
+      T.v3 ? K.water(scene, -110, -60, 180, 440, -0.3) : K.water(scene, -60, 0, 76, 120, -0.3);
     }
     // walls 32 x 28 with south gate
     K.concreteWall(scene, 0, -14, 32, 'x'); K.concreteWall(scene, -16, 0, 28, 'z', { gapAt: i => i === 8 }); K.concreteWall(scene, 16, 0, 28, 'z', { gapAt: i => i === 9 });
@@ -485,14 +485,28 @@ const SHOTS = {
       [[-36, -18], [-37, 17], [-31, 22], [-33, -21]].forEach(([x, z]) => K.pine(scene, x, z, 1.2, { cols: ['#7BA857', '#6E9A4A', '#5A8441', '#4E7838'] })); }
     else for (let i = 0; i < 60; i++) { const a = (i / 60) * Math.PI * 2, r = 44 + (i % 6) * 4; const x = Math.cos(a) * r * 1.1, z = Math.sin(a) * r * 0.8; if (x < -24 || (Math.abs(x) < 5 && z > 0)) continue; (i % 4 ? K.pine : K.broadleaf)(scene, x, z, 1.3); }
     if (T.grass) K.grass(scene, D ? [-19, -23, 38, 24] : [-20, -40, 60, 40], D ? 5000 : 9000, { color: D ? ['#A5CA78', '#9BC26E', '#8DB563', '#B2D186'] : undefined, avoid: (x, z) => (Math.abs(x) < 16.4 && Math.abs(z) < 14.4) || (x > 17.5 && x < 34.5 && z > -10.5 && z < 9) || (Math.abs(x) < 3.5 && z > 14) || x < -18 || (D && (Math.abs(x / 38) ** 2 + Math.abs(z / 24) ** 2 > 0.95)) });
-    if (D) K.lighting(scene, 'day', { target: V(0, 0, 0), shadow: 50, smap: 4096, fog: false, bg: '#F7F5F0', hemi: 1.5, si: 3.2 });
+    if (T.v3) { // open-world context beyond the walls + v3 realism look
+      K.road(scene, 38, -80, 130, 6, 'z', { curbs: false });
+      const poles = [[33.5, -14], [33.5, -32], [33.5, -50], [33.5, -68], [33.5, -86], [33.5, -104]].map(([x, z]) => K.powerPole(scene, x, z, Math.PI / 2));
+      for (let i = 1; i < poles.length; i++) K.wires(scene, poles[i - 1], poles[i], 1.0);
+      K.house(scene, 48, -58, { w: 7, d: 6, wall: K.P.sidingA, windows: ['boarded', 'clean'], ry: -Math.PI / 2 }); K.house(scene, 48, -74, { w: 7, d: 6, wall: K.P.sidingB, roof: K.P.roofGrey, ruined: true, ry: -Math.PI / 2 });
+      K.house(scene, 27, -66, { w: 7, d: 6, wall: K.P.sidingD, roof: K.P.roofRust, ry: Math.PI / 2 }); K.shop(scene, 50, -94, { w: 10, d: 7, wall: '#BDB3A2', awning: '#8C5A3C', ry: -Math.PI / 2 });
+      K.car(scene, 38.6, -40, Math.PI / 2 + 0.25, '#8A4B3A', { flat: true }); K.car(scene, 36.5, -82, -Math.PI / 2, '#6F7F70');
+      K.human(scene, 40, -48, 'walker', { ry: 0.4 }); K.human(scene, 37, -54, 'walker', { ry: 0.2 }); K.human(scene, 42, -62, 'walker', { ry: 3 });
+      for (let i = 0; i < 48; i++) { const x = 64 + (i % 8) * 6 + Math.sin(i) * 2, z = -30 - Math.floor(i / 8) * 10 + Math.cos(i) * 2; K.pine(scene, x, z, 1.3); }
+      for (let i = 0; i < 36; i++) { const x = -16 + (i % 9) * 5.5, z = -36 - Math.floor(i / 9) * 8; K.pine(scene, x, z, 1.25); }
+      K.realism(scene);
+      K.lighting(scene, 'golden', { target: V(6, 0, -6), shadow: 64, smap: 4096, fn: 85, ff: 260 });
+    }
+    else if (D) K.lighting(scene, 'day', { target: V(0, 0, 0), shadow: 50, smap: 4096, fog: false, bg: '#F7F5F0', hemi: 1.5, si: 3.2 });
     else K.lighting(scene, 'day', { target: V(2, 0, 0), shadow: 48, smap: 4096, ff: 260 });
-    const cam = D ? K.isoCamera(w, h, V(1, -4, 2), 150, 30, 42, 45) : K.isoCamera(w, h, V(2, 0, 1), 92, 30, 52, 45);
-    const A = { cabin: V(-8, 8, -7.5), mast: V(-5, 13.6, -8.5), bunk: V(-8, 5, 4.5), green: V(3, 3.4, -10), solar: V(9.5, 1.6, -12.6), gen: V(13, 2.6, -8.5), tanks: V(-13.4, 2.6, -12), beds: V(-12.5, 0.8, 10.5), work: V(7, 2.4, -2), garage: V(10.5, 4.2, 9), tower: V(-13.2, 6.5, -1.2), gate: V(0, 2.6, 14), fields: V(26, 2.4, -2), dock: V(-25, 1.2, 2), boats: V(-27.5, 1.8, 4.6), traps: V(-24, 0.6, 8.5) };
+    const cam = T.v3 ? K.isoCamera(w, h, V(4, 0, -6), 104, 38, 34, 45) : D ? K.isoCamera(w, h, V(1, -4, 2), 150, 30, 42, 45) : K.isoCamera(w, h, V(2, 0, 1), 92, 30, 52, 45);
+    const A = { road: V(38, 1, -60), town: V(36, 4, -70), forest: V(6, 7, -48), lake: V(-30, 0, 6), poles: V(33.5, 8, -32), walkers: V(39, 2.4, -52), southroad: V(0, 0.5, 32), cabin: V(-8, 8, -7.5), mast: V(-5, 13.6, -8.5), bunk: V(-8, 5, 4.5), green: V(3, 3.4, -10), solar: V(9.5, 1.6, -12.6), gen: V(13, 2.6, -8.5), tanks: V(-13.4, 2.6, -12), beds: V(-12.5, 0.8, 10.5), work: V(7, 2.4, -2), garage: V(10.5, 4.2, 9), tower: V(-13.2, 6.5, -1.2), gate: V(0, 2.6, 14), fields: V(26, 2.4, -2), dock: V(-25, 1.2, 2), boats: V(-27.5, 1.8, 4.6), traps: V(-24, 0.6, 8.5) };
     return { cam, anchors: A };
   },
 
   // ---- 32: the whole base in the original deck style (floating diorama) ----
+  base_v3(scene, w, h, T) { return SHOTS.base_full(scene, w, h, { ...T, v3: true }); },
   base_dio(scene, w, h, T) { return SHOTS.base_full(scene, w, h, { ...T, dio: true }); },
   // ---- 31: island outpost option ----
   island_outpost(scene, w, h, T) {

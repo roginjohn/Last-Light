@@ -1,4 +1,4 @@
-# Last Light: mockups 05–32
+# Last Light: mockups 05–33
 
 These pre-production UI and gameplay mockups continue the original deck (01–04).
 
@@ -33,7 +33,8 @@ These pre-production UI and gameplay mockups continue the original deck (01–04
 | `png/29-unique-features.png` | Rekindle the Grid and Horde Tides | Menu + Three.js |
 | `png/30-full-base.png` | The whole home base at level 5, with sizes | Three.js + HUD |
 | `png/31-island-option.png` | Island outpost option, to scale | Menu + Three.js |
-| `png/32-full-base-diorama.png` | The whole base in the original deck style (floating diorama) | Three.js |
+| `png/32-full-base-diorama.png` | The whole base in the original deck style (floating diorama). Map screen and menus only | Three.js |
+| `png/33-full-base-open-world.png` | The whole base in the game's realistic v3 style, in the open world | Three.js + HUD |
 | `png/renders/*` | Raw render shots (`.jpg`, or `.png` when transparent) + `.json` screen anchors for overlays | Three.js |
 
 ## Re-rendering
