@@ -1,0 +1,68 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="iso.js"></script>
+<style>
+  .panel { width: 360px; }
+  .zs { position: absolute; left: 440px; top: 34px; right: 30px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .z .art svg { width: 100%; height: 100%; }
+  .z { background: #fff; border-radius: 16px; box-shadow: var(--shadow); padding: 8px 12px 12px; }
+  .z .art { height: 96px; border-radius: 10px; background: #F7F5F0; display: grid; place-items: center; }
+  .z h3 { font-size: 15.5px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .z p { font-size: 12px; color: var(--muted); line-height: 1.3; margin-top: 3px; min-height: 31px; }
+  .z .ctr { margin-top: 6px; font-size: 11.5px; border-left: 3px solid var(--orange); padding-left: 7px; color: var(--muted2); }
+  .z .ctr b { color: var(--text); font-weight: 600; }
+  .z .new { font-size: 10px; font-weight: 700; letter-spacing: 1px; color: var(--orange); }
+  .pips { display: flex; gap: 3px; }
+  .pips i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--text); }
+  .pips i.on { background: var(--text); }
+  .hz { position: absolute; left: 440px; right: 30px; bottom: 34px; background: #fff; border-radius: 16px; box-shadow: var(--shadow); padding: 14px 16px; }
+  .hz h4 { font-size: 12px; letter-spacing: 2px; color: var(--muted2); font-weight: 600; margin-bottom: 10px; }
+  .hzr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 16px; }
+  .h { display: flex; gap: 8px; align-items: flex-start; }
+  .h .icon { width: 40px; height: 40px; border-radius: 10px; box-shadow: none; background: #F7F5F0; }
+  .h .icon svg { width: 24px; height: 24px; }
+  .h b { font-size: 13px; display: block; }
+  .h span { font-size: 11px; color: var(--muted2); line-height: 1.25; display: block; }
+</style></head>
+<body>
+<div class="panel">
+  <div class="logo">Last Light</div><div class="bar"></div>
+  <div class="label">10 · Threats</div>
+  <div class="headline">Know what's<br>out there</div>
+  <div class="copy">Every zombie has a clear role and a clear counter. Nights mix them into waves, and the world adds weather and hazards on top. You win by planning, not by grinding.</div>
+  <div class="tiles">
+    <div class="trow"><div class="icon" id="i1"></div><div class="tlabel"><b>Noise draws them</b><span>Guns, generators and breaking things raise your noise</span></div></div>
+    <div class="trow"><div class="icon" id="i2"></div><div class="tlabel"><b>Light slows them</b><span>Flashlights and floodlights slow and reveal zombies</span></div></div>
+    <div class="trow"><div class="icon" id="i3"></div><div class="tlabel"><b>Hordes roam the map</b><span>You can see them on the map, and they drift toward noise</span></div></div>
+  </div>
+  <div class="foot">Stylized and non-gory by design: chunky, faceted, gray-green skin, muted clothes.</div>
+</div>
+<div class="zs" id="zs"></div>
+<div class="hz"><h4>ENVIRONMENTAL THREATS</h4><div class="hzr" id="hz"></div></div>
+<script>
+document.getElementById('i1').innerHTML = ICON.firecracker; document.getElementById('i2').innerHTML = ICON.floodlight; document.getElementById('i3').innerHTML = ICON.skull;
+function zart(kind, o = {}) {
+  const s = new Scene(21, 96, 90, 1.15);
+  s.ellipse(0, 0, 0, 1.3, '#EFEBE3', -500);
+  if (kind === 'crawler') s.figure(-0.2, 0, 'crawler', { facing: 'x' });
+  else s.figure(0, 0, kind, { facing: 'x', s: o.s, shirt: o.shirt });
+  if (kind === 'screamer') { const [x, y] = s.P(0.3, 0, 2.2); s.add(99, `<g fill="none" stroke="#E8761C" stroke-width="2.5" stroke-linecap="round"><path d="M${x + 16},${y - 14} q8,10 0,20"/><path d="M${x + 24},${y - 20} q12,16 0,32"/></g>`); }
+  if (kind === 'bloater') { const [x, y] = s.P(0, 0, 1.4); s.add(-1, `<circle cx="${x}" cy="${y}" r="40" fill="#C6D86A" opacity=".28"/>`); }
+  return svgWrap(192, 108, s.render()).replace("<svg ", "<svg preserveAspectRatio=\"xMidYMid meet\" ");
+}
+const Z = [
+  ['walker', 'Walker', 1, 'Slow and comes in crowds. Leans on walls until they give way.', 'Any melee · good walls', 0],
+  ['runner', 'Runner', 2, 'Fast and fragile. Rushes any gap and flanks you on runs.', 'Close gaps · spike traps', 0],
+  ['brute', 'Brute', 3, 'Big and armored. Smashes gates and shrugs off light.', 'Traps · fire · stay at range', 0],
+  ['crawler', 'Crawler', 1, 'Hides under cars and in grass. Grabs your legs.', 'Flashlight · check corners', 1],
+  ['screamer', 'Screamer', 2, 'Its shriek calls every zombie within 100 m.', 'Kill it quietly and fast', 1],
+  ['bloater', 'Bloater', 2, 'Bursts into a toxic cloud. Never hit it up close.', 'Arrows · thrown bottles', 1],
+  ['walker', 'Frostbitten', 2, 'Frostline variant. Ice-armored, but brittle to fire.', 'Fire · blunt weapons', 2, { shirt: '#8FA7B8' }],
+  ['brute', 'Horde boss', 3, 'Leads big nights (every 7th). Drops a blueprint.', 'Prepared defenses', 2, { shirt: '#5B3A4E', s: 1.6 }],
+];
+document.getElementById('zs').innerHTML = Z.map(([k, n, t, d, c, nw, o]) => `<div class="z"><div class="art">${zart(k, o)}</div>
+  <h3>${n}<span class="pips" title="threat">${[1, 2, 3].map(i => `<i class="${i <= t ? 'on' : ''}"></i>`).join('')}</span></h3>
+  ${nw ? `<div class="new">${nw === 1 ? 'NEW TYPE' : 'MAP / EVENT VARIANT'}</div>` : ''}<p>${d}</p><div class="ctr"><b>Counter:</b> ${c}</div></div>`).join('');
+const H = [['storm', 'Storms', 'Lightning hits floodlights and hides footsteps'], ['fog', 'Fog', 'Short sight lines. Hordes can creep in'], ['cold', 'Cold', 'Drains warmth. You need fire and clothes'], ['heat', 'Heat', 'Drains water fast. Better to move at night'], ['fire', 'Fire', 'Spreads through wood walls and dry grass'], ['toxic', 'Toxic zones', 'Need a mask. They hold the best loot']];
+document.getElementById('hz').innerHTML = H.map(([i, n, d]) => `<div class="h"><div class="icon">${ICON[i]}</div><div><b>${n}</b><span>${d}</span></div></div>`).join('');
+</script>
+</body></html>

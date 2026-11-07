@@ -1,0 +1,140 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="iso.js"></script>
+<style>
+  .who { left: 20px; top: 18px; width: 290px; padding: 12px 16px; display: flex; gap: 14px; align-items: center; }
+  .avatar { width: 50px; height: 50px; border-radius: 50%; background: #F2CDA6; border: 3px solid var(--orange); display: grid; place-items: center; font-weight: 700; font-size: 18px; flex: none; }
+  .who .bars { flex: 1; }
+  .who .name { font-weight: 600; font-size: 15px; display: flex; justify-content: space-between; }
+  .who .name span { font-weight: 500; font-size: 12px; color: var(--muted2); }
+  .vitals { left: 20px; top: 104px; display: flex; gap: 8px; }
+  .vital { background: #fff; border-radius: 12px; box-shadow: var(--shadow); padding: 7px 10px; width: 92px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+  .vital .h { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; }
+  .vital svg { width: 16px; height: 16px; }
+  .clock { left: 50%; transform: translateX(-50%); top: 18px; padding: 10px 22px; text-align: center; min-width: 250px; }
+  .clock b { font-size: 21px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .clock b svg { width: 22px; height: 22px; }
+  .clock span { font-size: 13px; color: var(--muted); }
+  .daybar { position: relative; height: 6px; border-radius: 3px; margin-top: 7px; background: linear-gradient(90deg, #BFD8E8 0 55%, #F5C9A0 55% 70%, #2B3550 70% 92%, #F5DFB0 92%); }
+  .daybar i { position: absolute; left: 49%; top: -4px; width: 4px; height: 14px; background: var(--text); border-radius: 2px; }
+  .mini { right: 20px; top: 18px; width: 150px; height: 150px; padding: 8px; }
+  .obj { right: 20px; top: 184px; width: 250px; padding: 12px 16px; }
+  .obj h4 { font-size: 11.5px; letter-spacing: 2px; color: var(--muted2); font-weight: 600; margin-bottom: 8px; }
+  .obj .o { border-left: 4px solid var(--orange); padding-left: 10px; margin: 8px 0; font-size: 13.5px; font-weight: 600; }
+  .obj .o span { display: block; font-weight: 400; font-size: 12px; color: var(--muted2); }
+  .obj .o.dim { border-color: #D6D1C6; }
+  .feed { left: 20px; top: 300px; display: flex; flex-direction: column; gap: 6px; }
+  .feed .chip { font-size: 13px; padding: 6px 12px; }
+  .bottom-left { left: 20px; bottom: 18px; display: flex; gap: 10px; align-items: flex-end; }
+  .weapon { padding: 10px 14px; width: 170px; display: flex; gap: 10px; align-items: center; }
+  .weapon svg { width: 34px; height: 34px; }
+  .weapon b { font-size: 14px; font-weight: 600; display: block; }
+  .slots { display: flex; gap: 6px; }
+  .slot { width: 52px; height: 52px; border-radius: 12px; background: #fff; box-shadow: var(--shadow); position: relative; display: grid; place-items: center; }
+  .slot svg { width: 28px; height: 28px; }
+  .slot em { position: absolute; left: 5px; top: 3px; font-style: normal; font-size: 10px; font-weight: 700; color: #ABA598; }
+  .slot u { position: absolute; right: 5px; bottom: 3px; text-decoration: none; font-size: 11px; font-weight: 700; }
+  .slot.sel { outline: 3px solid var(--orange); }
+  .res { left: 512px; bottom: 22px; display: flex; gap: 8px; }
+  .acts { right: 20px; bottom: 18px; display: flex; gap: 12px; align-items: flex-end; }
+  .acts .btn { flex-direction: column; gap: 0; line-height: 1.1; }
+  .acts .btn small { font-size: 10px; opacity: .65; font-weight: 600; }
+  .noise { left: 20px; bottom: 96px; padding: 8px 12px; display: flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 600; }
+  .noise .lv { display: flex; gap: 3px; align-items: flex-end; }
+  .noise .lv i { width: 6px; border-radius: 2px; background: #EFEBE3; }
+  .prompt { position: absolute; z-index: 9; padding: 10px 14px; display: flex; gap: 12px; align-items: center; transform: translate(-50%, -100%); }
+  .prompt .ringk { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 15px; background: conic-gradient(var(--orange) 0 62%, #EFEBE3 62%); position: relative; }
+  .prompt .ringk::after { content: 'E'; position: absolute; inset: 4px; background: #fff; border-radius: 50%; display: grid; place-items: center; }
+  .prompt b { font-size: 14px; display: block; }
+  .prompt span { font-size: 12px; color: var(--muted2); }
+  .prompt .warn { color: #D9534F; font-weight: 600; }
+</style></head>
+<body>
+<div class="game" id="game"></div>
+<div class="mock-tag" style="top:3px;bottom:auto;left:24px">Mockup 06 · Exploration HUD · daytime scavenging run</div>
+<script>
+const s = new Scene(28, 662, 114, 1.15);
+const R = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+// ground
+s.flat(R(-20, -20, 40, 40), 0, C.grass, -3000);
+s.flat(R(-20, 9, 40, 12.6), 0, C.asphalt, -2900);
+s.flat(R(-20, 8.4, 40, 9), 0, C.concrete2, -2890); s.flat(R(-20, 12.6, 40, 13.2), 0, C.concrete2, -2890);
+for (let k = -18; k < 38; k += 2.4) s.flat(R(k, 10.72, k + 1.2, 10.88), 0, '#E9E4D4', -2880);
+s.flat(R(-20, -20, 40, 1), 0, C.grass2, -2950);
+s.flat([[13, 2], [16, 2], [16, 8.4], [13, 8.4]], 0, C.sand, -2870);
+// patches
+s.flat([[3, 14.5], [6, 14], [7, 16], [4, 17]], 0, C.grass2, -2800);
+// houses (behind the road)
+s.cabin(1, 1.2, 5.2, 4.4, 3, { ruined: true, wall: '#D6D1C6', wallL: '#C8C2B5', wallR: '#ABA598', windows: [1.8, 4.2], windowsR: [2.5], rh: 2 });
+s.box(5.4, 6.2, 0, 0.9, 0.9, 0.7, '#ABA598'); s.rock(6.8, 7.2, 0.8, '#ABA598');
+s.cabin(8, 1, 5, 4.6, 3.4, { windows: [8.6, 11.2], windowsR: [2.2], roof: C.roof, rh: 2.1 });
+s.box(9.8, 5.6, 0, 1.6, 1.2, 0.25, C.wood2);
+s.cabin(17, 1.5, 5.5, 4.2, 3, { wall: '#9FB3C2', wallL: '#8FA3B2', wallR: '#73889A', roof: '#7D7A70', windows: [17.6, 20.2], windowsR: [2.4], rh: 1.8 });
+s.box(17, 5.7, 2.6, 5.5, 1.2, 0.18, C.orange, { l: C.orangeD, r: '#B85E14', depth: 23 });
+s.fence(-4, 7.6, 4, 'x');
+// street props
+s.car(4.2, 9.3, '#B0643A', 'x', { glow: true });
+s.car(20.5, 10.9, '#8C9BA8', 'x');
+s.crate(13.6, 6.3); s.crate(14.4, 6.6); s.crate(13.9, 6.4, 0.65, 0.6);
+s.barrel(15.2, 7.2, '#5E7A93');
+s.lamp(7.3, 8.6, 3.6); s.lamp(19.2, 8.6, 3.6);
+s.pine(-1, 3, 1.1); s.pine(24.5, 2, 1.2); s.pine(1, 16, 1.3); s.pine(16, 17, 1.1); s.pine(25, 15, 1.2); s.pine(-2, 12, 1.1);
+s.rock(10, 15, 1.1); s.rock(21, 14.5, 0.8);
+// loot sparkle markers
+[[14, 6.4, 1.6], [16, 7.6, 1.6]].forEach(([x, y, z]) => { const [px, py] = s.P(x, y, z); s.add(x + y + 2, `<g transform="translate(${px},${py - 10})"><polygon points="0,-7 6,0 0,7 -6,0" fill="#E8761C"/><polygon points="0,-7 0,7 -6,0" fill="#F28C28"/></g>`); });
+// noise ring around Rook
+const [nx, ny] = s.P(8.4, 10.6, 0);
+s.add(-100, `<ellipse cx="${nx}" cy="${ny}" rx="${5 * 28}" ry="${5 * 14}" fill="#E8761C" fill-opacity=".06" stroke="#E8761C" stroke-opacity=".55" stroke-width="2" stroke-dasharray="8 7"/>`);
+s.figure(8.4, 10.6, 'rook', { facing: '-x', weapon: 'crowbar' });
+// zombies wandering
+s.figure(15.5, 11.2, 'walker', { facing: '-x' });
+s.figure(17.6, 12.4, 'walker', { facing: '-x' });
+s.figure(19.5, 9.6, 'runner', { facing: '-x' });
+s.figure(14.2, 14.6, 'walker', { facing: 'y' });
+// "heard you" marker
+const [qx, qy] = s.P(15.5, 11.2, 3.2);
+s.add(999, `<g transform="translate(${qx},${qy})"><circle r="11" fill="#fff"/><text y="5" text-anchor="middle" font-family="Outfit" font-weight="800" font-size="15" fill="#E8761C">?</text></g>`);
+const [rx, ry] = s.P(19.5, 9.6, 3.2);
+s.add(999, `<g transform="translate(${rx},${ry})"><circle r="11" fill="#fff"/><text y="5" text-anchor="middle" font-family="Outfit" font-weight="800" font-size="15" fill="#D9534F">!</text></g>`);
+
+const [px, py] = s.P(5.5, 9.9, 2.2);
+// minimap (simple top-down diamond)
+const mini = `<svg viewBox="0 0 134 134" width="134" height="134">
+  <polygon points="67,6 128,67 67,128 6,67" fill="#9BC26E"/>
+  <polygon points="40,33 101,94 94,101 33,40" fill="#7D8288"/>
+  <polygon points="58,22 74,38 64,48 48,32" fill="#C48A55"/><polygon points="80,44 96,60 86,70 70,54" fill="#C48A55"/>
+  <polygon points="20,50 36,66 30,72 14,56" fill="#5A8441"/><polygon points="88,96 104,80 112,88 96,104" fill="#6FA8CF"/>
+  <circle cx="66" cy="70" r="5" fill="#E8761C" stroke="#fff" stroke-width="2"/>
+  <circle cx="84" cy="80" r="3" fill="#D9534F"/><circle cx="90" cy="76" r="3" fill="#D9534F"/><circle cx="80" cy="90" r="3" fill="#D9534F"/>
+  <path d="M30 104 L22 112" stroke="#E8761C" stroke-width="3" stroke-linecap="round"/><text x="16" y="124" font-family="Outfit" font-size="10" font-weight="700" fill="#E8761C">HOME</text>
+  <text x="62" y="20" font-family="Outfit" font-size="11" font-weight="800" fill="#26302A">N</text></svg>`;
+document.getElementById('game').innerHTML = svgWrap(1280, 720, s.render(), C.grass) + `
+<div class="hud pill who"><div class="avatar">R</div><div class="bars">
+  <div class="name">Rook <span>Lv 6</span></div>
+  <div class="meter" style="margin:6px 0 5px"><i style="width:72%;background:#D9534F"></i></div>
+  <div class="meter"><i style="width:48%;background:#E8B83A"></i></div></div></div>
+<div class="hud vitals">
+  <div class="vital"><div class="h">${ICON.food}Food</div><div class="meter"><i style="width:64%;background:#E8761C"></i></div></div>
+  <div class="vital"><div class="h">${ICON.water}Water</div><div class="meter"><i style="width:38%;background:#6FA8CF"></i></div></div>
+  <div class="vital"><div class="h">${ICON.backpack}Pack</div><div style="font-size:13px;color:#26302A">9 / 12</div></div>
+</div>
+<div class="hud pill clock"><b>${ICON.sun}Day 8 · 15:40</b><span>Dusk in 03:12 · clear skies</span><div class="daybar"><i></i></div></div>
+<div class="hud pill mini">${mini}</div>
+<div class="hud pill obj"><h4>OBJECTIVES</h4>
+  <div class="o">Find a fuse for Relay Mast 2<span>Millbrook hardware store · 140 m NE</span></div>
+  <div class="o dim">Bring fuel home · 12 / 20<span>Generator runs out in 2 nights</span></div></div>
+<div class="hud feed"><span class="chip">${ICON.scrap}+3 Scrap</span><span class="chip">${ICON.cloth}+1 Cloth</span><span class="chip">${ICON.food}+1 Canned beans</span></div>
+<div class="prompt pill" style="left:${px}px;top:${py}px"><div class="ringk"></div><div><b>Pry open · car trunk</b><span>Crowbar · 2 s · <span class="warn">loud</span></span></div></div>
+<div class="hud pill noise">Noise<div class="lv"><i style="height:8px;background:#E8761C"></i><i style="height:12px;background:#E8761C"></i><i style="height:16px"></i><i style="height:20px"></i></div><span style="color:#5B635D;font-weight:500">2 zombies heard you</span></div>
+<div class="hud bottom-left">
+  <div class="pill weapon">${ICON.crowbar}<div style="flex:1"><b>Crowbar</b><div class="meter" style="margin-top:6px"><i style="width:62%;background:#6E9A4A"></i></div></div></div>
+  <div class="slots">
+    <div class="slot sel"><em>1</em>${ICON.crowbar}</div>
+    <div class="slot"><em>2</em>${ICON.flashlight}</div>
+    <div class="slot"><em>3</em>${ICON.bottle}<u>2</u></div>
+    <div class="slot"><em>4</em>${ICON.med}<u>1</u></div>
+    <div class="slot"><em>5</em>${ICON.water}<u>1</u></div>
+  </div></div>
+<div class="hud res"><span class="chip">${ICON.scrap}Scrap 148</span><span class="chip">${ICON.wood}Wood 36</span><span class="chip">${ICON.fuel}Fuel 12</span></div>
+<div class="hud acts"><div class="btn">Sprint<small>Shift</small></div><div class="btn">Dodge<small>Space</small></div><div class="btn primary">Attack<small style="opacity:.8">Click</small></div></div>`;
+</script>
+</body></html>
