@@ -1,0 +1,35 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+  .top { position: absolute; left: 56px; top: 40px; right: 56px; display: flex; align-items: flex-end; gap: 28px; }
+  .top .logo { font-size: 34px; } .top .bar { margin: 12px 0 0; }
+  .top .copy { font-size: 15px; max-width: 560px; margin-left: auto; text-align: right; }
+  .row { position: absolute; left: 56px; right: 56px; top: 150px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .t { background: #fff; border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; }
+  .t img { width: 100%; display: block; aspect-ratio: 16/9; object-fit: cover; }
+  .t .b { padding: 12px 14px 14px; }
+  .t h3 { font-size: 18px; display: flex; justify-content: space-between; align-items: baseline; } .t h3 span { font-size: 12px; color: var(--muted2); font-weight: 500; }
+  .t .lab { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 1px; padding: 2px 8px; border-radius: 999px; background: #EFEBE3; color: var(--muted); margin: 6px 0 8px; }
+  .t.hi .lab { background: var(--orange); color: #fff; }
+  .t ul { list-style: none; font-size: 12.5px; color: var(--muted); } .t li { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #F2EFE9; } .t li b { color: var(--text); font-weight: 600; }
+  .note { position: absolute; left: 56px; right: 56px; bottom: 30px; display: flex; gap: 16px; font-size: 12.5px; color: var(--muted); }
+  .note div { flex: 1; border-left: 4px solid var(--orange); padding-left: 10px; } .note b { color: var(--text); }
+</style></head>
+<body>
+<div class="top"><div><div class="logo">Last Light</div><div class="bar"></div><div class="label" style="margin-top:14px">15 · Quality tiers (v2)</div></div>
+  <div class="copy">The same street rendered by the same Three.js build, with three automatic quality presets. Gameplay information (silhouettes, noise ring, loot, threats) must read on <b>every</b> tier. Only atmosphere scales.</div></div>
+<div class="row">
+  <div class="t"><img src="../png/renders/tier_low.jpg"><div class="b"><h3>Low <span>older laptops · budget phones</span></h3><div class="lab">TARGET 30 FPS</div><ul>
+    <li><span>Render scale</span><b>0.6×, no MSAA</b></li><li><span>Shadows</span><b>Blob shadows only</b></li><li><span>Grass / clutter</span><b>Off / 40%</b></li><li><span>Lights</span><b>Sun + 2 practical</b></li><li><span>Post</span><b>None</b></li><li><span>View distance</span><b>3 × 3 tiles</b></li></ul></div></div>
+  <div class="t"><img src="../png/renders/tier_medium.jpg"><div class="b"><h3>Medium <span>default · mid phones, iGPU</span></h3><div class="lab">TARGET 60 / 30 FPS</div><ul>
+    <li><span>Render scale</span><b>0.85×, adaptive</b></li><li><span>Shadows</span><b>Sun 1024², PCF</b></li><li><span>Grass / clutter</span><b>45% / 70%</b></li><li><span>Lights</span><b>Sun + 4 practical</b></li><li><span>Post</span><b>Tone map only</b></li><li><span>View distance</span><b>5 × 5 tiles</b></li></ul></div></div>
+  <div class="t hi"><img src="../png/renders/tier_high.jpg"><div class="b"><h3>High <span>desktop GPUs</span></h3><div class="lab">TARGET 60 FPS</div><ul>
+    <li><span>Render scale</span><b>1.0–1.5×, adaptive</b></li><li><span>Shadows</span><b>Sun 2048², + 2 spot</b></li><li><span>Grass / clutter</span><b>100% + wind sway</b></li><li><span>Lights</span><b>Sun + 8 practical</b></li><li><span>Post</span><b>GTAO + tone map</b></li><li><span>View distance</span><b>5 × 5 + far LOD</b></li></ul></div></div>
+</div>
+<div class="note">
+  <div><b>Auto-detect, then adapt:</b> a short GPU probe picks a starting tier. Render scale then steps by 0.25 based on several seconds of frame times, with cooldown and hysteresis so it doesn't oscillate.</div>
+  <div><b>Budgets live in CI:</b> a Playwright perf scene records draw calls, triangles and frame time per tier on every build. A regression fails the build.</div>
+  <div><b>Same content on every tier:</b> no tier removes zombies, loot or cover. Low tier only changes how things look.</div>
+</div>
+<div class="mock-tag">Mockup 15 · v2 · Performance / quality tiers · real renders</div>
+</body></html>

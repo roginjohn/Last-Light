@@ -20,7 +20,7 @@
 <body>
 <div class="panel">
   <div class="logo">Last Light</div><div class="bar"></div>
-  <div class="label">09 · Multiple maps</div>
+  <div class="label">09 · Multiple maps (v2)</div>
   <div class="headline">Same survival,<br>new ground</div>
   <div class="copy">Every map keeps the same loop: scavenge, build, defend, recover. Each one changes a single rule, adds one signature zombie, and gives you a different place to call home.</div>
   <div class="tiles">
@@ -96,7 +96,7 @@ const maps = [
   ['desert', 'Dust Basin', 'Desert · old highway', 4, '#F6EBD6', 'Water is scarce, hot days, solar power', 'Burrower · sandstorms', ''],
 ];
 document.getElementById('cards').innerHTML = maps.map(([k, n, b, d, bg, m, t, badge]) => `
-  <div class="mc"><div class="art" style="background:${bg}">${mini(k)}</div>
+  <div class="mc"><div class="art" style="background:${bg}"><img src="../png/renders/biome_${k}.png" style="height:150px;display:block"></div>
   <h3>${n}${badge ? `<span class="badge">${badge}</span>` : `<span class="pips">${[1, 2, 3, 4].map(i => `<i class="${i <= d ? 'on' : ''}"></i>`).join('')}</span>`}</h3>
   <div class="bi">${b}</div>
   <div class="row"><b>Twist:</b> ${m}</div><div class="row"><b>Threat:</b> ${t}</div></div>`).join('') +

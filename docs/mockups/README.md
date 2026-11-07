@@ -1,26 +1,37 @@
-# Last Light: mockups 05–12
+# Last Light: mockups 05–15 (v2)
 
-These pre-production UI and gameplay mockups continue the existing deck (01–04). They follow the handoff's art direction: low-poly isometric diorama, flat-shaded facets with a light left face and a dark right face, the shared palette, and the Outfit font.
+These pre-production UI and gameplay mockups continue the original deck (01–04).
 
-| File | Mockup |
-|---|---|
-| `png/05-world-map.png` | Open world, tile by tile |
-| `png/06-exploration-hud.png` | Exploration HUD (day) |
-| `png/07-build-mode.png` | Base building mode (dusk) |
-| `png/08-inventory-crafting.png` | Inventory and crafting |
-| `png/09-maps.png` | Multiple maps |
-| `png/10-threats.png` | Zombies and environmental threats |
-| `png/11-dawn-progression.png` | Dawn report and progression |
-| `png/12-mobile.png` | Mobile / touch layout |
+**v2:** the in-game screens are **real Three.js r186 renders** of the proposed "stylized realism, low-poly at heart" look: flat-shaded PBR, one shadowed sun, hemisphere fill, fog, GTAO and floodlight spotlights. The HUD and menu overlays are HTML/CSS on top of those renders.
+
+| File | Mockup | Source |
+|---|---|---|
+| `png/05-world-map.png` | Open world, tile by tile (map screen) | SVG |
+| `png/06-exploration-hud.png` | Exploration HUD (day) | Three.js + HUD |
+| `png/07-build-mode.png` | Base building mode (dusk) | Three.js + HUD |
+| `png/08-inventory-crafting.png` | Inventory and crafting | Menu + Three.js preview |
+| `png/09-maps.png` | Multiple maps | Three.js biome tiles |
+| `png/10-threats.png` | Zombies and environmental threats | Three.js portraits |
+| `png/11-dawn-progression.png` | Dawn report and progression | Menu |
+| `png/12-mobile.png` | Mobile / touch layout | Three.js (medium tier) + HUD |
+| `png/13-visual-target.png` | Art-direction target | Three.js hero render |
+| `png/14-night-defense.png` | Night defense / breach | Three.js + HUD |
+| `png/15-quality-tiers.png` | Low / Medium / High quality tiers | Three.js ×3 |
+| `png/renders/*` | Raw render shots (`.jpg`, or `.png` when transparent) + `.json` screen anchors for overlays | Three.js |
 
 ## Re-rendering
 
-The mockups are plain HTML and SVG pages (`src/*.html`). They are drawn with a tiny isometric helper (`src/iso.js`). This is **mockup tooling only, not game code**.
+This is **mockup tooling only, not game code**. The pieces:
+- `src/three/kit.js`: procedural low-poly props, characters, terrain and lighting presets.
+- `src/three/shots.js`: the scene compositions.
+- `src/three/shotlist.json`: the list of shots to render.
+- `src/*.html`: the boards.
 
 ```bash
-cd docs/mockups/src
-node render.js        # all pages at 2x → ../png/
-node render.js 1 07   # one page at 1x
+cd docs/mockups
+npm install                 # installs three@0.186.1 (pinned)
+node src/render.js          # all render shots at 2x, then all boards at 2x → png/
+node src/render.js 1 07     # one board (and any shots whose name contains "07") at 1x
 ```
 
-You need Node and Playwright with Chromium. The Outfit font is bundled under `src/fonts/` (SIL Open Font License).
+You need Node and Playwright with Chromium. WebGL runs headless through SwiftShader. The Outfit font is bundled under `src/fonts/` (SIL Open Font License).

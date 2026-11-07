@@ -1,0 +1,156 @@
+[
+{
+"shot": "street_day",
+"w": 1280,
+"h": 720,
+"tier": "high",
+"out": "street_day"
+},
+{
+"shot": "compound_dusk",
+"w": 1280,
+"h": 720,
+"tier": "high",
+"out": "compound_dusk"
+},
+{
+"shot": "breach_night",
+"w": 1280,
+"h": 720,
+"tier": "high",
+"out": "breach_night"
+},
+{
+"shot": "breach_night",
+"w": 760,
+"h": 352,
+"tier": "medium",
+"out": "breach_night_mobile"
+},
+{
+"shot": "hero_rook",
+"w": 760,
+"h": 720,
+"tier": "high",
+"out": "hero_rook"
+},
+{
+"shot": "street_tier",
+"w": 640,
+"h": 360,
+"tier": "low",
+"out": "tier_low"
+},
+{
+"shot": "street_tier",
+"w": 640,
+"h": 360,
+"tier": "medium",
+"out": "tier_medium"
+},
+{
+"shot": "street_tier",
+"w": 640,
+"h": 360,
+"tier": "high",
+"out": "tier_high"
+},
+{
+"shot": "biome:pine",
+"w": 460,
+"h": 300,
+"tier": "high",
+"out": "biome_pine"
+},
+{
+"shot": "biome:city",
+"w": 460,
+"h": 300,
+"tier": "high",
+"out": "biome_city"
+},
+{
+"shot": "biome:snow",
+"w": 460,
+"h": 300,
+"tier": "high",
+"out": "biome_snow"
+},
+{
+"shot": "biome:swamp",
+"w": 460,
+"h": 300,
+"tier": "high",
+"out": "biome_swamp"
+},
+{
+"shot": "biome:desert",
+"w": 460,
+"h": 300,
+"tier": "high",
+"out": "biome_desert"
+},
+{
+"shot": "portrait:walker",
+"w": 384,
+"h": 216,
+"tier": "high",
+"out": "z_walker"
+},
+{
+"shot": "portrait:runner",
+"w": 384,
+"h": 216,
+"tier": "high",
+"out": "z_runner"
+},
+{
+"shot": "portrait:brute",
+"w": 384,
+"h": 216,
+"tier": "high",
+"out": "z_brute"
+},
+{
+"shot": "portrait:crawler",
+"w": 384,
+"h": 216,
+"tier": "high",
+"out": "z_crawler"
+},
+{
+"shot": "portrait:screamer",
+"w": 384,
+"h": 216,
+"tier": "high",
+"out": "z_screamer"
+},
+{
+"shot": "portrait:bloater",
+"w": 384,
+"h": 216,
+"tier": "high",
+"out": "z_bloater"
+},
+{
+"shot": "portrait:frostbitten",
+"w": 384,
+"h": 216,
+"tier": "high",
+"out": "z_frostbitten"
+},
+{
+"shot": "portrait:boss",
+"w": 384,
+"h": 216,
+"tier": "high",
+"out": "z_boss"
+},
+{
+"shot": "portrait:rook",
+"w": 384,
+"h": 216,
+"tier": "high",
+"out": "z_rook"
+}
+]

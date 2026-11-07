@@ -50,3 +50,18 @@ body { font-family: Outfit, sans-serif; color: var(--text); background: var(--pa
 .btn { width: 64px; height: 64px; border-radius: 50%; background: #fff; box-shadow: var(--shadow); display: grid; place-items: center; font-weight: 700; font-size: 13px; }
 .btn.primary { background: var(--orange); color: #fff; width: 76px; height: 76px; font-size: 15px; }
 .key { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 6px; background: #EFEBE3; font-size: 12px; font-weight: 700; color: var(--muted); }
+
+/* ---------- v2: in-game HUD over Three.js renders (dark glass, same shapes) ---------- */
+.render-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 55%, rgba(10,14,12,.38) 100%); z-index: 2; }
+.hud-d { --shadow: 0 6px 18px rgba(0,0,0,.28); }
+.hud-d .pill, .hud-d .chip, .hud-d .slot, .hud-d .vital, .hud-d .btn:not(.primary), .hud-d .sq {
+  background: rgba(24, 30, 27, .78); color: #F2EFE6; border: 1px solid rgba(255,255,255,.08); backdrop-filter: blur(6px); }
+.hud-d .meter { background: rgba(255,255,255,.14); }
+.hud-d .key { background: rgba(255,255,255,.14); color: #F2EFE6; }
+.hud-d .muted, .hud-d .vital, .hud-d small { color: #C3C7BE; }
+.hud-d .vital .h { color: #DADDD4; }
+.hud-d .slot em { color: rgba(255,255,255,.4); }
+.hud-d .slot.sel { outline: 3px solid var(--orange); background: rgba(24,30,27,.9); }
+.hud-d .btn.primary { box-shadow: 0 6px 18px rgba(232,118,28,.35); }
+.mock-tag.v2 { top: 4px; bottom: auto; left: 22px; color: rgba(255,255,255,.55); text-shadow: 0 1px 2px rgba(0,0,0,.5); z-index: 60; }

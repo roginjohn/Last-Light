@@ -1,125 +1,71 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="iso.js"></script>
 <style>
-  .mode { left: 20px; top: 18px; padding: 12px 16px; width: 300px; }
-  .mode b { font-size: 17px; display: flex; align-items: center; gap: 8px; }
-  .mode b i { width: 10px; height: 10px; border-radius: 50%; background: var(--orange); }
-  .mode .keys { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 12px; color: var(--muted); }
+  .mode { left: 20px; top: 22px; padding: 12px 16px; width: 300px; }
+  .mode b { font-size: 17px; display: flex; align-items: center; gap: 8px; } .mode b i { width: 10px; height: 10px; border-radius: 50%; background: var(--orange); }
+  .mode .keys { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 12px; color: #C3C7BE; }
   .clock { left: 50%; transform: translateX(-50%); top: 18px; padding: 10px 22px; text-align: center; }
-  .clock b { font-size: 19px; display: flex; gap: 8px; align-items: center; justify-content: center; }
-  .clock b svg { width: 20px; height: 20px; }
-  .clock span { font-size: 13px; color: var(--muted); }
+  .clock b { font-size: 19px; display: flex; gap: 8px; align-items: center; justify-content: center; } .clock b svg { width: 20px; height: 20px; }
+  .clock span { font-size: 13px; color: #C3C7BE; }
   .resbar { right: 20px; top: 18px; display: flex; gap: 8px; }
-  .stats { right: 20px; top: 74px; padding: 12px 16px; width: 240px; font-size: 13px; }
-  .stats .r { display: flex; justify-content: space-between; margin: 4px 0; }
-  .stats .r b { font-weight: 600; }
-  .stats .up { color: #6E9A4A; font-weight: 700; }
-  .detail { right: 20px; top: 196px; width: 240px; padding: 14px 16px; }
-  .detail h3 { font-size: 17px; }
-  .detail .tier { font-size: 12px; color: var(--muted2); margin-bottom: 8px; }
+  .stats { right: 20px; top: 74px; padding: 12px 16px; width: 250px; font-size: 13px; }
+  .stats .r { display: flex; justify-content: space-between; margin: 4px 0; } .stats .r b { font-weight: 600; } .up { color: #9BC26E; font-weight: 700; }
+  .detail { right: 20px; top: 204px; width: 250px; padding: 14px 16px; }
+  .detail h3 { font-size: 17px; } .detail .tier { font-size: 12px; color: #C3C7BE; margin-bottom: 8px; }
   .detail .r { display: flex; justify-content: space-between; font-size: 13px; margin: 5px 0; }
-  .detail .cost { display: flex; gap: 6px; margin: 10px 0; }
-  .detail .cost .chip { box-shadow: none; background: #F7F5F0; padding: 5px 9px; font-size: 12.5px; }
-  .detail .path { font-size: 12px; color: var(--muted2); border-top: 1.5px solid #EFEBE3; padding-top: 8px; margin-top: 8px; }
-  .detail .path b { color: var(--text); }
-  .menu { left: 20px; bottom: 18px; width: 960px; padding: 12px 14px 14px; }
+  .detail .cost { display: flex; gap: 6px; margin: 10px 0; } .detail .cost .chip { box-shadow: none; background: rgba(255,255,255,.1); border: 0; padding: 5px 9px; font-size: 12.5px; }
+  .detail .path { font-size: 12px; color: #C3C7BE; border-top: 1px solid rgba(255,255,255,.12); padding-top: 8px; margin-top: 8px; } .detail .path b { color: #fff; }
+  .queue { left: 20px; top: 136px; width: 250px; padding: 12px 16px; font-size: 12.5px; }
+  .queue h4 { font-size: 11px; letter-spacing: 2px; color: #C3C7BE; font-weight: 600; margin-bottom: 6px; }
+  .queue .q { display: flex; align-items: center; gap: 8px; margin: 6px 0; } .queue .q svg { width: 20px; height: 20px; } .queue .q span { margin-left: auto; color: #C3C7BE; }
+  .menu { left: 20px; bottom: 18px; width: 836px; padding: 12px 14px 14px; }
   .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
-  .tab { padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); background: #F7F5F0; display: flex; gap: 6px; align-items: center; }
-  .tab svg { width: 16px; height: 16px; }
-  .tab.on { background: var(--text); color: #fff; }
+  .tab { padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #C3C7BE; background: rgba(255,255,255,.08); display: flex; gap: 6px; align-items: center; } .tab svg { width: 16px; height: 16px; }
+  .tab.on { background: #F2EFE6; color: #26302A; }
   .items { display: flex; gap: 8px; }
-  .item { width: 112px; border-radius: 12px; background: #F7F5F0; padding: 8px; position: relative; }
-  .item .pic { height: 54px; display: grid; place-items: center; }
-  .item .pic svg { width: 40px; height: 40px; }
-  .item b { display: block; font-size: 12.5px; font-weight: 600; }
-  .item span { font-size: 11px; color: var(--muted2); }
-  .item.on { background: #fff; outline: 3px solid var(--orange); box-shadow: var(--shadow); }
-  .item.lock { opacity: .55; }
-  .item .lk { position: absolute; right: 6px; top: 6px; width: 18px; height: 18px; }
+  .item { width: 108px; border-radius: 12px; background: rgba(255,255,255,.07); padding: 8px; position: relative; }
+  .item .pic { height: 54px; display: grid; place-items: center; } .item .pic svg { width: 40px; height: 40px; }
+  .item b { display: block; font-size: 12.5px; font-weight: 600; } .item span { font-size: 11px; color: #C3C7BE; }
+  .item.on { background: rgba(232,118,28,.16); outline: 3px solid var(--orange); } .item.lock { opacity: .45; } .item .lk { position: absolute; right: 6px; top: 6px; width: 18px; height: 18px; }
   .hint { position: absolute; z-index: 9; transform: translate(-50%, -100%); padding: 6px 10px; font-size: 12px; font-weight: 600; display: flex; gap: 6px; align-items: center; }
-  .hint.ok i { width: 9px; height: 9px; border-radius: 50%; background: #6E9A4A; }
+  .hint i { width: 9px; height: 9px; border-radius: 50%; background: #9BC26E; }
 </style></head>
-<body>
-<div class="game" id="game"></div>
-<div class="mock-tag" style="top:3px;bottom:auto;left:24px">Mockup 07 · Base building mode · dusk</div>
+<body class="hud-d">
+<div class="game" id="game"><img class="render-bg" src="../png/renders/compound_dusk.jpg"><div class="vignette"></div></div>
+<div class="mock-tag v2">Mockup 07 · v2 · Base building mode · dusk · Three.js render</div>
 <script>
-const s = new Scene(25, 590, 100, 1.15);
-const R = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
-s.flat(R(-30, -30, 50, 50), 0, C.grass, -3000);
-s.flat(R(0, 0, 15, 15), 0, C.grass3, -2990);
-s.flat(R(6.7, 6, 8.3, 15), 0, C.sand, -2980);
-// grid overlay
-let grid = '';
-for (let i = 0; i <= 15; i++) { grid += `<line x1="${s.P(i, 0)[0]}" y1="${s.P(i, 0)[1]}" x2="${s.P(i, 15)[0]}" y2="${s.P(i, 15)[1]}"/><line x1="${s.P(0, i)[0]}" y1="${s.P(0, i)[1]}" x2="${s.P(15, i)[0]}" y2="${s.P(15, i)[1]}"/>`; }
-s.add(-2900, `<g stroke="#fff" stroke-opacity=".55" stroke-width="1">${grid}</g>`);
-// walls
-const wo = { h: 1.8, t: 0.5 };
-s.wall(0, 0, 15, 'x', wo); s.wall(0, 0, 15, 'y', wo);
-s.wall(14.5, 0, 7, 'y', wo);
-s.wall(0, 14.5, 6.6, 'x', wo); s.wall(8.4, 14.5, 6.6, 'x', wo);
-s.box(6.6, 14.55, 0, 1.8, 0.35, 1.6, C.wood, { l: C.wood2, r: C.wood3, depth: 22.5 });
-// damaged wall piece (needs repair) — wood barricade
-s.box(14.5, 7, 0, 0.5, 2, 1.2, C.wood2, { l: C.wood2, r: C.wood3, depth: 22.4 });
-// buildings
-s.cabin(1.5, 1.5, 5, 4, 2.6, { lit: true, windows: [2.2, 5], windowsR: [2.6], rh: 1.8 });
-s.box(9, 1.2, 0, 3.2, 2.6, 1.3, '#5E6A57', { depth: 12, top: '#6F7B66' });
-s.box(10.5, 2.6, 0, 1.2, 1, 0.8, '#E8B83A', { depth: 14.5 });
-s.box(1.5, 7.5, 0, 1, 1, 1.8, C.water, { l: C.water, r: '#5A90B6' }); s.box(2.8, 7.5, 0, 1, 1, 1.8, C.water, { l: C.water, r: '#5A90B6' });
-[[1.5, 10.5], [1.5, 12.2]].forEach(([a, b]) => { s.box(a, b, 0, 3.4, 1.2, 0.3, C.wood3); for (let k = 0.5; k < 3.2; k += 0.8) s.pine(a + k, b + 0.6, 0.28); });
-// spike traps by the gate
-[[6, 16.2], [8.8, 16.4]].forEach(([a, b]) => { s.box(a, b, 0, 1.4, 0.8, 0.12, C.wood3); for (let k = 0.2; k < 1.3; k += 0.35) { const [px, py] = s.P(a + k, b + 0.4, 0.12); s.add(a + b + 1, `<polygon points="${px - 3},${py} ${px},${py - 11} ${px + 3},${py}" fill="#ABA598"/>`); } });
-// floodlights + cables + coverage
-const lamps = [[0.6, 0.6], [14.2, 0.6], [0.6, 14.2]];
-lamps.forEach(([a, b]) => s.lamp(a, b, 3.4, true));
-const gen = s.P(11, 3, 0.6);
-let cables = '';
-lamps.forEach(([a, b]) => { const p = s.P(a, b, 0.2); cables += `<path d="M${gen[0]},${gen[1]} Q${(gen[0] + p[0]) / 2},${(gen[1] + p[1]) / 2 + 30} ${p[0]},${p[1]}"/>`; });
-const ghostLamp = [14.2, 14.2]; const gp = s.P(...ghostLamp, 0.2);
-s.add(-2800, `<g fill="none" stroke="#E8761C" stroke-width="2.5" stroke-linecap="round">${cables}</g><path d="M${gen[0]},${gen[1]} Q${(gen[0] + gp[0]) / 2 + 40},${(gen[1] + gp[1]) / 2} ${gp[0]},${gp[1]}" fill="none" stroke="#E8761C" stroke-width="2.5" stroke-dasharray="6 6"/>`);
-lamps.forEach(([a, b]) => { const [cx, cy] = s.P(a + (a < 7 ? 3 : -3), b + (b < 7 ? 3 : -3), 0); s.add(-2700, `<ellipse cx="${cx}" cy="${cy}" rx="${5 * 25}" ry="${5 * 12.5}" fill="#F7D46A" fill-opacity=".14" stroke="#E8B83A" stroke-opacity=".6" stroke-dasharray="5 5"/>`); });
-// ghost floodlight
-const [gx, gy] = s.P(14.2, 14.2, 0), [gtx, gty] = s.P(14.2, 14.2, 3.6);
-s.add(40, `<g opacity=".55"><rect x="${gx - 3}" y="${gty}" width="6" height="${gy - gty}" fill="#5AA9D6"/><rect x="${gx - 9}" y="${gty - 8}" width="18" height="10" fill="#5AA9D6"/></g>`);
-// ghost wall being placed
-const gw = (x, y, w, d, h) => s.add(30, `<g opacity=".72">${s.boxSvg(x, y, 0, w, d, h, '#BEE3F4', { top: '#D9F0FA', l: '#A6D6EE', r: '#7FC0E2' })}</g><polygon points="${s.pts([[x, y, 0], [x + w, y, 0], [x + w, y + d, 0], [x, y + d, 0]])}" fill="none" stroke="#3E9BD1" stroke-width="2"/>`);
-gw(14.5, 9, 0.5, 2, 1.8); gw(14.5, 11, 0.5, 2, 1.8);
-// wall remaining gap (missing) marker
-s.flat(R(14.5, 13, 15, 14.5), 0, '#D9534F', 25, 'opacity=".25"');
-// rook building
-s.figure(16.3, 10.2, 'rook', { facing: 'y', weapon: 'crowbar' });
-s.crate(11.4, 12.6); s.box(11.2, 8.4, 0, 1.8, 0.6, 0.25, C.wood2);
-s.pine(-3, 4, 1.2); s.pine(-2, 10, 1.1); s.pine(18, 3, 1.2); s.pine(19, 12, 1.1); s.pine(4, 19, 1.2); s.pine(17, 18, 1);
-// zombies far outside, eyeing the compound
-s.figure(20.5, 9, 'walker', { facing: '-x' }); s.figure(22, 10.6, 'walker', { facing: '-x' }); s.figure(21, 6.5, 'runner', { facing: '-x' });
-
-const [hx, hy] = s.P(15, 11, 2.4), [mx, my] = s.P(15, 13.6, 0.4);
-const scene = s.render() + `<rect width="1280" height="720" fill="#F2A65A" opacity=".13"/>`;
-document.getElementById('game').innerHTML = svgWrap(1280, 720, scene, C.grass) + `
+window.__ready = false;
+fetch('../png/renders/compound_dusk.json').then(r => r.json()).then(A => {
+document.getElementById('game').insertAdjacentHTML('beforeend', `
 <div class="hud pill mode"><b><i></i>Build mode</b><div class="keys"><span><span class="key">B</span> exit</span><span><span class="key">R</span> rotate</span><span><span class="key">Shift</span> chain</span><span><span class="key">X</span> demolish</span><span><span class="key">F</span> repair</span></div></div>
-<div class="hud pill clock"><b>${ICON.moon}Dusk · Day 8</b><span>Night falls in 01:48 · horde forecast: <b style="color:#D9534F">heavy, from the east</b></span></div>
+<div class="hud pill clock"><b>${ICON.moon}Dusk · Day 8</b><span>Night falls in 01:48 · horde forecast: <b style="color:#F08A7E;display:inline">heavy, from the east</b></span></div>
 <div class="hud resbar"><span class="chip">${ICON.scrap}148</span><span class="chip">${ICON.wood}36</span><span class="chip">${ICON.nails}22</span></div>
 <div class="hud pill stats">
   <div class="r"><span>Defense rating</span><b>62 <span class="up">→ 68</span></b></div>
   <div class="r"><span>Power load</span><b>18 / 24 W</b></div>
   <div class="meter" style="margin-top:4px"><i style="width:75%;background:#E8B83A"></i></div>
-  <div class="r" style="margin-top:6px"><span>Weakest wall</span><b style="color:#D9534F">East side · 40%</b></div></div>
-<div class="hud pill detail"><h3>Scrap wall</h3><div class="tier">Tier 2 · 2 m segment</div>
+  <div class="r" style="margin-top:6px"><span>Weakest wall</span><b style="color:#F08A7E">East side · 40%</b></div></div>
+<div class="hud pill detail"><h3>Scrap wall</h3><div class="tier">Tier 2 · 2 m segment · snaps to sockets</div>
   <div class="r"><span>Health</span><b>400</b></div><div class="r"><span>Build time</span><b>6 s</b></div><div class="r"><span>Noise while building</span><b>Medium</b></div>
   <div class="cost"><span class="chip">${ICON.scrap}12</span><span class="chip">${ICON.nails}4</span><span class="chip">× 2</span></div>
   <div class="path">Upgrade path: <b>Wood → Scrap → Concrete → Reinforced</b>. Walkers lean on it; a Brute breaks it in ~8 hits.</div></div>
-<div class="hint pill ok" style="left:${hx}px;top:${hy}px"><i></i>Snaps to wall · 2 segments</div>
-<div class="hint pill" style="left:${mx + 70}px;top:${my + 40}px;color:#D9534F">Gap · 1.5 m open</div>
+<div class="hud pill queue"><h4>STATIONS WORKING</h4>
+  <div class="q">${ICON.wood}Sawhorse · 4 planks<span>1:20</span></div>
+  <div class="q">${ICON.scrap}Scrap furnace · 2 metal parts<span>3:05</span></div>
+  <div class="q">${ICON.water}Rain still · 1 clean water<span>done</span></div></div>
+<div class="hint pill" style="left:${A.ghost[0]}px;top:${A.ghost[1] - 16}px"><i></i>Snaps to wall · 2 segments</div>
+<div class="hint pill" style="left:${A.gap[0] + 40}px;top:${A.gap[1] + 46}px;color:#F08A7E">Gap · 1.5 m open</div>
 <div class="hud pill menu">
-  <div class="tabs"><span class="tab on">${ICON.wall}Walls</span><span class="tab">${ICON.gate}Gates</span><span class="tab">${ICON.spike}Traps</span><span class="tab">${ICON.floodlight}Light & power</span><span class="tab">${ICON.crop}Food & water</span><span class="tab">${ICON.bench}Stations</span><span class="tab">${ICON.box}Storage</span><span class="tab">${ICON.paint}Decor</span></div>
+  <div class="tabs"><span class="tab on">${ICON.wall}Walls</span><span class="tab">${ICON.gate}Gates</span><span class="tab">${ICON.spike}Traps</span><span class="tab">${ICON.floodlight}Light & power</span><span class="tab">${ICON.crop}Food & water</span><span class="tab">${ICON.bench}Stations</span><span class="tab">${ICON.box}Storage</span></div>
   <div class="items">
-    <div class="item"><div class="pic">${ICON.wood}</div><b>Wood barricade</b><span>8 wood · HP 150</span></div>
+    <div class="item"><div class="pic">${ICON.wood}</div><b>Wood barricade</b><span>8 planks · HP 150</span></div>
     <div class="item on"><div class="pic">${ICON.wall}</div><b>Scrap wall</b><span>12 scrap · HP 400</span></div>
     <div class="item lock"><div class="lk">${ICON.lock}</div><div class="pic">${ICON.wall}</div><b>Concrete wall</b><span>Blueprint needed</span></div>
     <div class="item"><div class="pic">${ICON.spike}</div><b>Spiked wall</b><span>Damages climbers</span></div>
     <div class="item"><div class="pic">${ICON.wall}</div><b>Firing slit</b><span>Shoot through</span></div>
     <div class="item"><div class="pic">${ICON.tower}</div><b>Wall walk</b><span>Stand on walls</span></div>
-    <div class="item lock"><div class="lk">${ICON.lock}</div><div class="pic">${ICON.gate}</div><b>Reinforced</b><span>Base level 4</span></div>
-    <div class="item"><div class="pic">${ICON.gear}</div><b>Repair all</b><span>32 scrap · 30 s</span></div>
-  </div></div>`;
+        <div class="item"><div class="pic">${ICON.gear}</div><b>Repair all</b><span>32 scrap · 30 s</span></div>
+  </div></div>`);
+window.__ready = true; });
 </script>
 </body></html>

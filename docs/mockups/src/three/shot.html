@@ -1,0 +1,12 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Last Light · render shot</title>
+<style>html,body{margin:0;background:transparent;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head><body><canvas id="c"></canvas>
+<script type="module">
+import { renderShot } from './shots.js';
+const q = new URLSearchParams(location.search);
+try { window.__anchors = await renderShot(q.get('shot'), document.getElementById('c'), +q.get('w') || 1280, +q.get('h') || 720, q.get('tier') || 'high'); }
+catch (e) { window.__error = String(e && e.stack || e); }
+window.__done = true;
+</script></body></html>

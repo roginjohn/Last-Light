@@ -1,0 +1,238 @@
+// Last Light — render shots for the visual-target mockups. MOCKUP TOOLING ONLY.
+import * as K from './kit.js';
+import { THREE } from './kit.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const ALPHA = /^(biome|portrait)/;
+export const TIERS = {
+  low: { pr: 0.6, shadows: false, grass: 0, ao: false, smap: 512, beams: false },
+  medium: { pr: 0.85, shadows: true, grass: 0.45, ao: false, smap: 1024, beams: true },
+  high: { pr: 1, shadows: true, grass: 1, ao: true, smap: 2048, beams: true },
+};
+
+function finish(renderer, scene, cam, w, h, T) {
+  if (T.ao) {
+    const comp = new EffectComposer(renderer); comp.setPixelRatio(T.pr); comp.setSize(w, h);
+    comp.addPass(new RenderPass(scene, cam));
+    const ao = new GTAOPass(scene, cam, w, h); ao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.5, thickness: 1, scale: 1 }); ao.blendIntensity = 0.85; comp.addPass(ao);
+    comp.addPass(new OutputPass()); comp.render(); comp.render();
+  } else { renderer.render(scene, cam); renderer.render(scene, cam); }
+}
+
+// shared street layout (used by exploration HUD + quality-tier comparison)
+function street(scene, T) {
+  K.reseed(11);
+  K.terrain(scene, { size: 160, seg: 120, height: (x, z) => (Math.abs(z) < 5 ? 0 : (K.fbm(x * 0.06, z * 0.06) - 0.5) * 0.5) });
+  K.road(scene, 0, 0, 90, 7, 'x'); K.road(scene, 16, 18, 30, 7, 'z', { curbs: true });
+  K.slab(scene, -10, -5.2, 1.4, 4, K.P.concrete2, 0.06); K.slab(scene, 1.8, -5.2, 1.4, 4, K.P.concrete2, 0.06);
+  K.house(scene, -11, -11.5, { w: 8, d: 6.5, wall: K.P.sidingA, porch: true, windows: ['clean', 'boarded', 'broken', 'clean'], doorX: 1 });
+  K.house(scene, 1.5, -12, { w: 7.5, d: 6, wall: K.P.sidingD, roof: K.P.roofRust, ruined: true, windows: ['broken', 'boarded'], chimney: false });
+  K.house(scene, -24, -11.5, { w: 7, d: 6, wall: K.P.sidingB, roof: K.P.roofGrey, windows: ['boarded', 'clean'] });
+  K.shop(scene, 25, -10, { w: 11, d: 8, h: 4.2, wall: '#BDB3A2', awning: '#8C5A3C', ac: true });
+  K.woodFence(scene, -11, -6.6, 8, 0, true); K.woodFence(scene, -24, -6.6, 6, 0); K.woodFence(scene, 2, -6.7, 6, 0, true);
+  K.woodFence(scene, -6, 6.4, 14, 0, true);
+  [[-30, -4.6], [-15, -4.6], [0, -4.6], [15, -4.6]].reduce((prev, [x, z]) => { const p = K.powerPole(scene, x, z, 0); if (prev) K.wires(scene, prev, p, 0.9); return p; }, null);
+  K.car(scene, -3, -1.4, 0.06, '#8A4B3A', { trunkOpen: true });
+  K.car(scene, 9.5, 1.7, Math.PI + 0.12, '#6F7F70', { flat: true });
+  K.car(scene, 19, 9, Math.PI / 2 + 0.3, '#B9B4A6', { tilt: 0 });
+  K.crate(scene, 8.5, -6.4, 0, 0.8, 0.2); K.crate(scene, 9.4, -6.2, 0, 0.8, -0.1); K.crate(scene, 8.9, -6.3, 0.64, 0.7, 0.4);
+  K.barrel(scene, 10.6, -6.8, '#3F5E77'); K.barrel(scene, 11.3, -6.3, K.P.rust, 0, true); K.tire(scene, 7.4, -5.6); K.trash(scene, 21, -5.2, 4); K.trash(scene, -16, -4.8, 2);
+  K.debris(scene, 4, -6, 6, 1.4); K.sandbags(scene, 13, 3.8, 2.4, 0.4);
+  K.lampPost(scene, -8, 4.4, { ry: Math.PI / 2 }); K.lampPost(scene, 12, 4.4, { ry: Math.PI / 2 });
+  [[-18, -20], [-6, -21], [6, -20], [-30, -19], [14, -19], [32, -20], [-12, 13], [2, 15], [-24, 10], [30, 6]].forEach(([x, z], i) => (i % 3 ? K.pine : K.broadleaf)(scene, x, z, 1.2 + (i % 4) * 0.12));
+  [[-16, -8], [-5, -7.6], [6.4, -8.5], [-28, -7.5], [3, 9], [-14, 9.5]].forEach(([x, z]) => K.bush(scene, x, z, 1.1));
+  K.rock(scene, -2, 10, 1.2); K.rock(scene, 24, 7, 0.9); K.deadTree(scene, 8, 12, 1.1);
+  const footprints = [[-15.5, -15.5, -6.5, -7.5], [-2.5, -15.5, 5.5, -8.5], [-28, -15, -20, -8], [19, -14.5, 31, -5.5]];
+  if (T.grass) K.grass(scene, [-45, -30, 45, 30], Math.round(9000 * T.grass), { avoid: (x, z) => Math.abs(z) < 5.2 || (x > 11.5 && x < 20.5 && z > 0) || footprints.some(([a, b, c, d]) => x > a && x < c && z > b && z < d) });
+  const rook = K.human(scene, -6.0, -0.9, 'rook', { ry: Math.PI / 2, stride: 0.05 });
+  K.ring(scene, -6.0, -0.9, 6.5, '#E8761C', 0.75, true, 0.05);
+  const z1 = K.human(scene, 0.8, 2.0, 'walker', { ry: -Math.PI / 2 - 0.3 });
+  const z2 = K.human(scene, 3.0, 3.4, 'walker', { ry: -Math.PI / 2 - 0.6 });
+  K.human(scene, 4.2, 0.6, 'walker', { ry: -Math.PI / 2 });
+  const z3 = K.human(scene, 7.2, -2.6, 'runner', { ry: -Math.PI / 2 + 0.2 });
+  K.human(scene, -1.5, 7.6, 'walker', { ry: -2.6 });
+  return { rook, z1, z3 };
+}
+
+
+// shared compound layout (build mode at dusk, night breach)
+function compound(scene, T, o = {}) {
+  K.reseed(5);
+  const night = !!o.night;
+  K.terrain(scene, { size: 170, seg: 130, height: (x, z) => (Math.abs(x) < 17 && Math.abs(z) < 15 ? 0 : (K.fbm(x * 0.05, z * 0.05) - 0.45) * 0.9) });
+  // lake + dock (west)
+  K.slab(scene, -31, 4, 16, 20, K.P.sand, 0.03, 0.2); K.slab(scene, -31.5, 4, 14, 18, K.P.water, 0.06, 0.2, { r: 0.15 });
+  K.slab(scene, -23.5, 3.5, 5, 1.4, K.P.wood2, 0.25); 
+  // gate road (south) & sand path
+  K.road(scene, 0, 30, 34, 6, 'z', { lines: false, curbs: false });
+  K.slab(scene, 0, 3, 2.4, 16, K.P.sand, 0.04); K.slab(scene, -3.5, -2.2, 5, 2.2, K.P.sand, 0.045);
+  const gap = o.gapAt || (() => false);
+  K.concreteWall(scene, 0, -11, 26, 'x'); K.concreteWall(scene, -13, 0, 22, 'z');
+  K.concreteWall(scene, 13, 0, 22, 'z', { gapAt: gap, damaged: o.damaged });
+  K.concreteWall(scene, -7.5, 11, 11, 'x'); K.concreteWall(scene, 7.5, 11, 11, 'x');
+  // gate
+  const gate = new THREE.Group(); [-1, 1].forEach(sd => { const leaf = K.mesh(new THREE.BoxGeometry(1.9, 2.0, 0.15), K.P.wood2); leaf.position.set(sd * 0.95, 1.05, 0); gate.add(leaf); [0.5, 1.5].forEach(y => { const b = K.mesh(new THREE.BoxGeometry(1.8, 0.14, 0.06), K.P.woodD); b.position.set(sd * 0.95, y, 0.1); gate.add(b); }); });
+  gate.position.set(0, 0, 11); scene.add(gate);
+  K.cabin(scene, -5.5, -5.5, { w: 7, d: 5.5, h: 2.9, lit: night, porch: true, doorX: 1.2 });
+  K.greenhouse(scene, 5, -7.2, 5, 3.2, 2.2);
+  K.generatorShed(scene, 9.5, -2.2, { ry: -Math.PI / 2 });
+  K.waterTank(scene, -11.2, 1.6, 2);
+  K.gardenBed(scene, -7, 4.2); K.gardenBed(scene, -7, 6.4);
+  K.watchtower(scene, -10, 8.6, 0.95);
+  K.crate(scene, 4.2, 2, 0, 0.8); K.crate(scene, 5.0, 2.3, 0, 0.8, 0.3); K.barrel(scene, 4.6, 3.4, '#3F5E77');
+  K.sandbags(scene, 0, 13.2, 3.2);
+  const corners = [[-12.4, -10.4], [12.4, -10.4], [-12.4, 10.4], [12.4, 10.4]];
+  // trees around
+  for (let i = 0; i < 46; i++) { const a = (i / 46) * Math.PI * 2 + Math.sin(i) * 0.3, r = 22 + (i % 5) * 3.2; const x = Math.cos(a) * r * 1.15, z = Math.sin(a) * r; if (x < -22 && Math.abs(z - 4) < 11) continue; if (Math.abs(x) < 4 && z > 0) continue; (i % 4 ? K.pine : K.broadleaf)(scene, x, z, 1.15 + (i % 3) * 0.15); }
+  if (T.grass) K.grass(scene, [-60, -45, 60, 45], Math.round(12000 * T.grass), { avoid: (x, z) => (Math.abs(x) < 13.3 && Math.abs(z) < 11.3 && !(x < -9 && z > 7)) || (Math.abs(x) < 3.2 && z > 11) || (x < -23 && x > -39 && z > -6 && z < 14) });
+  K.rock(scene, -18, -14, 1.3); K.rock(scene, 18, 15, 1); K.bush(scene, -16, 12, 1.2); K.bush(scene, 17, -13, 1.1);
+  return { corners };
+}
+
+const SHOTS = {
+  // ---- 06: daytime exploration (hero gameplay frame) ----
+
+  // ---- 07: build mode at dusk ----
+  compound_dusk(scene, w, h, T) {
+    const { corners } = compound(scene, T, { gapAt: i => i === 6 || i === 7, damaged: i => i === 8 });
+    K.lighting(scene, 'dusk', { target: V(0, 0, 0), shadow: 40, smap: T.smap, ff: 190 });
+    corners.forEach(([x, z]) => K.floodlight(scene, x, z, V(x * 0.3, 0, z * 0.3), { on: false }));
+    // build grid over the yard
+    const pts = []; for (let i = -12; i <= 12; i += 1) { pts.push(i, 0.09, -10.5, i, 0.09, 10.5); } for (let j = -10; j <= 10; j += 1) { pts.push(-12.5, 0.09, j, 12.5, 0.09, j); }
+    const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    scene.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.22 })));
+    // ghost wall segments (valid placement)
+    const ghost = new THREE.MeshStandardMaterial({ color: '#A6E0FF', transparent: true, opacity: 0.62, emissive: '#3FA6E8', emissiveIntensity: 1.3, depthWrite: false });
+    K.ring(scene, 13, 3.3, 3.2, '#5BB8F0', 0.9, true, 0.18);
+    [[13, 2.2], [13, 4.4]].forEach(([x, z]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.5, 2.4, 2.15), ghost); m.position.set(x, 1.1, z); scene.add(m);
+      const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: '#2E8FD0' })); e.position.copy(m.position); scene.add(e); });
+    // power cables generator -> floodlights (orange) + planned cable (dashed)
+    const gen = V(9.5, 0.15, -2.2);
+    corners.forEach(([x, z], i) => { const mid = gen.clone().lerp(V(x, 0.15, z), 0.5); mid.y = 0.12; const c = new THREE.QuadraticBezierCurve3(gen, mid.add(V(0, 0, 0)), V(x, 0.15, z)); scene.add(K.mesh(new THREE.TubeGeometry(c, 24, 0.05, 4), '#E8761C', { cast: false, e: '#7A3A08' })); });
+    corners.forEach(([x, z]) => K.ring(scene, x * 0.62, z * 0.62, 7.2, '#F2C14E', 0.55, true, 0.06));
+    K.ring(scene, 13, 3.3, 1.6, '#D9534F', 0.0, false, 0.0);
+    K.human(scene, 15.2, 3.2, 'rook', { ry: -Math.PI / 2, swing: false, stride: 0.05 });
+    K.crate(scene, 15.6, 5.2, 0, 0.8, 0.4); K.debris(scene, 15.2, 1, 4, 0.8);
+    K.human(scene, 26, 6, 'walker', { ry: -Math.PI / 2 }); K.human(scene, 28.5, 3.5, 'walker', { ry: -Math.PI / 2 - 0.3 }); K.human(scene, 29, 9, 'runner', { ry: -Math.PI / 2 + 0.3 });
+    const cam = K.isoCamera(w, h, V(4, 0, 3.5), 56, 26, 52, 45);
+    return { cam, anchors: { ghost: V(13, 2.6, 3.3), gap: V(13, 0, 6.8), rook: V(15.2, 2.2, 3.2), gen: V(9.5, 2, -2.2) } };
+  },
+  // ---- 14 & 12: night breach defense ----
+  breach_night(scene, w, h, T) {
+    const { corners } = compound(scene, T, { night: true, gapAt: i => i === 7, damaged: i => i === 6 || i === 8 });
+    K.lighting(scene, 'night', { target: V(12, 0, 3), shadow: 26, smap: T.smap });
+    corners.forEach(([x, z], i) => K.floodlight(scene, x, z, i === 3 ? V(14, 0, 4) : V(x * 0.5, 0, z * 0.5), { on: true, shadow: i === 3 && T.shadows, i: i === 3 ? 260 : 160, beam: T.beams ? 0.06 : 0, cone: T.beams }));
+    K.floodlight(scene, 9.3, -6, V(15, 0, 3), { on: true, h: 5.5, i: 160, beam: T.beams ? 0.05 : 0, cone: T.beams });
+    K.lampPost(scene, 6, 9.4, { on: true, ry: 0 });
+    K.debris(scene, 13.6, 4.6, 9, 1.4); K.rock(scene, 14.3, 3.2, 0.7, '#B6AFA1'); K.rock(scene, 12.4, 5.6, 0.5, '#B6AFA1');
+    K.barricade(scene, 11.2, 7.8, 2, Math.PI / 2 + 0.2);
+    K.human(scene, 11.4, 4.4, 'rook', { ry: Math.PI / 2, swing: true });
+    const hz = [[14.4, 4.8, 'walker'], [15.3, 3.4, 'runner'], [16.6, 5.6, 'walker'], [17.2, 3.9, 'walker'], [18.2, 6.9, 'walker'], [18.6, 2.4, 'walker'], [19.8, 5, 'walker'], [16.4, 8.3, 'walker'], [20.5, 7.4, 'walker'], [21.2, 3.1, 'runner'], [17.6, 0.6, 'walker'], [22.6, 5.4, 'walker'], [15.4, -1.4, 'walker']];
+    hz.forEach(([x, z, k]) => K.human(scene, x, z, k, { ry: -Math.PI / 2 + (Math.random() - 0.5) * 0.5 }));
+    K.human(scene, 19.6, 9.6, 'brute', { ry: -Math.PI / 2 - 0.5 });
+    K.human(scene, 14.6, 12.6, 'walker', { ry: -2.4 }); K.human(scene, 2.5, 14.8, 'walker', { ry: Math.PI }); K.human(scene, -1.8, 15.6, 'walker', { ry: Math.PI });
+    const cam = K.isoCamera(w, h, V(13, 0, 4.2), 31, 28, 50, 45);
+    return { cam, anchors: { rook: V(11.4, 2.4, 4.4), hit: V(14.2, 2.1, 4.8), gap: V(13, 2.6, 4.2), brute: V(19.6, 3.3, 9.6) } };
+  },
+  // ---- 13: hero / visual target ----
+  hero_rook(scene, w, h, T) {
+    K.reseed(3);
+    K.terrain(scene, { size: 60, seg: 60, height: (x, z) => (K.fbm(x * 0.1, z * 0.1) - 0.5) * 0.25 });
+    K.slab(scene, 0.6, 0.6, 2.6, 7, K.P.sand, 0.04, 0.6);
+    K.human(scene, 0, 0, 'rook', { ry: Math.PI / 4 - 0.15, stride: 0.12, phase: 1.2 });
+    K.crate(scene, -2.2, 0.6, 0, 0.8, 0.4); K.crate(scene, -2.05, 0.7, 0.64, 0.7, 0.1); K.barrel(scene, -2.6, -0.6, '#3F5E77');
+    K.lampPost(scene, 2.6, -2.4, { h: 3.6, ry: Math.PI * 0.75 }); K.woodFence(scene, -2.5, -4.2, 7, 0.1, true);
+    K.pine(scene, -6, -7, 1.3); K.pine(scene, 5, -7.5, 1.5); K.broadleaf(scene, -6.5, 1.5, 1.2); K.rock(scene, 2.4, 1.6, 0.8); K.bush(scene, -3.2, 2.8, 0.9);
+    if (T.grass) K.grass(scene, [-12, -12, 12, 12], Math.round(2200 * T.grass), { s: 0.5, avoid: (x, z) => Math.abs((x - z) / 1.414 - 0) < 1.6 && Math.abs(x + z) < 9 || Math.hypot(x, z) < 1.2 });
+    K.lighting(scene, 'golden', { target: V(0, 0, 0), shadow: 9, smap: 2048, fn: 14, ff: 40 });
+    const cam = K.isoCamera(w, h, V(-0.3, 0.95, 0.1), 7.5, 32, 22, 45);
+    return { cam };
+  },
+
+  // ---- 15: same street, per quality tier (tier comes from the shot list) ----
+  street_tier(scene, w, h, T) { return SHOTS.street_day(scene, w, h, T); },
+  // ---- 09: biome map tiles (diorama tile = map-card art) ----
+  biome(scene, w, h, T, kind) {
+    K.reseed(21); const S = 22, half = S / 2;
+    const top = { pine: null, city: () => '#8E8C86', snow: () => '#E9EDF0', swamp: (x, z) => (K.fbm(x * 0.2, z * 0.2) > 0.5 ? '#6D7F4C' : '#5F7044'), desert: (x, z) => (K.fbm(x * 0.15, z * 0.15) > 0.55 ? '#CDAF7C' : '#D9BE8C') }[kind];
+    K.terrain(scene, { size: S, seg: 22, color: top || undefined, height: (x, z) => (kind === 'snow' ? (K.fbm(x * 0.2, z * 0.2) - 0.5) * 0.6 : (K.fbm(x * 0.2, z * 0.2) - 0.5) * 0.25) });
+    const side = { snow: ['#9A938B', '#7E776F'], desert: ['#B98A5C', '#9C7048'], city: ['#8A857B', '#6E6A62'] }[kind] || ['#8A6A47', '#6E5238'];
+    const base = new THREE.Mesh(new THREE.BoxGeometry(S, 3, S), [K.mat(side[1]), K.mat(side[1]), K.mat(side[0]), K.mat(side[0]), K.mat(side[0]), K.mat(side[1])]); base.position.y = -1.62; base.receiveShadow = true; scene.add(base);
+    if (kind === 'pine') {
+      K.cabin(scene, -3, -3, { w: 5.5, d: 4.5, h: 2.6 }); K.concreteWall(scene, -3, -7.2, 10, 'x', { h: 1.6 }); K.concreteWall(scene, -8, -2.5, 9.4, 'z', { h: 1.6 }); K.watchtower(scene, 4, -5, 0.7);
+      K.gardenBed(scene, -3, 3); K.slab(scene, 5.5, 5, 6, 6, '#C8B276', 0.04);
+      [[8, -8], [9, 2], [-9, 8], [-6, 9.4], [2, 9], [9.5, 9]].forEach(([x, z], i) => (i % 2 ? K.broadleaf : K.pine)(scene, x, z, 0.95));
+      K.human(scene, 1.5, 2.5, 'rook', { ry: Math.PI / 4 }); K.human(scene, 7, 3.5, 'brute', { ry: -2.2 });
+      if (T.grass) K.grass(scene, [-half, -half, half, half], 900, { s: 0.8, avoid: (x, z) => x < 2 && x > -8 && z < 2 && z > -7.5 });
+    }
+    if (kind === 'city') {
+      K.road(scene, 0, 2, S, 5, 'x', { curbs: true }); K.road(scene, 2, 0, S, 5, 'z', { lines: false, curbs: false });
+      K.shop(scene, -5.5, -5.5, { w: 8, d: 7, h: 9, floors: 3, wall: '#A9B4BA', ac: true, sign: false });
+      K.shop(scene, 7.5, -6, { w: 6, d: 6, h: 6, floors: 2, wall: '#C7BBA6', awning: '#7E4E34' });
+      K.shop(scene, -6, 8, { w: 7, d: 5, h: 3.6, wall: '#B98F6B' });
+      K.car(scene, -2, 1.2, 0.1, '#8A4B3A'); K.car(scene, 2.6, 6.5, Math.PI / 2 + 0.2, '#6F7F70'); K.barrel(scene, 5, 5.2); K.trash(scene, 6, 4.8, 3);
+      [[0, 0.5, 'walker'], [-4, 3, 'runner'], [5.5, 1.5, 'walker'], [1.2, 8, 'walker']].forEach(([x, z, k]) => K.human(scene, x, z, k, { ry: Math.random() * 6 }));
+    }
+    if (kind === 'snow') {
+      K.cabin(scene, -2, -3, { w: 5.5, d: 4.5, h: 2.6, roof: '#EEF1F3', lit: true, lightsOn: false, wall: '#8E6B4F' });
+      K.slab(scene, 4.5, 4.5, 8, 6, K.P.ice, 0.05, 0.3, { r: 0.2 });
+      [[-8, -8], [-9, 1], [-7, 8], [6, -8], [9, -2], [0, 9]].forEach(([x, z]) => K.pine(scene, x, z, 1.0, { snow: true }));
+      K.rock(scene, 7, 8, 1.2, '#DADFE3'); K.human(scene, 1, 3.5, 'rook', { ry: Math.PI / 4 }); K.human(scene, 5.5, 2, 'walker', { ry: -2.4, shirt: '#7F95A6' });
+    }
+    if (kind === 'swamp') {
+      K.slab(scene, 2, 3, 15, 13, '#5D7468', 0.04, 0.3, { r: 0.2 });
+      const st = new THREE.Group(); [[-1.4, -1.2], [1.4, -1.2], [-1.4, 1.2], [1.4, 1.2]].forEach(([a, b]) => { const m = K.mesh(new THREE.BoxGeometry(0.2, 2.2, 0.2), K.P.woodD); m.position.set(a, 1.1, b); st.add(m); });
+      st.position.set(3, 0, 3); scene.add(st); K.slab(scene, 3, 3, 3.6, 3.2, K.P.wood2, 2.1); K.house(scene, 3, 3, { w: 3, d: 2.6, h: 1.8, wall: '#8C8270', roof: '#6E6A5E', chimney: false }).position.y = 2.1;
+      K.slab(scene, -1.5, 3.2, 4, 0.8, K.P.wood2, 0.3); [[-8, -7], [-6, 7], [8, -7], [-9, 0]].forEach(([x, z]) => K.deadTree(scene, x, z, 1.2)); [[-6, -2], [8, 8]].forEach(([x, z]) => K.bush(scene, x, z, 1.2, ['#5F7A45', '#6B8450']));
+      K.human(scene, -5, 4, 'bloater', { ry: 0.8 });
+    }
+    if (kind === 'desert') {
+      const mesa = new THREE.Mesh(new THREE.CylinderGeometry(4, 5, 4, 7), K.mat('#B97E4E')); mesa.position.set(-6, 2, -6); mesa.castShadow = true; scene.add(mesa);
+      K.road(scene, 2, 5, S, 4.5, 'x', { curbs: false }); K.shop(scene, 5, -4, { w: 6, d: 4.5, h: 3, wall: '#E2D6C0', sign: false }); 
+      const can = K.mesh(new THREE.BoxGeometry(5, 0.3, 3.4), K.P.orange); can.position.set(5, 3.2, 0.9); scene.add(can); [[3, 0], [7, 2]].forEach(([x, z]) => { const p = K.mesh(new THREE.BoxGeometry(0.2, 3.2, 0.2), '#9AA0A6'); p.position.set(x, 1.6, z); scene.add(p); });
+      K.car(scene, -2, 5.4, 0.2, '#B9B4A6', { flat: true }); [[-8, 8], [9, 9], [-2, -1]].forEach(([x, z]) => { const c = K.mesh(new THREE.CylinderGeometry(0.22, 0.25, 2, 6), '#6F8E4A'); c.position.set(x, 1, z); scene.add(c); });
+      K.rock(scene, 8, -9, 1.2, '#BC9A70'); K.human(scene, 0, 1.5, 'rook', { ry: Math.PI / 4 }); K.human(scene, 3.5, 8, 'runner', { ry: -2.4, shirt: '#A5774E' });
+    }
+    K.lighting(scene, kind === 'snow' ? 'snow' : 'day', { target: V(0, 0, 0), shadow: 18, smap: 2048, fog: false, bg: '#F2EFE9' });
+    const cam = K.isoCamera(w, h, V(0, -0.8, 0), 54, 30, 38, 45);
+    return { cam };
+  },
+  // ---- 10: zombie / character portraits ----
+  portrait(scene, w, h, T, kind) {
+    K.reseed(kind.length * 7 + 3);
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.12, 24), K.mat('#E3DDD1')); disc.position.y = -0.06; disc.receiveShadow = true; scene.add(disc);
+    const opts = { frostbitten: { k: 'walker', shirt: '#7F95A6' }, boss: { k: 'brute', shirt: '#4E3448', s: 1.12 } }[kind] || { k: kind };
+    const g = K.human(scene, 0, 0, opts.k, { ry: Math.PI / 4 + 0.2, shirt: opts.shirt, phase: 0.6, scale: opts.s || 1 });
+    if (kind === 'frostbitten') g.traverse(m => { if (m.isMesh && m.material.color && m.material.color.getHexString().startsWith('9')) m.material = K.mat('#B9CFD8'); });
+    if (kind === 'bloater') { const cloud = new THREE.Mesh(new THREE.SphereGeometry(1.3, 12, 8), new THREE.MeshBasicMaterial({ color: '#C6D86A', transparent: true, opacity: 0.18, depthWrite: false })); cloud.position.y = 1.2; scene.add(cloud); }
+    K.lighting(scene, 'day', { target: V(0, 0, 0), shadow: 3, smap: 1024, fog: false, bg: '#F2EFE9', si: 2.6 });
+    const big = kind === 'brute' || kind === 'boss';
+    const cam = K.isoCamera(w, h, V(0, kind === 'crawler' ? 0.3 : big ? 1.35 : 0.98, 0), kind === 'crawler' ? 3.6 : big ? 5.6 : 4.2, 30, kind === 'crawler' ? 38 : 20, 45);
+    return { cam };
+  },
+  street_day(scene, w, h, T) {
+    const a = street(scene, T);
+    K.lighting(scene, 'day', { target: V(-1, 0, 0), shadow: 30, smap: T.smap });
+    const cam = K.isoCamera(w, h, V(-3.2, 0, -1.6), 37, 26, 50, 45);
+    return { cam, anchors: { trunk: V(-5.2, 1.5, -1.4), rook: V(-6, 2.3, -0.9), z1: V(0.8, 2.3, 2.0), z3: V(7.2, 2.3, -2.6) } };
+  },
+};
+
+export async function renderShot(name, canvas, w, h, tier = 'high') {
+  const T = TIERS[tier];
+  const renderer = K.makeRenderer(canvas, w, h, tier, ALPHA.test(name)); renderer.setPixelRatio(T.pr); renderer.setSize(w, h, true);
+  renderer.shadowMap.enabled = T.shadows;
+  const scene = new THREE.Scene();
+  const [nm, arg] = name.split(':'); const { cam, anchors = {} } = SHOTS[nm](scene, w, h, T, arg);
+  scene.traverse(o => { if (o.isLight && o.shadow && !T.shadows) o.castShadow = false; });
+  if (!T.shadows) { const chars = []; scene.traverse(o => o.userData.char && chars.push(o)); chars.forEach(c => K.blob(scene, c.position.x, c.position.z, c.userData.char === 'brute' ? 0.7 : 0.45, 0.32)); }
+  if (ALPHA.test(name)) { scene.background = null; renderer.setClearColor(0x000000, 0); }
+  finish(renderer, scene, cam, w, h, T);
+  const out = {}; for (const [k, v] of Object.entries(anchors)) out[k] = K.toScreen(v, cam, w, h).map(n => Math.round(n));
+  return out;
+}
+export const SHOT_NAMES = () => Object.keys(SHOTS);

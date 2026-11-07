@@ -1,0 +1,50 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="iso.js"></script>
+<style>
+  .panel { width: 330px; }
+  .headline { font-size: 34px; }
+  .hero { position: absolute; left: 410px; top: 28px; width: 430px; bottom: 28px; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); }
+  .hero img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+  .hero .cap { position: absolute; left: 12px; bottom: 12px; background: rgba(24,30,27,.78); color: #F2EFE6; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; }
+  .col { position: absolute; left: 860px; right: 28px; top: 28px; bottom: 28px; display: flex; flex-direction: column; gap: 12px; }
+  .card { background: #fff; border-radius: 16px; box-shadow: var(--shadow); padding: 12px 14px; }
+  .card h4 { font-size: 11.5px; letter-spacing: 2px; color: var(--muted2); font-weight: 600; margin-bottom: 8px; }
+  .sw { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .sw div { font-size: 10.5px; color: var(--muted); line-height: 1.2; } .sw i { display: block; height: 22px; border-radius: 6px; margin-bottom: 3px; }
+  .rules { font-size: 12.3px; color: var(--muted); line-height: 1.35; } .rules div { border-left: 3px solid var(--orange); padding-left: 8px; margin: 6px 0; } .rules b { color: var(--text); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 11.8px; color: var(--muted); line-height: 1.35; }
+  .two b { display: block; color: var(--text); font-size: 12px; margin-bottom: 3px; }
+  .two ul { padding-left: 14px; } .two li { margin: 2px 0; }
+  .ok b::before { content: '✓ '; color: #6E9A4A; } .no b::before { content: '✕ '; color: #D9534F; }
+</style></head>
+<body>
+<div class="panel">
+  <div class="logo">Last Light</div><div class="bar"></div>
+  <div class="label">13 · Visual target (v2)</div>
+  <div class="headline">Low-poly at heart,<br>lit like the real world</div>
+  <div class="copy" style="font-size:15.5px">The same faceted shapes and palette as the original deck, now under real-time sun, shadows, ambient occlusion and warm practical lights in Three.js. Proportions are more grounded and places are weathered and lived-in.</div>
+  <div class="tiles" style="margin-top:14px">
+    <div class="trow"><div class="icon" id="i1"></div><div class="tlabel"><b>Flat-shaded PBR</b><span>Vertex colors plus a few small detail textures</span></div></div>
+    <div class="trow"><div class="icon" id="i2"></div><div class="tlabel"><b>One sun, real shadows</b><span>A fitted shadow map and a hemisphere fill</span></div></div>
+    <div class="trow"><div class="icon" id="i3"></div><div class="tlabel"><b>Readable at game scale</b><span>Silhouettes are checked from the gameplay camera</span></div></div>
+  </div>
+  <div class="foot">This is a real Three.js r186 render made with the mockup kit in <b>docs/mockups/src/three</b>. It is a style target, not final art.</div>
+</div>
+<div class="hero"><img src="../png/renders/hero_rook.jpg"><div class="cap">Rook · golden hour · High tier</div></div>
+<div class="col">
+  <div class="card"><h4>PALETTE ROLES</h4><div class="sw">
+    <div><i style="background:#7E9B57"></i>Ground / life</div><div><i style="background:#A87A52"></i>Wood / shelter</div><div><i style="background:#C9C3B6"></i>Concrete / walls</div><div><i style="background:#55585B"></i>Asphalt / ruin</div>
+    <div><i style="background:#E8761C"></i>Accent: Rook, UI, loot</div><div><i style="background:#FFD27A"></i>Safe light</div><div><i style="background:#9DAD86"></i>Zombie skin</div><div><i style="background:#1C2440"></i>Night</div></div></div>
+  <div class="card"><h4>VISUAL SYSTEM</h4><div class="rules">
+    <div><b>Shape:</b> chamfered low-poly, 300 to 1,500 tris per prop. Characters are about 7 heads tall.</div>
+    <div><b>Value:</b> 3 bands. The ground is mid-value, buildings are light, threats are dark. Each must read in grayscale.</div>
+    <div><b>Light:</b> a warm sun with cool shadows by day. At night, cool moonlight against warm practical lights, and light means safety.</div>
+    <div><b>Detail:</b> dense near points of interest and sparse in open ground. Nothing that disappears at gameplay zoom.</div>
+    <div><b>Orange</b> is reserved for Rook, loot cues and the primary UI action.</div></div></div>
+  <div class="card" style="flex:1"><h4>GENRE REFERENCE, TRANSLATED</h4><div class="two">
+    <div class="ok"><b>We take</b><ul><li>A high 3/4 perspective survival camera</li><li>Grounded, weathered, cluttered places</li><li>Real sun and shadows, dark nights</li><li>Roof cut-away when going inside</li><li>Crafting stations you can see</li></ul></div>
+    <div class="no"><b>We don't take</b><ul><li>Its characters, names or locations</li><li>Its UI layout or icons</li><li>Gore or horror shock</li><li>Energy timers or pay-to-skip</li><li>Any of its assets</li></ul></div></div></div>
+</div>
+<div class="mock-tag">Mockup 13 · v2 · Art direction target</div>
+<script>document.getElementById('i1').innerHTML = ICON.box; document.getElementById('i2').innerHTML = ICON.sun; document.getElementById('i3').innerHTML = ICON.skull;</script>
+</body></html>

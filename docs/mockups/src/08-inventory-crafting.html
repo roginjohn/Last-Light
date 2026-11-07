@@ -79,17 +79,8 @@
   </div>
 </div>
 <script>
-// background: dim compound scene
-const b = new Scene(30, 640, 120, 1.15);
-b.flat([[-30, -30], [50, -30], [50, 50], [-30, 50]], 0, C.grass, -3000);
-b.cabin(2, 2, 6, 5, 3, { lit: true, windows: [3, 6], rh: 2 });
-b.wall(-2, -2, 18, 'x'); b.wall(-2, -2, 18, 'y'); b.pine(12, 4, 1.2); b.pine(10, 12, 1.2); b.tower(12, 9, 0.8);
-document.getElementById('bg').innerHTML = svgWrap(1280, 720, b.render(), C.grass);
-// rook preview
-const r = new Scene(32, 134, 128, 1.15);
-r.island(-1.6, -1.6, 3.2, 3.2, 0.8);
-r.figure(0, 0, 'rook', { facing: 'x', weapon: 'crowbar' });
-document.getElementById('rook').innerHTML = svgWrap(268, 170, r.render());
+document.getElementById('bg').innerHTML = '<img class="render-bg" src="../png/renders/street_day.jpg">';
+document.getElementById('rook').innerHTML = '<img src="../png/renders/z_rook.png" style="height:170px;display:block;margin:auto">';
 const tabs = [['backpack', 'Backpack'], ['gear', 'Crafting', 1], ['map', 'Map'], ['tower', 'Skills'], ['radio', 'Journal']];
 document.getElementById('tabs').innerHTML = tabs.map(([i, n, on]) => `<span class="tab ${on ? 'on' : ''}">${ICON[i]}${n}</span>`).join('');
 const eq = [['cap', 'Head', 'Lineman cap'], ['jacket', 'Body', 'Field jacket'], ['gloves', 'Hands', 'Work gloves'], ['boot', 'Feet', 'Old boots'], ['crowbar', 'Primary', 'Crowbar'], ['bow', 'Ranged', 'Hunting bow'], ['flashlight', 'Tool', 'Flashlight'], ['backpack', 'Back', 'Pack · 12']];

@@ -5,7 +5,7 @@
   .zs { position: absolute; left: 440px; top: 34px; right: 30px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   .z .art svg { width: 100%; height: 100%; }
   .z { background: #fff; border-radius: 16px; box-shadow: var(--shadow); padding: 8px 12px 12px; }
-  .z .art { height: 96px; border-radius: 10px; background: #F7F5F0; display: grid; place-items: center; }
+  .z .art { overflow: hidden; height: 96px; border-radius: 10px; background: #F7F5F0; display: grid; place-items: center; }
   .z h3 { font-size: 15.5px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; }
   .z p { font-size: 12px; color: var(--muted); line-height: 1.3; margin-top: 3px; min-height: 31px; }
   .z .ctr { margin-top: 6px; font-size: 11.5px; border-left: 3px solid var(--orange); padding-left: 7px; color: var(--muted2); }
@@ -26,7 +26,7 @@
 <body>
 <div class="panel">
   <div class="logo">Last Light</div><div class="bar"></div>
-  <div class="label">10 · Threats</div>
+  <div class="label">10 · Threats (v2)</div>
   <div class="headline">Know what's<br>out there</div>
   <div class="copy">Every zombie has a clear role and a clear counter. Nights mix them into waves, and the world adds weather and hazards on top. You win by planning, not by grinding.</div>
   <div class="tiles">
@@ -34,7 +34,7 @@
     <div class="trow"><div class="icon" id="i2"></div><div class="tlabel"><b>Light slows them</b><span>Flashlights and floodlights slow and reveal zombies</span></div></div>
     <div class="trow"><div class="icon" id="i3"></div><div class="tlabel"><b>Hordes roam the map</b><span>You can see them on the map, and they drift toward noise</span></div></div>
   </div>
-  <div class="foot">Stylized and non-gory by design: chunky, faceted, gray-green skin, muted clothes.</div>
+  <div class="foot">Grounded proportions and weathered clothes, but still non-gory: no blood or dismemberment. Threat reads from silhouette, posture and color.</div>
 </div>
 <div class="zs" id="zs"></div>
 <div class="hz"><h4>ENVIRONMENTAL THREATS</h4><div class="hzr" id="hz"></div></div>
@@ -59,7 +59,7 @@ const Z = [
   ['walker', 'Frostbitten', 2, 'Frostline variant. Ice-armored, but brittle to fire.', 'Fire · blunt weapons', 2, { shirt: '#8FA7B8' }],
   ['brute', 'Horde boss', 3, 'Leads big nights (every 7th). Drops a blueprint.', 'Prepared defenses', 2, { shirt: '#5B3A4E', s: 1.6 }],
 ];
-document.getElementById('zs').innerHTML = Z.map(([k, n, t, d, c, nw, o]) => `<div class="z"><div class="art">${zart(k, o)}</div>
+document.getElementById('zs').innerHTML = Z.map(([k, n, t, d, c, nw, o]) => `<div class="z"><div class="art"><img src="../png/renders/z_${({ 'Frostbitten': 'frostbitten', 'Horde boss': 'boss' })[n] || k}.png" style="height:96px;width:100%;object-fit:contain;display:block"></div>
   <h3>${n}<span class="pips" title="threat">${[1, 2, 3].map(i => `<i class="${i <= t ? 'on' : ''}"></i>`).join('')}</span></h3>
   ${nw ? `<div class="new">${nw === 1 ? 'NEW TYPE' : 'MAP / EVENT VARIANT'}</div>` : ''}<p>${d}</p><div class="ctr"><b>Counter:</b> ${c}</div></div>`).join('');
 const H = [['storm', 'Storms', 'Lightning hits floodlights and hides footsteps'], ['fog', 'Fog', 'Short sight lines. Hordes can creep in'], ['cold', 'Cold', 'Drains warmth. You need fire and clothes'], ['heat', 'Heat', 'Drains water fast. Better to move at night'], ['fire', 'Fire', 'Spreads through wood walls and dry grass'], ['toxic', 'Toxic zones', 'Need a mask. They hold the best loot']];
