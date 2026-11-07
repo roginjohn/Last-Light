@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="iso.js"></script>
+<style>
+  .bp { left: 20px; bottom: 20px; width: 300px; }
+  .bp .t { display: flex; justify-content: space-between; align-items: baseline; } .bp .t b { font-size: 17px; } .bp .t span { font-size: 12px; color: #C3C7BE; }
+  .spd { font-size: 34px; font-weight: 800; margin: 2px 0; } .spd small { font-size: 13px; font-weight: 600; color: #C3C7BE; }
+  .wl { left: 20px; top: 22px; width: 300px; } .wl .w { display: grid; grid-template-columns: 14px 1fr; column-gap: 8px; font-size: 12.5px; margin: 6px 0; font-weight: 600; } .wl .w i { width: 12px; height: 12px; border-radius: 3px; margin-top: 3px; grid-row: span 2; } .wl .w span { color: #C3C7BE; font-size: 11.5px; font-weight: 400; }
+  .clock { left: 50%; transform: translateX(-50%); top: 18px; padding: 9px 22px; text-align: center; } .clock b { font-size: 18px; display: block; } .clock span { font-size: 12.5px; color: #C3C7BE; }
+  .acts { right: 20px; bottom: 18px; display: flex; gap: 12px; align-items: flex-end; } .acts .btn { flex-direction: column; line-height: 1.1; } .acts .btn small { font-size: 10px; font-weight: 600; }
+</style></head>
+<body class="hud-d">
+<div class="game" id="game"><img class="render-bg" src="../png/renders/coast_day.jpg"><div class="vignette"></div></div>
+<div class="mock-tag v2">Mockup 24 · v5 · Waterways: coast, river, lake access, boats · Three.js render</div>
+<script>
+window.__ready = false;
+fetch('../png/renders/coast_day.json').then(r => r.json()).then(A => {
+const c = (k, t, col, dy = 0) => `<div class="callout pill" style="left:${A[k][0]}px;top:${A[k][1] - 8 + dy}px"><i${col ? ` style="background:${col}"` : ''}></i>${t}</div>`;
+document.getElementById('game').insertAdjacentHTML('beforeend', `
+${c('light', 'Lighthouse isle · Relay Mast 4 · boat only', null, 60)}${c('mb', 'Rook + Scout · motorboat', null, 70)}${c('row', 'Rowboat · moored', '#9BC26E', 26)}${c('raft', 'Raft')}${c('drowned', 'Drowned in the shallows', '#E06A63')}${c('trawler', 'Shipyard · trawler being restored')}${c('bridge', 'Bridge out · ford, swim or boat', '#E8B83A', 64)}
+<div class="hud pill clock"><b>Day 12 · 10:15 · Gull Bay</b><span>Calm sea · tide going out</span></div>
+<div class="dpanel pill wl"><h4>WATER IN PINEWOOD HOLLOW <span class="tagnew">NEW</span></h4>
+  <div class="w"><i style="background:#46798F"></i>Alder River<span>splits the map · fords and bridges</span></div>
+  <div class="w"><i style="background:#3F7391"></i>Mirror Lake<span>calm · fishing · island</span></div>
+  <div class="w"><i style="background:#2F6280"></i>Gull Bay coast<span>wrecks · lighthouse · deep water</span></div>
+  <div class="w"><i style="background:#5D7468"></i>Reed marsh<span>raft and rowboat only · Drowned</span></div>
+  <div class="w"><i style="background:#8E9C9E"></i>Flooded Lowtown<span>loot on rooftops · boat only</span></div>
+  <div style="font-size:11.5px;color:#9EA39A;margin-top:6px;line-height:1.35">Zombies can't cross deep water. Rivers are natural walls, and an island base is a late-game option.</div></div>
+<div class="dpanel pill bp"><div class="t"><b>Motorboat</b><span>“Gull” · Mk II outboard</span></div>
+  <div class="spd">18 <small>knots · engine noise HIGH</small></div>
+  <div class="r"><span>Fuel</span><b>62% · ~9 min</b></div><div class="meter"><i style="width:62%;background:#E8B83A"></i></div>
+  <div class="r"><span>Hull</span><b>81%</b></div><div class="meter"><i style="width:81%;background:#9BC26E"></i></div>
+  <div class="r"><span>Cargo</span><b>9 / 16 slots</b></div><div class="meter"><i style="width:56%;background:#6FA8CF"></i></div></div>
+<div class="hud acts"><div class="btn">Anchor<small>Space</small></div><div class="btn">Engine<small>E · off = quiet</small></div><div class="btn primary">Dock<small style="color:#fff;opacity:.85">F</small></div></div>`);
+window.__ready = true; });
+</script>
+</body></html>

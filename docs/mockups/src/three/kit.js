@@ -481,4 +481,89 @@ export function cart(scene, x, z, ry = 0) { const g = new THREE.Group();
   g.add(at(mesh(B(1.3, 0.08, 0.08), P.woodD), 1.55, 0.6, 0)); [-0.9, 0.9].forEach(dx => g.add(at(mesh(B(0.07, 1.2, 0.07), P.woodD), dx, 1.6, 0)));
   g.add(at(mesh(B(2.2, 0.06, 1.5), '#4F7C7A', { ds: true }), 0, 2.2, 0, 0, 0.12)); crate(g, -0.5, 0, 1.05, 0.6, 0.2); crate(g, 0.3, 0.1, 1.05, 0.55, -0.3); barrel(g, 0.7, -0.2, '#3F5E77', 1.05);
   at(g, x, 0, z, ry); scene.add(g); return g; }
+
+// ---------- v5 additions: water, boats, vehicles, farming, fishing, grid ----------
+export function water(scene, x, z, w, d, y = -0.3, o = {}) {
+  const geo = new THREE.PlaneGeometry(w, d, Math.ceil(w / 1.5), Math.ceil(d / 1.5)).rotateX(-Math.PI / 2);
+  const p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, Math.sin(p.getX(i) * 0.7 + p.getZ(i) * 0.4) * 0.05 + (hash(p.getX(i), p.getZ(i)) - 0.5) * 0.05);
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: o.color || '#3F7391', roughness: 0.08, metalness: 0.25, transparent: true, opacity: o.op ?? 0.88, flatShading: true }));
+  m.position.set(x, y, z); m.receiveShadow = true; scene.add(m); return m;
+}
+// hull helper: extruded side profile, length along x
+function hullGeo(L, W, H, bow = 0.8) { const sh = new THREE.Shape(); sh.moveTo(-L / 2, H); sh.lineTo(L / 2 + bow * 0.3, H); sh.lineTo(L / 2 - bow * 0.2, H * 0.25); sh.lineTo(L / 2 - bow, 0); sh.lineTo(-L / 2 + 0.2, 0); sh.lineTo(-L / 2, H * 0.3); sh.closePath();
+  const g = new THREE.ExtrudeGeometry(sh, { depth: W, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 1 }); g.translate(0, 0, -W / 2);
+  const pp = g.attributes.position; for (let i = 0; i < pp.count; i++) { const y = pp.getY(i), t = 1 - Math.min(1, y / H); pp.setZ(i, pp.getZ(i) * (1 - t * 0.45)); const xb = (pp.getX(i) - L / 4) / (L / 2); if (xb > 0) pp.setZ(i, pp.getZ(i) * (1 - Math.min(1, xb) * 0.75)); } g.computeVertexNormals(); return g; }
+export function boat(scene, x, z, kind = 'rowboat', ry = 0, o = {}) {
+  const g = new THREE.Group(), y = o.y ?? -0.45;
+  if (kind === 'raft') {
+    for (let i = 0; i < 6; i++) g.add(at(mesh(new THREE.CylinderGeometry(0.2, 0.2, 3.2, 7).rotateZ(Math.PI / 2), pick(['#7E5F45', '#8A6A4C', '#6E523B'])), 0, 0.35, -1 + i * 0.4));
+    [-1.2, 1.2].forEach(px => [-0.9, 0.9].forEach(pz => g.add(at(mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.6, 10).rotateX(Math.PI / 2), '#3F5E77', { m: 0.3 }), px, 0.15, pz))));
+    g.add(at(mesh(B(0.08, 1.6, 0.08), P.woodD), -1, 1.2, 0)); g.add(at(mesh(B(0.04, 1.0, 1.2), '#C9BFA8', { ds: true }), -0.98, 1.4, 0)); crate(g, 0.6, 0.2, 0.55, 0.5);
+  }
+  if (kind === 'rowboat') {
+    g.add(mesh(hullGeo(3.6, 1.3, 0.7, 0.9), o.col || '#4F7C9E')); g.add(at(mesh(B(2.9, 0.04, 0.95), '#7A5A3C'), -0.25, 0.77, 0)); g.add(at(mesh(B(3.4, 0.08, 0.1), '#E9E4D6'), 0, 0.78, 0.66)); g.add(at(mesh(B(3.4, 0.08, 0.1), '#E9E4D6'), 0, 0.78, -0.66));
+    [-0.8, 0.5].forEach(px => g.add(at(mesh(B(0.3, 0.06, 1.15), P.wood), px, 0.84, 0))); [-1, 1].forEach(sd => g.add(at(mesh(B(1.8, 0.05, 0.08), P.woodD), 0, 0.78, sd * 0.68, 0.25 * sd)));
+  }
+  if (kind === 'motorboat') {
+    g.add(mesh(hullGeo(5.2, 1.9, 0.95, 1.4), o.col || '#E9E4D6', { r: 0.4 })); g.add(at(mesh(B(4.6, 0.12, 1.7), '#9A7A58'), -0.1, 0.9, 0));
+    g.add(at(mesh(B(0.9, 0.55, 1.4), '#D9D3C4'), 0.8, 1.2, 0)); g.add(at(mesh(B(0.1, 0.45, 1.3), P.glass, { r: 0.1, m: 0.3 }), 1.25, 1.55, 0, 0, 0, 0.5));
+    g.add(at(mesh(B(0.4, 0.8, 0.35), '#2E3133', { m: 0.4 }), -2.6, 0.75, 0)); g.add(at(mesh(B(0.5, 0.06, 1.9), o.stripe || '#E8761C'), 0.4, 0.62, 0)); crate(g, -1.4, -0.3, 0.95, 0.55); crate(g, -1.4, 0.35, 0.95, 0.55);
+  }
+  if (kind === 'trawler') {
+    g.add(mesh(hullGeo(9, 3.2, 1.8, 2.2), o.col || '#8A3E32', { r: 0.6 })); g.add(at(mesh(B(8.2, 0.16, 2.9), '#7E6A55'), 0, 1.75, 0));
+    g.add(at(mesh(B(2.4, 1.8, 2.4), '#E2DCCD'), 1.4, 2.7, 0)); g.add(at(mesh(B(2.6, 0.12, 2.6), '#4F7C7A'), 1.4, 3.66, 0)); [0.6, 2.2].forEach(px => g.add(at(mesh(B(0.7, 0.5, 0.06), P.glass, { r: 0.1 }), px, 3.0, 1.22)));
+    g.add(at(mesh(new THREE.CylinderGeometry(0.08, 0.1, 5, 6), '#5A5A55'), -1.6, 4, 0)); g.add(at(mesh(new THREE.CylinderGeometry(0.06, 0.06, 4, 6), '#5A5A55'), -2.8, 3.4, 0, 0, 0, 0.9));
+    g.add(at(mesh(B(1.4, 0.5, 1.6), '#556B56', { r: 1 }), -3, 2.05, 0)); for (let i = 0; i < 3; i++) crate(g, -0.8 - i * 0.7, 0.9, 1.83, 0.6);
+    g.add(at(mesh(new THREE.TorusGeometry(0.3, 0.07, 5, 10), '#E8761C'), 2.7, 2.6, 1.25));
+  }
+  if (o.wake) for (let i = 1; i <= 3; i++) ring(g, -i * 1.6 - 2, 0, 0.6 + i * 0.5, '#FFFFFF', 0.35, false, 0.12).position.y = -y - 0.25;
+  at(g, x, y, z, ry); g.rotation.z = o.tilt || 0; scene.add(g); return g;
+}
+export function dock(scene, x, z, len = 10, ry = 0, wid = 2.2) { const g = new THREE.Group();
+  for (let i = 0; i < len / 0.35; i++) g.add(at(mesh(B(wid, 0.08, 0.3), pick([P.wood, P.wood2, P.woodGrey])), 0, 0.35, -i * 0.35));
+  for (let i = 0; i <= len; i += 2.5) [-1, 1].forEach(sd => g.add(at(mesh(new THREE.CylinderGeometry(0.1, 0.12, 2, 6), P.woodD), sd * (wid / 2 - 0.05), -0.6, -i)));
+  [-1, 1].forEach(sd => g.add(at(mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.5, 6), P.woodD), sd * (wid / 2 - 0.05), 0.55, -len + 0.2)));
+  at(g, x, 0, z, ry); scene.add(g); return g; }
+export function lighthouse(scene, x, z, h = 9, on = false) { const g = new THREE.Group();
+  for (let i = 0; i < 4; i++) g.add(at(mesh(new THREE.CylinderGeometry(1.1 - (i + 1) * 0.12, 1.1 - i * 0.12, h / 4, 10), i % 2 ? '#B8443A' : '#ECE7DC'), 0, h / 8 + i * h / 4, 0));
+  g.add(at(mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.15, 10), '#3A3A38'), 0, h, 0)); g.add(at(mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.8, 8), on ? '#FFE8A8' : '#9FB7C2', { e: on ? '#FFD27A' : '#000', ei: 2, r: 0.2 }), 0, h + 0.5, 0)); g.add(at(mesh(new THREE.ConeGeometry(0.7, 0.7, 8), '#3A3A38'), 0, h + 1.25, 0));
+  at(g, x, 0, z); scene.add(g); return g; }
+export function bridge(scene, x, z, len = 14, ry = 0, broken = true) { const g = new THREE.Group();
+  for (let i = 0; i < len; i += 2) { if (broken && i >= len * 0.45 && i < len * 0.62) continue; g.add(at(mesh(B(2, 0.35, 4.4), P.concrete2), -len / 2 + i + 1, 1.4, 0)); }
+  if (broken) g.add(at(mesh(B(2, 0.35, 4.4), P.concrete2), -len / 2 + len * 0.5, 0.2, 0.3, 0.2, 0.15, 0.6));
+  for (let i = 0; i <= len; i += 4.6) g.add(at(mesh(B(0.8, 2.6, 0.8), P.concreteD), -len / 2 + i, 0.1, 0));
+  [-2.1, 2.1].forEach(pz => { for (let i = 0; i < len; i += 2) { if (broken && i >= len * 0.45 && i < len * 0.62) continue; g.add(at(mesh(B(2, 0.5, 0.12), '#7E8286', { m: 0.4 }), -len / 2 + i + 1, 1.8, pz)); } });
+  at(g, x, 0, z, ry); scene.add(g); return g; }
+export function pickup(scene, x, z, ry = 0, col = '#5E7A8A', o = {}) { const g = car(scene, 0, 0, 0, col, { rust: o.rust }); scene.remove(g);
+  // turn rear of the car into a cargo bed
+  g.add(at(mesh(B(1.7, 0.5, 1.75), '#2F3133'), -1.25, 1.05, 0)); [-1, 1].forEach(sd => g.add(at(mesh(B(1.7, 0.45, 0.08), col, { m: 0.25, r: 0.55 }), -1.25, 1.1, sd * 0.88)));
+  if (o.ram) g.add(at(mesh(B(0.18, 0.5, 1.9), '#3E4245', { m: 0.6 }), 2.25, 0.6, 0)); if (o.rack) { g.add(at(mesh(B(1.1, 0.06, 1.5), '#3E4245', { m: 0.5 }), -0.3, 1.66, 0)); }
+  if (o.armor) [-1, 1].forEach(sd => g.add(at(mesh(B(1.2, 0.4, 0.05), '#7D7F7A', { m: 0.5 }), 0.5, 0.7, sd * 0.95)));
+  if (o.load) { crate(g, -1.6, -0.35, 1.3, 0.6); crate(g, -1.0, 0.3, 1.3, 0.55); barrel(g, -1.0, -0.4, '#8C3A2E', 1.3); }
+  g.position.set(x, o.y || 0, z); g.rotation.y = ry; scene.add(g); return g; }
+// crops (growth stage 0..3)
+export function crop(scene, x, z, type = 'lettuce', stage = 3) {
+  const g = new THREE.Group(), s = 0.35 + stage * 0.22;
+  if (stage === 0) g.add(at(mesh(B(0.12, 0.05, 0.12), '#7FA84E'), 0, 0.05, 0));
+  else if (type === 'lettuce' || type === 'cabbage') g.add(at(mesh(jitter(new THREE.IcosahedronGeometry(0.22 * s, 0), 0.03), type === 'cabbage' ? '#9DBF7A' : '#86B35A'), 0, 0.15 * s, 0));
+  else if (type === 'corn') { g.add(at(mesh(new THREE.CylinderGeometry(0.03, 0.04, 1.8 * s, 5), '#7FA04A'), 0, 0.9 * s, 0)); for (let i = 0; i < 3; i++) g.add(at(mesh(B(0.5 * s, 0.03, 0.1), '#8DB05A'), 0.18 * s, (0.5 + i * 0.4) * s, 0, i * 2.1, 0, -0.5)); if (stage === 3) g.add(at(mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.25, 6), '#E2C25A'), 0.07, 1.1, 0, 0, 0, -0.3)); }
+  else if (type === 'pumpkin') { g.add(at(mesh(jitter(new THREE.IcosahedronGeometry(0.28, 0), 0.03), '#6E9A45'), 0, 0.12, 0.2)); if (stage >= 2) g.add(at(mesh(new THREE.SphereGeometry(0.22 * s, 8, 6).scale(1, 0.75, 1), stage === 3 ? '#E07B26' : '#B5A64A'), 0.15, 0.15 * s, -0.1)); }
+  else if (type === 'sunflower') { g.add(at(mesh(new THREE.CylinderGeometry(0.03, 0.04, 2 * s, 5), '#6E9A45'), 0, s, 0)); if (stage >= 2) { g.add(at(mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.05, 10), stage === 3 ? '#F2C230' : '#9DBF7A'), 0.05, 2 * s, 0.05, 0, 1.1)); g.add(at(mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.07, 8), '#5A3E22'), 0.08, 2 * s, 0.08, 0, 1.1)); } }
+  else if (type === 'wheat') for (let i = 0; i < 5; i++) g.add(at(mesh(new THREE.CylinderGeometry(0.015, 0.02, 0.9 * s, 4), stage === 3 ? '#D8BA62' : '#9DB25A'), rr(-0.15, 0.15), 0.45 * s, rr(-0.15, 0.15), 0, rr(-0.15, 0.15), rr(-0.15, 0.15)));
+  else if (type === 'potato') g.add(at(mesh(jitter(new THREE.IcosahedronGeometry(0.2 * s, 0), 0.03), '#5F8A3E'), 0, 0.15 * s, 0));
+  at(g, x, 0, z, rr(0, 6)); g.traverse(m => { if (m.isMesh) m.castShadow = true; }); scene.add(g); return g; }
+export function field(scene, x, z, w, d, type, stage = 3, spacing = 0.7, soil = '#5E4B36') {
+  slab(scene, x, z, w, d, soil, 0.04); for (let a = -w / 2 + spacing / 2; a < w / 2; a += spacing) slab(scene, x + a, z, 0.22, d - 0.2, '#4A3A2A', 0.06);
+  for (let a = -w / 2 + spacing / 2; a < w / 2; a += spacing) for (let b = -d / 2 + spacing / 2; b < d / 2; b += spacing) crop(scene, x + a, z + b, type, typeof stage === 'function' ? stage(a, b) : stage); }
+export function scarecrow(scene, x, z) { const g = new THREE.Group(); g.add(at(mesh(B(0.1, 2.2, 0.1), P.woodD), 0, 1.1, 0)); g.add(at(mesh(B(1.4, 0.08, 0.08), P.woodD), 0, 1.7, 0)); g.add(at(mesh(RB(0.5, 0.6, 0.25, 0.05), '#8C5A3C'), 0, 1.5, 0)); g.add(at(mesh(RB(0.25, 0.25, 0.25, 0.05), '#D9C27A'), 0, 2.05, 0)); g.add(at(mesh(new THREE.ConeGeometry(0.3, 0.3, 8), '#6E5A3A'), 0, 2.3, 0)); at(g, x, 0, z, 0.5); scene.add(g); return g; }
+export function sprinkler(scene, x, z) { const g = new THREE.Group(); g.add(at(mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.8, 6), '#7E8286', { m: 0.5 }), 0, 0.4, 0)); g.add(at(mesh(new THREE.CylinderGeometry(0.1, 0.06, 0.1, 6), '#3F5E77'), 0, 0.82, 0));
+  const spray = new THREE.Mesh(new THREE.ConeGeometry(1.6, 0.9, 16, 1, true), new THREE.MeshBasicMaterial({ color: '#DDEFF7', transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide })); spray.position.y = 0.5; spray.rotation.x = Math.PI; g.add(spray); at(g, x, 0, z); scene.add(g); return g; }
+export function fishingLine(scene, from, to, bobber = true) { const mid = from.clone().lerp(to, 0.5); mid.y -= 0.6; scene.add(mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(from, mid, to), 20, 0.008, 3), '#EDEDED', { cast: false }));
+  if (bobber) { const b = new THREE.Group(); b.add(at(mesh(new THREE.SphereGeometry(0.09, 8, 6), '#D9534F'), 0, 0.03, 0)); b.add(at(mesh(new THREE.SphereGeometry(0.07, 8, 6), '#F4F1EA'), 0, 0.11, 0)); b.position.copy(to); scene.add(b); ring(scene, to.x, to.z, 0.6, '#FFFFFF', 0.6, false, 0).position.y = to.y + 0.02; ring(scene, to.x, to.z, 1.0, '#FFFFFF', 0.3, false, 0).position.y = to.y + 0.02; } }
+export function fishTrap(scene, x, z, y = -0.2) { const g = new THREE.Group(); g.add(at(mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.9, 8, 1, true).rotateZ(Math.PI / 2), '#6E5A3A', { ds: true, r: 1 }), 0, 0, 0)); g.add(at(mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.2, 5), P.woodD), 0.5, 0.4, 0)); at(g, x, y, z); scene.add(g); return g; }
+export function substation(scene, x, z, on = true) { const g = new THREE.Group(); slab(g, 0, 0, 7, 5, '#8E8B84', 0.05);
+  [[-1.8, 0], [0, 0], [1.8, 0]].forEach(([a, b]) => { g.add(at(mesh(B(1.2, 1.6, 1.2), '#9AA0A6', { m: 0.4, r: 0.5 }), a, 0.85, b)); g.add(at(mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.9, 6), '#A9B4AE'), a, 2.1, b)); g.add(at(mesh(B(0.3, 0.12, 0.05), on ? '#9BE07A' : '#555', { e: on ? '#6FD04A' : '#000', ei: 2 }), a, 1.2, b + 0.62)); });
+  for (let i = -3.5; i <= 3.5; i += 1) [-2.5, 2.5].forEach(pz => g.add(at(mesh(B(0.06, 1.8, 0.06), '#7E8286', { m: 0.5 }), i, 0.9, pz))); [-2.5, 2.5].forEach(pz => g.add(at(mesh(B(7, 1.6, 0.02), '#9AA0A6', { t: true, op: 0.3 }), 0, 0.9, pz)));
+  at(g, x, 0, z); scene.add(g); return g; }
 export { THREE };

@@ -1,0 +1,46 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="iso.js"></script>
+<style>
+  .hd { position: absolute; left: 40px; top: 34px; right: 40px; display: flex; align-items: flex-end; gap: 18px; } .hd .logo { font-size: 30px; }
+  .hd .copy { margin-left: auto; font-size: 14px; max-width: 520px; text-align: right; }
+  .left { position: absolute; left: 40px; top: 100px; width: 560px; }
+  .left .img { position: relative; height: 382px; border-radius: 12px; overflow: hidden; } .left .img img { width: 100%; height: 100%; object-fit: cover; }
+  .roster { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
+  .rv { background: #F7F5F0; border-radius: 10px; padding: 7px; font-size: 11px; color: var(--muted); text-align: center; } .rv b { display: block; font-size: 12.5px; color: var(--text); } .rv.on { outline: 2px solid var(--orange); background: #FDF1E6; } .rv.lk { opacity: .5; }
+  .right { position: absolute; left: 620px; right: 40px; top: 100px; }
+  .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .sl { background: #F7F5F0; border-radius: 10px; padding: 8px; font-size: 11.5px; color: var(--muted); } .sl b { display: block; font-size: 12.5px; color: var(--text); }
+  .sl .q { display: flex; gap: 2px; margin-top: 4px; } .sl .q i { flex: 1; height: 4px; border-radius: 2px; background: #E2DDD3; } .sl .q i.on { background: #6E9A4A; } .sl .q i.w { background: #E8B83A; }
+  .sl.empty { border: 2px dashed #D6D1C6; background: none; } .sl.empty b { color: #ABA598; }
+  .st { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; margin: 12px 0; font-size: 12.5px; } .st div { display: flex; justify-content: space-between; } .st b { font-weight: 700; }
+  .fuel { border-left: 4px solid var(--orange); padding-left: 10px; font-size: 12px; color: var(--muted); line-height: 1.45; } .fuel b { color: var(--text); }
+  .cta { display: flex; gap: 8px; margin-top: 12px; } .cta div { flex: 1; text-align: center; padding: 10px; border-radius: 12px; font-weight: 700; font-size: 13.5px; background: #F7F5F0; } .cta .p { background: var(--orange); color: #fff; }
+  .tagc { position: absolute; transform: translate(-50%, -100%); background: rgba(24,30,27,.85); color: #F2EFE6; font-size: 11.5px; font-weight: 600; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+</style></head>
+<body>
+<div class="hd"><div class="logo">Last Light</div><div class="label">25 · Vehicle building · Garage <span class="tagnew" style="letter-spacing:1px">NEW</span></div>
+  <div class="copy">Scavenge parts from wrecks, assemble them on the garage lift, then repair, upgrade and paint. Vehicles are for long hauls, cargo and escapes, but they're loud and they drink fuel.</div></div>
+<div class="ppanel left"><h4>GARAGE · BASE LEVEL 3 STATION</h4>
+  <div class="img" id="img"><img src="../png/renders/garage.jpg"></div>
+  <div class="roster">
+    <div class="rv"><b>Bicycle</b>craft · silent · 4 slots</div><div class="rv"><b>Motorbike</b>restore · fast · 6</div><div class="rv on"><b>Pickup</b>restore · 24 slots</div><div class="rv"><b>Van</b>restore · 36 slots</div><div class="rv lk"><b>Armored truck</b>blueprint · late</div></div></div>
+<div class="ppanel right"><h4>PICKUP “RUSTY” · 7 / 9 PARTS</h4>
+  <div class="slots">
+    <div class="sl"><b>Chassis</b>Pickup frame<div class="q"><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+    <div class="sl"><b>Engine</b>V6 · salvaged<div class="q"><i class="on"></i><i class="w"></i><i></i></div></div>
+    <div class="sl"><b>Wheels ×4</b>All-terrain<div class="q"><i class="on"></i><i class="on"></i><i></i></div></div>
+    <div class="sl"><b>Battery</b>12V · charged<div class="q"><i class="on"></i><i class="on"></i><i></i></div></div>
+    <div class="sl"><b>Fuel tank</b>60 L<div class="q"><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+    <div class="sl"><b>Cargo bed</b>+ roof rack<div class="q"><i class="on"></i><i class="on"></i><i></i></div></div>
+    <div class="sl"><b>Ram bar</b>Bash zombies<div class="q"><i class="on"></i><i class="w"></i><i></i></div></div>
+    <div class="sl empty"><b>Armor plates</b>needs welder</div><div class="sl empty"><b>Floodlights</b>needs wiring</div></div>
+  <div class="st"><div><span>Top speed</span><b>72 km/h</b></div><div><span>Cargo</span><b>24 slots + trailer</b></div><div><span>Fuel use</span><b>1 L / 400 m</b></div><div><span>Engine noise</span><b style="color:#D9534F">High (horn: lure)</b></div><div><span>Ram damage</span><b>Walkers ✓ · Brute ✕</b></div><div><span>Seats</span><b>Rook + Scout + 1</b></div></div>
+  <div class="fuel"><b>Fuel:</b> gas stations (pumps need power, §29), siphoning wrecks, and late game <b>biodiesel</b> pressed from sunflower and rapeseed crops (§27). <b>Wear:</b> every part has durability, ramming and potholes wear it down, and repairs use scrap and parts. <b>At night</b> a parked car can be hit, so a garage keeps it safe.</div>
+  <div class="cta"><div>Paint & decals</div><div>Tow trailer</div><div class="p">Install part · 20 s</div></div></div>
+<div class="mock-tag">Mockup 25 · v5 · Vehicles (menu style) · garage render: Three.js</div>
+<script>
+fetch('../png/renders/garage.json').then(r => r.json()).then(A => { const k = 560 / 760 * (382 / (520 * 560 / 760)); const sx = 528 / 760, sy = 382 / 520; const s = Math.max(sx, sy), ox = (528 - 760 * s) / 2, oy = (382 - 520 * s) / 2;
+  const L = { engine: 'Engine · 2/3', wheels: 'Wheels ×4', bed: 'Cargo bed + rack', ram: 'Ram bar' };
+  document.getElementById('img').insertAdjacentHTML('beforeend', Object.entries(L).map(([key, t]) => `<div class="tagc" style="left:${A[key][0] * s + ox}px;top:${A[key][1] * s + oy}px">${t}</div>`).join('')); });
+</script>
+</body></html>

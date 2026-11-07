@@ -222,5 +222,68 @@
 "h": 216,
 "tier": "high",
 "out": "z_dog"
+},
+{
+"shot": "coast_day",
+"w": 1280,
+"h": 720,
+"tier": "high",
+"out": "coast_day"
+},
+{
+"shot": "garage",
+"w": 760,
+"h": 520,
+"tier": "high",
+"out": "garage"
+},
+{
+"shot": "farm_day",
+"w": 1280,
+"h": 720,
+"tier": "high",
+"out": "farm_day"
+},
+{
+"shot": "fishing_dawn",
+"w": 1280,
+"h": 720,
+"tier": "high",
+"out": "fishing_dawn"
+},
+{
+"shot": "grid_night",
+"w": 760,
+"h": 520,
+"tier": "high",
+"out": "grid_night"
+},
+{
+"shot": "boatp:raft",
+"w": 384,
+"h": 240,
+"tier": "high",
+"out": "boat_raft"
+},
+{
+"shot": "boatp:rowboat",
+"w": 384,
+"h": 240,
+"tier": "high",
+"out": "boat_rowboat"
+},
+{
+"shot": "boatp:motorboat",
+"w": 384,
+"h": 240,
+"tier": "high",
+"out": "boat_motorboat"
+},
+{
+"shot": "boatp:trawler",
+"w": 384,
+"h": 240,
+"tier": "high",
+"out": "boat_trawler"
 }
 ]

@@ -1,0 +1,44 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="iso.js"></script>
+<style>
+  .plot { right: 20px; top: 22px; width: 290px; }
+  .plot .h { display: flex; justify-content: space-between; align-items: baseline; } .plot .h b { font-size: 18px; } .plot .h span { font-size: 12px; color: #C3C7BE; }
+  .stars { color: #F7D46A; letter-spacing: 2px; }
+  .wxn { margin-top: 8px; font-size: 11.5px; color: #C3C7BE; border-left: 3px solid #6FA8CF; padding-left: 8px; line-height: 1.4; }
+  .acts2 { display: flex; gap: 6px; margin-top: 10px; } .acts2 div { flex: 1; text-align: center; padding: 7px 0; border-radius: 10px; background: rgba(255,255,255,.08); font-size: 12px; font-weight: 600; } .acts2 .p { background: var(--orange); }
+  .alm { left: 20px; bottom: 20px; width: 425px; }
+  .alm table { width: 100%; border-collapse: collapse; font-size: 11.5px; } .alm th { text-align: left; color: #9EA39A; font-weight: 600; padding: 3px 4px; } .alm td { padding: 4px; border-top: 1px solid rgba(255,255,255,.08); } .alm td b { color: #fff; }
+  .clock { left: 20px; top: 22px; padding: 9px 18px; } .clock b { font-size: 17px; display: block; } .clock span { font-size: 12px; color: #C3C7BE; }
+</style></head>
+<body class="hud-d">
+<div class="game" id="game"><img class="render-bg" src="../png/renders/farm_day.jpg"><div class="vignette"></div></div>
+<div class="mock-tag v2">Mockup 27 · v5 · Farming inside and outside the walls · Three.js render</div>
+<script>
+window.__ready = false;
+fetch('../png/renders/farm_day.json').then(r => r.json()).then(A => {
+const c = (k, t, col, dy = 0) => `<div class="callout pill" style="left:${A[k][0]}px;top:${A[k][1] - 8 + dy}px"><i${col ? ` style="background:${col}"` : ''}></i>${t}</div>`;
+document.getElementById('game').insertAdjacentHTML('beforeend', `
+${c('green', 'Greenhouse · weatherproof, grows in winter')}${c('corn', 'Corn · ready ✓', '#9BC26E')}${c('wheat', 'Wheat · ready ✓', '#9BC26E', 30)}${c('pumpkin', 'Pumpkins · 1 day', '#E8B83A')}${c('sun', 'Sunflowers → oil and biodiesel', '#E8B83A')}${c('potato', 'Potatoes · sprouting', '#6FA8CF')}${c('scare', 'Scarecrow')}${c('trample', 'Trampled last night', '#E06A63', 20)}${c('compost', 'Compost → soil ★', '#C9A47A')}${c('crows', 'Crows · Scout chases them off', '#E8B83A')}
+<div class="hud pill clock"><b>Day 14 · 16:40 · Summer</b><span>Sunny · fields dry ×1.5 · rain tomorrow</span></div>
+<div class="dpanel pill plot"><h4>FIELD · CORN <span class="tagnew">NEW</span></h4>
+  <div class="h"><b>Sweet corn</b><span>18 plants</span></div>
+  <div class="r"><span>Growth</span><b>Day 6 / 6 · ready</b></div><div class="meter"><i style="width:100%;background:#9BC26E"></i></div>
+  <div class="r"><span>Water</span><b>58%</b></div><div class="meter"><i style="width:58%;background:#6FA8CF"></i></div>
+  <div class="r"><span>Soil quality</span><b class="stars">★★☆</b></div>
+  <div class="r"><span>Expected yield</span><b>~22 corn · 6 seeds</b></div>
+  <div class="r"><span>Outside walls</span><b style="color:#F08A7E">Risk: trampling at night</b></div>
+  <div class="wxn">Rain waters every field. Heat dries them 1.5× faster. A storm can flatten tall crops. In winter, frost kills anything not in the greenhouse.</div>
+  <div class="acts2"><div>Water</div><div>Fertilize</div><div class="p">Harvest</div></div></div>
+<div class="dpanel pill alm"><h4>CROP ALMANAC · 8 CROPS</h4><table>
+  <tr><th>Crop</th><th>Days</th><th>Water</th><th>Gives</th></tr>
+  <tr><td><b>Lettuce / radish</b></td><td>2</td><td>High</td><td>Quick food</td></tr>
+  <tr><td><b>Potato</b></td><td>4</td><td>Low</td><td>Filling food · stores well</td></tr>
+  <tr><td><b>Corn</b></td><td>6</td><td>Med</td><td>Food · animal feed</td></tr>
+  <tr><td><b>Pumpkin</b></td><td>8</td><td>Med</td><td>Big food · Big Night bait</td></tr>
+  <tr><td><b>Herbs</b></td><td>5</td><td>Low</td><td>Medicine (with Doc)</td></tr>
+  <tr><td><b>Flax / cotton</b></td><td>6</td><td>Med</td><td>Cloth · rope · bandages</td></tr>
+  <tr><td><b>Sunflower / rapeseed</b></td><td>7</td><td>Med</td><td>Cooking oil · <b>biodiesel</b></td></tr>
+  <tr><td><b>Wheat</b></td><td>7</td><td>Low</td><td>Bread · bait</td></tr></table></div>`);
+window.__ready = true; });
+</script>
+</body></html>

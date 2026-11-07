@@ -1,0 +1,38 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="iso.js"></script>
+<style>
+  .hd { position: absolute; left: 40px; top: 28px; right: 40px; display: flex; align-items: flex-end; gap: 18px; } .hd .logo { font-size: 30px; }
+  .hd .copy { margin-left: auto; font-size: 14px; max-width: 540px; text-align: right; }
+  .row { position: absolute; left: 40px; right: 40px; top: 96px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .bt { background: #fff; border-radius: 16px; box-shadow: var(--shadow); padding: 10px 12px 12px; }
+  .bt img { width: 100%; height: 132px; object-fit: contain; background: #F2EFE9; border-radius: 10px; display: block; }
+  .bt h3 { font-size: 16px; margin-top: 7px; display: flex; justify-content: space-between; align-items: center; } .bt h3 span { font-size: 10.5px; font-weight: 700; letter-spacing: 1px; color: var(--orange); }
+  .bt .how { font-size: 11.5px; color: var(--muted2); margin: 2px 0 6px; }
+  .bt ul { list-style: none; font-size: 12px; } .bt li { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid #F2EFE9; } .bt li b { font-weight: 600; }
+  .bt .use { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.35; border-left: 3px solid var(--orange); padding-left: 8px; }
+  .up { position: absolute; left: 40px; right: 40px; bottom: 28px; height: 190px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; }
+  .ups { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; } .u { background: #F7F5F0; border-radius: 10px; padding: 8px; font-size: 11.5px; color: var(--muted); } .u b { display: block; font-size: 12.5px; color: var(--text); }
+  .acc { list-style: none; font-size: 12px; color: var(--muted); } .acc li { margin: 5px 0; padding-left: 14px; position: relative; line-height: 1.35; } .acc li::before { content: ''; position: absolute; left: 0; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: #3F7391; } .acc b { color: var(--text); }
+</style></head>
+<body>
+<div class="hd"><div class="logo">Last Light</div><div class="label">26 · Shipbuilding · Dock & shipyard <span class="tagnew" style="letter-spacing:1px">NEW</span></div>
+  <div class="copy">Build simple boats yourself, or restore wrecks at a shipyard. Bigger boats reach farther water, carry more and fish better, but they're louder and cost more to run.</div></div>
+<div class="row">
+  <div class="bt"><img src="../png/renders/boat_raft.png"><h3>Raft <span>EARLY</span></h3><div class="how">Craft: 8 logs + 4 barrels + rope</div><ul><li><span>Cargo</span><b>6 slots</b></li><li><span>Speed</span><b>Slow · pole / paddle</b></li><li><span>Noise</span><b>Silent</b></li><li><span>Waters</span><b>River, lake, marsh</b></li></ul><div class="use">Cross the river where the bridge is out. Reach the reed marsh and lake islands.</div></div>
+  <div class="bt"><img src="../png/renders/boat_rowboat.png"><h3>Rowboat <span>EARLY–MID</span></h3><div class="how">Restore a wreck: planks + tar + oars</div><ul><li><span>Cargo</span><b>10 slots</b></li><li><span>Speed</span><b>Medium · stamina</b></li><li><span>Noise</span><b>Quiet</b></li><li><span>Waters</span><b>+ calm coast</b></li></ul><div class="use">Quiet fishing trips, Flooded Lowtown rooftops, and sneaking past shore hordes.</div></div>
+  <div class="bt"><img src="../png/renders/boat_motorboat.png"><h3>Motorboat <span>MID</span></h3><div class="how">Restore + outboard motor (garage part)</div><ul><li><span>Cargo</span><b>16 slots</b></li><li><span>Speed</span><b>Fast · fuel</b></li><li><span>Noise</span><b style="color:#D9534F">High</b></li><li><span>Waters</span><b>+ open coast</b></li></ul><div class="use">The lighthouse isle (Relay Mast 4), offshore wrecks, and fast escapes when the shore is overrun.</div></div>
+  <div class="bt"><img src="../png/renders/boat_trawler.png"><h3>Trawler <span>LATE</span></h3><div class="how">Shipyard restoration over 3 days: engine, hull, cabin</div><ul><li><span>Cargo</span><b>40 slots</b></li><li><span>Speed</span><b>Medium · diesel</b></li><li><span>Noise</span><b>Medium</b></li><li><span>Waters</span><b>+ deep sea</b></li></ul><div class="use">A <b>mobile outpost</b> with a bed and stash, net fishing, deep-water salvage and the far coast.</div></div>
+</div>
+<div class="up">
+  <div class="ppanel"><h4>BOAT UPGRADES (SHIPYARD / DOCK)</h4><div class="ups">
+    <div class="u"><b>Hull plating</b>+50% hull · rocks and Drowned grabs</div><div class="u"><b>Outboard Mk I–III</b>speed and fuel use</div><div class="u"><b>Sail</b>silent and free · slow · wind</div><div class="u"><b>Cargo crates</b>+4 / +8 slots</div>
+    <div class="u"><b>Net winch</b>bulk fishing (trawler)</div><div class="u"><b>Salvage hook</b>pull loot from wrecks</div><div class="u"><b>Spotlight</b>night trips · slows Drowned</div><div class="u"><b>Paint & name</b>cosmetic</div></div></div>
+  <div class="ppanel"><h4>WHAT WATER UNLOCKS</h4><ul class="acc">
+    <li><b>Relay Mast 4</b> sits on the lighthouse isle, so a boat is needed for the main objective.</li>
+    <li><b>Offshore wrecks:</b> salvage blueprints, engine parts and sealed cargo.</li>
+    <li><b>Flooded Lowtown:</b> rooftop loot that's unreachable on foot.</li>
+    <li><b>Safe water:</b> zombies don't swim deep. Anchor offshore to wait out a bad night.</li>
+    <li><b>Deep-water fishing</b> for rare fish (§28).</li></ul></div>
+</div>
+<div class="mock-tag">Mockup 26 · v5 · Shipbuilding (menu style) · boat renders: Three.js</div>
+</body></html>

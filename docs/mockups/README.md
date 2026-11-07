@@ -1,4 +1,4 @@
-# Last Light: mockups 05–23
+# Last Light: mockups 05–29
 
 These pre-production UI and gameplay mockups continue the original deck (01–04).
 
@@ -25,6 +25,12 @@ These pre-production UI and gameplay mockups continue the original deck (01–04
 | `png/21-photo-mode.png` | Photo mode | Three.js + UI |
 | `png/22-journal-challenges.png` | Journal and lore, daily and weekly challenges | Menu |
 | `png/23-long-game.png` | Zombies that change, co-op, seasons, hard mode, "won't add" | Menu + Three.js |
+| `png/24-waterways.png` | Coast, river, lighthouse isle, dock, boats, boat HUD | Three.js + HUD |
+| `png/25-vehicles.png` | Garage and vehicle builder | Menu + Three.js |
+| `png/26-shipyard.png` | Boat types and upgrades | Menu + Three.js |
+| `png/27-farming.png` | Farming inside and outside the walls | Three.js + HUD |
+| `png/28-fishing.png` | River fishing at dawn | Three.js + HUD |
+| `png/29-unique-features.png` | Rekindle the Grid and Horde Tides | Menu + Three.js |
 | `png/renders/*` | Raw render shots (`.jpg`, or `.png` when transparent) + `.json` screen anchors for overlays | Three.js |
 
 ## Re-rendering

@@ -1,5 +1,5 @@
 # Last Light: Open-World Zombie Survival (Browser)
-## Game concept and development plan, **v3** draft for review
+## Game concept and development plan, **v4** draft for review
 
 > **Status:** pre-production draft for review. No game code has been written.
 > The numbers here (night counts, timers, map sizes, stats, costs and the schedule) are **placeholders** to be tuned, not commitments.
@@ -18,7 +18,15 @@ The core concept, loop, structure and section order are the same as v1. v2 refin
 
 A per-skill list of what was adopted is in [Appendix A](#appendix-a-skill-techniques-adopted).
 
-### What changed in v3 (this update)
+### What changed in v4 (this update)
+- **Water world:** rivers, lakes, a coastline, marshes, flooded areas, islands and offshore wrecks (§2.7). Zombies can't cross deep water, so water becomes defense, a route and a resource.
+- **Vehicle building** at a garage: parts, assembly, repairs, upgrades, fuel and customization (§2.8).
+- **Shipbuilding** at a dock and shipyard: raft → rowboat → motorboat → trawler, with upgrades and storage (§2.9).
+- **Farming** (§4.1) and **fishing** (§4.2) become the long-term food and resource backbone.
+- **Two unique features:** **Rekindle the Grid** (§2.10) and **Horde Tides** (§7.2).
+- **Mockups 24–29.** Each feature connects to systems already in the plan. Nothing existing was removed.
+
+### What changed in v3
 - **Your v2 feedback is applied:** a more realistic look (mockup 16), **blood on kills** with an Off/Low/Full setting, the **dark HUD** with a **Dark/Light theme** setting, and the **slight-perspective camera**. The lowest supported device is still to be decided.
 - **13 additions, each with a mockup (17–23):**
   - **At 1.0:** a dog companion (§5.1), survivors (§3.5), radio events (§2.5), a wandering trader (§2.6), weather with gameplay effects (§5.2), zombies that change over time (§7.1), visible base upgrades (§3.6), journal and lore (§8.4), challenges (§8.5), and photo mode (§11.6).
@@ -106,7 +114,7 @@ POIs are the same as v1 (houses, hardware store, gas stop, farm, clinic, mast si
 Interiors use **roof and upper-floor cut-away**: when Rook enters a building, the roof fades out and the walls nearest the camera become see-through.
 
 ### 2.4 Traversal
-Traversal is unchanged: on foot (sprint and dodge use stamina, and **crouch** halves noise), bicycle, pickup truck, map-specific boats and ziplines, and fast travel between owned outposts by day.
+Traversal: on foot (sprint and dodge use stamina, and **crouch** halves noise), **swimming** (short distances, §2.7), **vehicles** (§2.8), **boats** (§2.9), map-specific ziplines, and fast travel between owned outposts by day.
 
 ---
 
@@ -130,6 +138,98 @@ Events come from **weighted tables per day and map**, seeded so runs can be repe
 - He swaps surplus for scarce things: ammo, medicine, batteries, and rare blueprints. His stock rotates on every visit.
 - **Trust 1–5** grows with each trade and unlocks better offers.
 - **Limits:** he never sells walls or relay-mast parts, and there is **no real-money currency**. For designers, he is a tool to fix resource droughts.
+
+### 2.7 Water world: rivers, lakes, coast and more (v4)
+> Mockup **24 · Waterways** (Three.js render): ![Waterways](mockups/png/24-waterways.png)
+
+Every map gets a **water profile**. Pinewood Hollow's:
+
+| Water body | Role in play | Access |
+|---|---|---|
+| **Alder River** | Splits the map in two. Fords at a few shallow points, two bridges (one is out). Good trout fishing | Wade at fords, swim, raft or rowboat |
+| **Mirror Lake** | Calm, safe-ish water next to home. Lake island with a cache. The best place to learn fishing and boats | Any boat |
+| **Gull Bay coast** | A coastline along one map edge with docks, a shipyard, **offshore wrecks** and the **lighthouse isle (Relay Mast 4)** | Rowboat on calm days, motorboat and up |
+| **Reed marsh** | Shallow channels, fog, the **Drowned** variant, rare herbs and catfish | Raft or rowboat only (motors foul in the reeds) |
+| **Flooded Lowtown** | A flooded neighborhood: loot on rooftops and in attics, eerie and quiet | Boat only |
+
+**Rules that keep it simple**
+- **Depth bands:** shallow (wade: slow, noisy splashing), swim (no weapons, stamina drain, a full pack slows you down, and you can drop gear), and deep (only boats are safe for long).
+- **Zombies don't swim deep water.** Rivers act as natural walls, bridges become chokepoints (ties into Horde Tides, §7.2), and anchoring offshore is a valid way to survive a bad night. A late-game **island outpost** is possible but small (§3.4 wall budget).
+- **New zombie variant, the Drowned:** it lurks in shallows and under docks, grabs swimmers and small boats, and is slowed by light (spotlights help).
+- **Water and weather:** storms make open water dangerous for small boats, rain raises rivers (some fords close), and fog cuts sight on the marsh.
+
+**Three.js feasibility:** water is a per-tile flat plane with a cheap shader: gentle vertex waves, a depth tint from a baked per-tile depth texture, shore foam from a baked distance field, and a Fresnel plus environment-map reflection. **No real-time planar reflections** (too costly in browsers). Rivers are spline meshes with scrolling flow normals. Low tier uses a flat colored plane with no foam. Buoyancy uses the **same wave function on the CPU** (sampling 4 points per boat), so boats bob with the visible waves without a physics engine.
+
+### 2.8 Vehicle building (v4)
+> Mockup **25 · Vehicles and garage**: ![Vehicles](mockups/png/25-vehicles.png)
+
+**How it works**
+1. **Find a donor.** Wrecks on roads and in garages are restorable chassis. Each vehicle type has a chassis that you find, never craft (except the bicycle).
+2. **Scavenge parts:** engine, wheels and tires, battery, fuel tank, seats, cargo bed or roof rack, ram bar, armor plates, lights. Parts have **quality (1–3)** and **durability**. The crowbar pries parts off wrecks, the wrench removes engine parts, and that work is noisy.
+3. **Assemble at the Garage** (a new station, base level 3). The vehicle sits on the lift and parts snap into **slots**, the same "socket" idea as building (§3.1). It drives once its *required* slots are filled (chassis, engine, wheels, battery, fuel tank). Optional slots add capability.
+4. **Repair and upgrade** with scrap, metal parts and better components. Weld on armor after the Metalworking tech. **Customize** with paint, decals and a nameplate (cosmetic; challenge rewards plug in here).
+
+| Vehicle | How you get it | Cargo | Strengths | Trade-offs |
+|---|---|---|---|---|
+| **Bicycle** | Craft (workbench) | 4 | Silent, no fuel | Slow, no protection |
+| **Motorbike** | Restore | 6 | Fastest, squeezes past wrecks | Fragile, loud, 1 seat |
+| **Pickup** | Restore | 24 + trailer | All-rounder, rams walkers, Scout rides along | Loud, thirsty |
+| **Van** | Restore | 36 | Hauling, or a mobile outpost with a bed | Slow, wide, can't go off-road |
+| **Armored truck** | Late blueprint + parts | 30 | Shrugs off crowds, plows roadblocks | Very loud and thirsty |
+
+**Fuel management:** gasoline comes from gas stations (pumps need **power**, which ties into Rekindle the Grid, §2.10), siphoning wrecks, and the trader. **Biodiesel** comes from an **oil press** (sunflower or rapeseed crops, §4.1). Fuel use shows on the HUD. Running dry strands you, which is a real risk on long trips.
+
+**Why it matters:**
+- **Long-distance exploration:** the outer danger rings and the far coast are reachable in a day.
+- **Transport:** a pickup and trailer haul a whole stack of scrap, which means bigger builds.
+- **Escapes:** floor it out of an overrun town, and headlights slow zombies.
+
+**Balance:** engines are **loud** (noise system), roads are blocked by wrecks (clear them with the winch or go around), a vehicle parked outside the walls can be smashed at night (the garage protects it), and **ramming wears parts** while Brutes stop you dead.
+
+**Three.js feasibility:** an **arcade raycast vehicle**: 4 downward rays for suspension, simple tire grip and slip, and steering curves. There's no full physics engine, so it's cheap and predictable, and the same approach works on the 20 Hz sim with interpolation. Vehicles are few (fewer than 10 per tile), so each is a regular low-poly glTF with swappable part meshes (one material atlas per vehicle).
+
+### 2.9 Shipbuilding (v4)
+> Mockup **26 · Shipyard and boats**: ![Shipyard](mockups/png/26-shipyard.png)
+
+**Two stations:** a **Dock** (a buildable, waterside piece of the base or an outpost) for small boats and repairs, and the **Shipyard** (a found location on the coast that you claim like an outpost) for restoring big hulls over several days.
+
+| Boat | How you get it | Cargo | Speed / noise | Waters | Signature use |
+|---|---|---|---|---|---|
+| **Raft** | Craft: logs, barrels, rope | 6 | Slow / silent | River, lake, marsh | Cross where the bridge is out, reach marsh caches |
+| **Rowboat** | Restore a wreck: planks, tar, oars | 10 | Medium (stamina) / quiet | + calm coast | Quiet fishing, Flooded Lowtown, sneaking |
+| **Motorboat** | Restore + outboard motor | 16 | Fast (fuel) / loud | + open coast | **Lighthouse isle (Relay Mast 4)**, wrecks, escapes |
+| **Trawler** | Shipyard restoration (3 days, multi-part) | 40 | Medium (diesel) / medium | + deep sea | **Mobile outpost** (bed + stash), net fishing, deep salvage |
+
+**Upgrades:** hull plating, outboard Mk I–III, a sail (silent and free but slow, needs wind), cargo crates, a net winch, a salvage hook, a spotlight, and paint and name. Boats use the **same part-slot system as vehicles** (an outboard motor is a garage-built part), so it's one system to learn.
+
+**What water unlocks:**
+- **Relay Mast 4** on the lighthouse isle makes boats part of the main objective.
+- **Offshore wrecks** for salvage: blueprints, engine parts and sealed cargo.
+- Flooded rooftop loot, deep-water fishing, and **safe water at night**.
+
+**Risks:** storms (small boats can capsize, and you lose some cargo), running aground in the marsh, Drowned grabbing low boats, and fuel.
+
+**Three.js feasibility:** boats are kinematic, with buoyancy from the shared wave function (§2.7), a simple drag and thrust model, and wake rings as decals. A boat is a single draw call plus its crew.
+
+### 2.10 Unique feature A: Rekindle the Grid (v4)
+> Mockup **29 · Unique features**: ![Unique features](mockups/png/29-unique-features.png)
+
+**The idea:** Rook is a lineman. Beyond the relay masts, he can **restore substations and power lines** across the map, and **zones light back up**. At night the world map shows the lit areas spreading, which makes progress something you can *see*.
+
+**How it works:**
+- The grid is a **simple graph.** Substations are nodes and power lines are edges. Repairing a node (parts + a timed, noisy repair) and the broken edges between it and home powers a zone.
+- **Powered zones get:**
+  - **working streetlights:** lit corridors that slow and reveal zombies, giving safer night travel
+  - **working gas pumps:** fuel for vehicles (§2.8)
+  - **freezers and shops:** better loot and food storage
+  - **electric fences and pumps** at outposts
+  - **charging** for e-bikes and radios
+- **Outages:** storms and Brutes can trip a line. These show up as radio events (§2.5) and are a reason to go back out.
+- **Trade-off:** powered areas **hum and glow**, which draws curious zombies, and bright zones can pull a **Horde Tide** toward them (§7.2). Where to restore power is a real choice.
+
+**Why it's distinctive:** it turns the setting's theme (*Last Light*) into a mechanic. It gives the open world a persistent, visible reward for exploring, and it ties together the radio, vehicles, base power and night defense.
+
+**Three.js feasibility:** the graph sim is trivial. Only nearby lamps are real `PointLight`s (capped per tier). Distant lit areas are **emissive sprites and window glow**, so a whole lit town costs a few draw calls.
 
 ## 3. Base building
 
@@ -173,6 +273,10 @@ These are unchanged from v1: the safehouse goes from level 1 to 5, and outposts 
 | Cook | Meals use 25% less food and give a stamina buff |
 | Guard | Mans the watchtower: earlier horde warnings, and shoots at night |
 | Scavenger | Brings back a small random loot bundle each dawn |
+| **Farmer (v4)** | Waters and weeds fields each day, +1 soil quality over time, runs the compost |
+| **Fisher (v4)** | Checks fish traps and runs the smoker. With a boat at the dock, brings back a small catch |
+
+**v4:** the **Mechanic** also maintains vehicles and boats parked at the base (slow passive repair).
 
 - **Upkeep:** each survivor needs food and a bed and has a mood (steady, happy or low). A survivor whose needs go unmet works at half effect, but **never leaves or dies off-screen**. They can be **injured in a breach**, and the medic or bandages heal them.
 - They **never go on runs.** Rook does all the exploring, so the core loop is unchanged. Survivors make the base feel alive and make losing a wall matter more.
@@ -202,12 +306,90 @@ Players can also **paint and decorate** the compound with decor from challenges 
 | **Food / water** | Houses, crops, fishing, rain | Survival meters, meals |
 | **Medicine / electronics / blueprints** | Clinic, shops, masts, bosses | Healing, power, relay repairs, recipes |
 
+| **Seeds (v4)** | Houses, farms, the trader, saved from harvests | Farming (§4.1) |
+| **Fish / bait (v4)** | Rivers, lakes, coast, traps, compost worms | Food, bait, fertilizer, fish oil (§4.2) |
+| **Vehicle and boat parts (v4)** | Wrecks, garages, shipyards, the trader | Vehicles and boats (§2.8–2.9) |
+
 **Gathering rules (v2, from survival-crafting)**
 - **Tool tiers gate nodes:** fists for brush, the crowbar for crates, car trunks and scrap, the axe for trees, the pickaxe for rocks and ore, the wrench for machinery. The wrong tool gives no yield or slow yield.
 - **Weighted drop tables** apply per node and container.
 - **Regrowth:** trees regrow and containers slowly restock, but there is always more out at the edge.
 - **Refining before assembly** (logs → planks, scrap → parts) adds depth without adding more raw resource types.
 - **Looting makes noise**, and backpack slots limit each trip, as in v1.
+
+### 4.1 Farming (v4)
+> Mockup **27 · Farming**: ![Farming](mockups/png/27-farming.png)
+
+Farming turns the existing garden beds and greenhouse into the **long-term food and resource backbone**, so later nights depend less on lucky scavenging.
+
+**The loop:** **find or save seeds → plant → water → (fertilize) → harvest → save seeds.** That's five verbs and no fiddly sub-systems.
+
+| Where | Pros | Cons |
+|---|---|---|
+| **Garden beds** (inside walls) | Safe | Small (6 plants each) |
+| **Greenhouse** (inside) | Weatherproof, **grows in winter** (seasons, §9.1) | Costs glass; medium size |
+| **Fields** (outside the walls) | Big yields (18–30 plants) | Can be **trampled at night** unless fenced, trapped or lit. Crows peck at them (Scout or a scarecrow chases them) |
+
+**Crop management (kept light):**
+- **Growth time** is counted in in-game days (2–8). Each crop has 4 visible stages.
+- **Water** is a single 0–100% bar per plot. Rain fills it, heat drains it 1.5× faster, and you fill it with a **watering can**, a **sprinkler** (rain tank + pump; needs power), or the farmer survivor.
+- **Soil quality** goes from ★ to ★★★ with **compost** (food scraps, fish guts, weeds). Each star gives +25% yield and slightly faster growth.
+- **Weather:** rain waters fields, a storm can flatten tall crops, and frost kills anything outside the greenhouse in winter.
+
+| Crop | Days | Water | Main output |
+|---|---|---|---|
+| Lettuce / radish | 2 | High | Quick food |
+| Potato | 4 | Low | Filling food, stores well |
+| Corn | 6 | Med | Food, animal feed |
+| Pumpkin | 8 | Med | Big food. A pumpkin pile can act as a **horde lure** |
+| Herbs | 5 | Low | Medicine (medic station) |
+| Flax / cotton | 6 | Med | Cloth, rope, bandages |
+| Sunflower / rapeseed | 7 | Med | Cooking oil and **biodiesel** (oil press → vehicles, boats, generator) |
+| Wheat | 7 | Low | Bread, bait |
+
+**Upgrades:** better hoe and watering can, compost bin, scarecrow, sprinkler, bigger greenhouse, **oil press**, seed storage.
+
+**Connections:** food → survival meters and the cook's meals. Cloth → crafting. Biodiesel → vehicles, boats and the generator. Herbs → medicine. Fields → a new night-defense target (protecting crops matters). Seeds → trader goods. Weather and seasons change the plan.
+
+**Three.js feasibility:** crops are **InstancedMeshes per crop type and stage** (4 stages × 8 crops = 32 instanced draws at most), with growth stored in a per-plot data grid. Wind sway shares the grass vertex shader. Fields far from the camera collapse to a textured slab (LOD).
+
+### 4.2 Fishing (v4)
+> Mockup **28 · Fishing**: ![Fishing](mockups/png/28-fishing.png)
+
+**How it works:** pick a spot → cast → wait for a bite → **reel with a single tension bar**: hold to reel, release to ease off, slack lets the fish escape, too tight snaps the line. A catch takes 5–20 s. A one-button **"quick fish"** accessibility option skips the bar at a small yield cost.
+
+**Spots and species** (about 24 per map counting junk and treasure catches):
+- **River:** trout, perch.
+- **Lake:** perch, carp, rare golden carp.
+- **Marsh:** catfish (night).
+- **Coast:** mackerel.
+- **Deep water (boat):** cod, halibut.
+- **Junk and treasure:** message bottles (lore, §8.4), sealed cases (blueprints), tackle boxes.
+- **Modifiers:** dawn and dusk +30%, rain +20%, and **fish shadows** mark good spots.
+
+**Equipment:**
+
+| Gear | Notes |
+|---|---|
+| Improvised rod → fiberglass rod → carbon rod | Line strength and cast distance |
+| Bait | Worms (from compost), bread (wheat), fish chunks |
+| Lures | Reusable; target predators |
+| **Fish traps** | Passive. Placed in rivers, checked daily, like stations |
+| **Cast net** | Boat only, bulk small fish |
+| **Net winch** | Trawler only, a big haul |
+| **Spear** | Silent in the shallows |
+
+**Connections:**
+- **Food:** raw fish, and the **smoker** makes it last.
+- **Fish oil:** lamp fuel and trade goods.
+- **Fish guts:** compost for farming.
+- **Bait loop:** compost gives worms.
+- **Boats** reach the rare species.
+- **Journal:** the fish log and challenges.
+- **Danger:** fishing is quiet, but shorelines draw wanderers, and **Drowned** lurk at night docks.
+
+**Three.js feasibility:** the line is a catenary tube from the rod tip to the bobber. Ripples are decals, fish shadows are a few instanced quads under the water plane, and the bite is a sim event. Almost no extra render cost.
+
 
 ---
 
@@ -305,6 +487,28 @@ The roster is unchanged from v1: Walker, Runner, Brute, Crawler, Screamer, Bloat
 
 ---
 
+### 7.2 Unique feature B: Horde Tides (v4)
+> Mockup **29 · Unique features** (right panel)
+
+**The idea:** a few **huge migrating hordes** (100–300 zombies) roam the map like weather fronts. You can't kill a tide, but you can **steer** it.
+
+**How it works:**
+- Each tide is **one abstract entity** on the tile graph, with a size, heading and speed (about 2 tiles per day). The radio and watchtower forecast its path.
+- **Steering tools:**
+  - **lures:** car alarms, firework rockets, a looping radio, a boat horn, a pumpkin pile
+  - **terrain:** rivers stop tides and bridges funnel them
+  - **blowing a bridge** (a demolition charge) to cut a route
+  - **powered zones** (§2.10), which pull tides toward the light
+- **What you can do with a tide:**
+  - pull it **away from home** before a Big Night
+  - drive it **through a town** so it moves on and the town's zombies scatter (good looting next day)
+  - **trap it** across the river from you
+- **The risk** is misjudging it: a tide you lured can turn toward your home or outpost.
+
+**Why it's distinctive:** it turns the horde from a wave you endure into a **force you can play with**. It's strategic and spectacular, and it uses systems we already have (noise, light, water, the radio and vehicles).
+
+**Three.js feasibility:** a tide is simulated per zombie **only near the player**, as a stream of VAT-instanced zombies along a flow field (§10.3). Far away it's a single map entity. The cost is about the same as a big night wave.
+
 ## 8. Crafting and progression
 
 > Mockups **08 · Inventory and crafting** and **11 · Dawn and progression**:
@@ -313,6 +517,7 @@ The roster is unchanged from v1: Walker, Runner, Brute, Crawler, Screamer, Bloat
 
 ### 8.1 Crafting (v2 refinements)
 - **A tech DAG, not a flat list.** Tech nodes (Basic tools → Workbench I → Metalworking → Electrics → Radio) unlock stations, and stations unlock recipes. Each tier opens a new resource tier.
+- **v4 stations added to the DAG:** **Garage** (base level 3, after Workbench I), **Dock** (Basic tools), **Shipyard** (claimed location + Metalworking), **Compost bin** and **Oil press** (Farming tech), **Smoker** (already present; now also smokes fish), **Fish cleaning table** (bait and oil).
 - **Multi-step chains:** logs → planks → wall, and scrap + fuel → metal parts → spiked wall.
 - **Atomic crafting:** first check the inputs, the station and the result space (counting the slots the inputs free up), then take all the inputs and add the output. A craft never half-fails.
 - Clear have/need states, missing parts in red, and **"Track on map"** (mockup 08).
@@ -417,6 +622,9 @@ flowchart LR
 | Ambient occlusion | **GTAO** pass (`EffectComposer` → `GTAOPass` → `OutputPass`), plus **baked vertex AO** on static props | Baked AO only |
 | Terrain | Per-tile low-poly heightmap with per-face vertex colors and noise-blended ground types. Roads and paths are decal meshes | Same |
 | Vegetation | **Instanced** grass tufts and trees with vertex-shader wind sway. Distance fade and LOD | Grass off, fewer trees |
+| Water (v4) | Per-tile plane, vertex waves, depth tint from a baked texture, shore foam from a baked distance field, Fresnel + env-map reflection; rivers as flow-mapped splines | Flat color, no foam |
+| Vehicles and boats (v4) | Arcade raycast suspension (vehicles) and 4-point buoyancy on the shared wave function (boats). No physics engine. Part meshes swap on one atlas material | Same |
+| Crops (v4) | InstancedMesh per crop type and stage, shared wind sway, LOD to slabs far away | Far fields as slabs only |
 | Hordes | **Vertex Animation Textures (VAT):** skinned clips baked to textures, drawn with `InstancedMesh`, so 300+ animated zombies cost a few draw calls. The nearest ~16 use real `SkinnedMesh` + `AnimationMixer` with cross-fades | VAT for all, lower frame rate on far ones |
 | Characters | Low-poly, about 7 heads tall, 800–1,500 tris, one shared humanoid rig. Clips: idle, walk, run, swing, hit, dodge, pry, build, death | Same |
 | Interiors | Roof and upper-floor **cut-away** plus a dithered fade of walls between the camera and Rook | Same |
@@ -525,6 +733,12 @@ During development the team installs the *awesome-gamedev-agent-skills* **router
 | 21 | Photo mode | Free camera, filters, time of day, capture | **New (v3)** |
 | 22 | Journal and challenges | A lore note that reveals a stash, daily and weekly challenges | **New (v3)** |
 | 23 | Long game and after launch | Zombies that change, co-op, seasons, hard mode, the "won't add" list | **New (v3)** |
+| 24 | Waterways | Coast, river with a broken bridge, lighthouse isle, dock, boats, Drowned, boat HUD | **New (v4)** |
+| 25 | Vehicles and garage | Pickup on the lift, part slots, stats, roster, fuel | **New (v4)** |
+| 26 | Shipyard | Four boat types, upgrades, what water unlocks | **New (v4)** |
+| 27 | Farming | Fields inside and outside the walls, crop stages, plot panel, almanac | **New (v4)** |
+| 28 | Fishing | Dawn river fishing, tension bar, tackle, fish log, trap | **New (v4)** |
+| 29 | Unique features | Rekindle the Grid (lit corridors) and Horde Tides (steering map) | **New (v4)** |
 
 ### 11.4 UI engineering (v2: following game-ui-ux)
 Anchors and containers, never absolute pixels. A reference-resolution scaling policy. **Safe-area insets.** A **screen stack** (push/pop for pause, inventory and map). The HUD **subscribes to events** (`health_changed`, `wave_started`) and does not poll state. **Full gamepad and keyboard focus navigation.** Verified at 16:9, 21:9, 4:3 and phone landscape.
@@ -546,13 +760,13 @@ Press **P** to pause and frame a shot. The controls are a free camera, zoom, til
 |---|---|---|---|
 | **0. Pre-production** (now) | 3–4 wks | This plan; **art-direction brief and asset manifest**; an **approved visual target** (mockup 13 → a hero scene in-engine); 3 throwaway spikes: **(a)** "Can r186 draw 300 VAT zombies + sun shadows at 60 fps on an iGPU?" **(b)** "Is the breach fight fun with greybox?" **(c)** "Does roof cut-away read clearly?" | Each spike answers its one question against kill criteria decided in advance |
 | **1. Graybox prototype** | 6–8 wks | Movement, melee, dodge, walls and repair, 1 night with 2 waves, noise and light, 9 graybox tiles, basic save, **perf scene in CI** | **"Is it fun?" playtest** with someone who hasn't been told how to play. We go ahead only if the loop holds up |
-| **2. Vertical slice** | 11–13 wks | The home compound and 2 tiles in final style, building v1 with socket snapping, crafting v1 with stations, first relay mast, HUD per the mockups (with the Dark/Light theme), audio pass, **all 3 quality tiers**, **Scout the dog**, **radio events v1**, blood effects with the gore setting | A 30-minute slice that looks like mockups 06, 07 and 14 and runs within budget on the reference devices |
-| **3. Alpha: Pinewood Hollow complete** | ~17 wks | All tiles, signature sites, 6 zombie types, **weather effects**, **zombies that change over time**, progression, outposts, **survivors**, **trader**, **visible base upgrades**, **journal**, **challenges**, **photo mode**, touch controls, PWA | A full campaign is playable from start to finish |
+| **2. Vertical slice** | 12–14 wks | The home compound and 2 tiles in final style, building v1 with socket snapping, crafting v1 with stations, first relay mast, HUD per the mockups (with the Dark/Light theme), audio pass, **all 3 quality tiers**, **Scout the dog**, **radio events v1**, blood effects with the gore setting, **garden-bed farming and river fishing v1**, **water rendering** | A 30-minute slice that looks like mockups 06, 07 and 14 and runs within budget on the reference devices |
+| **3. Alpha: Pinewood Hollow complete** | ~22 wks | All tiles, **all water bodies**, **vehicles and garage**, **boats and shipyard**, **full farming and fishing**, **Rekindle the Grid**, **Horde Tides**, signature sites, 6 zombie types, **weather effects**, **zombies that change over time**, progression, outposts, **survivors**, **trader**, **visible base upgrades**, **journal**, **challenges**, **photo mode**, touch controls, PWA | A full campaign is playable from start to finish |
 | **4. Beta** | ~8 wks | **Harbor City**, balancing, perf and accessibility, external playtests | Meets budgets on every tier; crash-free sessions > 99% |
 | **5. Launch 1.0** | — | 2 maps, Campaign, Endless, Custom | — |
 | **Post-launch** | every ~3 months | Frostline Pass, Saltmarsh Bayou and Dust Basin, interleaved with **seasons**, **hard mode + leaderboards**, and then **co-op** (the largest, about 4–5 months on its own) | — |
 
-Total to 1.0 is **about 14–16 months** (v1: 10–12, v2: 12–14). v2 added art and lighting time for the more realistic look. v3 adds about 2 months for the 10 new 1.0 features. **If the date matters more than the scope,** cut in this order: photo mode → journal → challenges → trader. Those can move to the first update without changing the core game.
+Total to 1.0 is **about 17–19 months** for the assumed human team (v1: 10–12, v2: 12–14, v3: 14–16). v4 adds about 3 months for water, vehicles, boats, farming, fishing and the two unique features. **Note:** you told me I'll be the one building it, so this team-and-months estimate is for comparison only. Restructuring this section into milestones with review gates is still pending your OK. **If scope must shrink,** cut in this order: photo mode → journal → challenges → trader → trawler and deep sea (keep raft, rowboat and motorboat) → armored truck and van (keep bicycle, motorbike and pickup).
 
 ---
 
@@ -568,6 +782,8 @@ Total to 1.0 is **about 14–16 months** (v1: 10–12, v2: 12–14). v2 added ar
 | Save loss | Med | Atomic writes, a backup slot, persisted storage, export/import |
 | Art throughput | Med–High | A modular prop kit, tile kits from parts, glTF pipeline checks, 1.5 artists |
 | Too many meters | Low–Med | Graded consequences, warnings before harm, regen when fed and safe |
+| **Physics and water feel in the browser (v4)** | Med | Arcade raycast vehicles and analytic buoyancy instead of a physics engine. An early Phase 0 spike: "does driving and boating feel good at 20 Hz?" |
+| **Water rendering cost (v4)** | Med | No planar reflections, baked depth and foam, flat-plane fallback on Low |
 | **Feature creep (v3)** | High | The "won't add" list (§0). Every new feature must feed the core loop. The cut order is in §12. Post-launch items stay post-launch |
 | **Companion or survivor AI looks dumb (v3)** | Med | Same behavior-tree framework as the zombies, simple jobs, clear feedback (barks, callouts), Scout can't die |
 | **Blood setting and age ratings (v3)** | Med | Gore setting (Off/Low/Full), a content warning on first launch, a parent lock, no dismemberment. Portals may require "Low" by default |
@@ -584,6 +800,13 @@ Total to 1.0 is **about 14–16 months** (v1: 10–12, v2: 12–14). v2 added ar
 5. **Low-end floor:** what is the oldest device we must support at 30 fps? This sets the Low tier.
 
 **Feedback on v2 (sample in mockup 16, pending your call):** a more realistic look *(sample shown)*; blood allowed on kills *(sample uses sprays and pools with an Off/Low/Full setting and no dismemberment)*; **dark HUD kept** with a player-selectable **Dark/Light theme**; **slight-perspective camera** accepted; the low-end device floor will be decided later.
+
+**New in v4**
+- **Water profile:** does the Pinewood Hollow layout fit your idea (a river splitting the map, a lake by home, a coast with the lighthouse isle, a marsh, a flooded town)?
+- **Island base:** allow a small island **outpost** only (recommended), or let the main home be on an island?
+- **Vehicles:** is the 5-vehicle roster right? Should **vehicle combat** (ramming) stay limited (Brutes stop you), or be more central?
+- **Fishing minigame:** is a single tension bar plus a quick-fish option the right depth?
+- **Unique features:** keep both **Rekindle the Grid** and **Horde Tides** for 1.0? If only one fits, I recommend Rekindle the Grid (cheaper, and it fits the title).
 
 **New in v3**
 - **Names:** "Scout" (dog), "Mack" (trader) and "Jess" (co-op partner) are placeholders. Keep them, or do you have names?

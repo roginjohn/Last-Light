@@ -7,7 +7,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const ALPHA = /^(biome|portrait)/;
+const ALPHA = /^(biome|portrait|boatp)/;
 export const TIERS = {
   low: { pr: 0.6, shadows: false, grass: 0, ao: false, smap: 512, beams: false },
   medium: { pr: 0.85, shadows: true, grass: 0.45, ao: false, smap: 1024, beams: true },
@@ -292,6 +292,136 @@ const SHOTS = {
     K.bloodPool(scene, 0.6, -1.5, 1.2, 5);
     K.lighting(scene, 'day', { target: V(0, 0, 0), shadow: 24, smap: T.smap });
     return { cam: K.isoCamera(w, h, V(-0.5, 0.5, 0.8), 17, 38, 42, 45) };
+  },
+
+  // ---- 24: coast, river, lake access, boats ----
+  coast_day(scene, w, h, T) {
+    K.reseed(41);
+    const hf = (x, z) => { const isl = Math.hypot(x + 6, z + 27); if (isl < 5) return 0.9 - isl * 0.12;
+      let y = z > -3 ? (K.fbm(x * 0.08, z * 0.08) - 0.5) * 0.4 : -Math.min(3, (-3 - z) * 0.35);
+      if (Math.abs(x + 16) < 3.2 && z > -4) y = Math.min(y, -1.4); return y; };
+    K.terrain(scene, { size: 150, seg: 140, height: hf, color: (x, z, y) => y < -0.3 ? '#9E9070' : (y < 0.25 && (z < -1.2 || Math.abs(x + 16) < 4.5)) ? '#D2BE92' : (K.fbm(x * 0.07, z * 0.07) > 0.55 ? '#87A35E' : '#7A9553') });
+    K.water(scene, 0, -38, 160, 72, -0.3); K.water(scene, -16, 20, 6.4, 46, -0.3, { color: '#46798F' });
+    K.bridge(scene, -16, 7, 12, 0, true);
+    K.road(scene, 6, 7, 40, 6, 'x', { curbs: false });
+    K.dock(scene, 2, -2.5, 12); K.dock(scene, 2, -10, 5, Math.PI / 2, 1.8);
+    K.boat(scene, -0.3, -8.5, 'rowboat', Math.PI / 2 + 0.1);
+    K.boat(scene, -7, -6, 'raft', 0.4);
+    const mb = K.boat(scene, 3, -16, 'motorboat', -0.35, { wake: true });
+    K.human(mb, 0, 0.42 / 1 + 0.45, 'rook', { ry: Math.PI / 2, stride: 0 }).position.set(-0.3, 1.0, 0);
+    K.dog(mb, -1.2, 0.3, Math.PI / 2).position.y = 0.95;
+    // shipyard: trawler being restored on a slipway + shed
+    K.boat(scene, 15, -5.2, 'trawler', 0.35, { y: -0.2, tilt: 0.06 });
+    for (let i = 0; i < 4; i++) { const p = K.mesh(new THREE.BoxGeometry(0.12, 3.2, 0.12), K.P.woodD); p.position.set(12 + i * 2, 1.6, -2.6 + i * 0.7); scene.add(p); }
+    K.shop(scene, 20, 0.5, { w: 7, d: 5, h: 3.4, wall: '#A99A7E', sign: false });
+    K.lighthouse(scene, -6, -27, 9);
+    K.cabin(scene, -4, 3.5, { w: 5.5, d: 4.5, h: 2.6 });
+    [[-10, -5.2], [-11.5, -4.4], [-2.8, -4.9]].forEach(([x, z]) => K.human(scene, x, z, 'walker', { ry: Math.PI / 4, y: -0.55 }));
+    [[-24, -2], [-26, 6], [-22, 12], [-9, 10], [8, 14], [16, 12], [26, 9], [-30, 14]].forEach(([x, z], i) => (i % 3 ? K.pine : K.broadleaf)(scene, x, z, 1.2));
+    K.rock(scene, -3, -27.5, 1.2); K.rock(scene, -9, -24.5, 0.9);
+    if (T.grass) K.grass(scene, [-40, -3, 40, 30], 5000, { avoid: (x, z) => hf(x, z) < 0.05 || (z > 4 && z < 10 && x > -14) || Math.abs(x + 16) < 4.6 || (x > -7.5 && x < -0.5 && z > 1 && z < 6) });
+    K.lighting(scene, 'day', { target: V(0, 0, -8), shadow: 36, smap: T.smap, ff: 220 });
+    const cam = K.isoCamera(w, h, V(-4, 0, -4), 56, 30, 48, 45);
+    return { cam, anchors: { mb: V(3, 2.2, -16), row: V(-0.3, 0.8, -8.5), raft: V(-7, 1.5, -6), trawler: V(15, 4.5, -5.2), light: V(-6, 0.5, -27), bridge: V(-16, 2.5, 7), drowned: V(-10, 1.6, -5.2), river: V(-16, 0, 16) } };
+  },
+  // ---- 25: garage ----
+  garage(scene, w, h, T) {
+    K.reseed(51); K.terrain(scene, { size: 40, seg: 30, height: () => 0 });
+    K.slab(scene, 0, 0, 10, 8, '#9E9A90', 0.05);
+    const wall = (x, z, ww, dd, hh) => { const m = K.mesh(new THREE.BoxGeometry(ww, hh, dd), '#A99A7E'); m.position.set(x, hh / 2, z); scene.add(m); };
+    wall(0, -4, 10, 0.25, 3.6); wall(-5, 0, 0.25, 8, 3.6);
+    const roof = K.mesh(new THREE.BoxGeometry(10.6, 0.15, 8.6), '#6B6A66'); roof.position.set(0, 3.7, 0); roof.visible = false; scene.add(roof);
+    // lift
+    [[-1.6, -1.4], [1.6, -1.4], [-1.6, 1.4], [1.6, 1.4]].forEach(([a, b]) => { const p = K.mesh(new THREE.BoxGeometry(0.18, 1.7, 0.18), '#C8A43A', { m: 0.4 }); p.position.set(a, 0.85, b); scene.add(p); });
+    K.pickup(scene, 0, 0, 0.0, '#5E7A8A', { y: 0.75, ram: true, rack: true });
+    const bench = K.mesh(new THREE.BoxGeometry(3, 0.9, 0.8), K.P.wood2); bench.position.set(-2, 0.45, -3.4); scene.add(bench);
+    K.tire(scene, 3.5, 2.6); K.tire(scene, 3.9, 2.0); K.tire(scene, 3.6, 2.3, 0.4);
+    const eng = K.mesh(new THREE.BoxGeometry(0.9, 0.7, 0.7), '#5A5E62', { m: 0.6, r: 0.4 }); eng.position.set(-3.4, 0.35, 2.4); scene.add(eng);
+    const bat = K.mesh(new THREE.BoxGeometry(0.4, 0.3, 0.3), '#2E3133'); bat.position.set(-2.4, 0.15, 2.9); scene.add(bat);
+    K.barrel(scene, 4.2, -3.2, '#8C3A2E'); K.barrel(scene, 3.5, -3.4, '#8C3A2E'); K.crate(scene, -4.2, -3.2);
+    K.human(scene, 2.4, 1.6, 'rook', { ry: -Math.PI / 2 - 0.4, swing: true }); K.dog(scene, -3, 0.8, 0.8);
+    K.lighting(scene, 'golden', { target: V(0, 0, 0), shadow: 10, smap: 2048, fog: false, bg: '#2E3431' });
+    const cam = K.isoCamera(w, h, V(0, 0.9, 0), 13, 32, 40, 45);
+    return { cam, anchors: { engine: V(0.9, 1.6, 0), wheels: V(1.3, 1.1, 0.9), bed: V(-1.3, 1.9, 0), ram: V(2.25, 1.1, 0) } };
+  },
+  // ---- 26: boat portraits ----
+  boatp(scene, w, h, T, kind) {
+    K.reseed(61);
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(kind === 'trawler' ? 7.5 : 4.2, 32).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#4F86A3', roughness: 0.1, metalness: 0.2 })); disc.position.y = -0.3; disc.receiveShadow = true; scene.add(disc);
+    K.boat(scene, 0, 0, kind, 0.5);
+    K.lighting(scene, 'day', { target: V(0, 0, 0), shadow: 8, smap: 1024, fog: false, bg: '#F2EFE9' });
+    const d = { raft: 9, rowboat: 9, motorboat: 11.5, trawler: 19 }[kind];
+    return { cam: K.isoCamera(w, h, V(0, kind === 'trawler' ? 1.5 : 0.4, 0), d, 30, 32, 45) };
+  },
+  // ---- 27: farming ----
+  farm_day(scene, w, h, T) {
+    K.reseed(71); K.terrain(scene, { size: 120, seg: 100, height: (x, z) => (Math.abs(x) < 20 && Math.abs(z) < 16 ? 0 : (K.fbm(x * 0.05, z * 0.05) - 0.5) * 0.6) });
+    K.concreteWall(scene, -7, -9, 14, 'x'); K.concreteWall(scene, -14, -3, 12, 'z');
+    K.greenhouse(scene, -9, -5.5, 5, 3.2, 2.2);
+    for (let i = 0; i < 2; i++) { K.slab(scene, -9.5, -0.8 + i * 1.8, 4, 1.1, K.P.wood2, 0.2); for (let k = 0; k < 5; k++) K.crop(scene, -11.2 + k * 0.8, -0.8 + i * 1.8, i ? 'cabbage' : 'lettuce', 3).position.y = 0.3; }
+    K.waterTank(scene, -5, -6.8, 1); K.sprinkler(scene, 1, 1.5);
+    // outside fields (east of the wall gap)
+    K.field(scene, 1, -4.6, 5.6, 4, 'corn', (a, b) => (a < 0 ? 3 : 2));
+    K.field(scene, 1, 1.5, 5.6, 4, 'wheat', 3, 0.5);
+    K.field(scene, 7.6, -4.6, 5, 4, 'pumpkin', (a, b) => (b > 0 ? 3 : 2), 1.0);
+    K.field(scene, 7.6, 1.5, 5, 4, 'sunflower', (a, b) => (a + b > 0 ? 3 : 2), 0.9);
+    K.field(scene, 1, 7, 5.6, 3, 'potato', 1);
+    K.slab(scene, 6.5, 6.6, 3.4, 2.2, '#6E5A44', 0.05); for (let i = 0; i < 6; i++) K.slab(scene, 5.6 + Math.random() * 2, 6 + Math.random() * 1.2, 0.25, 0.4, '#3E3226', 0.07, Math.random() * 3);
+    K.scarecrow(scene, 4.3, -1.6);
+    const comp = K.mesh(new THREE.BoxGeometry(1.2, 0.8, 1.2), '#5E4B36'); comp.position.set(-4.5, 0.4, 3); scene.add(comp); const top = K.mesh(new THREE.BoxGeometry(1.1, 0.1, 1.1), '#3E3226'); top.position.set(-4.5, 0.82, 3); scene.add(top);
+    K.slab(scene, -2, 0, 0.6, 18, '#4F7C9E', 0.05); // irrigation ditch
+    K.human(scene, -1.2, -1.2, 'survivor', { ry: Math.PI / 2, shirt: '#6E8A5A' }); K.human(scene, 4.8, -0.2, 'rook', { ry: -Math.PI / 4 });
+    K.dog(scene, 10.6, -1, -Math.PI / 2, { run: true });
+    for (let i = 0; i < 4; i++) { const c = K.mesh(new THREE.ConeGeometry(0.12, 0.35, 4).rotateZ(Math.PI / 2), '#1E1E1E'); c.position.set(11.5 + i * 0.6, 1.6 + i * 0.3, -2 - i * 0.4); scene.add(c); }
+    [[16, -10], [18, 4], [-18, 8], [12, 12], [-16, -14], [20, -4]].forEach(([x, z], i) => (i % 2 ? K.pine : K.broadleaf)(scene, x, z, 1.2));
+    if (T.grass) K.grass(scene, [-30, -25, 30, 25], 5000, { avoid: (x, z) => (x > -14.5 && x < 11 && z > -9.5 && z < 9) });
+    K.lighting(scene, 'golden', { target: V(0, 0, 0), shadow: 22, smap: T.smap, fn: 40, ff: 120 });
+    const cam = K.isoCamera(w, h, V(0, 0, 0), 31, 32, 46, 45);
+    return { cam, anchors: { corn: V(1, 2, -4.6), wheat: V(1, 1, 1.5), pumpkin: V(7.6, 0.8, -4.6), sun: V(7.6, 2.3, 1.5), potato: V(1, 0.6, 7), green: V(-9, 3.4, -5.5), scare: V(4.3, 2.6, -1.6), spr: V(1, 1.4, 1.5), trample: V(6.5, 0.3, 6.6), compost: V(-4.5, 1.1, 3), crows: V(12.5, 2.4, -2.8) } };
+  },
+  // ---- 28: fishing at dawn ----
+  fishing_dawn(scene, w, h, T) {
+    K.reseed(81);
+    const hf = (x, z) => { if (z > -4 && z < 6) { const d = Math.min(z + 4, 6 - z); return d < 1.5 ? 0.1 - d : -1.4; } return 0.1 + (K.fbm(x * 0.09, z * 0.09) - 0.5) * 0.5; };
+    K.terrain(scene, { size: 90, seg: 90, height: hf, color: (x, z, y) => y < -0.3 ? '#6E6A55' : y < 0.15 ? '#B8A57E' : (K.fbm(x * 0.08, z * 0.08) > 0.5 ? '#829C59' : '#748F50') });
+    K.water(scene, 0, 1, 90, 10.5, -0.3, { color: '#56808F' });
+    K.dock(scene, 0, 8, 4.4, 0, 1.6);
+    K.human(scene, 0.1, 4.2, 'rook', { ry: Math.PI, weapon: false, stride: 0.02 });
+    const rod = K.mesh(new THREE.CylinderGeometry(0.015, 0.03, 2.6, 5), '#3B3127'); rod.position.set(0.55, 1.9, 3.3); rod.rotation.set(-0.9, 0, -0.35); scene.add(rod);
+    K.fishingLine(scene, V(0.95, 2.95, 2.4), V(1.6, -0.25, -1.4));
+    K.dog(scene, -1.1, 5.4, Math.PI * 0.85);
+    K.fishTrap(scene, 5.5, 4.6); K.boat(scene, -3.2, 5.0, 'rowboat', -0.2);
+    [[3, -0.5], [-4, 0.8], [7, 1.8], [-1, -2.2]].forEach(([x, z]) => K.ring(scene, x, z, 0.5, '#1A2A33', 0, false, 0.35).position.y = -0.27);
+    K.crate(scene, -0.6, 7.2, 0.4, 0.5);
+    [[-8, 10], [-4, 12], [6, 11], [10, 9], [-10, -8], [-5, -9], [2, -10], [8, -8.5], [12, -11], [-14, -11]].forEach(([x, z], i) => (i % 3 ? K.pine : K.broadleaf)(scene, x, z, 1.25));
+    K.deadTree(scene, 13, 7.5, 1.1);
+    if (T.grass) K.grass(scene, [-30, -25, 30, 25], 5000, { avoid: (x, z) => z > -5 && z < 7.2 });
+    K.lighting(scene, 'golden', { target: V(0, 0, 1), shadow: 18, smap: T.smap, fn: 16, ff: 60, si: 2.7 });
+    scene.fog.color.set('#EBD6B6');
+    const cam = K.isoCamera(w, h, V(0.6, 0, 2.2), 19, 34, 36, 45);
+    return { cam, anchors: { bob: V(1.6, 0, -1.4), rook: V(0.1, 2.3, 4.2), trap: V(5.5, 0.6, 4.6), fish: V(3, 0, -0.5), boat: V(-3.2, 1, 5) } };
+  },
+  // ---- 29: power-grid restoration at night ----
+  grid_night(scene, w, h, T) {
+    K.reseed(91); K.terrain(scene, { size: 140, seg: 110, height: (x, z) => (Math.abs(z) < 5 ? 0 : (K.fbm(x * 0.06, z * 0.06) - 0.5) * 0.4) });
+    K.road(scene, 0, 0, 90, 7, 'x');
+    K.substation(scene, -14, -10, true);
+    const poles = [[-24, -4.6], [-12, -4.6], [0, -4.6], [12, -4.6], [24, -4.6]].map(([x, z]) => K.powerPole(scene, x, z, 0));
+    for (let i = 1; i < poles.length; i++) K.wires(scene, poles[i - 1], poles[i], 0.9);
+    [-16, -8, 0].forEach(x => K.lampPost(scene, x, 4.4, { on: true, ry: Math.PI / 2, i: 30 }));
+    [8, 15].forEach(x => K.lampPost(scene, x, 4.4, { on: false, ry: Math.PI / 2 }));
+    K.house(scene, -6, -12, { w: 7, d: 6, wall: K.P.sidingA, windows: 'lit', lightsOn: true });
+    K.house(scene, 5, -12, { w: 7, d: 6, wall: K.P.sidingD, windows: ['lit', 'clean'], lightsOn: true });
+    K.house(scene, 17, -12, { w: 7, d: 6, wall: K.P.sidingB, windows: 'boarded', roof: K.P.roofGrey });
+    K.shop(scene, -22, 12, { w: 9, d: 6, wall: '#BDB3A2', litAt: () => true });
+    [[8, 1.5], [10, -1], [12, 2.5], [13.5, 0], [9.5, 3.4], [11, -2.2], [14.5, 3]].forEach(([x, z]) => K.human(scene, x, z, 'walker', { ry: Math.random() * 6 }));
+    K.human(scene, -6, 0.5, 'rook', { ry: Math.PI / 2 }); K.dog(scene, -7.2, 1.4, Math.PI / 2);
+    K.car(scene, 2, 1.6, Math.PI, '#6F7F70');
+    [[-30, -16], [30, -16], [8, 14], [26, 12], [-8, 14]].forEach(([x, z]) => K.pine(scene, x, z, 1.3));
+    if (T.grass) K.grass(scene, [-40, -25, 40, 25], 5000, { avoid: (x, z) => Math.abs(z) < 5.2 || (z < -8 && z > -16) || (x < -16 && z > 8) });
+    K.lighting(scene, 'night', { target: V(0, 0, 0), shadow: 30, smap: T.smap, hemi: 0.5 });
+    const cam = K.isoCamera(w, h, V(0, 0, -3), 54, 28, 50, 45);
+    return { cam, anchors: { sub: V(-14, 3, -10), lit: V(-8, 4.6, 4.4), dark: V(11, 3, 1), rook: V(-6, 2.3, 0.5) } };
   },
   street_day(scene, w, h, T) {
     const a = street(scene, T);
