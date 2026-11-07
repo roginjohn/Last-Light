@@ -152,5 +152,12 @@
 "h": 216,
 "tier": "high",
 "out": "z_rook"
+},
+{
+"shot": "sample_v3",
+"w": 1280,
+"h": 720,
+"tier": "high",
+"out": "sample_v3"
 }
 ]

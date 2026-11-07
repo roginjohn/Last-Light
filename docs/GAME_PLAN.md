@@ -395,6 +395,7 @@ During development the team installs the *awesome-gamedev-agent-skills* **router
 | 13 | Visual target | Hero render, palette roles, visual system, reference translation | **New** |
 | 14 | Night defense | Breach fight, floodlights, base status, next-wave telegraph, bell | **New** (successor to 03) |
 | 15 | Quality tiers | The same scene at Low, Medium and High, with budgets | **New** |
+| 16 | v3 style sample | More realistic look, blood on kill, perspective camera, Dark/Light HUD setting | **Sample for review** |
 
 ### 11.4 UI engineering (v2: following game-ui-ux)
 Anchors and containers, never absolute pixels. A reference-resolution scaling policy. **Safe-area insets.** A **screen stack** (push/pop for pause, inventory and map). The HUD **subscribes to events** (`health_changed`, `wave_started`) and does not poll state. **Full gamepad and keyboard focus navigation.** Verified at 16:9, 21:9, 4:3 and phone landscape.
@@ -444,6 +445,8 @@ Total to 1.0 is **about 12–14 months** (v1 said 10–12). The extra time is fo
 3. **In-game HUD:** keep the new **dark glass HUD** (recommended for readability over realistic lighting), or the original **white pills**?
 4. **Camera:** a perspective "isometric feel" (recommended, adds depth and realism), or a true orthographic isometric view?
 5. **Low-end floor:** what is the oldest device we must support at 30 fps? This sets the Low tier.
+
+**Feedback on v2 (sample in mockup 16, pending your call):** a more realistic look *(sample shown)*; blood allowed on kills *(sample uses sprays and pools with an Off/Low/Full setting and no dismemberment)*; **dark HUD kept** with a player-selectable **Dark/Light theme**; **slight-perspective camera** accepted; the low-end device floor will be decided later.
 
 **Carried over from v1** (recommendations unchanged)
 6. Goal structure: relay masts + Final Night? 7. One home + light outposts? 8. Leaving home at night allowed? 9. Survival depth: food + water + one map rule? 10. Death: drop the backpack and recover it (v2 default)? 11. Launch maps: Pinewood Hollow + Harbor City? 12. Single-player at 1.0? 13. Platforms and business model? 14. Team size and the 12–14 month horizon?

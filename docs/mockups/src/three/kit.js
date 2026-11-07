@@ -406,4 +406,38 @@ export function ring(scene, x, z, r, color = '#E8761C', op = 0.8, dash = true, f
 }
 // world-space → screen-space for HTML overlays
 export function toScreen(v, cam, w, h) { const p = v.clone().project(cam); return [(p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h]; }
+
+// ---------- v3 sample additions ----------
+// Blood pool decal: irregular, darkened at the core, slightly glossy. Stylized (no gibs).
+export function bloodPool(scene, x, z, r = 1, seed = 1) {
+  const rnd = rng(seed * 97 + 13), cv = document.createElement('canvas'); cv.width = cv.height = 256; const c = cv.getContext('2d');
+  const blob = (cx, cy, rad, col, a) => { c.globalAlpha = a; c.fillStyle = col; c.beginPath(); for (let i = 0; i <= 20; i++) { const t = i / 20 * 6.283, rr2 = rad * (0.75 + rnd() * 0.4); c.lineTo(cx + Math.cos(t) * rr2, cy + Math.sin(t) * rr2); } c.fill(); };
+  blob(128, 128, 70, '#5E0B0B', 0.85); blob(128 + (rnd() - 0.5) * 30, 128 + (rnd() - 0.5) * 30, 44, '#3E0606', 0.9);
+  for (let i = 0; i < 14; i++) { const a = rnd() * 6.283, d = 70 + rnd() * 45; blob(128 + Math.cos(a) * d, 128 + Math.sin(a) * d, 4 + rnd() * 10, '#650D0D', 0.85); }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, roughness: 0.25, metalness: 0.1 }));
+  m.position.set(x, 0.075, z); m.rotation.y = rnd() * 6; m.receiveShadow = true; scene.add(m); return m;
+}
+// Blood spray: droplets along an arc from the impact point.
+export function bloodSpray(scene, from, dir, n = 20) {
+  const g = new THREE.IcosahedronGeometry(0.05, 0), m = new THREE.MeshStandardMaterial({ color: '#7A0E0E', roughness: 0.3 });
+  const im = new THREE.InstancedMesh(g, m, n), d = new THREE.Object3D(), D = dir.clone().normalize();
+  for (let i = 0; i < n; i++) { const t = R() * 0.9; const p = from.clone().add(D.clone().multiplyScalar(t * 1.6)).add(new THREE.Vector3(rr(-0.25, 0.25), rr(-0.1, 0.35) - t * t * 0.9, rr(-0.3, 0.3)));
+    d.position.copy(p); const s = rr(0.6, 1.8) * (1 - t * 0.5); d.scale.set(s, s, s * rr(1, 2.2)); d.lookAt(p.clone().add(D)); d.updateMatrix(); im.setMatrixAt(i, d.matrix); }
+  im.castShadow = true; scene.add(im); return im;
+}
+// "More realistic" pass: smooth-shaded characters, subtle surface grain on everything, slightly glossier metals.
+export function realism(scene) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d'); const img = c.createImageData(128, 128);
+  for (let i = 0; i < 128 * 128; i++) { const v = 205 + Math.floor((hash(i % 128, Math.floor(i / 128)) * 0.6 + vnoise((i % 128) / 9, Math.floor(i / 128) / 9) * 0.4) * 50); img.data.set([v, v, v, 255], i * 4); }
+  c.putImageData(img, 0, 0); const grain = new THREE.CanvasTexture(cv); grain.wrapS = grain.wrapT = THREE.RepeatWrapping; grain.colorSpace = THREE.SRGBColorSpace;
+  const cache = new Map();
+  scene.traverse(o => {
+    if (!o.isMesh || !o.material || !o.material.isMeshStandardMaterial || o.material.map || o.material.transparent || o.isInstancedMesh) return;
+    let inChar = false; for (let p = o.parent; p; p = p.parent) if (p.userData.char) { inChar = true; break; }
+    const k = o.material.uuid + inChar;
+    if (!cache.has(k)) { const m2 = o.material.clone(); if (inChar) { m2.flatShading = false; m2.roughness = Math.min(m2.roughness, 0.8); } else if (!m2.vertexColors) m2.map = grain; m2.needsUpdate = true; cache.set(k, m2); }
+    o.material = cache.get(k);
+  });
+}
 export { THREE };

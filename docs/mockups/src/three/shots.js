@@ -24,7 +24,7 @@ function finish(renderer, scene, cam, w, h, T) {
 }
 
 // shared street layout (used by exploration HUD + quality-tier comparison)
-function street(scene, T) {
+function street(scene, T, o = {}) {
   K.reseed(11);
   K.terrain(scene, { size: 160, seg: 120, height: (x, z) => (Math.abs(z) < 5 ? 0 : (K.fbm(x * 0.06, z * 0.06) - 0.5) * 0.5) });
   K.road(scene, 0, 0, 90, 7, 'x'); K.road(scene, 16, 18, 30, 7, 'z', { curbs: true });
@@ -48,6 +48,7 @@ function street(scene, T) {
   K.rock(scene, -2, 10, 1.2); K.rock(scene, 24, 7, 0.9); K.deadTree(scene, 8, 12, 1.1);
   const footprints = [[-15.5, -15.5, -6.5, -7.5], [-2.5, -15.5, 5.5, -8.5], [-28, -15, -20, -8], [19, -14.5, 31, -5.5]];
   if (T.grass) K.grass(scene, [-45, -30, 45, 30], Math.round(9000 * T.grass), { avoid: (x, z) => Math.abs(z) < 5.2 || (x > 11.5 && x < 20.5 && z > 0) || footprints.some(([a, b, c, d]) => x > a && x < c && z > b && z < d) });
+  if (o.fight) return {};
   const rook = K.human(scene, -6.0, -0.9, 'rook', { ry: Math.PI / 2, stride: 0.05 });
   K.ring(scene, -6.0, -0.9, 6.5, '#E8761C', 0.75, true, 0.05);
   const z1 = K.human(scene, 0.8, 2.0, 'walker', { ry: -Math.PI / 2 - 0.3 });
@@ -213,6 +214,27 @@ const SHOTS = {
     const big = kind === 'brute' || kind === 'boss';
     const cam = K.isoCamera(w, h, V(0, kind === 'crawler' ? 0.3 : big ? 1.35 : 0.98, 0), kind === 'crawler' ? 3.6 : big ? 5.6 : 4.2, 30, kind === 'crawler' ? 38 : 20, 45);
     return { cam };
+  },
+
+  // ---- 16: v3 style sample — more realistic + stylized, blood on kill, perspective camera ----
+  sample_v3(scene, w, h, T) {
+    street(scene, T, { fight: true });
+    // the kill: Rook mid-swing, a walker falling back, blood spray + pools
+    K.human(scene, -2.4, 0.6, 'rook', { ry: Math.PI / 2 - 0.15, swing: true });
+    const dying = K.human(scene, -0.9, 0.85, 'walker', { ry: -Math.PI / 2, shirt: '#5D6E80' });
+    dying.rotation.z = 0; dying.rotation.x = 0; dying.children[0].rotation.x = -0.75; dying.children[0].position.set(0.25, -0.05, 0); dying.rotation.y = -Math.PI / 2;
+    K.bloodPool(scene, -0.3, 0.9, 1.5, 4); K.bloodPool(scene, 0.5, 1.4, 0.9, 9); K.bloodPool(scene, -1.2, 0.2, 0.5, 12);
+    K.bloodSpray(scene, V(-1.0, 1.75, 0.85), V(1, 0.6, 0.15), 26);
+    // an earlier kill on the road
+    const corpse = K.human(scene, 3.8, -1.8, 'walker', { ry: 0.4, shirt: '#7A6A55' }); corpse.rotation.x = -Math.PI / 2 + 0.08; corpse.position.y = 0.22; corpse.position.z += 0.9;
+    K.bloodPool(scene, 3.8, -1.2, 1.7, 21); K.bloodPool(scene, 4.6, -0.6, 0.6, 33);
+    // the rest of the group closing in
+    K.human(scene, 1.6, 2.9, 'walker', { ry: -Math.PI / 2 - 0.5 }); K.human(scene, 2.9, 0.1, 'walker', { ry: -Math.PI / 2 + 0.2 });
+    K.human(scene, 5.4, 2.3, 'walker', { ry: -Math.PI / 2 - 0.2 }); K.human(scene, 7.8, -2.6, 'runner', { ry: -Math.PI / 2 + 0.3 });
+    K.realism(scene);
+    K.lighting(scene, 'golden', { target: V(0, 0, 0), shadow: 26, smap: 4096, fn: 34, ff: 95 });
+    const cam = K.isoCamera(w, h, V(0.4, 0.5, 0.9), 16.5, 38, 42, 45);
+    return { cam, anchors: { hit: V(-0.8, 2.2, 0.85), rook: V(-2.4, 2.4, 0.6), corpse: V(3.8, 0.6, -1.0) } };
   },
   street_day(scene, w, h, T) {
     const a = street(scene, T);

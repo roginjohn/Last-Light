@@ -17,6 +17,7 @@ These pre-production UI and gameplay mockups continue the original deck (01–04
 | `png/13-visual-target.png` | Art-direction target | Three.js hero render |
 | `png/14-night-defense.png` | Night defense / breach | Three.js + HUD |
 | `png/15-quality-tiers.png` | Low / Medium / High quality tiers | Three.js ×3 |
+| `png/16-style-sample-v3.png` | v3 style sample: more realistic look, blood on kill, perspective camera, HUD theme setting | Three.js + HUD |
 | `png/renders/*` | Raw render shots (`.jpg`, or `.png` when transparent) + `.json` screen anchors for overlays | Three.js |
 
 ## Re-rendering
