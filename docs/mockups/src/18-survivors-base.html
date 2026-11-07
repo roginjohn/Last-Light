@@ -1,0 +1,35 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="iso.js"></script>
+<style>
+  .roster { right: 20px; top: 22px; bottom: 22px; width: 330px; overflow: hidden; }
+  .sv { display: flex; gap: 10px; padding: 9px; border-radius: 12px; background: rgba(255,255,255,.06); margin-bottom: 8px; }
+  .sv .av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #26302A; flex: none; }
+  .sv b { font-size: 14px; display: block; } .sv .role { font-size: 11.5px; color: #F7D46A; font-weight: 600; } .sv p { font-size: 11.5px; color: #C3C7BE; margin-top: 3px; line-height: 1.35; }
+  .sv .st { display: flex; gap: 6px; margin-top: 5px; } .sv .st span { font-size: 10.5px; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,.1); color: #DADDD4; }
+  .sv .st span.w { background: rgba(232,183,58,.22); color: #F7D46A; }
+  .sv.lock { opacity: .5; border: 1.5px dashed rgba(255,255,255,.25); background: none; }
+  .lvl { left: 20px; bottom: 22px; width: 300px; }
+  .lvl .bar2 { display: flex; gap: 4px; margin: 8px 0; } .lvl .bar2 i { flex: 1; height: 8px; border-radius: 4px; background: rgba(255,255,255,.15); } .lvl .bar2 i.on { background: var(--orange); }
+  .lvl ul { list-style: none; font-size: 12px; color: #C3C7BE; } .lvl li { margin: 5px 0; display: flex; gap: 8px; } .lvl li b { color: #fff; min-width: 34px; } .lvl li.next b { color: var(--orange); }
+</style></head>
+<body class="hud-d">
+<div class="game" id="game"><img class="render-bg" src="../png/renders/survivors_day.jpg"><div class="vignette"></div></div>
+<div class="mock-tag v2">Mockup 18 · v4 · Survivors at the compound + base upgrades you can see · Three.js render</div>
+<script>
+window.__ready = false;
+fetch('../png/renders/survivors_day.json').then(r => r.json()).then(A => {
+const c = (k, t) => `<div class="callout pill" style="left:${A[k][0]}px;top:${A[k][1] - 8}px"><i></i>${t}</div>`;
+document.getElementById('game').insertAdjacentHTML('beforeend', `
+${c('guard', 'June · on watch')}${c('mech', 'Mara · repairing east wall')}${c('medic', 'Ellis · med station')}${c('cook', 'Tobi · smoking fish')}${c('solar', 'Lv 4 · solar panels')}${c('dog', 'Scout')}
+<div class="dpanel pill lvl"><h4>BASE LEVEL 4 <span class="tagnew">VISIBLE UPGRADES</span></h4>
+  <div class="bar2"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+  <ul><li><b>Lv 2</b>Fenced yard → scrap walls</li><li><b>Lv 3</b>Porch, watchtower, 2 survivor beds</li><li><b>Lv 4</b>Concrete walls, solar panels, 3rd bed</li><li class="next"><b>Lv 5</b>Second floor, radio mast on the roof, 4th bed</li></ul></div>
+<div class="dpanel pill roster"><h4>SURVIVORS · 3 / 3 BEDS <span class="tagnew">NEW</span></h4>
+  <div class="sv"><div class="av" style="background:#C9A47A">M</div><div><b>Mara</b><span class="role">Mechanic</span><p>Repairs walls overnight, so damage at dawn is 30% lower.</p><div class="st"><span>Fed</span><span>Bed ✓</span><span>Mood: steady</span></div></div></div>
+  <div class="sv"><div class="av" style="background:#E9E4D6">E</div><div><b>Doc Ellis</b><span class="role">Medic</span><p>Heals Rook and the others at dawn. Can cure infection.</p><div class="st"><span>Fed</span><span>Bed ✓</span><span class="w">Needs medicine ×2</span></div></div></div>
+  <div class="sv"><div class="av" style="background:#E0B48E">T</div><div><b>Tobi</b><span class="role">Cook</span><p>Meals use 25% less food and give a stamina buff.</p><div class="st"><span>Fed</span><span>Bed ✓</span><span>Mood: happy</span></div></div></div>
+  <div class="sv lock"><div class="av" style="background:#8E9C9E">?</div><div><b>June · Guard</b><span class="role">Waiting at the radio</span><p>Answer her distress call (mockup 19). Needs a 4th bed at base level 5.</p></div></div>
+  <div style="font-size:11.5px;color:#C3C7BE;line-height:1.4;margin-top:4px">Survivors eat, sleep and can be injured in a breach. They never leave the base on runs, so Rook still does all the exploring.</div></div>`);
+window.__ready = true; });
+</script>
+</body></html>

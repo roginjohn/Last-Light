@@ -1,0 +1,51 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="iso.js"></script>
+<style>
+  .hd { position: absolute; left: 40px; top: 28px; right: 40px; display: flex; align-items: flex-end; gap: 18px; } .hd .logo { font-size: 30px; }
+  .hd .copy { margin-left: auto; font-size: 14px; max-width: 520px; text-align: right; }
+  .g { position: absolute; left: 40px; right: 40px; top: 96px; bottom: 28px; display: grid; grid-template-columns: 1.05fr 1.2fr 0.95fr; grid-template-rows: 1fr 1fr; gap: 14px; }
+  .ppanel { padding: 12px 14px; position: relative; } .ppanel h4 { margin-bottom: 6px; }
+  .when { position: absolute; right: 12px; top: 10px; font-size: 10px; font-weight: 700; letter-spacing: 1px; padding: 2px 8px; border-radius: 999px; }
+  .w1 { background: #EAF1E1; color: #4E7838; } .w2 { background: #FDF1E6; color: #C9621A; }
+  p { font-size: 12px; color: var(--muted); line-height: 1.4; } p b { color: var(--text); }
+  .zrow { display: flex; gap: 8px; margin: 4px 0 6px; } .zrow div { flex: 1; background: #F7F5F0; border-radius: 10px; text-align: center; font-size: 11.5px; font-weight: 600; padding-bottom: 5px; }
+  .zrow img { width: 100%; height: 88px; object-fit: cover; object-position: 50% 40%; display: block; border-radius: 10px 10px 0 0; }
+  .seasons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 4px 0 6px; } .seasons div { background: #F7F5F0; border-radius: 10px; text-align: center; font-size: 11.5px; font-weight: 600; padding-bottom: 5px; }
+  .seasons img { width: 100%; height: 72px; object-fit: contain; display: block; } .seasons small { display: block; font-weight: 400; color: var(--muted2); font-size: 10.5px; }
+  .coop img.r { width: 100%; height: 150px; object-fit: cover; border-radius: 10px; display: block; margin: 4px 0 6px; }
+  .p2 { position: absolute; left: 22px; top: 44px; background: rgba(24,30,27,.82); color: #F2EFE6; border-radius: 999px; padding: 4px 10px 4px 4px; font-size: 11.5px; font-weight: 600; display: flex; gap: 6px; align-items: center; }
+  .p2 i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 11px; color: #26302A; }
+  .lb { list-style: none; font-size: 12px; margin: 6px 0; } .lb li { display: flex; gap: 8px; padding: 5px 6px; border-bottom: 1px solid #F2EFE9; } .lb li span { margin-left: auto; font-weight: 700; } .lb li.me { background: #FDF1E6; border-radius: 8px; }
+  .no { list-style: none; font-size: 12px; color: var(--muted); } .no li { margin: 6px 0; padding-left: 20px; position: relative; line-height: 1.35; } .no li::before { content: '✕'; position: absolute; left: 0; color: #D9534F; font-weight: 800; } .no b { color: var(--text); }
+  .vis { display: flex; gap: 6px; margin: 4px 0 6px; } .vis div { flex: 1; background: #F7F5F0; border-radius: 10px; padding: 7px; font-size: 11px; text-align: center; } .vis b { display: block; font-size: 12px; } .vis svg { width: 30px; height: 30px; }
+</style></head>
+<body>
+<div class="hd"><div class="logo">Last Light</div><div class="label">23 · The long game & after launch <span class="tagnew" style="letter-spacing:1px">NEW</span></div>
+  <div class="copy">These keep a long run and the months after launch fresh without changing the game's identity. Green tags ship at 1.0; orange tags are post-launch updates.</div></div>
+<div class="g">
+  <div class="ppanel"><span class="when w1">1.0</span><h4>ZOMBIES THAT CHANGE</h4>
+    <div class="zrow"><div><img src="../png/renders/z_walker.png">Walker<br><small style="font-weight:400;color:#5B635D">nights 1–14</small></div><div><img src="../png/renders/z_armored.png">Armored walker<br><small style="font-weight:400;color:#5B635D">night 15+</small></div><div><img src="../png/renders/z_screamer.png">Screamer packs<br><small style="font-weight:400;color:#5B635D">night 20+</small></div></div>
+    <p>From about <b>night 15</b>, walkers bolt on scrap armor (use blunt weapons or fire) and Screamers travel in threes. The late game keeps changing <b>without new maps</b>.</p></div>
+  <div class="ppanel coop"><span class="when w2">POST-LAUNCH</span><h4>CO-OP · 2 PLAYERS</h4>
+    <div style="position:relative"><img class="r" src="../png/renders/coop_street.jpg"><div class="p2" style="top:10px;left:10px"><i style="background:#E0B48E">R</i>Rook · P1</div><div class="p2" style="top:40px;left:10px"><i style="background:#9ED6D4">J</i>Jess · P2</div></div>
+    <p><b>Jess</b> (placeholder name) is Rook's partner with a different specialty: <b>medic and ranged</b>, while Rook is engineer and melee. Drop-in online co-op runs on the server-ready architecture (§10.8). The base is shared and loot is split.</p></div>
+  <div class="ppanel"><span class="when w1">1.0</span><h4>BASE UPGRADES YOU CAN SEE</h4>
+    <div class="vis"><div id="v1"></div><div id="v2"></div><div id="v3"></div></div>
+    <p>Every base level visibly changes the compound: <b>wood → scrap → concrete</b> walls, then a porch, solar panels, a second floor and a radio mast on the roof (mockup 18). Progress shows up in the world, not just in numbers.</p>
+    <h4 style="margin-top:8px">PHOTO MODE · 1.0</h4><p>Free camera, filters, time of day and poses (mockup 21). It's nearly free to build because scenes are already lit nicely, and players' screenshots work as marketing.</p></div>
+  <div class="ppanel"><span class="when w2">POST-LAUNCH</span><h4>SEASONS (LONG RUNS)</h4>
+    <div class="seasons"><div><img src="../png/renders/biome_pine.png">Spring<small>mud, more zombies</small></div><div><img src="../png/renders/biome_pine.png" style="filter:saturate(1.15)">Summer<small>crops boom</small></div><div><img src="../png/renders/biome_autumn.png">Autumn<small>harvest, fog</small></div><div><img src="../png/renders/biome_snow.png">Winter<small>cold, no crops</small></div></div>
+    <p>Each season lasts about 10 nights. Winter adds the warmth rule to Pinewood Hollow, and autumn is the big harvest before it. Seasons are optional in Custom and on by default in Endless.</p></div>
+  <div class="ppanel"><span class="when w2">POST-LAUNCH</span><h4>HARD MODE · PERMADEATH · LEADERBOARD</h4>
+    <ul class="lb"><li>1 · NightOwl<span>212 nights</span></li><li>2 · lineman_jo<span>187</span></li><li>3 · farmgirl_77<span>160</span></li><li class="me">14 · You (Rook)<span>41</span></li></ul>
+    <p>One life, no rescue and harsher scarcity. Weekly <b>seeded runs</b> where everyone plays the same map and weather, ranked on a leaderboard. Daily and weekly challenges (mockup 22) ship at 1.0.</p></div>
+  <div class="ppanel"><h4>WHAT WE WON'T ADD</h4>
+    <ul class="no"><li><b>PvP base raiding.</b> It breaks "home is the heart" and needs heavy servers.</li><li><b>Energy timers or pay-to-skip.</b> No real-money shortcuts.</li><li><b>A big cutscene campaign.</b> Story stays in notes, the radio and survivors.</li><li><b>More meters</b> (sleep, sanity, disease) on top of food and water.</li></ul></div>
+</div>
+<div class="mock-tag">Mockup 23 · v4 · Long game & post-launch · renders: Three.js</div>
+<script>
+document.getElementById('v1').innerHTML = ICON.wood + '<b>Lv 1–2</b>wood and scrap';
+document.getElementById('v2').innerHTML = ICON.wall + '<b>Lv 3–4</b>concrete + solar';
+document.getElementById('v3').innerHTML = ICON.radio + '<b>Lv 5</b>2nd floor + mast';
+</script>
+</body></html>

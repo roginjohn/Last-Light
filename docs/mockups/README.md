@@ -1,4 +1,4 @@
-# Last Light: mockups 05–15 (v2)
+# Last Light: mockups 05–23
 
 These pre-production UI and gameplay mockups continue the original deck (01–04).
 
@@ -18,6 +18,13 @@ These pre-production UI and gameplay mockups continue the original deck (01–04
 | `png/14-night-defense.png` | Night defense / breach | Three.js + HUD |
 | `png/15-quality-tiers.png` | Low / Medium / High quality tiers | Three.js ×3 |
 | `png/16-style-sample-v3.png` | v3 style sample: more realistic look, blood on kill, perspective camera, HUD theme setting | Three.js + HUD |
+| `png/17-dog-companion.png` | Dog companion (Scout) at a night breach | Three.js + HUD |
+| `png/18-survivors-base.png` | Survivors at work and visible base upgrades | Three.js + HUD |
+| `png/19-radio-trader.png` | Radio events and the wandering trader | Menu + Three.js |
+| `png/20-weather.png` | Weather that changes play (rain) | Three.js + HUD |
+| `png/21-photo-mode.png` | Photo mode | Three.js + UI |
+| `png/22-journal-challenges.png` | Journal and lore, daily and weekly challenges | Menu |
+| `png/23-long-game.png` | Zombies that change, co-op, seasons, hard mode, "won't add" | Menu + Three.js |
 | `png/renders/*` | Raw render shots (`.jpg`, or `.png` when transparent) + `.json` screen anchors for overlays | Three.js |
 
 ## Re-rendering

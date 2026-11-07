@@ -159,5 +159,68 @@
 "h": 720,
 "tier": "high",
 "out": "sample_v3"
+},
+{
+"shot": "dog_night",
+"w": 1280,
+"h": 720,
+"tier": "high",
+"out": "dog_night"
+},
+{
+"shot": "survivors_day",
+"w": 1280,
+"h": 720,
+"tier": "high",
+"out": "survivors_day"
+},
+{
+"shot": "rain_street",
+"w": 1280,
+"h": 720,
+"tier": "high",
+"out": "rain_street"
+},
+{
+"shot": "trader",
+"w": 640,
+"h": 400,
+"tier": "high",
+"out": "trader"
+},
+{
+"shot": "coop_street",
+"w": 640,
+"h": 360,
+"tier": "high",
+"out": "coop_street"
+},
+{
+"shot": "biome:autumn",
+"w": 460,
+"h": 300,
+"tier": "high",
+"out": "biome_autumn"
+},
+{
+"shot": "portrait:armored",
+"w": 384,
+"h": 216,
+"tier": "high",
+"out": "z_armored"
+},
+{
+"shot": "portrait:partner",
+"w": 384,
+"h": 216,
+"tier": "high",
+"out": "z_partner"
+},
+{
+"shot": "portrait:dog",
+"w": 384,
+"h": 216,
+"tier": "high",
+"out": "z_dog"
 }
 ]

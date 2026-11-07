@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="iso.js"></script>
+<style>
+  .clock { left: 50%; transform: translateX(-50%); top: 18px; padding: 9px 22px; text-align: center; min-width: 260px; }
+  .clock b { font-size: 19px; display: flex; gap: 8px; align-items: center; justify-content: center; } .clock b svg { width: 22px; height: 22px; } .clock span { font-size: 12.5px; color: #C3C7BE; }
+  .wx { right: 20px; top: 22px; width: 300px; }
+  .fx { display: flex; align-items: center; gap: 10px; font-size: 12.5px; margin: 7px 0; } .fx .v { margin-left: auto; font-weight: 700; } .fx .g { color: #9BC26E; } .fx .b { color: #F08A7E; }
+  .fx svg { width: 18px; height: 18px; flex: none; }
+  .fc { left: 20px; bottom: 20px; width: 470px; }
+  .days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .d { text-align: center; padding: 8px 4px; border-radius: 10px; background: rgba(255,255,255,.07); font-size: 11.5px; color: #DADDD4; }
+  .d svg { width: 26px; height: 26px; display: block; margin: 4px auto; } .d.on { outline: 2px solid var(--orange); background: rgba(232,118,28,.14); } .d b { font-size: 12px; color: #fff; }
+  .who { left: 20px; top: 22px; width: 260px; padding: 10px 14px; display: flex; gap: 12px; align-items: center; }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; background: #E0B48E; border: 3px solid var(--orange); display: grid; place-items: center; font-weight: 700; color: #26302A; flex: none; }
+  .stance { left: 20px; top: 96px; padding: 7px 12px; font-size: 12px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
+</style></head>
+<body class="hud-d">
+<div class="game" id="game"><img class="render-bg" src="../png/renders/rain_street.jpg"><div class="vignette"></div></div>
+<div class="mock-tag v2">Mockup 20 · v4 · Weather that changes play: rain · Three.js render</div>
+<script>
+window.__ready = false;
+fetch('../png/renders/rain_street.json').then(r => r.json()).then(A => {
+const rainI = `<svg viewBox="0 0 24 24"><ellipse cx="12" cy="8" rx="8" ry="5" fill="#8E959C"/><g stroke="#86B9DA" stroke-width="2" stroke-linecap="round"><line x1="7" y1="15" x2="6" y2="19"/><line x1="12" y1="15" x2="11" y2="20"/><line x1="17" y1="15" x2="16" y2="19"/></g></svg>`;
+document.getElementById('game').insertAdjacentHTML('beforeend', `
+<div class="hud pill who"><div class="avatar">R</div><div style="flex:1"><div style="font-weight:600">Rook</div><div class="meter" style="margin:6px 0 5px"><i style="width:74%;background:#E06A63"></i></div><div class="meter"><i style="width:60%;background:#E8B83A"></i></div></div></div>
+<div class="hud pill stance"><span class="key">C</span>Crouched · rain covers your steps</div>
+<div class="hud pill clock"><b>${rainI}Day 10 · 11:20 · Rain</b><span>Clears around 16:00</span></div>
+<div class="dpanel pill wx"><h4>WEATHER EFFECTS <span class="tagnew">NEW</span></h4>
+  <div class="fx">${ICON.firecracker}Your noise<span class="v g">−30%</span></div>
+  <div class="fx">${ICON.skull}Zombie sight range<span class="v g">−25%</span></div>
+  <div class="fx">${ICON.water}Rain tanks filling<span class="v g">+1 / hour</span></div>
+  <div class="fx">${ICON.fire}Fire spread<span class="v g">blocked</span></div>
+  <div class="fx">${ICON.cold}Wet: warmth drains faster<span class="v b">×1.5</span></div>
+  <div class="fx">${ICON.flashlight}Your sight range<span class="v b">−20%</span></div>
+  <div style="font-size:11.5px;color:#9EA39A;margin-top:6px;line-height:1.35">Storm: lightning can knock out an unprotected floodlight. Fog: hordes creep in closer before you see them.</div></div>
+<div class="callout pill" style="left:${A.rook[0]}px;top:${A.rook[1] - 22}px"><i></i>Sneaking past · noise ring smaller in rain</div>
+<div class="callout pill" style="left:${A.z[0]}px;top:${A.z[1] - 8}px"><i style="background:#9BC26E"></i>Unaware · stealth takedown possible</div>
+<div class="dpanel pill fc"><h4>RADIO FORECAST · NEXT 5 DAYS</h4><div class="days">
+  <div class="d on"><b>Today</b>${rainI}Rain</div><div class="d"><b>Day 11</b>${ICON.sun}Clear</div><div class="d"><b>Day 12</b>${ICON.fog}Fog</div><div class="d"><b>Day 13</b>${ICON.storm}Storm</div><div class="d"><b>Day 14</b>${ICON.sun}Hot</div></div></div>`);
+window.__ready = true; });
+</script>
+</body></html>

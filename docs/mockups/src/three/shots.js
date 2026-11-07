@@ -159,16 +159,17 @@ const SHOTS = {
   // ---- 09: biome map tiles (diorama tile = map-card art) ----
   biome(scene, w, h, T, kind) {
     K.reseed(21); const S = 22, half = S / 2;
-    const top = { pine: null, city: () => '#8E8C86', snow: () => '#E9EDF0', swamp: (x, z) => (K.fbm(x * 0.2, z * 0.2) > 0.5 ? '#6D7F4C' : '#5F7044'), desert: (x, z) => (K.fbm(x * 0.15, z * 0.15) > 0.55 ? '#CDAF7C' : '#D9BE8C') }[kind];
+    const autumn = kind === 'autumn'; if (autumn) kind = 'pine';
+    const top = { pine: autumn ? (x, z) => (K.fbm(x * 0.2, z * 0.2) > 0.5 ? '#A99A5C' : '#9C8F55') : null, city: () => '#8E8C86', snow: () => '#E9EDF0', swamp: (x, z) => (K.fbm(x * 0.2, z * 0.2) > 0.5 ? '#6D7F4C' : '#5F7044'), desert: (x, z) => (K.fbm(x * 0.15, z * 0.15) > 0.55 ? '#CDAF7C' : '#D9BE8C') }[kind];
     K.terrain(scene, { size: S, seg: 22, color: top || undefined, height: (x, z) => (kind === 'snow' ? (K.fbm(x * 0.2, z * 0.2) - 0.5) * 0.6 : (K.fbm(x * 0.2, z * 0.2) - 0.5) * 0.25) });
     const side = { snow: ['#9A938B', '#7E776F'], desert: ['#B98A5C', '#9C7048'], city: ['#8A857B', '#6E6A62'] }[kind] || ['#8A6A47', '#6E5238'];
     const base = new THREE.Mesh(new THREE.BoxGeometry(S, 3, S), [K.mat(side[1]), K.mat(side[1]), K.mat(side[0]), K.mat(side[0]), K.mat(side[0]), K.mat(side[1])]); base.position.y = -1.62; base.receiveShadow = true; scene.add(base);
     if (kind === 'pine') {
       K.cabin(scene, -3, -3, { w: 5.5, d: 4.5, h: 2.6 }); K.concreteWall(scene, -3, -7.2, 10, 'x', { h: 1.6 }); K.concreteWall(scene, -8, -2.5, 9.4, 'z', { h: 1.6 }); K.watchtower(scene, 4, -5, 0.7);
       K.gardenBed(scene, -3, 3); K.slab(scene, 5.5, 5, 6, 6, '#C8B276', 0.04);
-      [[8, -8], [9, 2], [-9, 8], [-6, 9.4], [2, 9], [9.5, 9]].forEach(([x, z], i) => (i % 2 ? K.broadleaf : K.pine)(scene, x, z, 0.95));
+      [[8, -8], [9, 2], [-9, 8], [-6, 9.4], [2, 9], [9.5, 9]].forEach(([x, z], i) => (i % 2 ? K.broadleaf : K.pine)(scene, x, z, 0.95, autumn && i % 2 ? { cols: ['#C8742E', '#B5562A', '#D49A3A', '#9E4A28'] } : {}));
       K.human(scene, 1.5, 2.5, 'rook', { ry: Math.PI / 4 }); K.human(scene, 7, 3.5, 'brute', { ry: -2.2 });
-      if (T.grass) K.grass(scene, [-half, -half, half, half], 900, { s: 0.8, avoid: (x, z) => x < 2 && x > -8 && z < 2 && z > -7.5 });
+      if (T.grass) K.grass(scene, [-half, -half, half, half], 900, { s: 0.8, color: autumn ? ['#B2A266', '#A3955C', '#C2AE6E', '#8F8A55'] : undefined, avoid: (x, z) => x < 2 && x > -8 && z < 2 && z > -7.5 });
     }
     if (kind === 'city') {
       K.road(scene, 0, 2, S, 5, 'x', { curbs: true }); K.road(scene, 2, 0, S, 5, 'z', { lines: false, curbs: false });
@@ -206,13 +207,13 @@ const SHOTS = {
   portrait(scene, w, h, T, kind) {
     K.reseed(kind.length * 7 + 3);
     const disc = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.12, 24), K.mat('#E3DDD1')); disc.position.y = -0.06; disc.receiveShadow = true; scene.add(disc);
-    const opts = { frostbitten: { k: 'walker', shirt: '#7F95A6' }, boss: { k: 'brute', shirt: '#4E3448', s: 1.12 } }[kind] || { k: kind };
-    const g = K.human(scene, 0, 0, opts.k, { ry: Math.PI / 4 + 0.2, shirt: opts.shirt, phase: 0.6, scale: opts.s || 1 });
+    const opts = { frostbitten: { k: 'walker', shirt: '#7F95A6' }, boss: { k: 'brute', shirt: '#4E3448', s: 1.12 }, armored: { k: 'walker', shirt: '#5E5A4E', armored: true }, partner: { k: 'rook', shirt: '#5E6E8A', scarf: '#3E8C8A', cap: '#6B4F3A' } }[kind] || { k: kind };
+    const g = kind === 'dog' ? K.dog(scene, 0, 0, Math.PI / 4 + 0.2) : K.human(scene, 0, 0, opts.k, { ry: Math.PI / 4 + 0.2, shirt: opts.shirt, phase: 0.6, scale: opts.s || 1, armored: opts.armored, scarf: opts.scarf, cap: opts.cap });
     if (kind === 'frostbitten') g.traverse(m => { if (m.isMesh && m.material.color && m.material.color.getHexString().startsWith('9')) m.material = K.mat('#B9CFD8'); });
     if (kind === 'bloater') { const cloud = new THREE.Mesh(new THREE.SphereGeometry(1.3, 12, 8), new THREE.MeshBasicMaterial({ color: '#C6D86A', transparent: true, opacity: 0.18, depthWrite: false })); cloud.position.y = 1.2; scene.add(cloud); }
     K.lighting(scene, 'day', { target: V(0, 0, 0), shadow: 3, smap: 1024, fog: false, bg: '#F2EFE9', si: 2.6 });
     const big = kind === 'brute' || kind === 'boss';
-    const cam = K.isoCamera(w, h, V(0, kind === 'crawler' ? 0.3 : big ? 1.35 : 0.98, 0), kind === 'crawler' ? 3.6 : big ? 5.6 : 4.2, 30, kind === 'crawler' ? 38 : 20, 45);
+    const cam = K.isoCamera(w, h, V(0, kind === 'crawler' || kind === 'dog' ? 0.4 : big ? 1.35 : 0.98, 0), kind === 'crawler' || kind === 'dog' ? 3.4 : big ? 5.6 : 4.2, 30, kind === 'crawler' || kind === 'dog' ? 30 : 20, 45);
     return { cam };
   },
 
@@ -235,6 +236,62 @@ const SHOTS = {
     K.lighting(scene, 'golden', { target: V(0, 0, 0), shadow: 26, smap: 4096, fn: 34, ff: 95 });
     const cam = K.isoCamera(w, h, V(0.4, 0.5, 0.9), 16.5, 38, 42, 45);
     return { cam, anchors: { hit: V(-0.8, 2.2, 0.85), rook: V(-2.4, 2.4, 0.6), corpse: V(3.8, 0.6, -1.0) } };
+  },
+
+  // ---- 17: dog companion at night ----
+  dog_night(scene, w, h, T) {
+    const r = SHOTS.breach_night(scene, w, h, T);
+    K.dog(scene, 13.7, 3.0, Math.PI / 2 + 0.3, { growl: true, s: 1.15 });
+    r.anchors.dog = V(13.7, 1.2, 3.0); return r;
+  },
+  // ---- 18: survivors + visible base upgrades (day) ----
+  survivors_day(scene, w, h, T) {
+    compound(scene, T, {});
+    K.lighting(scene, 'day', { target: V(0, 0, 0), shadow: 36, smap: T.smap, ff: 200 });
+    [[-12.4, -10.4], [12.4, -10.4], [-12.4, 10.4], [12.4, 10.4]].forEach(([x, z]) => K.floodlight(scene, x, z, V(x * 0.3, 0, z * 0.3), { on: false }));
+    K.solarPanels(scene, -2, -9.2, 3); K.solarPanels(scene, 3.5, -3.6, 2);
+    K.human(scene, -10, 8.6, 'survivor', { ry: Math.PI * 0.75, y: 4.2 * 0.95 + 0.1, shirt: '#5E6A52' });        // guard on tower
+    K.human(scene, 12.1, 3.2, 'survivor', { ry: Math.PI / 2, swing: true, shirt: '#7C6A55' }); K.barricade(scene, 13, 3.2, 2, Math.PI / 2); // mechanic
+    K.human(scene, -2.2, -1.6, 'survivor', { ry: 0.6, shirt: '#E9E4D6' });                                       // medic
+    K.human(scene, 3.3, 1.7, 'survivor', { ry: -2.4, shirt: '#8A4B3A' }); K.barrel(scene, 4.0, 1.0, '#3A3A38');  // cook at the smoker
+    K.human(scene, 0.6, 6.8, 'rook', { ry: Math.PI, stride: 0.2 }); K.dog(scene, 1.6, 6.4, Math.PI * 0.9, { run: true });
+    const cam = K.isoCamera(w, h, V(4.6, 0, -1.4), 50, 26, 50, 45);
+    return { cam, anchors: { guard: V(-10, 6.5, 8.6), mech: V(12.1, 2.3, 3.2), medic: V(-2.2, 2.3, -1.6), cook: V(3.3, 2.3, 1.7), solar: V(-0.3, 1.5, -9.2), dog: V(1.6, 1.0, 6.4) } };
+  },
+  // ---- 20: rain, puddles, sneaking ----
+  rain_street(scene, w, h, T) {
+    street(scene, T, { fight: true });
+    const rook = K.human(scene, -3, 1.6, 'rook', { ry: Math.PI / 2, stride: 0.15 }); rook.scale.set(1, 0.84, 1); rook.children[0].children[1] && (rook.children[0].children[1].rotation.x = 0.35);
+    K.dog(scene, -4.3, 2.4, Math.PI / 2, { s: 1 });
+    [[3.5, -1.8, 0.4], [5.4, -0.6, 2.4], [7.2, -2.4, 0.9]].forEach(([x, z, ry]) => K.human(scene, x, z, 'walker', { ry }));
+    [[-1, 0.4, 1.6, 2], [2.8, 2.2, 1.1, 5], [-6, -2, 1.3, 8], [6, 1.8, 0.8, 11], [0.5, -2.6, 1.0, 13]].forEach(([x, z, r, sd]) => K.puddle(scene, x, z, r, sd));
+    K.ring(scene, -3, 1.6, 3, '#9FC3D9', 0.7, true, 0.04);
+    K.rain(scene, [-20, -16, 20, 16], 7000);
+    K.lighting(scene, 'overcast', { target: V(0, 0, 0), shadow: 26, smap: T.smap });
+    const cam = K.isoCamera(w, h, V(0.5, 0.3, 0.2), 19, 38, 44, 45);
+    return { cam, anchors: { rook: V(-3, 2.1, 1.6), z: V(5.4, 2.3, -0.6), dog: V(-4.3, 1.1, 2.4) } };
+  },
+  // ---- 19: wandering trader at an outpost ----
+  trader(scene, w, h, T) {
+    K.reseed(31); K.terrain(scene, { size: 60, seg: 50, height: (x, z) => (Math.abs(z) < 4 ? 0 : (K.fbm(x * 0.1, z * 0.1) - 0.5) * 0.4) });
+    K.road(scene, 0, 3, 50, 6, 'x', { curbs: false });
+    K.shop(scene, -2, -5, { w: 9, d: 6, h: 3.6, wall: '#D8CDB8', sign: false, awning: '#7E4E34' });
+    K.cart(scene, 3.5, 0.6, 0.2); K.human(scene, 5.6, 1.2, 'survivor', { ry: -Math.PI / 2 - 0.3, shirt: '#4F6B6A' });
+    K.human(scene, 2.2, 2.6, 'rook', { ry: Math.PI / 2 - 0.6 }); K.dog(scene, 1.2, 3.4, Math.PI / 2 - 0.3);
+    K.lampPost(scene, 8, -0.6, {}); K.crate(scene, 7, -1.6); K.barrel(scene, 6.2, -2); K.pine(scene, 12, -6, 1.3); K.pine(scene, -10, 9, 1.2); K.broadleaf(scene, 11, 8, 1.2);
+    if (T.grass) K.grass(scene, [-25, -20, 25, 20], 2500, { avoid: (x, z) => (z > -0.5 && z < 6.5) || (x > -7 && x < 3 && z < -1.5 && z > -8.5) });
+    K.lighting(scene, 'golden', { target: V(2, 0, 0), shadow: 16, smap: 2048, fn: 25, ff: 70 });
+    return { cam: K.isoCamera(w, h, V(3, 0.6, 0.8), 17, 32, 38, 45) };
+  },
+  // ---- 23: co-op preview ----
+  coop_street(scene, w, h, T) {
+    street(scene, T, { fight: true });
+    K.human(scene, -2.6, 0.2, 'rook', { ry: Math.PI / 2, swing: true });
+    K.human(scene, -3.4, 2.2, 'rook', { ry: Math.PI / 2 + 0.3, shirt: '#5E6E8A', scarf: '#3E8C8A', cap: '#6B4F3A', swing: true });
+    [[-0.9, 0.4], [-1.4, 2.6], [0.8, 1.6], [2.2, -0.8], [3, 2.8]].forEach(([x, z]) => K.human(scene, x, z, 'walker', { ry: -Math.PI / 2 }));
+    K.bloodPool(scene, 0.6, -1.5, 1.2, 5);
+    K.lighting(scene, 'day', { target: V(0, 0, 0), shadow: 24, smap: T.smap });
+    return { cam: K.isoCamera(w, h, V(-0.5, 0.5, 0.8), 17, 38, 42, 45) };
   },
   street_day(scene, w, h, T) {
     const a = street(scene, T);

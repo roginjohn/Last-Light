@@ -1,0 +1,56 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="iso.js"></script>
+<style>
+  .hd { position: absolute; left: 40px; top: 30px; right: 40px; display: flex; align-items: flex-end; gap: 18px; }
+  .hd .logo { font-size: 30px; } .hd .label { margin-left: 6px; }
+  .hd .copy { margin-left: auto; font-size: 14px; max-width: 540px; text-align: right; }
+  .radio { position: absolute; left: 40px; top: 100px; width: 560px; bottom: 30px; }
+  .dial { background: #26302A; color: #F2EFE6; border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 14px; }
+  .dial .f { font-size: 28px; font-weight: 800; color: #F7D46A; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+  .dial .wave { flex: 1; height: 34px; } .dial small { font-size: 11px; color: #9EA39A; display: block; }
+  .ev { display: flex; gap: 12px; padding: 11px; border-radius: 14px; background: #F7F5F0; margin-top: 9px; align-items: flex-start; }
+  .ev .ic { width: 40px; height: 40px; border-radius: 10px; background: #fff; display: grid; place-items: center; flex: none; box-shadow: var(--shadow); } .ev .ic svg { width: 24px; height: 24px; }
+  .ev b { font-size: 14.5px; display: block; } .ev p { font-size: 12px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+  .ev .meta { margin-left: auto; text-align: right; font-size: 11.5px; color: var(--muted2); white-space: nowrap; } .ev .meta b { font-size: 13px; color: var(--text); }
+  .ev .go { display: inline-block; margin-top: 6px; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--orange); color: #fff; }
+  .ev.dim { opacity: .6; }
+  .trader { position: absolute; left: 620px; right: 40px; top: 100px; bottom: 30px; }
+  .trader img { width: 100%; height: 190px; object-fit: cover; border-radius: 12px; display: block; }
+  .tr-h { display: flex; justify-content: space-between; align-items: baseline; margin: 10px 0 4px; } .tr-h b { font-size: 17px; } .tr-h span { font-size: 12px; color: var(--muted2); }
+  .rep { display: flex; gap: 4px; margin-bottom: 6px; } .rep i { width: 26px; height: 6px; border-radius: 3px; background: #E2DDD3; } .rep i.on { background: var(--orange); }
+  .off { display: grid; grid-template-columns: 1fr 26px 1fr 70px; gap: 6px; align-items: center; padding: 7px 8px; border-radius: 10px; background: #F7F5F0; margin-top: 6px; font-size: 12.5px; }
+  .off .s { display: flex; align-items: center; gap: 6px; } .off svg { width: 22px; height: 22px; } .off .ar { text-align: center; color: var(--muted2); font-weight: 700; }
+  .off .bt { text-align: center; font-weight: 700; font-size: 12px; padding: 5px 0; border-radius: 8px; background: var(--orange); color: #fff; } .off .bt.no { background: #E2DDD3; color: #9EA39A; }
+  .off .rare { font-size: 9.5px; font-weight: 700; color: var(--orange); letter-spacing: 1px; display: block; }
+</style></head>
+<body>
+<div class="hd"><div class="logo">Last Light</div><div class="label">19 · Radio events & wandering trader <span class="tagnew" style="letter-spacing:1px">NEW</span></div>
+  <div class="copy">Every morning the radio gives Rook 2–3 events that make the day different. Every few days a trader rolls into an outpost to swap your surplus for things you can't easily craft.</div></div>
+<div class="ppanel radio"><h4>RADIO BENCH · DAY 10 · 07:30</h4>
+  <div class="dial"><div><small>TUNED</small><span class="f">104.7</span></div><svg class="wave" viewBox="0 0 300 34" preserveAspectRatio="none"><path d="M0 17 Q10 3 20 17 T40 17 T60 17 Q70 30 80 17 T100 17 Q110 2 120 17 T140 17 T160 17 Q170 26 180 17 T200 17 Q210 6 220 17 T240 17 T260 17 Q270 28 280 17 T300 17" stroke="#E8761C" stroke-width="2" fill="none"/></svg><div><small>SIGNAL</small><b style="color:#9BC26E">● ● ● ○</b></div></div>
+  <div class="ev"><div class="ic" id="e1"></div><div><b>Supply drop: Hale Farm</b><p>A crate is coming down at 12:00. It might hold a blueprint, but the noise will draw every zombie nearby.</p><span class="go">Mark on map</span></div><div class="meta">in <b>4 h 30 m</b><br>danger ●●○</div></div>
+  <div class="ev"><div class="ic" id="e2"></div><div><b>Distress call: June</b><p>"I'm stuck on the gas stop roof on Route 9. Please." Rescue her and she joins the compound as a guard.</p><span class="go">Accept</span></div><div class="meta">until <b>dusk</b><br>danger ●●●</div></div>
+  <div class="ev"><div class="ic" id="e3"></div><div><b>Horde warning</b><p>A large horde is moving east through Millbrook. Expect a heavy night from the east (−20% if your walls are ready).</p></div><div class="meta">tonight<br><b style="color:#D9534F">Big Night</b></div></div>
+  <div class="ev"><div class="ic" id="e4"></div><div><b>Trader at Route 9</b><p>Mack's cart reaches the gas stop outpost today and leaves tomorrow at noon.</p><span class="go">Fast travel</span></div><div class="meta">for <b>28 h</b></div></div>
+  <div class="ev dim"><div class="ic" id="e5"></div><div><b>Static… (repair Relay Mast 2)</b><p>Fixing more masts unlocks more channels: weather reports, rare signals, and the rescue frequency.</p></div></div>
+</div>
+<div class="ppanel trader"><h4>TRADER · ROUTE 9 OUTPOST</h4>
+  <img src="../png/renders/trader.jpg">
+  <div class="tr-h"><b>Mack the Peddler</b><span>Leaves in 28 h · stock changes each visit</span></div>
+  <div class="rep"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><span style="font-size:11px;color:#5B635D;margin-left:6px">Trust 2/5: better offers as trust grows</span></div>
+  <div class="off"><div class="s" id="o1a"></div><div class="ar">→</div><div class="s" id="o1b"></div><div class="bt">Trade</div></div>
+  <div class="off"><div class="s" id="o2a"></div><div class="ar">→</div><div class="s" id="o2b"></div><div class="bt">Trade</div></div>
+  <div class="off"><div class="s" id="o3a"></div><div class="ar">→</div><div class="s" id="o3b"></div><div class="bt no">Trust 3</div></div>
+  <div class="off"><div class="s" id="o4a"></div><div class="ar">→</div><div class="s" id="o4b"></div><div class="bt">Trade</div></div>
+  <div style="margin-top:12px;font-size:12px;color:#4A524C;line-height:1.45;border-left:4px solid #E8761C;padding-left:10px"><b>Why a trader:</b> hoarding pays off, scarce items get a reliable source, and we get a balancing tool. The trader never sells walls or the relay parts the main objective needs. There's no real-money currency.</div>
+</div>
+<div class="mock-tag">Mockup 19 · v4 · Radio events + trader (menu style) · trader render: Three.js</div>
+<script>
+const S = (id, ic, t) => document.getElementById(id).innerHTML = ICON[ic] + `<span>${t}</span>`;
+document.getElementById('e1').innerHTML = ICON.box; document.getElementById('e2').innerHTML = ICON.radio; document.getElementById('e3').innerHTML = ICON.skull; document.getElementById('e4').innerHTML = ICON.backpack; document.getElementById('e5').innerHTML = ICON.lock;
+S('o1a', 'wood', '20 planks'); S('o1b', 'pistol', '12 pistol rounds');
+S('o2a', 'food', '6 canned food'); S('o2b', 'med', '2 medicine');
+S('o3a', 'scrap', '40 scrap'); document.getElementById('o3b').innerHTML = ICON.map + '<span><span class="rare">RARE</span>Blueprint: electric fence</span>';
+S('o4a', 'fuel', '5 fuel'); S('o4b', 'battery', '3 batteries');
+</script>
+</body></html>

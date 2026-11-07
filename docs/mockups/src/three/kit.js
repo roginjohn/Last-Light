@@ -74,6 +74,7 @@ export function lighting(scene, preset = 'day', o = {}) {
     golden: { sky: '#F2DCC0', gnd: '#5E4B38', hemi: 1.0, sun: '#FFD9A6', si: 3.1, dir: [0.75, 0.62, 0.15], fog: '#E9D8BE', fn: 60, ff: 160, bg: '#E9D8BE' },
     dusk: { sky: '#D2B4BE', gnd: '#5A4A40', hemi: 1.05, sun: '#FFB27A', si: 2.9, dir: [0.9, 0.38, -0.1], fog: '#C8A699', fn: 50, ff: 150, bg: '#B98F8A' },
     night: { sky: '#3A4C78', gnd: '#141820', hemi: 0.42, sun: '#9DB6E8', si: 0.55, dir: [-0.4, 1, 0.5], fog: '#1C2440', fn: 30, ff: 95, bg: '#1C2440' },
+    overcast: { sky: '#A9B4BB', gnd: '#3F4A44', hemi: 1.15, sun: '#C9D2D8', si: 1.1, dir: [0.4, 1, 0.3], fog: '#8E989C', fn: 22, ff: 80, bg: '#8E989C' },
     snow: { sky: '#E3ECF4', gnd: '#9AA3AA', hemi: 1.25, sun: '#FFF6EA', si: 2.6, dir: [0.55, 0.9, 0.35], fog: '#DCE4EA', fn: 50, ff: 150, bg: '#DCE4EA' },
   }[preset];
   scene.background = new THREE.Color(o.bg || L.bg);
@@ -368,10 +369,11 @@ export function human(scene, x, z, kind = 'rook', o = {}) {
   torso.add(at(mesh(tg, shirt), 0, 0.33 * k, kind === 'bloater' ? 0.05 : 0));
   torso.add(at(mesh(RB(0.44 * k, 0.12 * k, 0.24 * k, 0.03), pants), 0, 0.02 * k, 0));
   if (kind === 'bloater') torso.add(at(mesh(jitter(new THREE.IcosahedronGeometry(0.34, 1), 0.03), '#8C9A6E'), 0, 0.3, 0.2));
-  if (kind === 'rook') { torso.add(at(mesh(RB(0.5 * k, 0.12 * k, 0.3 * k, 0.04), '#E8761C'), 0, 0.6 * k, 0.01)); torso.add(at(mesh(RB(0.1, 0.32, 0.04, 0.02), '#D9681A'), 0.1, 0.42, 0.15, 0, 0, 0.15));
+  if (kind === 'rook') { torso.add(at(mesh(RB(0.5 * k, 0.12 * k, 0.3 * k, 0.04), o.scarf || '#E8761C'), 0, 0.6 * k, 0.01)); torso.add(at(mesh(RB(0.1, 0.32, 0.04, 0.02), o.scarf || '#D9681A'), 0.1, 0.42, 0.15, 0, 0, 0.15));
     torso.add(at(mesh(RB(0.36, 0.48, 0.2, 0.05), P.pack), 0, 0.36, -0.22)); torso.add(at(mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.4, 8).rotateZ(Math.PI / 2), '#6B6B4E'), 0, 0.66, -0.24));
     torso.add(at(mesh(B(0.47, 0.06, 0.27), '#3B3127'), 0, 0.08, 0)); [-1, 1].forEach(sd => torso.add(at(mesh(B(0.12, 0.12, 0.03), P.jacketD), 0.12 * sd, 0.22, 0.14))); }
   if (Z && R() > 0.4) torso.add(at(mesh(B(0.2, 0.18, 0.02), '#4A3B32'), rr(-0.1, 0.1), rr(0.2, 0.5), 0.135)); // grime patch
+  if (o.armored) { torso.add(at(mesh(B(0.5, 0.36, 0.06), '#7D7F7A', { m: 0.5, r: 0.5 }), 0, 0.4, 0.15, 0, 0.1)); torso.add(at(mesh(B(0.42, 0.3, 0.05), P.rust, { m: 0.4, r: 0.6 }), 0, 0.38, -0.16)); torso.add(at(mesh(B(0.2, 0.08, 0.3), '#6E706B', { m: 0.5 }), 0.3, 0.62, 0)); torso.add(at(mesh(B(0.2, 0.08, 0.3), '#6E706B', { m: 0.5 }), -0.3, 0.62, 0)); }
   // head
   const head = new THREE.Group(); head.position.set(0, 0.68 * k, Z ? 0.06 : 0); head.rotation.x = Z ? -0.15 + (kind === 'screamer' ? -0.4 : 0) : 0; head.rotation.z = Z ? rr(-0.25, 0.25) : 0; torso.add(head);
   head.add(at(mesh(RB(0.08, 0.1, 0.08, 0.02), skin), 0, 0.03, 0));
@@ -379,9 +381,10 @@ export function human(scene, x, z, kind = 'rook', o = {}) {
   [-1, 1].forEach(sd => head.add(at(mesh(B(0.04, Z ? 0.03 : 0.04, 0.02), Z ? '#D9DCC4' : '#2B2622'), 0.055 * sd * k, 0.24 * k, 0.13 * k)));
   head.add(at(mesh(B(0.04, 0.06, 0.04), Z ? P.zskinD : '#D49F7A'), 0, 0.19 * k, 0.14 * k));
   if (Z) head.add(at(mesh(B(kind === 'screamer' ? 0.1 : 0.08, kind === 'screamer' ? 0.09 : 0.03, 0.02), '#2E2422'), 0, 0.11 * k, 0.13 * k));
-  if (kind === 'rook') { head.add(at(mesh(new THREE.CylinderGeometry(0.135, 0.14, 0.12, 10, 1), P.cap), 0, 0.37, 0)); head.add(at(mesh(B(0.22, 0.03, 0.14), '#4C6A3A'), 0, 0.32, 0.17));
+  if (kind === 'rook') { head.add(at(mesh(new THREE.CylinderGeometry(0.135, 0.14, 0.12, 10, 1), o.cap || P.cap), 0, 0.37, 0)); head.add(at(mesh(B(0.22, 0.03, 0.14), o.cap || '#4C6A3A'), 0, 0.32, 0.17));
     head.add(at(mesh(B(0.05, 0.025, 0.02), '#F4F0E6'), 0.09, 0.17, 0.135)); }
   else head.add(at(mesh(RB(0.25 * k, 0.08 * k, 0.27 * k, 0.03), pick(['#3B2F27', '#5A4636', '#2D2826', '#6E6A60'])), 0, 0.33 * k, -0.01));
+  if (o.armored) head.add(at(mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.14, 8), '#6E706B', { m: 0.55, r: 0.45 }), 0, 0.36, 0));
   // arms
   [-1, 1].forEach((sd, i) => { const arm = new THREE.Group(); arm.position.set(0.28 * sd * k, 0.58 * k, 0);
     const bare = Z && R() > 0.6; arm.add(at(mesh(RB(0.13 * k, 0.32 * k, 0.14 * k, 0.03), bare ? skin : shirt), 0, -0.15 * k, 0));
@@ -440,4 +443,42 @@ export function realism(scene) {
     o.material = cache.get(k);
   });
 }
+
+// ---------- v4 additions: dog, weather, base upgrades, trader ----------
+export function dog(scene, x, z, ry = 0, o = {}) {
+  const g = new THREE.Group(), fur = o.fur || '#8A6440', furD = o.furD || '#5E432B', belly = '#C9A47A';
+  g.add(at(mesh(RB(0.32, 0.3, 0.78, 0.07, 2), fur), 0, 0.52, 0));
+  g.add(at(mesh(RB(0.28, 0.12, 0.6, 0.05), belly), 0, 0.4, 0.02));
+  const neck = new THREE.Group(); neck.position.set(0, 0.62, 0.36); neck.rotation.x = o.growl ? 0.35 : -0.25; g.add(neck);
+  neck.add(at(mesh(RB(0.22, 0.24, 0.24, 0.05, 2), fur), 0, 0.08, 0.1));
+  neck.add(at(mesh(RB(0.14, 0.12, 0.2, 0.04), furD), 0, 0.02, 0.28));
+  neck.add(at(mesh(B(0.07, 0.05, 0.04), '#1E1A17'), 0, 0.06, 0.39));
+  [-1, 1].forEach(sd => { neck.add(at(mesh(new THREE.ConeGeometry(0.06, 0.16, 4), furD), sd * 0.08, 0.26, 0.06, 0, 0, sd * -0.3)); neck.add(at(mesh(B(0.03, 0.03, 0.02), '#1A1A1A'), sd * 0.06, 0.12, 0.22)); });
+  if (o.collar !== false) neck.add(at(mesh(new THREE.TorusGeometry(0.12, 0.025, 4, 10), o.collar || '#E8761C'), 0, -0.02, 0.0, 0, Math.PI / 2));
+  [[-0.11, 0.28], [0.11, 0.28], [-0.11, -0.28], [0.11, -0.28]].forEach(([a, b], i) => g.add(at(mesh(RB(0.09, 0.42, 0.1, 0.03), i < 2 ? fur : furD), a, 0.21, b, 0, (i % 2 ? 1 : -1) * (o.run ? 0.5 : 0.08))));
+  g.add(at(mesh(new THREE.CylinderGeometry(0.025, 0.045, 0.4, 5), fur), 0, 0.7, -0.48, 0, o.growl ? 0.4 : -0.7));
+  g.userData.char = 'dog'; g.scale.setScalar(o.s || 1); at(g, x, 0, z, ry); g.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; } }); scene.add(g); return g;
+}
+export function rain(scene, area, n = 5000, top = 14) {
+  const geo = new THREE.BoxGeometry(0.012, 0.55, 0.012);
+  const im = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color: '#C8D3DA', transparent: true, opacity: 0.45, depthWrite: false }), n); const d = new THREE.Object3D();
+  for (let i = 0; i < n; i++) { d.position.set(rr(area[0], area[2]), rr(0.2, top), rr(area[1], area[3])); d.rotation.set(0.12, 0, 0.08); d.updateMatrix(); im.setMatrixAt(i, d.matrix); }
+  scene.add(im); return im;
+}
+export function puddle(scene, x, z, r = 1, seed = 3) {
+  const rnd = rng(seed), shape = new THREE.Shape(); for (let i = 0; i <= 16; i++) { const t = i / 16 * 6.283, q = r * (0.7 + rnd() * 0.4); i ? shape.lineTo(Math.cos(t) * q, Math.sin(t) * q * 0.75) : shape.moveTo(Math.cos(t) * q, Math.sin(t) * q * 0.75); }
+  const m = new THREE.Mesh(new THREE.ShapeGeometry(shape).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#4E5A60', roughness: 0.04, metalness: 0.35, transparent: true, opacity: 0.85 }));
+  m.position.set(x, 0.07, z); m.rotation.y = rnd() * 6; m.receiveShadow = true; scene.add(m);
+  for (let i = 0; i < 3; i++) ring(scene, x + rr(-r * 0.5, r * 0.5), z + rr(-r * 0.4, r * 0.4), rr(0.12, 0.25), '#DDE6EA', 0.7, false, 0);
+  return m;
+}
+export function solarPanels(scene, x, z, n = 3, ry = 0) { const g = new THREE.Group();
+  for (let i = 0; i < n; i++) { const p = new THREE.Group(); p.add(at(mesh(B(1.5, 0.06, 1.0), '#26364A', { r: 0.2, m: 0.5 }), 0, 0, 0)); for (let k = -1; k <= 1; k++) p.add(at(mesh(B(0.02, 0.07, 1.0), '#9AA0A6', { m: 0.6 }), k * 0.5, 0, 0)); p.rotation.x = -0.5; p.position.set(i * 1.7, 1.0, 0); g.add(p);
+    [-0.6, 0.6].forEach(dx => g.add(at(mesh(B(0.06, 1.0, 0.06), '#7E8286', { m: 0.5 }), i * 1.7 + dx, 0.5, 0.2))); }
+  at(g, x, 0, z, ry); scene.add(g); return g; }
+export function cart(scene, x, z, ry = 0) { const g = new THREE.Group();
+  g.add(at(mesh(B(2.0, 0.6, 1.2), P.wood2), 0, 0.75, 0)); [-1, 1].forEach(sd => { const w = new THREE.CylinderGeometry(0.42, 0.42, 0.1, 10); w.rotateX(Math.PI / 2); g.add(at(mesh(w, '#3B3128'), 0, 0.42, sd * 0.66)); });
+  g.add(at(mesh(B(1.3, 0.08, 0.08), P.woodD), 1.55, 0.6, 0)); [-0.9, 0.9].forEach(dx => g.add(at(mesh(B(0.07, 1.2, 0.07), P.woodD), dx, 1.6, 0)));
+  g.add(at(mesh(B(2.2, 0.06, 1.5), '#4F7C7A', { ds: true }), 0, 2.2, 0, 0, 0.12)); crate(g, -0.5, 0, 1.05, 0.6, 0.2); crate(g, 0.3, 0.1, 1.05, 0.55, -0.3); barrel(g, 0.7, -0.2, '#3F5E77', 1.05);
+  at(g, x, 0, z, ry); scene.add(g); return g; }
 export { THREE };

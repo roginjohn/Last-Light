@@ -1,5 +1,5 @@
 # Last Light: Open-World Zombie Survival (Browser)
-## Game concept and development plan, **v2** draft for review
+## Game concept and development plan, **v3** draft for review
 
 > **Status:** pre-production draft for review. No game code has been written.
 > The numbers here (night counts, timers, map sizes, stats, costs and the schedule) are **placeholders** to be tuned, not commitments.
@@ -17,6 +17,13 @@ The core concept, loop, structure and section order are the same as v1. v2 refin
 | **Performance** | Budgets listed | **Quality tiers shown with real renders** (mockup 15), adaptive resolution, VAT-animated hordes, profile-first workflow, budgets enforced in CI |
 
 A per-skill list of what was adopted is in [Appendix A](#appendix-a-skill-techniques-adopted).
+
+### What changed in v3 (this update)
+- **Your v2 feedback is applied:** a more realistic look (mockup 16), **blood on kills** with an Off/Low/Full setting, the **dark HUD** with a **Dark/Light theme** setting, and the **slight-perspective camera**. The lowest supported device is still to be decided.
+- **13 additions, each with a mockup (17–23):**
+  - **At 1.0:** a dog companion (§5.1), survivors (§3.5), radio events (§2.5), a wandering trader (§2.6), weather with gameplay effects (§5.2), zombies that change over time (§7.1), visible base upgrades (§3.6), journal and lore (§8.4), challenges (§8.5), and photo mode (§11.6).
+  - **Post-launch:** co-op, seasons, and hard mode with leaderboards (§9.1).
+- **Guardrails:** a "won't add" list is now in §0.
 
 ---
 
@@ -37,8 +44,14 @@ A per-skill list of what was adopted is in [Appendix A](#appendix-a-skill-techni
 1. **Plan, don't grind.** You win with good walls, working lights and knowing when to run.
 2. **Home is the heart.** Exploration always feeds back into the base, and nights pull you home.
 3. **Readable danger.** Every zombie has a role and a counter. Noise and light are systems you can see.
-4. **Grounded but warm.** The world outside is weathered and dangerous. Home is the warm light in the dark. There is no gore.
+4. **Grounded but warm.** The world outside is weathered and dangerous. Home is the warm light in the dark. Kills can show blood (sprays and pools, adjustable in settings), but there is no dismemberment.
 5. **Built for the browser.** It loads fast, scales down to low-end laptops and phones, and saves locally.
+
+**What we won't add (guardrails, v3).** These would turn Last Light into a different game:
+- **PvP base raiding.** It breaks "home is the heart" and needs heavy servers.
+- **Energy timers, pay-to-skip, or any real-money shortcut.**
+- **A big cutscene-driven story campaign.** Story lives in notes, the radio and survivors.
+- **More survival meters** (sleep, sanity, disease) on top of food and water.
 
 ---
 
@@ -97,6 +110,27 @@ Traversal is unchanged: on foot (sprint and dodge use stamina, and **crouch** ha
 
 ---
 
+### 2.5 Radio events (v3)
+> Mockup **19 · Radio and trader**: ![Radio and trader](mockups/png/19-radio-trader.png)
+
+Each morning the **radio bench** offers **2–3 events** that make the day different. Rook's lineman background makes the radio the natural way to deliver them:
+
+| Event | What happens | Why it's fun |
+|---|---|---|
+| **Supply drop** | A crate lands at a set time somewhere on the map, possibly holding a blueprint | A race against zombies drawn by the noise |
+| **Distress call** | A survivor is trapped somewhere | Rescue them and they join the compound (§3.5) |
+| **Horde warning** | A big horde is moving. It sets tonight's direction and size | Time to plan your defenses |
+| **Trader location** | Where and when the trader appears (§2.6) | A reason to travel |
+| **Weather report** | A 5-day forecast (§5.2) | Plan your runs around the weather |
+
+Events come from **weighted tables per day and map**, seeded so runs can be repeated. **Each repaired relay mast unlocks more channels** (rarer events and, eventually, the rescue frequency), which ties the side content to the main objective. Endless mode never runs out of goals.
+
+### 2.6 Wandering trader (v3)
+- **Mack the Peddler** (placeholder name) rolls his cart into an outpost every **3–4 days** and stays about a day.
+- He swaps surplus for scarce things: ammo, medicine, batteries, and rare blueprints. His stock rotates on every visit.
+- **Trust 1–5** grows with each trade and unlocks better offers.
+- **Limits:** he never sells walls or relay-mast parts, and there is **no real-money currency**. For designers, he is a tool to fix resource droughts.
+
 ## 3. Base building
 
 > Mockup **07 · Build mode** (Three.js render, dusk): ![Build mode](mockups/png/07-build-mode.png)
@@ -125,6 +159,36 @@ Stations run on **real in-game time while you are out scavenging** (the "Station
 These are unchanged from v1: the safehouse goes from level 1 to 5, and outposts are small, undefended, and offer a bed, a stash and fast travel.
 
 ---
+
+### 3.5 Survivors (v3)
+> Mockup **18 · Survivors and base upgrades**: ![Survivors](mockups/png/18-survivors-base.png)
+
+- **Up to 4 survivors** live at the compound. The number of **beds depends on base level**: 2 at level 3, 3 at level 4, 4 at level 5. Most are recruited from **distress calls** (§2.5). Some are found in signature sites.
+- Each has **one clear role**:
+
+| Role | Effect |
+|---|---|
+| Mechanic | Repairs walls overnight, so dawn damage is about 30% lower |
+| Medic | Heals everyone at dawn and can cure infection |
+| Cook | Meals use 25% less food and give a stamina buff |
+| Guard | Mans the watchtower: earlier horde warnings, and shoots at night |
+| Scavenger | Brings back a small random loot bundle each dawn |
+
+- **Upkeep:** each survivor needs food and a bed and has a mood (steady, happy or low). A survivor whose needs go unmet works at half effect, but **never leaves or dies off-screen**. They can be **injured in a breach**, and the medic or bandages heal them.
+- They **never go on runs.** Rook does all the exploring, so the core loop is unchanged. Survivors make the base feel alive and make losing a wall matter more.
+- **AI:** the same behavior-tree setup (§7) with simple jobs: go to the workstation, work, eat, sleep, flee from a breach.
+
+### 3.6 Base upgrades you can see (v3)
+Every base level visibly changes the compound, so progress shows in the world:
+
+| Level | Visual change |
+|---|---|
+| 1–2 | Fenced yard, then scrap walls |
+| 3 | Porch, watchtower, 2 beds |
+| 4 | Concrete walls, solar panels, 3rd bed |
+| 5 | Second floor, radio mast on the roof, 4th bed |
+
+Players can also **paint and decorate** the compound with decor from challenges and journal sets (§8.4–8.5).
 
 ## 4. Scavenging and resources
 
@@ -164,6 +228,35 @@ These are unchanged from v1: the safehouse goes from level 1 to 5, and outposts 
 
 ---
 
+### 5.1 Companion: Scout the dog (v3)
+> Mockup **17 · Dog companion**: ![Dog](mockups/png/17-dog-companion.png)
+
+- Rook finds **Scout** (placeholder name) on **day 2**. A **command wheel** (Q) has Follow, Stay, Guard, Lure and Fetch.
+
+| Skill | What Scout does |
+|---|---|
+| **Nose** | Marks loot within ~15 m and reveals hidden Crawlers (a soft counter to them) |
+| **Guard** | At night he barks toward the **weakest or most attacked wall**, which acts as an early-warning HUD |
+| **Lure** | Pulls 1–3 zombies away, then runs back to Rook |
+| **Fetch** | Brings back a small item from nearby containers |
+
+- **Bond** levels up as Scout is fed and used, improving his range and speed. He eats from the base food supply.
+- **Scout never dies.** When badly hurt he limps home and recovers by the next dawn. This keeps the game fair for a broad audience and avoids "the dog died" rage-quits.
+- **Cost:** low. Scout reuses the zombie AI framework (behavior tree plus steering) and one quadruped rig.
+
+### 5.2 Weather that changes play (v3)
+> Mockup **20 · Weather**: ![Weather](mockups/png/20-weather.png)
+
+| Weather | Gameplay effect | Look |
+|---|---|---|
+| **Rain** | Your noise −30% (easier sneaking), zombie sight −25%, rain tanks fill, fire can't spread, you get wet so warmth drains faster | Rain streaks, puddles, overcast light |
+| **Fog** | Zombie and player sight both drop sharply, and hordes creep in closer before you see them | Dense fog, muted colors |
+| **Storm** | Like rain, plus lightning can knock out a **floodlight without a lightning rod**, and thunder masks gunshots | Flashes, wind on vegetation |
+| **Heat** | Water drains ×1.5, and noon is better spent at home | Bright, bleached grade |
+| **Clear** | Baseline | — |
+
+The weather comes from a seeded 5-day forecast that the radio shows. It costs little because the fog, lighting presets and instanced rain are already part of the renderer (§10.3).
+
 ## 6. Combat and weapons
 
 **Feel:** weighty and readable. Combat is not a twitch shooter. Swing arcs cost stamina, dodge has short invulnerability frames, hits have knockback and damage numbers.
@@ -190,7 +283,7 @@ The weapon table is unchanged from v1 (blunt, edged, quiet ranged, loud ranged, 
 > ![Threats](mockups/png/10-threats.png)
 > ![Night defense](mockups/png/14-night-defense.png)
 
-The roster is unchanged from v1: Walker, Runner, Brute, Crawler, Screamer, Bloater, map variants, and the horde boss. v2 shows them as grounded low-poly models (mockup 10), still non-gory.
+The roster is unchanged from v1: Walker, Runner, Brute, Crawler, Screamer, Bloater, map variants, and the horde boss. v2 shows them as grounded low-poly models (mockup 10). Kills can show blood, set by the gore setting (mockup 16), with no dismemberment.
 
 **AI architecture (v2, from game-ai and behavior-trees/utility AI)**
 - **Decision is separate from motion.** The decision layer produces an *intent* (target, action). Flow fields and steering turn that into movement.
@@ -202,7 +295,13 @@ The roster is unchanged from v1: Walker, Runner, Brute, Crawler, Screamer, Bloat
 - **Night director:** it builds waves from the night number, your defense rating, recent noise and map modifiers, following the sawtooth. It **targets the weakest wall**, and its forecast is shown at dusk.
 - **Wave math (from tower-defense):** HP grows about **1.1–1.15× per night**, and the type mix forces different counters. A dev-only "can this wall hold?" check (defense output × time in range vs. the wave's HP) guides tuning.
 
-**Environmental threats** are the same as v1: storms, fog, cold, heat, fire and toxic zones.
+### 7.1 Zombies that change over time (v3)
+- From about **night 15**, walkers bolt on **scrap armor**. They take reduced damage from blades, so blunt weapons and fire work best.
+- From about **night 20**, **Screamers travel in packs of three**.
+- From about **night 25**, the horde boss can bring **escorts**.
+- Each change is announced on the radio the night before (a telegraph, §1). The late game keeps changing without new maps.
+
+**Environmental threats** are the same as v1 (storms, fog, cold, heat, fire and toxic zones), and weather now affects gameplay (§5.2).
 
 ---
 
@@ -226,6 +325,19 @@ Difficulty scales with the **night number** and **explored ring**, not your leve
 
 ---
 
+### 8.4 Journal and lore (v3)
+> Mockup **22 · Journal and challenges**: ![Journal](mockups/png/22-journal-challenges.png)
+
+- About **40 notes, photos and tapes per map**, found in houses and signature sites, tell what happened in that place. They are **optional**, and there are no cutscenes.
+- **Some notes are clues** that put a marker on the map, such as "under the old well," leading to **hidden stashes**.
+- **Completing a set** gives XP and a **decor item** for the compound.
+- **Rook's own lineman logbook** fills in automatically as you repair masts.
+
+### 8.5 Daily and weekly challenges (v3)
+- **3 dailies and 2 weeklies,** for example "Pry open 10 car trunks", "Survive a night with no guns", "Hold a Big Night with no breach".
+- **Rewards are cosmetic only:** paint, badges, signs and Scout's bandanas. They never give power.
+- They work **offline**: challenges come from the date as a seed, so no server is needed at 1.0.
+
 ## 9. Multiple maps
 
 > Mockup **09 · Maps** (map tiles rendered in Three.js): ![Maps](mockups/png/09-maps.png)
@@ -240,7 +352,16 @@ Unchanged in structure: every map keeps the same loop and changes **one rule**, 
 | **Saltmarsh Bayou** | Wetlands | Rising water, boats, stilt bases | Bloater · thick fog | ●●○○ |
 | **Dust Basin** | Desert | Water scarcity, heat, solar power | Burrower · sandstorms | ●●●● |
 
-**v2:** each map also gets its own **lighting preset and fog color** (the same rig with a different mood), as the biome tiles in mockup 09 show. Future ideas are unchanged: Quarantine Zone, Island Chain, community seeds, co-op outposts, and survivor NPCs.
+**v2:** each map also gets its own **lighting preset and fog color** (the same rig with a different mood), as the biome tiles in mockup 09 show. Other ideas still on the list: Quarantine Zone, Island Chain, community seeds. Survivor NPCs are now in 1.0 (§3.5).
+
+### 9.1 Post-launch updates (v3)
+> Mockup **23 · Long game and after launch**: ![Long game](mockups/png/23-long-game.png)
+
+| Update | What it adds | Notes |
+|---|---|---|
+| **Co-op (2 players)** | **Jess** (placeholder name), Rook's partner, specializes in **medic and ranged** while Rook is engineer and melee. Drop-in online co-op with a shared base and split loot | Uses the command-driven sim that can run on a server (§10.8). Needs an authoritative server (e.g. Colyseus) |
+| **Seasons** | Each season lasts about 10 nights. **Spring** brings mud and more zombies, **summer** crop booms, **autumn** the harvest and fog, **winter** the warmth rule and no crops | Optional in Custom and on by default in Endless. Reuses the lighting and biome presets |
+| **Hard mode + leaderboards** | One life (permadeath), no rescue, harsher scarcity. **Weekly seeded runs** with a shared map and weather, ranked by nights survived | Leaderboards need a small backend. Anti-cheat is limited to submitting replays of the seeded run |
 
 ---
 
@@ -357,7 +478,7 @@ During development the team installs the *awesome-gamedev-agent-skills* **router
 | A high 3/4 perspective survival camera close to the player | Its characters, names, locations or story |
 | Grounded, desaturated, earthy palettes with warm/cool contrast | Its UI layout, icons or menus |
 | Real-time sun shadows and genuinely dark nights | Any of its assets, models or textures |
-| Dense, weathered environments (cars, fences, wires, debris) | Gore or horror shock content |
+| Dense, weathered environments (cars, fences, wires, debris) | Dismemberment or shock-horror content |
 | Roof cut-away interiors, visible crafting stations, durability | Energy timers, pay-to-skip or other monetization patterns |
 
 **The visual system** (it is a contract, and every asset is judged against it at gameplay scale):
@@ -371,12 +492,13 @@ During development the team installs the *awesome-gamedev-agent-skills* **router
 | Detail | Dense around points of interest and paths, sparse in open ground. Nothing that disappears at gameplay zoom |
 | Edges | No outlines. Form comes from flat-shaded facets, AO and shadow |
 | Motion | Weighty and restrained. Zombies sway, Rook is snappy. Eased tweens for UI |
-| Content | Non-gory: no blood sprays or dismemberment. Damage is shown by stagger, dust and torn clothing |
+| Content | Blood sprays and pools on kills (setting: Off / Low / Full, default Full with a first-launch warning). No dismemberment or gibs. Pools fade after a while |
 
 **Per-map mood:** each map changes the sun, fog and grading (mockup 09). The UI palette stays constant across maps.
 
 ### 11.2 HUD (v2)
 - In-game HUD panels switch from white to **dark translucent glass pills** (`rgba(24,30,27,.78)`). The shapes, Outfit font and orange accent are the same. This keeps them readable over bright day scenes and dark nights alike (mockups 06, 07, 14, 12).
+- **HUD theme setting (v3):** Dark is the default and **Light** is optional. There's also an opacity slider and an optional automatic mode (light by day, dark at night), all in Quick settings (mockup 16).
 - **Menus** (inventory, crafting, dawn report, map) keep the off-white "paper" style from the original deck (mockups 08, 11, 05), which separates "the world" from "planning".
 - The layout is the same as v1 (vitals top-left, clock top-center, minimap and objectives top-right, quickbar bottom-left, actions bottom-right). New elements: **vital warning states**, a **stance indicator**, a **base status panel** and a **next-wave card** at night, a **wall HP tag** at breaches, and **off-screen threat callouts**.
 
@@ -396,12 +518,23 @@ During development the team installs the *awesome-gamedev-agent-skills* **router
 | 14 | Night defense | Breach fight, floodlights, base status, next-wave telegraph, bell | **New** (successor to 03) |
 | 15 | Quality tiers | The same scene at Low, Medium and High, with budgets | **New** |
 | 16 | v3 style sample | More realistic look, blood on kill, perspective camera, Dark/Light HUD setting | **Sample for review** |
+| 17 | Dog companion | Scout on guard at a night breach, the command wheel, his warnings | **New (v3)** |
+| 18 | Survivors and base upgrades | Survivors at their jobs, the roster, base-level visuals | **New (v3)** |
+| 19 | Radio and trader | Daily radio events, the trader's cart and trades | **New (v3)** |
+| 20 | Weather | Rain sneaking, weather effects, the 5-day forecast | **New (v3)** |
+| 21 | Photo mode | Free camera, filters, time of day, capture | **New (v3)** |
+| 22 | Journal and challenges | A lore note that reveals a stash, daily and weekly challenges | **New (v3)** |
+| 23 | Long game and after launch | Zombies that change, co-op, seasons, hard mode, the "won't add" list | **New (v3)** |
 
 ### 11.4 UI engineering (v2: following game-ui-ux)
 Anchors and containers, never absolute pixels. A reference-resolution scaling policy. **Safe-area insets.** A **screen stack** (push/pop for pause, inventory and map). The HUD **subscribes to events** (`health_changed`, `wave_started`) and does not poll state. **Full gamepad and keyboard focus navigation.** Verified at 16:9, 21:9, 4:3 and phone landscape.
 
 ### 11.5 Audio (v2: following audio-design)
 Buses: `Master ← Music, SFX, Ambience, UI, Voice`. Volume is handled in dB. Loudness targets are about **−24 LUFS on desktop and −18 LUFS on mobile**, with peaks at or below −1 dBTP. **Ducking** lowers the music under alarms and Screamer shrieks. **Adaptive music** uses vertical stems (calm, tension, combat) driven by a smoothed 0–1 threat value with hysteresis, and changes sections on bar boundaries. Repeated SFX get pitch and volume variation and sample pools. The *gameplay* noise system stays separate from audio.
+
+### 11.6 Photo mode (v3)
+Press **P** to pause and frame a shot. The controls are a free camera, zoom, tilt, depth of field, time of day, filters (Film, Mono, Warm, Cold, Night vision), Rook's pose, hiding the HUD and characters, and an optional frame and logo. Shots are saved as PNG. It's nearly free to build because the scenes are already lit, and it gives players something to share (mockup 21).
+
 
 ---
 
@@ -413,12 +546,13 @@ Buses: `Master ← Music, SFX, Ambience, UI, Voice`. Volume is handled in dB. Lo
 |---|---|---|---|
 | **0. Pre-production** (now) | 3–4 wks | This plan; **art-direction brief and asset manifest**; an **approved visual target** (mockup 13 → a hero scene in-engine); 3 throwaway spikes: **(a)** "Can r186 draw 300 VAT zombies + sun shadows at 60 fps on an iGPU?" **(b)** "Is the breach fight fun with greybox?" **(c)** "Does roof cut-away read clearly?" | Each spike answers its one question against kill criteria decided in advance |
 | **1. Graybox prototype** | 6–8 wks | Movement, melee, dodge, walls and repair, 1 night with 2 waves, noise and light, 9 graybox tiles, basic save, **perf scene in CI** | **"Is it fun?" playtest** with someone who hasn't been told how to play. We go ahead only if the loop holds up |
-| **2. Vertical slice** | 10–12 wks | The home compound and 2 tiles in final style, building v1 with socket snapping, crafting v1 with stations, first relay mast, HUD per the mockups, audio pass, **all 3 quality tiers** | A 30-minute slice that looks like mockups 06, 07 and 14 and runs within budget on the reference devices |
-| **3. Alpha: Pinewood Hollow complete** | ~14 wks | All tiles, signature sites, 6 zombie types, weather, progression, outposts, touch controls, PWA | A full campaign is playable from start to finish |
+| **2. Vertical slice** | 11–13 wks | The home compound and 2 tiles in final style, building v1 with socket snapping, crafting v1 with stations, first relay mast, HUD per the mockups (with the Dark/Light theme), audio pass, **all 3 quality tiers**, **Scout the dog**, **radio events v1**, blood effects with the gore setting | A 30-minute slice that looks like mockups 06, 07 and 14 and runs within budget on the reference devices |
+| **3. Alpha: Pinewood Hollow complete** | ~17 wks | All tiles, signature sites, 6 zombie types, **weather effects**, **zombies that change over time**, progression, outposts, **survivors**, **trader**, **visible base upgrades**, **journal**, **challenges**, **photo mode**, touch controls, PWA | A full campaign is playable from start to finish |
 | **4. Beta** | ~8 wks | **Harbor City**, balancing, perf and accessibility, external playtests | Meets budgets on every tier; crash-free sessions > 99% |
 | **5. Launch 1.0** | — | 2 maps, Campaign, Endless, Custom | — |
+| **Post-launch** | every ~3 months | Frostline Pass, Saltmarsh Bayou and Dust Basin, interleaved with **seasons**, **hard mode + leaderboards**, and then **co-op** (the largest, about 4–5 months on its own) | — |
 
-Total to 1.0 is **about 12–14 months** (v1 said 10–12). The extra time is for art and lighting work, and is the price of the more realistic look.
+Total to 1.0 is **about 14–16 months** (v1: 10–12, v2: 12–14). v2 added art and lighting time for the more realistic look. v3 adds about 2 months for the 10 new 1.0 features. **If the date matters more than the scope,** cut in this order: photo mode → journal → challenges → trader. Those can move to the first update without changing the core game.
 
 ---
 
@@ -434,6 +568,9 @@ Total to 1.0 is **about 12–14 months** (v1 said 10–12). The extra time is fo
 | Save loss | Med | Atomic writes, a backup slot, persisted storage, export/import |
 | Art throughput | Med–High | A modular prop kit, tile kits from parts, glTF pipeline checks, 1.5 artists |
 | Too many meters | Low–Med | Graded consequences, warnings before harm, regen when fed and safe |
+| **Feature creep (v3)** | High | The "won't add" list (§0). Every new feature must feed the core loop. The cut order is in §12. Post-launch items stay post-launch |
+| **Companion or survivor AI looks dumb (v3)** | Med | Same behavior-tree framework as the zombies, simple jobs, clear feedback (barks, callouts), Scout can't die |
+| **Blood setting and age ratings (v3)** | Med | Gore setting (Off/Low/Full), a content warning on first launch, a parent lock, no dismemberment. Portals may require "Low" by default |
 
 ---
 
@@ -441,15 +578,21 @@ Total to 1.0 is **about 12–14 months** (v1 said 10–12). The extra time is fo
 
 **New in v2**
 1. **Visual target:** does mockup 13 (with 06, 07 and 14) capture the "low-poly with a touch of realism" you want? Should it be **more realistic** (more textures, softer shading) or **more stylized** (closer to the original deck)?
-2. **Tone:** is "grounded but warm, no gore" right, or do you want it grittier (darker palette, more decay; still no gore is recommended)?
+2. **Tone:** ~~no gore~~ → **answered in v3:** blood on kills, adjustable in settings, no dismemberment.
 3. **In-game HUD:** keep the new **dark glass HUD** (recommended for readability over realistic lighting), or the original **white pills**?
 4. **Camera:** a perspective "isometric feel" (recommended, adds depth and realism), or a true orthographic isometric view?
 5. **Low-end floor:** what is the oldest device we must support at 30 fps? This sets the Low tier.
 
 **Feedback on v2 (sample in mockup 16, pending your call):** a more realistic look *(sample shown)*; blood allowed on kills *(sample uses sprays and pools with an Off/Low/Full setting and no dismemberment)*; **dark HUD kept** with a player-selectable **Dark/Light theme**; **slight-perspective camera** accepted; the low-end device floor will be decided later.
 
+**New in v3**
+- **Names:** "Scout" (dog), "Mack" (trader) and "Jess" (co-op partner) are placeholders. Keep them, or do you have names?
+- **Survivors:** is a cap of 4 right, or should the compound stay smaller (2–3)?
+- **Co-op:** should it stay post-launch (recommended), or move into 1.0 at the cost of about 4–5 more months?
+- **Scope vs date:** if the 14–16 month estimate is too long, do you agree with the cut order (photo mode → journal → challenges → trader)?
+
 **Carried over from v1** (recommendations unchanged)
-6. Goal structure: relay masts + Final Night? 7. One home + light outposts? 8. Leaving home at night allowed? 9. Survival depth: food + water + one map rule? 10. Death: drop the backpack and recover it (v2 default)? 11. Launch maps: Pinewood Hollow + Harbor City? 12. Single-player at 1.0? 13. Platforms and business model? 14. Team size and the 12–14 month horizon?
+6. Goal structure: relay masts + Final Night? 7. One home + light outposts? 8. Leaving home at night allowed? 9. Survival depth: food + water + one map rule? 10. Death: drop the backpack and recover it (v2 default)? 11. Launch maps: Pinewood Hollow + Harbor City? 12. Single-player at 1.0? 13. Platforms and business model? 14. Team size and the 14–16 month horizon?
 
 Once these are answered, the next step is **Phase 0**: the art-direction brief, the in-engine visual target, and the three spikes. No production code will be written until the plan is approved.
 
