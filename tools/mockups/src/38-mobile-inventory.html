@@ -1,0 +1,50 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="mobile.css"><script src="iso.js"></script><script src="mobile.js"></script></head>
+<body>
+<div class="panel m-panel">
+  <div class="logo">Last Light</div><div class="bar"></div>
+  <div class="label">38 · Mobile inventory</div>
+  <div class="headline" style="font-size:33px">Tap, then act</div>
+  <div class="copy">The B13 inventory, laid out for 393 pt of height. No hover and no right-click: tap an item to select it, then use the action panel, or tap another slot to move it there.</div>
+  <div class="tiles">
+    <div class="trow"><div class="icon" id="i1"></div><div class="tlabel"><b>Long-press to drag</b><span>300 ms, then drag to any slot (swap, merge, equip)</span></div></div>
+    <div class="trow"><div class="icon" id="i2"></div><div class="tlabel"><b>Equipped · Backpack · Stash</b><span>A segmented switch instead of three columns</span></div></div>
+  </div>
+  <div class="foot">Same sim commands as desktop (<b>inventory/op</b>): move, quick, use, select, bind. Only the layout and gestures differ.</div>
+</div>
+<div id="ph"></div>
+<div class="co" style="left:372px;top:66px;width:420px"><span class="n">1</span><span><b>Tabs</b> scroll sideways if they don't fit; <b>Back</b> and <b>Close</b> are 44 pt and inside the safe area.</span></div>
+<div class="co" style="left:820px;top:66px;width:420px"><span class="n">2</span><span><b>Action panel</b>: what the selected item can do, as big buttons. <b>Split</b> uses a stepper (no typing). <b>Bind 1–5</b> sets the quickbar.</span></div>
+<div class="co" style="left:372px;top:574px;width:420px"><span class="n">3</span><span><b>Grid cells 62 pt</b> (desktop: 96). Counts and wear bars stay readable; the selected cell gets the orange ring.</span></div>
+<div class="co" style="left:820px;top:574px;width:420px"><span class="n">4</span><span><b>Stash</b> scrolls inside its card (one finger, momentum). The game keeps running behind (as on desktop), so the stick is hidden while it's open.</span></div>
+<script>
+i1.innerHTML = M.ICONS.bag; i2.innerHTML = ICON.backpack;
+const cell = (ic, n, cls = '', wear) => `<div class="cell ${cls}" style="width:62px;height:62px">${ic || ''}${n ? `<b>${n}</b>` : ''}${wear ? `<div class="wear"><i style="width:${wear}%"></i></div>` : ''}</div>`;
+const grid = [[ICON.med, 2], [ICON.food, 1], [ICON.bottle, 2], [ICON.cloth, 3], [ICON.nails, 22], [ICON.bat, 0, 'sel', 100], [], [], [], [], [], []];
+const inv = `<img class="bg" src="../png/renders/game_phone_day.jpg"><div class="paper">
+  <div class="ptop">
+    <div class="pbtn">${M.ICONS.back}</div>
+    <div class="tabs"><span class="tab on">Backpack</span><span class="tab">Crafting</span><span class="tab">Map</span><span class="tab">Skills</span><span class="tab">Journal</span></div>
+    <div class="pbtn">${M.ICONS.close}</div>
+  </div>
+  <div class="pbody" style="grid-template-columns:1fr 250px">
+    <div class="card">
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><div class="seg" style="width:330px"><span>Equipped</span><span class="on">Backpack · 6/12</span><span>Stash · 5/120</span></div><span style="font-size:11px;color:#6a6f68">Tap to select · hold to drag</span></div>
+      <div style="display:grid;grid-template-columns:repeat(6,62px);gap:8px">${grid.map((g) => cell(g[0], g[1], g[2] || (g.length ? '' : 'empty'), g[3])).join('')}</div>
+    </div>
+    <div class="card">
+      <div style="display:flex;gap:10px;align-items:center"><div class="cell" style="width:46px;height:46px">${ICON.bat}</div><div><div style="font-weight:700;font-size:16px">Baseball bat</div><div style="font-size:11px;color:#6a6f68">Weapon · Damage 18 · 80/80</div></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+        <div class="pbtn or" style="height:48px">Wield</div><div class="pbtn" style="height:48px">To stash</div>
+        <div class="pbtn" style="height:48px">Split ½</div><div class="pbtn" style="height:48px">Drop</div>
+      </div>
+      <div style="font-size:10.5px;letter-spacing:1.4px;color:#6a6f68;margin:10px 0 6px;font-weight:700">QUICKBAR KEY</div>
+      <div style="display:flex;gap:6px">${[1, 2, 3, 4, 5].map((k) => `<div class="pbtn" style="min-width:36px;width:36px;height:44px;padding:0;${k === 2 ? 'background:#262a27;color:#fff' : ''}">${k}</div>`).join('')}</div>
+    </div>
+  </div>
+</div>
+<div class="hand dk" style="left:441px;top:126px"></div>
+<div class="pin" style="left:418px;top:2px">1</div><div class="pin" style="left:762px;top:62px">2</div><div class="pin" style="left:150px;top:350px">3</div><div class="pin" style="left:366px;top:52px">4</div>`;
+ph.outerHTML = M.phone(inv);
+</script>
+</body></html>

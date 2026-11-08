@@ -1,0 +1,63 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="mobile.css"><script src="iso.js"></script><script src="mobile.js"></script>
+<style>
+  .row { height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: 12px; font-weight: 600; font-size: 13.5px; }
+  .row svg { width: 26px; height: 26px; }
+  .row span { margin-left: auto; font-weight: 500; font-size: 11.5px; color: #6a6f68; }
+  .row.on { background: #fff4ea; outline: 2.5px solid #e8782a; outline-offset: -2.5px; }
+  .row.off { color: #9a9d96; }
+  .chip2 { white-space: nowrap; height: 32px; padding: 0 9px; border-radius: 999px; background: #fff; display: inline-flex; align-items: center; font-size: 11px; font-weight: 600; gap: 4px; }
+  .ing { border-radius: 12px; background: #ebe7dc; height: 70px; display: grid; place-items: center; text-align: center; font-size: 11px; font-weight: 600; padding-top: 4px; }
+  .ing b { display: block; font-size: 13px; }
+  .ing svg { width: 24px; height: 24px; }
+  .ing.miss { background: #fbe3df; color: #b23b30; }
+  .hold { position: relative; overflow: hidden; }
+  .hold i { position: absolute; left: 0; top: 0; bottom: 0; width: 38%; background: rgba(255, 255, 255, .25); }
+</style></head>
+<body>
+<div class="panel m-panel">
+  <div class="logo">Last Light</div><div class="bar"></div>
+  <div class="label">39 · Mobile crafting</div>
+  <div class="headline" style="font-size:33px">List, detail, hold to craft</div>
+  <div class="copy">Mockup 08's crafting, as two panes. Recipes scroll on the left; the right shows what it needs and what you have. Crafting is a held button, so it can't fire from a stray tap.</div>
+  <div class="tiles">
+    <div class="trow"><div class="icon" id="i1"></div><div class="tlabel"><b>Stations as filter chips</b><span>By hand · Workbench · Kitchen · Forge</span></div></div>
+    <div class="trow"><div class="icon" id="i2"></div><div class="tlabel"><b>Missing parts in red</b><span>"Track" pins the missing item on the map</span></div></div>
+  </div>
+  <div class="foot">Crafting arrives with <b>B17</b>; this is the layout it will be built in. Same component on desktop (wider panes, mouse click instead of hold is allowed).</div>
+</div>
+<div id="ph"></div>
+<div class="co" style="left:372px;top:66px;width:860px"><span class="n">1</span><span><b>Filter chips</b> are 32 pt tall but sit in a 44 pt tall touch row (the hit area is bigger than the drawing). The list scrolls with one finger; the details stay put.</span></div>
+<div class="co" style="left:372px;top:574px;width:420px"><span class="n">2</span><span><b>Rows 52 pt</b>, one tap selects. Unavailable recipes stay visible (greyed) with the reason on the right.</span></div>
+<div class="co" style="left:820px;top:574px;width:420px"><span class="n">3</span><span><b>Hold to craft</b>: the button fills while held (8 s for this bat) and letting go pauses. Here a part is missing, so it's greyed and <b>Track</b> takes the lead.</span></div>
+<script>
+i1.innerHTML = ICON.bench; i2.innerHTML = ICON.wire;
+const row = (ic, name, note, cls = '') => `<div class="row ${cls}">${ic}${name}<span>${note}</span></div>`;
+const ing = (ic, have, need, name, miss) => `<div class="ing ${miss ? 'miss' : ''}">${ic}<div><b>${have}/${need}</b>${name}</div></div>`;
+const scr = `<img class="bg" src="../png/renders/game_phone_day.jpg"><div class="paper">
+  <div class="ptop">
+    <div class="pbtn">${M.ICONS.back}</div>
+    <div class="tabs"><span class="tab">Backpack</span><span class="tab on">Crafting</span><span class="tab">Map</span><span class="tab">Skills</span><span class="tab">Journal</span></div>
+    <div class="pbtn">${M.ICONS.close}</div>
+  </div>
+  <div class="pbody" style="grid-template-columns:330px 1fr">
+    <div class="card" style="padding-right:16px">
+      <div style="display:flex;gap:6px;margin-bottom:8px"><span class="chip2">✓ By hand</span><span class="chip2">✓ Workbench</span><span class="chip2">✓ Kitchen</span><span class="chip2" style="color:#9a9d96">✕ Forge</span></div>
+      ${row(ICON.bat, 'Spiked bat', 'Weapon', 'on')}${row(ICON.med, 'Bandage', '2 cloth')}${row(ICON.fire, 'Firecracker lure', 'Distraction')}${row(ICON.bottle, 'Molotov', 'Needs fuel', 'off')}
+      <div class="scrollbar" style="top:110px"></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:baseline;gap:10px"><div style="font-weight:700;font-size:19px">Spiked bat</div><span class="chip2" style="height:24px;background:#ebe7dc">Workbench I</span></div>
+      <div style="font-size:12px;color:#6a6f68;margin:4px 0 10px">Damage <b style="color:#262a27">34</b> · Durability <b style="color:#262a27">60</b> · Swing noise <b style="color:#262a27">Low</b> · Stamina <b style="color:#262a27">12</b></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${ing(ICON.bat, 1, 1, 'Plain bat')}${ing(ICON.nails, 6, 22, 'Nails')}${ing(ICON.cloth, 1, 1, 'Cloth')}${ing(ICON.wire, 0, 1, 'Wire', true)}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+        <div class="pbtn hold" style="height:52px;color:#9a9d96">Hold to craft · 8 s</div>
+        <div class="pbtn or" style="height:52px">Track wire on map</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="pin" style="left:370px;top:58px">1</div><div class="pin" style="left:384px;top:180px">2</div><div class="pin" style="left:400px;top:214px">3</div>`;
+ph.outerHTML = M.phone(scr);
+</script>
+</body></html>

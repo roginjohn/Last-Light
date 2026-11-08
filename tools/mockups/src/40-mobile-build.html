@@ -1,0 +1,48 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="mobile.css"><script src="iso.js"></script><script src="mobile.js"></script>
+<style>
+  .carousel { position: absolute; z-index: 15; left: 59px; right: 59px; bottom: 21px; height: 86px; display: flex; gap: 8px; padding: 8px 110px 8px 8px; background: rgba(243, 240, 232, .96); border-radius: 18px 18px 0 0; overflow: hidden; }
+  .piece { width: 90px; white-space: nowrap; flex: none; border-radius: 12px; background: #fff; display: grid; justify-items: center; align-content: center; gap: 2px; font-size: 11px; font-weight: 600; color: #262a27; }
+  .piece svg { width: 30px; height: 30px; }
+  .piece small { font-size: 9.5px; color: #6a6f68; font-weight: 500; }
+  .piece.on { outline: 3px solid #e8782a; outline-offset: -3px; background: #fff4ea; }
+  .ghost { position: absolute; z-index: 9; width: 120px; height: 44px; background: rgba(110, 200, 120, .45); border: 2.5px solid rgba(180, 255, 190, .95); transform: skewX(-38deg) rotate(-16deg); border-radius: 4px; }
+  .bside { position: absolute; z-index: 16; right: 59px; bottom: 21px; width: 104px; height: 86px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px 8px 8px 0; }
+  .bpill { position: absolute; z-index: 16; left: 50%; top: 8px; transform: translateX(-50%); height: 44px; padding: 0 16px; border-radius: 999px; background: rgba(30, 34, 32, .86); color: #f2efe6; display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .bpill span { color: #c3c7be; font-weight: 500; font-size: 12px; }
+  .side2 { position: absolute; z-index: 16; right: 67px; top: 8px; display: flex; gap: 8px; }
+  .res2 { position: absolute; z-index: 16; left: 67px; top: 8px; display: flex; gap: 6px; }
+  .res2 span { height: 32px; padding: 0 10px; border-radius: 999px; background: rgba(30, 34, 32, .86); color: #f2efe6; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
+  .res2 svg { width: 16px; height: 16px; }
+</style></head>
+<body>
+<div class="panel m-panel">
+  <div class="logo">Last Light</div><div class="bar"></div>
+  <div class="label">40 · Mobile base building</div>
+  <div class="headline" style="font-size:33px">Drag the ghost, tap ✓</div>
+  <div class="copy">Build mode on a phone (the build system itself is B16). Walking stops, so one finger is free to place: drag the ghost piece; it snaps to the grid and turns red where it can't go.</div>
+  <div class="tiles">
+    <div class="trow"><div class="icon" id="i1"></div><div class="tlabel"><b>Dusk slows while you build</b><span>The B12 slow-down hook, shown in the top pill</span></div></div>
+    <div class="trow"><div class="icon" id="i2"></div><div class="tlabel"><b>Two fingers move the camera</b><span>Pan, pinch to zoom, twist to rotate</span></div></div>
+  </div>
+  <div class="foot">Background: the real B10/B12 base at dusk (medium tier). Mockup 07 is the desktop version of the same mode.</div>
+</div>
+<div id="ph"></div>
+<div class="co" style="left:372px;top:66px;width:860px"><span class="n">1</span><span><b>Status pill</b>: build mode, the dusk countdown at half speed, and what you carry. <b>Done</b> (top right) leaves build mode; nothing is placed by accident.</span></div>
+<div class="co" style="left:372px;top:574px;width:420px"><span class="n">2</span><span><b>Piece carousel</b> (swipe sideways): 90 pt cards with their cost; missing materials grey a card out with the reason.</span></div>
+<div class="co" style="left:820px;top:574px;width:420px"><span class="n">3</span><span><b>Rotate ↻</b> and <b>Place ✓</b> are 44+ pt and fixed at the right; ✓ only lights up when the ghost is green. Repairs keep the hold-to-repair context button.</span></div>
+<script>
+i1.innerHTML = ICON.sun; i2.innerHTML = M.ICONS.rotate;
+const piece = (ic, name, cost, on) => `<div class="piece${on ? ' on' : ''}">${ic}${name}<small>${cost}</small></div>`;
+const scr = `<img class="bg" src="../png/renders/game_phone_dusk_base.jpg">
+<div class="ghost" style="left:520px;top:200px"></div>
+<div class="hand" style="left:540px;top:200px"></div><div class="trail" style="left:586px;top:226px;width:60px;transform:rotate(18deg)"></div>
+<div class="res2"><span>${ICON.wood}24</span><span>${ICON.scrap}18</span><span>${ICON.nails}22</span></div>
+<div class="bpill">${ICON.wall.replace('<svg', '<svg style="width:20px;height:20px"')}Build mode<span>Night falls in 1:12 · time ×0.5</span></div>
+<div class="side2"><div class="pbtn" style="background:rgba(30,34,32,.86);color:#f2efe6">Done</div></div>
+<div class="carousel">${piece(ICON.wall, 'Plank wall', '4 planks · 6 nails', true)}${piece(ICON.gate, 'Gate', '6 planks · 2 scrap')}${piece(ICON.spike, 'Spikes', '3 planks · 10 nails')}${piece(ICON.floodlight, 'Floodlight', '2 scrap · 1 battery')}${piece(ICON.tower, 'Watchtower', 'Workbench II')}</div>
+<div class="bside"><div class="pbtn" style="height:70px">${M.ICONS.rotate}</div><div class="pbtn or" style="height:70px">${M.ICONS.check}</div></div>
+<div class="pin" style="left:300px;top:20px">1</div><div class="pin" style="left:66px;top:262px">2</div><div class="pin" style="left:690px;top:288px">3</div>`;
+ph.outerHTML = M.phone(scr);
+</script>
+</body></html>

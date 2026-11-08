@@ -57,7 +57,7 @@
 | F50 | Harbor City (verticality, ziplines, smoke/fire), account-wide carry-over | 1.0 | B52 | Planned |
 | F51 | Journal and lore, daily and weekly challenges, cosmetics | 1.0 | B53 | Planned |
 | F52 | Photo mode | 1.0 | B54 | Planned |
-| F53 | Mobile touch controls, responsive HUD | 1.0 | B55 | Planned |
+| F53 | Mobile touch controls, responsive HUD | 1.0 | M1, M2 (polish B55) | Planned |
 | F54 | Accessibility, rebinding, gamepad, subtitles, colorblind | 1.0 | B56 | Planned |
 | F55 | Balance, tuning tools, onboarding and tutorial | 1.0 | B57, B59 | Planned |
 | F56 | Performance tiers final, PWA/offline, browser matrix | 1.0 | B58 | Planned |

@@ -37,7 +37,7 @@
 | D2 | **Continuous open world** in play. The floating-island diorama look is **only** for the map screen and menus | your call |
 | D3 | **Blood on kills.** Setting: Off / Low / Full (default Full), first-launch content warning, parental lock, no dismemberment | your call |
 | D4 | **Dark HUD by default**, with a Light theme, an "auto" option (light by day, dark at night) and an opacity slider | your call |
-| D5 | **Slight-perspective camera** by default, with an orthographic option in settings | your call |
+| D5 | **Slight-perspective camera** by default, with an orthographic option in settings. *Amended 2026-11-08 (mobile plan Q2): the camera can be turned, snapping to 45° steps by default (free turning in settings), on desktop and touch* | your call |
 | D6 | **The water layout** for Pinewood Hollow is approved | your call |
 | D7 | **The vehicle roster** (bicycle, motorbike, pickup, van, armored truck) is approved. **Ramming stays limited** | your call |
 | D8 | **Fishing** uses one tension bar with per-fish behavior, plus a one-button quick-fish option | your call (on my recommendation) |
@@ -499,12 +499,22 @@ Stations **work while you're away** and show a "stations working" queue.
 - **Palette roles:** grass and wood for life and shelter, concrete for defense, asphalt for ruin. **Orange is only for Rook, loot cues and the primary action.** Desaturated green skin means a threat.
 - **Reference policy:** *Last Day on Earth* is used only for camera, tone and density conventions, never for characters, names, UI, assets or monetization.
 - **Each map** has its own lighting and fog preset, while the UI palette stays the same.
-- **Camera (D5):** perspective (~26–38° FOV, ~42–52° pitch, fixed 45° yaw), with an orthographic option. A zoomed-in view for exploring and a zoomed-out view for building and defending.
+- **Camera (D5):** perspective (~26–38° FOV, ~42–52° pitch, 45° yaw by default), with an orthographic option. The player can turn the camera (snapping to 45° steps by default; Q/R or right-drag on desktop, right-thumb drag on touch). A zoomed-in view for exploring and a zoomed-out view for building and defending.
 - **HUD (D4):**
   - **Panels:** dark glass panels; menus use the off-white "paper" style; the map screen uses the diorama style.
   - **Layout:** vitals top-left, clock top-center, minimap and objectives top-right, quickbar bottom-left, actions bottom-right.
   - **Contextual elements:** hold-to-interact rings, a noise ring, "?" and "!" markers above zombies, a wall-HP tag at breaches, the next-wave card.
 - **Quick settings:** HUD theme and opacity, blood (Off/Low/Full), camera mode, FOV, zoom, screen shake, graphics tier (Low/Medium/High/Auto), night pause.
+- **Desktop and mobile (approved 2026-11-08, [`MOBILE_PLAN.md`](MOBILE_PLAN.md)):** one game and one codebase. The layout adapts by size class.
+  - **Gameplay is landscape only on phones**, with a "turn your phone sideways" card in portrait. Menus work in both orientations.
+  - **Touch controls** (mockups 37, 43):
+    - a floating stick (sprint past the rim)
+    - an action arc around Attack (tap = aim assist, on by default for touch; hold and drag = manual aim)
+    - a context button that appears only when it applies
+    - a tappable quickbar
+    - right-thumb camera turn and pinch zoom
+  - **Every interactive element is at least 44 pt**, inside the safe area, never covered, and works by touch. Menus never depend on hover, right-click or Esc.
+  - **First mobile targets:** iPhone 13 to 17 on iOS 17+ (Safari and other WebKit browsers). A one-time "Add to Home Screen" tip gives true full screen.
 - **Accessibility:**
   - controls: rebinding, gamepad, touch (landscape), quick-fish
   - visuals: colorblind-safe cues (shape, icon and color), text scaling
@@ -571,7 +581,7 @@ Every feature has an ID, a release target and the batch that builds it (batches 
 | F50 | Harbor City (verticality, ziplines, smoke/fire), account-wide carry-over | 1.0 | B52 |
 | F51 | Journal and lore, daily and weekly challenges, cosmetics | 1.0 | B53 |
 | F52 | Photo mode | 1.0 | B54 |
-| F53 | Mobile touch controls, responsive HUD | 1.0 | B55 |
+| F53 | Mobile touch controls, responsive HUD | 1.0 | M1, M2 (polish B55) |
 | F54 | Accessibility, rebinding, gamepad, subtitles, colorblind | 1.0 | B56 |
 | F55 | Balance, tuning tools, onboarding and tutorial | 1.0 | B57, B59 |
 | F56 | Performance tiers final, PWA/offline, browser matrix | 1.0 | B58 |
@@ -630,7 +640,7 @@ Last Light 1.0 is **complete** when all of these are true:
 3. **Performance budgets are met** for each tier (BUILD_PLAN.md §7.4) in CI, and confirmed by you on your reference devices.
 4. **No open P0/P1 bugs** (crash, save loss, softlock, progression blocker). P2 bugs are listed in the release notes.
 5. **Saves are reliable:** saves from every pre-release version since G4 load (migration tests), and export/import works.
-6. **Accessibility list (§18) shipped.** Keyboard and mouse, gamepad and touch all work for the full game.
+6. **Accessibility list (§18) shipped.** Keyboard and mouse, gamepad and touch all work for the full game, and every screen passes the touch audit on iPhone 13–17 (MOBILE_PLAN.md §7).
 7. **Content warning and gore settings** work, and the parental lock is verified.
 8. **The supported browser matrix passes** (BUILD_PLAN.md §5.13).
 9. **Documentation is current:** README, player controls, credits and licenses for every third-party asset, CHANGELOG.
@@ -654,5 +664,6 @@ Last Light 1.0 is **complete** when all of these are true:
 | 30 / 33 | Full base (day) / full base in the open world (v3 look) | Layout and scale reference |
 | 31 / 32 | Island option / full base diorama | Option / map-screen style |
 | 34 / 35 | Realism sample / detailed Rook | Explored, **not chosen** |
+| **36–43** | **Desktop HUD, iPhone HUD, mobile inventory, crafting, build, map, settings, touch controls** | **✅ Approved mobile layouts** ([MOBILE_PLAN.md](MOBILE_PLAN.md)) |
 
 All mockups are in [`mockups/png/`](mockups/png/).

@@ -1,0 +1,37 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="mobile.css"><script src="iso.js"></script><script src="mobile.js"></script></head>
+<body>
+<div class="panel m-panel">
+  <div class="logo">Last Light</div><div class="bar"></div>
+  <div class="label">37 · iPhone gameplay HUD</div>
+  <div class="headline">The same HUD, folded for thumbs</div>
+  <div class="copy">iPhone 15/16 in landscape at true size (852 × 393 pt). Everything sits inside the safe area, nothing is smaller than 44 pt, and the middle of the screen stays clear for the fight.</div>
+  <div class="tiles">
+    <div class="trow"><div class="icon" id="i1"></div><div class="tlabel"><b>Top strip, 44 pt</b><span>Vitals, clock, then Map · Bag · Pause (Esc has no key here)</span></div></div>
+    <div class="trow"><div class="icon" id="i2"></div><div class="tlabel"><b>Thumbs at the bottom</b><span>Stick left, quickbar centre, actions right</span></div></div>
+  </div>
+  <div class="foot">Real game render (medium tier) · overlay drawn at 1 pt = 1 px of the phone · <b>Desktop keeps its current layout</b></div>
+</div>
+<div id="ph"></div>
+<div class="co" style="left:372px;top:66px;width:420px"><span class="n">1</span><span><b>Compact top strip</b>: vitals (tap: character), clock and next phase (tap: map), and three buttons that replace the Esc, Tab and M keys.</span></div>
+<div class="co" style="left:820px;top:66px;width:420px"><span class="n">2</span><span><b>Context button</b> appears only when something can be done: <b>Pry</b>, <b>Repair</b>, <b>Loot</b>, <b>Talk</b>. Hold to act (it's the E key).</span></div>
+<div class="co" style="left:372px;top:574px;width:420px"><span class="n">3</span><span><b>Floating stick</b> where the left thumb lands. Push past the orange rim to <b>sprint</b>; keep it there to lock sprint.</span></div>
+<div class="co" style="left:820px;top:574px;width:420px"><span class="n">4</span><span><b>Attack</b> auto-aims at the nearest zombie in front; hold and drag to aim yourself. <b>Swap</b> cycles weapons; the quickbar is tappable.</span></div>
+<div class="co" style="left:372px;top:640px;width:860px"><span class="n">5</span><span>Feed and damage numbers shrink to two lines; prompts float in the world (as on desktop). Right-thumb drag on open ground <b>rotates the camera</b>, pinch <b>zooms</b>.</span></div>
+<script>
+i1.innerHTML = M.ICONS.pause; i2.innerHTML = ICON.crowbar;
+const hud = `<img class="bg" src="../png/renders/game_phone_day.jpg">
+<div class="safe">
+  ${M.vitals(78, 62)}
+  ${M.clock('Day 3 · 15:40', 'Dusk in 3:12', 0.43)}
+  ${M.icons()}
+  ${M.feed(['Walker down', '+1 Cloth'])}
+  ${M.stick(true)}
+  ${M.quickbar([[ICON.crowbar], [ICON.bat], [ICON.med, 2], [ICON.food, 1], [ICON.bottle, 2]], 0)}
+  ${M.actions('<i style="font-style:normal;font-weight:800;font-size:13px">Pry</i><small>car trunk</small>')}
+</div>
+<div class="ctx" style="left:395px;top:178px"><i>✋</i>Pry open · car trunk · 2 s · loud</div>
+<div class="pin" style="left:262px;top:20px">1</div><div class="pin" style="left:690px;top:150px">2</div><div class="pin" style="left:210px;top:250px">3</div><div class="pin" style="left:806px;top:252px">4</div>`;
+ph.outerHTML = M.phone(hud);
+</script>
+</body></html>

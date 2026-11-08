@@ -5,7 +5,8 @@
 ## Current state
 - **Milestone:** M2 · The loop (B12–). M1 is complete.
 - **Last completed batch:** B13 · Items and inventory
-- **Next batch:** **B14 · Scavenging** (BUILD_PLAN.md §6)
+- **Next batch:** **M1 · Mobile foundations**, then M2, then B14 · Scavenging (BUILD_PLAN.md §6)
+- **Mobile plan approved** (2026-11-08, `docs/MOBILE_PLAN.md`, mockups 36–43): landscape-only gameplay on phones, camera turning on both platforms, aim assist on for touch, iOS 17+, your test devices are the iPhone 13 Pro Max and 17 Pro Max. **M1 · Mobile foundations** and **M2 · Mobile menus and gates** run before B14. From M1 on, every batch must pass on desktop and mobile.
 - **Waiting on you:** **G1: is the fight fun?** Play the live build (the default page is now the full day/night loop; `?spawns=arena` for a close fight) and tell me what to fix. I'll fold it in as it comes.
 - **Live build:** https://last-light-35i.pages.dev (Cloudflare Pages, production = `main`)
 - **Also open:** G0 whenever you have time (run `?bench=1` on your devices, tell me your lowest-end device: O3). Not blocking.

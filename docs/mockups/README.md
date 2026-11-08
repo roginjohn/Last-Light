@@ -1,4 +1,4 @@
-# Last Light: mockups 05–35
+# Last Light: mockups 05–43
 
 These pre-production UI and gameplay mockups continue the original deck (01–04).
 
@@ -37,6 +37,15 @@ These pre-production UI and gameplay mockups continue the original deck (01–04
 | `png/33-full-base-open-world.png` | The whole base in the game's realistic v3 style, in the open world | Three.js + HUD |
 | `png/35-rook-character.png` | Rook character model: hero, turnaround, before/after, game zoom | Three.js |
 | `png/34-realism-sample.png` | Realism sample: PBR textures, HDRI, foliage cards, post chain | Three.js |
+| `png/36-desktop-hud.png` | Desktop gameplay HUD: today's B13 capture with the shared mobile-plan additions outlined (Mobile plan) | Game capture + HUD |
+| `png/37-iphone-hud.png` | iPhone gameplay HUD at true size, 852 × 393 pt (Mobile plan) | Game capture + HUD |
+| `png/38-mobile-inventory.png` | Mobile inventory: tap-then-act, long-press drag (Mobile plan) | Menu |
+| `png/39-mobile-crafting.png` | Mobile crafting: list, detail, hold to craft (Mobile plan) | Menu |
+| `png/40-mobile-build.png` | Mobile base building: ghost, carousel, rotate and place (Mobile plan) | Game capture + HUD |
+| `png/41-mobile-map.png` | Mobile world map: pinch, pan, pin card (Mobile plan) | SVG + menu |
+| `png/42-mobile-settings.png` | Pause hub, touch-control settings, portrait rotate card (Mobile plan) | Game capture + menu |
+| `png/43-touch-controls.png` | Touch control layout: zones, sizes, safe areas, gestures (Mobile plan) | Game capture + HUD |
+| `png/audit/b13-*.png` | The B13 build on an emulated iPhone 13, before any mobile work (Mobile plan §1.3) | Game capture |
 | `png/renders/*` | Raw render shots (`.jpg`, or `.png` when transparent) + `.json` screen anchors for overlays | Three.js |
 
 ## Re-rendering
