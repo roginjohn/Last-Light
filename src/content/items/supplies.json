@@ -29,6 +29,7 @@
     "category": "tool",
     "stack": 1,
     "weight": 0.3,
-    "description": "Slows zombies caught in the beam. Uses batteries."
+    "description": "Slows zombies caught in the beam. Uses batteries.",
+    "equip": "tool"
   }
 ]

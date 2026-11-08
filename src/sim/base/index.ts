@@ -12,8 +12,6 @@ declare module '../../core/events' {
     'base/wallBroken': { wall: number; x: number; z: number };
     /** A breached wall stands again. */
     'base/wallRebuilt': { wall: number };
-    'base/backpackDropped': { x: number; z: number };
-    'base/backpackRecovered': { x: number; z: number };
   }
 }
 
@@ -29,20 +27,10 @@ interface Walls {
   active: Uint8Array;
 }
 
-interface Backpack {
-  x: number;
-  z: number;
-  /** Weapon index and durability Rook had when he went down. */
-  weapon: number;
-  durability: number;
-}
-
 export interface BaseHandle {
   id: string;
   home: { x: number; z: number };
   walls: Walls;
-  /** The dropped backpack, or null. */
-  backpack(): Backpack | null;
   /** Wall Rook is repairing this tick, or −1. */
   repairing(): number;
   /** The closest damaged or breached wall within repair reach of (x, z), or −1. */
@@ -54,7 +42,7 @@ export interface BaseHandle {
  * Rook's home base (B10, BUILD_PLAN.md §5.9): wall segments from `content/bases/` with HP. Zombies
  * batter them (`ai/wallHit`); at 0 HP a segment breaks (collider and nav block gone). Holding
  * interact next to a wall repairs it; a breached one stands again at `rebuildFraction` of its HP.
- * Going down drops a backpack with the weapon; Rook gets up at home and walks over to recover it.
+ * Rook gets up here after going down (his dropped bag is the inventory's business, B13).
  */
 export function registerBase(sim: Simulation, content: Content, baseId: string, player: PlayerHandle): BaseHandle {
   const def = content.bases.get(baseId);
@@ -80,7 +68,6 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
   player.home.z = def.home.z;
   T.x[player.eid] = T.px[player.eid] = def.home.x; // the night starts at home
   T.z[player.eid] = T.pz[player.eid] = def.home.z;
-  let backpack: Backpack | null = null;
   let repairing = -1;
   const hitEvent = { wall: 0, hp: 0, x: 0, z: 0 };
 
@@ -99,14 +86,6 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
     walls.active[i] = 0;
     nav.setWall(i, b, false);
     sim.events.emit('base/wallBroken', { wall: i, x: b.x, z: b.z });
-  });
-
-  sim.events.on('player/down', (d) => {
-    const A = player.Attack;
-    if (A.weapon[d.eid]! < 0) return; // nothing to drop: an older backpack stays where it was
-    backpack = { x: d.x, z: d.z, weapon: A.weapon[d.eid]!, durability: A.durability[d.eid]! };
-    player.attack.equip(d.eid, null);
-    sim.events.emit('base/backpackDropped', { x: d.x, z: d.z });
   });
 
   /** Distance from (x, z) to wall i's centre line. */
@@ -173,11 +152,6 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
       const state = player.Player.state[e];
       const busy = state === PlayerState.Dodge || state === PlayerState.Attack || state === PlayerState.Sprint;
       if (player.Player.interact[e] && !busy) repair(ctx, e);
-      if (backpack && Math.hypot(T.x[e]! - backpack.x, T.z[e]! - backpack.z) <= rules.backpackPickup) {
-        player.attack.restore(e, backpack.weapon, backpack.durability);
-        ctx.events.emit('base/backpackRecovered', { x: backpack.x, z: backpack.z });
-        backpack = null;
-      }
     },
     MOVEMENT_ORDER - 5,
   );
@@ -186,7 +160,6 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
     id: def.id,
     home: def.home,
     walls,
-    backpack: () => backpack,
     repairing: () => repairing,
     repairable,
     standing: () => walls.active.reduce((n, a) => n + a, 0),

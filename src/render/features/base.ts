@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { backpack, barricade, barricadeRubble, BuildKit } from '../../assets';
+import { barricade, barricadeRubble, BuildKit } from '../../assets';
 import { Rng } from '../../core/rng';
 import type { BaseHandle } from '../../sim/base';
 import type { BoxCollider } from '../../sim/collision';
@@ -54,8 +54,7 @@ export interface BaseVisuals {
 
 /**
  * Draws the base (B10): barricades darken as they take damage and shudder when hit, break into
- * rubble with a burst of splinters, and stand again when rebuilt. The dropped backpack bobs where
- * Rook went down. Walls are two instanced batches (standing and broken), so 18 segments cost a
+ * rubble with a burst of splinters, and stand again when rebuilt. Walls are two instanced batches (standing and broken), so 18 segments cost a
  * handful of draws.
  */
 export function createBaseVisuals(
@@ -69,12 +68,10 @@ export function createBaseVisuals(
   const n = walls.box.length;
   const standing = new SegmentBatch(barricade(kit, 2), n);
   const rubble = new SegmentBatch(barricadeRubble(kit, 2), n);
-  const pack = backpack(kit);
-  pack.visible = false;
   const splinters = new ParticlePool(160, groundHeight);
   const root = new THREE.Group();
   root.name = 'base';
-  root.add(standing.group, rubble.group, pack, splinters.mesh);
+  root.add(standing.group, rubble.group, splinters.mesh);
   scene.add(root);
 
   const rng = new Rng('base-fx');
@@ -88,8 +85,7 @@ export function createBaseVisuals(
     side = new THREE.Vector3(1, 0, 0),
     tilt = new THREE.Quaternion(),
     c = new THREE.Color();
-  let dirty = true,
-    time = 0;
+  let dirty = true;
 
   const burst = (x: number, z: number, count: number, speed: number) => {
     for (let i = 0; i < count; i++) {
@@ -142,7 +138,6 @@ export function createBaseVisuals(
 
   return {
     update(dt) {
-      time += dt;
       for (let i = 0; i < n; i++) {
         const t = shake[i] ?? 0;
         if (t <= 0) continue;
@@ -155,12 +150,6 @@ export function createBaseVisuals(
         standing.flush();
         rubble.flush();
         dirty = false;
-      }
-      const b = base.backpack();
-      pack.visible = b !== null;
-      if (b) {
-        pack.position.set(b.x, groundHeight(b.x, b.z) + 0.04 * (1 + Math.sin(time * 3)), b.z);
-        pack.rotation.y = time * 0.6;
       }
       splinters.update(dt);
     },

@@ -3,6 +3,5 @@
   "repairReach": 1.8,
   "rebuildFraction": 0.3,
   "wallThickness": 0.3,
-  "wallCost": 14,
-  "backpackPickup": 1.2
+  "wallCost": 14
 }

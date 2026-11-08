@@ -7,6 +7,7 @@ import { buildStreet } from '../../src/render/scenes/street';
 import { AiState } from '../../src/sim/ai/brain';
 import { registerBase } from '../../src/sim/base';
 import { registerNight } from '../../src/sim/base/night';
+import { registerInventory } from '../../src/sim/inventory';
 import { registerClock } from '../../src/sim/time';
 import { getCombat } from '../../src/sim/combat';
 import { PlayerState, registerPlayer } from '../../src/sim/player';
@@ -22,6 +23,7 @@ function scene(opts: { street?: boolean } = {}) {
   if (opts.street ?? true) sim.collision.addBoxes(STREET);
   const p = registerPlayer(sim, CONTENT, BASE.home);
   const base = registerBase(sim, CONTENT, BASE.id, p);
+  const inv = registerInventory(sim, CONTENT, p);
   const zombies = getZombies(sim, CONTENT);
   const combat = getCombat(sim, CONTENT);
   let input: typeof idle & { interact?: boolean; attack?: boolean } = idle;
@@ -34,7 +36,7 @@ function scene(opts: { street?: boolean } = {}) {
     return false;
   };
   const setInput = (i: Partial<typeof input>) => (input = { ...idle, ...i });
-  return { sim, p, base, zombies, combat, run, setInput };
+  return { sim, p, base, inv, zombies, combat, run, setInput };
 }
 
 describe('base defence (B10)', () => {
@@ -97,8 +99,9 @@ describe('base defence (B10)', () => {
     expect(p.Player.state[p.eid]).not.toBe(PlayerState.Repair);
   });
 
-  it('backpack: going down drops the weapon; Rook gets up at home and walks back for it', () => {
-    const { sim, p, base, combat, zombies, run, setInput } = scene();
+  it('backpack: going down drops the bag (backpack + weapon); Rook gets up at home and walks back for it', () => {
+    const { sim, p, inv, combat, zombies, run, setInput } = scene();
+    const before = inv.backpack.slots.map((s) => s && { ...s });
     const T = sim.c.Transform;
     T.x[p.eid] = T.px[p.eid] = 33;
     T.z[p.eid] = T.pz[p.eid] = 2;
@@ -110,15 +113,19 @@ describe('base defence (B10)', () => {
     expect(run(5, () => p.Player.state[p.eid] === PlayerState.Down)).toBe(true);
     sim.despawn(walker);
     expect(p.Player.state[p.eid]).toBe(PlayerState.Down);
-    expect(base.backpack()).toMatchObject({ weapon, durability: 42 });
-    expect(Math.hypot(base.backpack()!.x - 33, base.backpack()!.z - 2)).toBeLessThan(0.8);
+    expect(inv.bags).toHaveLength(1);
+    const bag = inv.bags[0]!;
+    expect(Math.hypot(bag.x - 33, bag.z - 2)).toBeLessThan(0.8);
+    expect(bag.items.slots.at(-1)).toMatchObject({ item: 'crowbar', durability: 42 }); // wear kept on the item
+    expect(inv.backpack.used).toBe(0);
     expect(p.Attack.weapon[p.eid]).toBe(-1);
     run(CONTENT.balance.player.respawnTime + 0.1);
     expect(T.x[p.eid]).toBeCloseTo(BASE.home.x);
     expect(T.z[p.eid]).toBeCloseTo(BASE.home.z);
-    expect(base.backpack()).not.toBeNull();
+    expect(inv.bags).toHaveLength(1);
     setInput({ move: { x: 0.95, z: 0.3 } });
-    expect(run(5, () => base.backpack() === null)).toBe(true);
+    expect(run(5, () => inv.bags.length === 0)).toBe(true);
+    expect(inv.backpack.slots).toEqual(before); // everything back where it was
     expect(p.Attack.weapon[p.eid]).toBe(weapon);
     expect(p.Attack.durability[p.eid]).toBe(42);
   });

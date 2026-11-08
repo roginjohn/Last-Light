@@ -38,6 +38,8 @@ export interface GameOptions {
   saveSettings?: (s: Settings) => void;
 }
 
+const QUICK_KEYS = ['quick1', 'quick2', 'quick3', 'quick4', 'quick5'] as const;
+
 /** The night defended in the day/night loop until more nights exist (B19). */
 const DEFAULT_NIGHT = 'first-night';
 
@@ -195,6 +197,7 @@ export class Game {
     const dt = clampDelta(this.timer.getDelta());
 
     if (this.input.wasPressed('pause')) this.ui.toggleSettings();
+    if (this.input.wasPressed('inventory')) this.ui.toggleInventory();
     const menu = this.ui.menuOpen;
     if (!menu && this.input.wasPressed('toggleCamera')) this.ui.toggleCamera();
     const zoom = this.input.zoomSteps();
@@ -234,6 +237,7 @@ export class Game {
       dodge: !menu && i.wasPressed('dodge'),
       attack: !menu && i.wasPressed('attack'),
       interact: !menu && i.isHeld('interact'),
+      quick: menu ? 0 : QUICK_KEYS.findIndex((k) => i.wasPressed(k)) + 1,
       aim: this.aimDirection(),
     };
   }
