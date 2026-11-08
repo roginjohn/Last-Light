@@ -23,20 +23,22 @@ async function stats(page: Page): Promise<Stats> {
  * worst case (camera zoomed fully out, most of the horde on screen) against every countable
  * budget in BUILD_PLAN.md §7.4. Real fps is for your devices (`?bench=1`).
  */
-// Stop the heavy scene before the next test opens a browser context (it can starve a software GPU).
-test.afterEach(async ({ page }) => {
-  await page.goto('about:blank');
-});
+/**
+ * Draw calls and triangles depend on what's in view, not on resolution, so perf scenes render at a
+ * small 16:9 viewport: the same objects at a quarter of the pixels. CI renders on a software GPU,
+ * where full-size High frames (shadows + AO) take seconds.
+ */
+const VIEWPORT = { width: 640, height: 360 };
 
 for (const tier of ['low', 'medium', 'high'] as QualityTier[]) {
   test(`300-zombie crowd stays within ${tier} budgets`, async ({ page }) => {
     test.setTimeout(240_000); // CI renders on a software GPU: High can take seconds per frame
-    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.setViewportSize(VIEWPORT);
     await page.goto(`/?debug=1&seed=7&quality=${tier}&spawns=crowd-300`);
     await page.waitForFunction(
       () => ((window as unknown as { __lastLight?: { stats: () => { tick: number } } }).__lastLight?.stats().tick ?? 0) > 10,
     );
-    await page.mouse.move(640, 360);
+    await page.mouse.move(VIEWPORT.width / 2, VIEWPORT.height / 2);
     for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 400);
     await expect.poll(async () => (await stats(page)).camera.distance, { timeout: 120_000 }).toBeGreaterThan(33);
     // Draws and triangles describe the last rendered frame: a few frames at full zoom-out are enough.
