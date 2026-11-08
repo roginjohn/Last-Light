@@ -2,6 +2,9 @@ import { signal, type Signal } from '@preact/signals';
 import { hashPin, type Settings } from '../core/settings';
 import type { ClockStatus, NightStatus } from './hud/clockText';
 import type { InventoryAction, InventoryView } from './inventory/types';
+import type { Layout } from '../platform/device';
+import type { InputMode } from '../platform/input';
+import type { TouchView } from '../platform/touch';
 
 /**
  * UI state as signals (BUILD_PLAN.md §5.17). The game writes facts in (vitals each frame when they
@@ -49,8 +52,14 @@ export interface HudStore {
   menu: Signal<Menu>;
   /** Rook's inventory (B13), or null without one. */
   inventory: Signal<InventoryView | null>;
-  /** Where inventory actions go (the game sends them to the sim). */
-  actions: { inventory: (a: InventoryAction) => void };
+  /** Where UI actions go: inventory operations (to the sim) and opening menus from on-screen buttons (M1). */
+  actions: { inventory: (a: InventoryAction) => void; open: (m: 'inventory' | 'settings') => void };
+  /** Screen size class, orientation and safe areas (M1). */
+  layout: Signal<Layout>;
+  /** The last input used: touch shows the touch controls (M1). */
+  inputMode: Signal<InputMode>;
+  /** The floating stick and pressed touch buttons, for drawing. */
+  touch: Signal<TouchView>;
   /** Sets a signal only if a field changed (no re-render for identical frames). */
   set<T extends object>(s: Signal<T | null>, value: T | null): void;
   pushFeed(text: string, accent: string, now: number): void;
@@ -79,7 +88,17 @@ export function createHudStore(): HudStore {
     prompt: signal(null),
     menu: signal<Menu>('none'),
     inventory: signal<InventoryView | null>(null),
-    actions: { inventory: () => {} },
+    actions: { inventory: () => {}, open: () => {} },
+    layout: signal<Layout>({
+      sizeClass: 'desktop',
+      width: 1280,
+      height: 720,
+      portrait: false,
+      coarse: false,
+      safe: { top: 0, right: 0, bottom: 0, left: 0 },
+    }),
+    inputMode: signal<InputMode>('keyboard'),
+    touch: signal<TouchView>({ stick: null, held: [] }),
     set(s, value) {
       if (!shallowEqual(s.peek(), value)) s.value = value;
     },

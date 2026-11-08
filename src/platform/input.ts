@@ -1,6 +1,7 @@
 /**
  * Input actions (BUILD_PLAN.md §5.18): gameplay asks "is `pause` pressed?", never "is Escape pressed?".
- * Bindings are data, so rebinding (B56) and gamepad/touch (B55/B56) plug in without touching gameplay.
+ * Bindings are data, so rebinding (B56) and gamepad (B56) plug in without touching gameplay. Touch (M1)
+ * drives the same actions through the "virtual" API below: one gameplay path for every device.
  */
 export type Action =
   | 'moveUp'
@@ -21,7 +22,13 @@ export type Action =
   | 'pause'
   | 'zoomIn'
   | 'zoomOut'
-  | 'toggleCamera';
+  | 'toggleCamera'
+  | 'turnLeft'
+  | 'turnRight'
+  | 'swapWeapon';
+
+/** Which kind of input the player used last (button hints and the touch controls follow it). */
+export type InputMode = 'keyboard' | 'touch';
 
 export type Bindings = Readonly<Record<Action, readonly string[]>>;
 
@@ -45,13 +52,28 @@ const DEFAULT_BINDINGS: Bindings = {
   zoomIn: ['Equal', 'NumpadAdd'],
   zoomOut: ['Minus', 'NumpadSubtract'],
   toggleCamera: ['KeyV'],
+  turnLeft: ['KeyQ'],
+  turnRight: ['KeyR'],
+  swapWeapon: ['KeyX'],
 };
 
 export class InputState {
   private readonly codeToActions = new Map<string, Action[]>();
   private readonly downCodes = new Set<string>();
   private readonly pressedThisFrame = new Set<Action>();
+  /** Actions held by a non-key source (touch buttons, on-screen buttons clicked with a mouse). */
+  private readonly virtualHeld = new Set<Action>();
   private wheel = 0;
+  private turn = 0;
+  private pinch = 0;
+  /** Analogue move from the touch stick (screen space, length ≤ 1), or null when it's not in use. */
+  analog: { x: number; y: number } | null = null;
+  /** Screen-space aim from dragging the attack button (touch), or null. */
+  aimOverride: { x: number; y: number } | null = null;
+  /** Last input used. */
+  mode: InputMode = 'keyboard';
+  /** A camera-turn gesture or right-drag is in progress (the camera snaps when it ends). */
+  turning = false;
   /** Last pointer position in CSS pixels, or null before the pointer has moved. */
   pointer: { x: number; y: number } | null = null;
 
@@ -65,6 +87,7 @@ export class InputState {
   keyDown(code: string, repeat = false): boolean {
     const actions = this.codeToActions.get(code);
     if (!actions) return false;
+    this.mode = 'keyboard';
     if (!repeat && !this.downCodes.has(code)) for (const a of actions) this.pressedThisFrame.add(a);
     this.downCodes.add(code);
     return true;
@@ -77,9 +100,45 @@ export class InputState {
   /** Window lost focus or tab hidden: nothing stays stuck down. */
   releaseAll(): void {
     this.downCodes.clear();
+    this.virtualHeld.clear();
+    this.analog = null;
+    this.aimOverride = null;
+    this.turning = false;
+  }
+
+  /** A non-key source pressed an action (touch button, on-screen button). Counts as a press this frame. */
+  virtualDown(action: Action, mode: InputMode = 'touch'): void {
+    if (!this.virtualHeld.has(action)) this.pressedThisFrame.add(action);
+    this.virtualHeld.add(action);
+    this.mode = mode;
+  }
+
+  virtualUp(action: Action): void {
+    this.virtualHeld.delete(action);
+  }
+
+  /** A one-shot press (tap) that isn't held. */
+  tap(action: Action, mode: InputMode = 'touch'): void {
+    this.pressedThisFrame.add(action);
+    this.mode = mode;
+  }
+
+  /** Camera turn from a gesture, radians (positive = clockwise from above), and pinch zoom in wheel steps. */
+  addTurn(radians: number): void {
+    this.turn += radians;
+  }
+
+  addPinch(steps: number): void {
+    this.pinch += steps;
+  }
+
+  /** Gesture turn this frame (radians); keyboard turns are separate presses (turnLeft/turnRight). */
+  turnRadians(): number {
+    return this.turn;
   }
 
   isHeld(action: Action): boolean {
+    if (this.virtualHeld.has(action)) return true;
     for (const code of this.downCodes) if (this.codeToActions.get(code)?.includes(action)) return true;
     return false;
   }
@@ -91,6 +150,7 @@ export class InputState {
 
   /** Screen-space move axis: x = right, y = up, each in -1..1, normalised for diagonals. */
   moveAxis(): { x: number; y: number } {
+    if (this.analog && Math.hypot(this.analog.x, this.analog.y) > 0) return { x: this.analog.x, y: this.analog.y };
     const x = Number(this.isHeld('moveRight')) - Number(this.isHeld('moveLeft'));
     const y = Number(this.isHeld('moveUp')) - Number(this.isHeld('moveDown'));
     const len = Math.hypot(x, y);
@@ -104,13 +164,15 @@ export class InputState {
 
   /** Zoom steps this frame from wheel + zoom keys (positive = out). */
   zoomSteps(): number {
-    return this.wheel + Number(this.wasPressed('zoomOut')) - Number(this.wasPressed('zoomIn'));
+    return this.wheel + this.pinch + Number(this.wasPressed('zoomOut')) - Number(this.wasPressed('zoomIn'));
   }
 
   /** Call once at the end of every frame. */
   endFrame(): void {
     this.pressedThisFrame.clear();
     this.wheel = 0;
+    this.turn = 0;
+    this.pinch = 0;
   }
 }
 
@@ -119,6 +181,15 @@ function inDialog(e: Event): boolean {
   const t = e.target;
   return typeof Element !== 'undefined' && t instanceof Element && t.closest('[data-ui-dialog]') !== null;
 }
+
+/** True when a pointer event lands on a UI control (a HUD button): it belongs to the control, not the game. */
+function onUiControl(e: Event): boolean {
+  const t = e.target;
+  return typeof Element !== 'undefined' && t instanceof Element && t.closest('[data-ui-dialog], [data-ui-control]') !== null;
+}
+
+/** Radians of camera turn per CSS pixel of right-drag. */
+const TURN_PER_PX = 0.008;
 
 /** Wires browser keyboard and wheel events into an InputState. Returns a function that removes the listeners. */
 export function attachInput(state: InputState, target: Window = window): () => void {
@@ -131,14 +202,32 @@ export function attachInput(state: InputState, target: Window = window): () => v
     if (state.keyDown(e.code, e.repeat)) e.preventDefault();
   };
   const up = (e: KeyboardEvent): void => state.keyUp(e.code);
-  // Mouse buttons are bound like keys ("Mouse0" = left button).
+  // Mouse buttons are bound like keys ("Mouse0" = left button); right-drag turns the camera (M1).
+  let dragX: number | null = null;
   const pdown = (e: PointerEvent): void => {
-    if (e.pointerType === 'mouse' && !inDialog(e)) state.keyDown(`Mouse${e.button}`);
+    if (e.pointerType !== 'mouse' || onUiControl(e)) return;
+    state.keyDown(`Mouse${e.button}`);
+    if (e.button === 2) {
+      dragX = e.clientX;
+      state.turning = true;
+    }
   };
   const pup = (e: PointerEvent): void => {
-    if (e.pointerType === 'mouse') state.keyUp(`Mouse${e.button}`);
+    if (e.pointerType !== 'mouse') return;
+    state.keyUp(`Mouse${e.button}`);
+    if (e.button === 2) {
+      dragX = null;
+      state.turning = false;
+    }
+  };
+  const menu = (e: Event): void => {
+    if (!onUiControl(e)) e.preventDefault(); // right-click is the camera, not a context menu
   };
   const pmove = (e: PointerEvent): void => {
+    if (dragX !== null && e.pointerType === 'mouse') {
+      state.addTurn((e.clientX - dragX) * TURN_PER_PX);
+      dragX = e.clientX;
+    }
     if (state.pointer) {
       state.pointer.x = e.clientX;
       state.pointer.y = e.clientY;
@@ -155,12 +244,14 @@ export function attachInput(state: InputState, target: Window = window): () => v
   target.addEventListener('pointerdown', pdown);
   target.addEventListener('pointerup', pup);
   target.addEventListener('pointermove', pmove);
+  target.addEventListener('contextmenu', menu);
   document.addEventListener('visibilitychange', vis);
   return () => {
     target.removeEventListener('wheel', wheel);
     target.removeEventListener('pointerdown', pdown);
     target.removeEventListener('pointerup', pup);
     target.removeEventListener('pointermove', pmove);
+    target.removeEventListener('contextmenu', menu);
     target.removeEventListener('keydown', down);
     target.removeEventListener('keyup', up);
     target.removeEventListener('blur', release);

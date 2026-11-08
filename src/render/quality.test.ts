@@ -7,9 +7,12 @@ describe('quality tiers', () => {
   it('picks high for a discrete desktop GPU', () => expect(chooseTier(desktop)).toBe('high'));
   it('picks medium for integrated graphics', () => expect(chooseTier({ ...desktop, gpu: 'Intel(R) UHD Graphics 620' })).toBe('medium'));
   it('picks low for software rendering', () => expect(chooseTier({ ...desktop, gpu: 'ANGLE (Google, SwiftShader)' })).toBe('low'));
-  it('is conservative on phones', () => {
-    expect(chooseTier({ cores: 8, memoryGB: 4, mobile: true, gpu: 'Adreno 610' })).toBe('low');
-    expect(chooseTier({ cores: 8, memoryGB: 8, mobile: true, gpu: 'Adreno 740' })).toBe('medium');
+  it('phones get the mobile tier, including iPhones (no deviceMemory, masked "Apple GPU"); weak phones stay low', () => {
+    // Safari reports no deviceMemory (the probe assumes 4) and masks the GPU as "Apple GPU".
+    expect(chooseTier({ cores: 6, memoryGB: 4, mobile: true, gpu: 'Apple GPU' })).toBe('mobile');
+    expect(chooseTier({ cores: 8, memoryGB: 8, mobile: true, gpu: 'Adreno 740' })).toBe('mobile');
+    expect(chooseTier({ cores: 4, memoryGB: 2, mobile: true, gpu: 'Mali-G52' })).toBe('low');
+    expect(resolveTier('mobile', desktop)).toBe('mobile');
   });
   it('honours a valid explicit request and ignores junk', () => {
     expect(resolveTier('low', desktop)).toBe('low');

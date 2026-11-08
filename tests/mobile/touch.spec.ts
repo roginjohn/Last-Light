@@ -1,0 +1,104 @@
+import { expect, test, type Page } from '@playwright/test';
+import { centre, Fingers, stats, ticks, viewport } from '../support/mobile';
+
+/**
+ * Touch controls on a phone in landscape (M1, MOBILE_PLAN §4, §9). Multi-touch runs through the
+ * DevTools protocol, so those tests are Chromium-only; WebKit checks single taps on the controls.
+ */
+
+async function open(page: Page, query = ''): Promise<void> {
+  await page.goto(`/?debug=1&seed=4&quality=low${query}`);
+  await expect(page.locator('#ui .ll-vitals')).toBeVisible();
+  await expect(page.locator('#ui .ll-touch')).toBeVisible(); // a phone starts with the touch controls
+  await ticks(page, 5);
+}
+
+const isChromium = (name: string) => name === 'chromium';
+
+test('a phone starts in touch mode: compact HUD, touch arc, no desktop action bar', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('#ui')).toHaveAttribute('data-size', 'phone-landscape');
+  await expect(page.locator('#ui')).toHaveAttribute('data-input', 'touch');
+  for (const a of ['attack', 'dodge', 'crouch', 'swapWeapon'])
+    await expect(page.locator(`.ll-touch [data-touch-action=${a}]`)).toBeVisible();
+  await expect(page.locator('.ll-actions')).toHaveCount(0);
+  expect((await stats(page)).paused).toBe(false);
+});
+
+test('stick moves Rook while the other thumb holds Attack', async ({ page, browserName }) => {
+  test.skip(!isChromium(browserName), 'multi-touch needs the DevTools protocol');
+  await open(page);
+  const f = await Fingers.on(page);
+  const vw = viewport(page);
+  const before = (await stats(page)).focus;
+  const start: [number, number] = [vw.width * 0.18, vw.height * 0.7];
+  await f.drag(start, [start[0], start[1] - 50]); // push up: move "forward" on screen
+  await expect(page.locator('.ll-stick:not(.idle)')).toBeVisible();
+  const atk = await centre(page, '.ll-touch [data-touch-action=attack]');
+  await f.send('touchStart', [
+    [start[0], start[1] - 50, 1],
+    [atk[0], atk[1], 2],
+  ]);
+  await expect(page.locator('.ll-touch [data-touch-action=attack].down')).toBeVisible();
+  await ticks(page, 20);
+  await f.send('touchEnd', []);
+  const after = (await stats(page)).focus;
+  expect(Math.hypot(after.x - before.x, after.z - before.z)).toBeGreaterThan(1);
+  await expect(page.locator('.ll-stick.idle')).toBeVisible();
+});
+
+test('pushing past the rim sprints', async ({ page, browserName }) => {
+  test.skip(!isChromium(browserName), 'multi-touch needs the DevTools protocol');
+  await open(page);
+  const f = await Fingers.on(page);
+  const vw = viewport(page);
+  const start: [number, number] = [vw.width * 0.18, vw.height * 0.7];
+  await f.drag(start, [start[0] + 90, start[1]]);
+  await expect(page.locator('.ll-stick.sprint')).toBeVisible();
+  await f.send('touchEnd', []);
+});
+
+test('a drag on the right side turns the camera and it snaps to 45°; pinch zooms', async ({ page, browserName }) => {
+  test.skip(!isChromium(browserName), 'multi-touch needs the DevTools protocol');
+  await open(page);
+  const f = await Fingers.on(page);
+  const vw = viewport(page);
+  const yaw0 = (await stats(page)).camera.yaw;
+  const y = vw.height * 0.35;
+  await f.drag([vw.width * 0.5, y], [vw.width * 0.5 + 110, y]);
+  await f.send('touchEnd', []);
+  await expect.poll(async () => (await stats(page)).camera.yaw).not.toBe(yaw0);
+  await expect.poll(async () => (await stats(page)).camera.yaw % 45).toBe(0); // snapped
+  const d0 = (await stats(page)).camera.distance;
+  const cx = vw.width * 0.62;
+  await f.send('touchStart', [
+    [cx - 20, y, 1],
+    [cx + 20, y, 2],
+  ]);
+  for (let i = 1; i <= 8; i++)
+    await f.send('touchMove', [
+      [cx - 20 - i * 10, y, 1],
+      [cx + 20 + i * 10, y, 2],
+    ]);
+  await f.send('touchEnd', []);
+  await expect.poll(async () => (await stats(page)).camera.distance).toBeLessThan(d0); // spread = zoom in
+});
+
+test('tapping the quickbar wields what is bound; Swap cycles weapons', async ({ page }) => {
+  await open(page);
+  await page.locator('.ll-quickbar [data-touch-action=quick2]').tap();
+  await expect.poll(async () => (await stats(page)).debug['player.weapon']).toBe('baseball-bat');
+  await page.locator('.ll-touch [data-touch-action=swapWeapon]').tap();
+  await expect.poll(async () => (await stats(page)).debug['player.weapon']).not.toBe('baseball-bat');
+});
+
+test('the Inventory and Pause buttons open their screens; the touch controls hide behind a menu', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Inventory' }).tap();
+  await expect(page.getByRole('dialog', { name: 'Last Light' })).toBeVisible();
+  await expect(page.locator('#ui .ll-touch')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Done' }).tap();
+  await expect(page.locator('#ui .ll-touch')).toBeVisible();
+  await page.getByRole('button', { name: 'Pause menu' }).tap();
+  await expect.poll(async () => (await stats(page)).paused).toBe(true);
+});

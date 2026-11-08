@@ -24,6 +24,8 @@ const collect = (d) => {
 };
 collect('src');
 sources.push(readFileSync('index.html', 'utf8'));
+// The web app manifest references its icons (M1).
+if (existsSync('public/manifest.webmanifest')) sources.push(readFileSync('public/manifest.webmanifest', 'utf8'));
 const haystack = sources.join('\n');
 
 const unused = files.filter((f) => !ALWAYS_USED.has(basename(f)) && !haystack.includes(relative('public', f).replace(/\\/g, '/')));

@@ -12,7 +12,7 @@ export const zombies: FeatureModule = {
     'Zombies spawned from content spawn groups, drawn as instanced animated crowds (B05) with hero posing (B07), hunting with the AI from B09 and battering walls (B10).',
   defaultEnabled: true,
   install({ sim, content, bridge, quality, spawnGroups, cameraFocus, debugValue, hud }) {
-    const visuals = registerZombieCrowds(bridge, sim, content, { shadows: quality.shadows, focus: cameraFocus });
+    const visuals = registerZombieCrowds(bridge, sim, content, { shadows: quality.crowdShadows, focus: cameraFocus });
     const { brain, Zombie } = registerZombies(sim, content, spawnGroups);
     debugValue('zombies.heroes', () => [...visuals.values()].reduce((n, v) => n + v.heroCount, 0));
     // Hit reactions and deaths on the crowd visuals (B08).

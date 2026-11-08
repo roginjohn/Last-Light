@@ -1,0 +1,47 @@
+import { expect, test, type Page } from '@playwright/test';
+import { auditTargets, stats, ticks, viewport } from '../support/mobile';
+
+/** Phone layout (M1, MOBILE_PLAN §5, §7.1): hit targets on the smallest to largest iPhone, and the rotate card. */
+
+async function open(page: Page): Promise<void> {
+  await page.goto('/?debug=1&seed=4&quality=low');
+  await expect(page.locator('#ui .ll-vitals')).toBeVisible();
+  await expect(page.locator('#ui .ll-touch')).toBeVisible();
+  await ticks(page, 3);
+}
+
+// iPhone 13 mini, 13, 17 Pro Max: the range of landscape Safari viewports.
+for (const [w, h] of [
+  [712, 327],
+  [750, 342],
+  [838, 390],
+] as const) {
+  test(`HUD hit targets at ${w}×${h}: at least 44 pt, on screen, uncovered, not overlapping`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await open(page);
+    expect(await auditTargets(page)).toEqual([]);
+  });
+}
+
+test('portrait shows the rotate card and pauses; landscape resumes', async ({ page }) => {
+  await open(page);
+  const vw = viewport(page);
+  await page.setViewportSize({ width: vw.height, height: vw.width });
+  await expect(page.locator('#ui')).toHaveAttribute('data-size', 'phone-portrait');
+  await expect(page.locator('.ll-rotate')).toBeVisible();
+  await expect(page.locator('#ui .ll-touch')).toHaveCount(0);
+  await expect.poll(async () => (await stats(page)).paused).toBe(true);
+  await page.setViewportSize(vw);
+  await expect(page.locator('.ll-rotate')).toHaveCount(0);
+  await expect.poll(async () => (await stats(page)).paused).toBe(false);
+  await expect(page.locator('#ui .ll-touch')).toBeVisible();
+});
+
+test('a key press switches to keyboard mode (touch arc hidden); a touch brings it back', async ({ page }) => {
+  await open(page);
+  await page.keyboard.press('KeyW');
+  await expect(page.locator('#ui')).toHaveAttribute('data-input', 'keyboard');
+  await expect(page.locator('#ui .ll-touch')).toHaveCount(0);
+  await page.touchscreen.tap(400, 150);
+  await expect(page.locator('#ui')).toHaveAttribute('data-input', 'touch');
+});

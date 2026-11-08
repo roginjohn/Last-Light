@@ -109,5 +109,6 @@ export const inventory: FeatureModule = {
   },
   onInput(input, sim) {
     if (input.quick) sim.commands.push('inventory/op', { kind: 'select', key: input.quick });
+    if (input.swap) sim.commands.push('inventory/op', { kind: 'cycle' });
   },
 };

@@ -18,6 +18,18 @@ export const EN = {
     cantUse: 'Eating, drinking and healing come with survival',
   },
   repair: { key: 'E', text: 'Repair wall', hold: 'Hold to repair', busy: 'Repairing…' },
+  touch: {
+    controls: 'Touch controls',
+    attack: 'Attack',
+    dodge: 'Dodge',
+    crouch: 'Crouch',
+    swap: 'Swap',
+  },
+  top: { inventory: 'Inventory', pause: 'Pause menu' },
+  rotate: {
+    title: 'Turn your phone sideways',
+    body: 'The game is paused until you do. Menus work either way.',
+  },
   inventory: {
     title: 'Last Light',
     tabs: 'Screens',

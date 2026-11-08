@@ -5,7 +5,7 @@ const webglArgs = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--
 
 export default defineConfig({
   testDir: 'tests',
-  testMatch: ['e2e/**/*.spec.ts', 'perf/**/*.spec.ts', 'visual/**/*.spec.ts'],
+  testMatch: ['e2e/**/*.spec.ts', 'perf/**/*.spec.ts', 'visual/**/*.spec.ts'], // the desktop project; mobile projects set their own
   snapshotPathTemplate: '{testDir}/visual/__screenshots__/{arg}{ext}',
   expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.02, animations: 'disabled' } },
   timeout: 60_000,
@@ -20,6 +20,16 @@ export default defineConfig({
       origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'last-light.settings', value: '{"contentWarningSeen":true}' }] }],
     },
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], launchOptions: { args: webglArgs } } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'], launchOptions: { args: webglArgs } } },
+    // Mobile (M1, MOBILE_PLAN §9): an iPhone 13 Pro Max in landscape on Chromium (real multi-touch through
+    // the DevTools protocol) and an iPhone 17 Pro Max in landscape on WebKit (Safari's engine; single taps).
+    {
+      name: 'mobile-chromium',
+      testMatch: 'mobile/**/*.spec.ts',
+      use: { ...devices['iPhone 13 Pro Max landscape'], browserName: 'chromium', launchOptions: { args: webglArgs } },
+    },
+    { name: 'mobile-webkit', testMatch: 'mobile/**/*.spec.ts', use: { ...devices['iPhone 17 Pro Max landscape'] } },
+  ],
   webServer: { command: 'npm run preview', url: 'http://localhost:4173', reuseExistingServer: !process.env.CI, timeout: 60_000 },
 });

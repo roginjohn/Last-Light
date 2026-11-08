@@ -4,6 +4,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 
 ## [Unreleased]
 ### Added
+- M1: mobile foundations: touch controls on phones (floating stick with sprint, an action arc with Attack, Dodge, Crouch, Swap and the context action, camera drag and pinch zoom, tappable quickbar), aim assist for touch, a compact phone HUD inside the safe areas, a rotate card in portrait, a mobile graphics tier with dynamic resolution and an optional battery saver, Add to Home Screen support; on desktop Q/R and right-drag turn the camera (snapping to 45°), X swaps weapons and the HUD buttons are clickable; mobile tests on Chromium and WebKit.
 - B13: items and inventory: a 12-slot backpack, equipment slots, a home stash, quickbar keys 1–5, weapons as items with their own wear, a bag dropped on going down (recovered by walking over it), and the inventory screen (Tab or I) with drag and drop and full keyboard control; a starting kit from content.
 - B12: the day/night cycle: a deterministic clock (day, dusk, night, dawn; ~13.5 min) with days counted, light that changes through the day, nights whose waves come at nightfall and stand down at dawn, a dusk slow-down hook for build mode, and the clock card in the HUD (`?time=day|dusk|night|dawn`).
 - B11: the HUD (vitals, night card, feed, weapon and quickbar, action hints, repair prompt, restyled damage numbers) in Preact with Dark/Light/Auto themes and opacity; quick settings on Esc (blood, damage numbers, camera mode, FOV, zoom, shake, graphics tier, night pause), all saved; a first-launch content warning with an optional parental PIN lock; full keyboard navigation in menus.
@@ -19,6 +20,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 - B01: project scaffold (Vite, TypeScript, Three.js r186), CI with all quality gates, Cloudflare Pages build config, and a "Hello, Last Light" test scene with a build label.
 
 ### Changed
+- M1: the camera can turn (movement follows it); settings gained camera turn, aim assist, touch size, left-handed, touch opacity, sprint lock and battery saver.
 - B13: going down drops the whole backpack and weapon in a bag (was the weapon only); feature modules live in `src/features/`, one file each.
 - B12: the default page is now the day/night loop (Rook starts at home in the morning); `?spawns=…` pages are a sandbox with fixed lighting. Auto HUD theme and night pause follow the clock.
 - B11: Esc opens quick settings (replacing the plain pause overlay); the build label moved to the top-right.

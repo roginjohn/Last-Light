@@ -2,7 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Last Light" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <meta name="theme-color" content="#1C2440" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <title>Last Light</title>
@@ -11,11 +17,21 @@
       body {
         margin: 0;
         height: 100%;
+        height: 100dvh;
         overflow: hidden;
+        /* Touch (M1): no page zoom (panels still scroll), no callouts, selection or tap flash. */
+        touch-action: pan-x pan-y;
+        overscroll-behavior: none;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-text-size-adjust: 100%;
         background: #26302a;
         font-family: system-ui, sans-serif;
       }
       #game {
+        touch-action: none;
         position: fixed;
         inset: 0;
         display: block;
@@ -36,6 +52,12 @@
         border-radius: 999px;
         letter-spacing: 0.3px;
         pointer-events: none;
+      }
+      /* Phones (M1): the HUD needs the corners; the build shows in the debug overlay instead. */
+      @media (pointer: coarse) and (max-height: 500px), (pointer: coarse) and (max-width: 500px) {
+        #build {
+          display: none;
+        }
       }
       #unsupported {
         position: fixed;

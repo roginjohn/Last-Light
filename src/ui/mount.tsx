@@ -4,6 +4,8 @@ import { Hud } from './hud/Hud';
 import { ContentWarning } from './menus/ContentWarning';
 import { QuickSettings } from './menus/QuickSettings';
 import { InventoryScreen } from './inventory/InventoryScreen';
+import { RotateCard } from './menus/RotateCard';
+import { TouchOverlay } from './touch/TouchOverlay';
 import type { HudStore, SettingsStore } from './store';
 import './theme.css';
 
@@ -23,6 +25,8 @@ function App(o: UiOptions): JSX.Element {
   return (
     <>
       {menu !== 'warning' && menu !== 'inventory' && <Hud hud={o.hud} />}
+      <TouchOverlay hud={o.hud} settings={o.settings} />
+      <RotateCard hud={o.hud} />
       {menu === 'settings' && (
         <QuickSettings
           store={o.settings}
@@ -53,9 +57,18 @@ export function mountUi(parent: HTMLElement, o: UiOptions): () => void {
     root.dataset.theme = dark ? 'dark' : 'light';
     root.style.setProperty('--ll-alpha', String(s.hudOpacity));
   });
+  // Layout (M1): size class and input mode as attributes for the CSS; measured safe areas as variables.
+  const stopLayout = effect(() => {
+    const l = o.hud.layout.value;
+    root.dataset.size = l.sizeClass;
+    root.dataset.input = o.hud.inputMode.value;
+    for (const [k, v] of Object.entries({ t: l.safe.top, r: l.safe.right, b: l.safe.bottom, l: l.safe.left }))
+      root.style.setProperty(`--safe-${k}`, `${v}px`);
+  });
   render(<App {...o} />, root);
   return () => {
     stopTheme();
+    stopLayout();
     render(null, root);
     root.remove();
   };

@@ -2,13 +2,17 @@
 
 > How the code fits together **today**. The target design is in [BUILD_PLAN.md §3–§5](BUILD_PLAN.md). This file is updated whenever the structure changes.
 
-## Current state (after B13)
+## Current state (after M1)
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
 ├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory); index.ts = FEATURES
 ├─ app/
-│  ├─ game.ts            composes sim + renderer + input + screens + features; runs the loop; aim from the cursor
+│  ├─ game.ts            composes sim + renderer + input + screens + features; runs the loop; layout watcher,
+│  │                     dynamic resolution, battery saver
+│  ├─ controls.ts        GameControls: keyboard, mouse and touch → one FrameInput per frame; camera turn and snap;
+│  │                     aim from the cursor, an Attack drag or aim assist (ADR 0015)
+│  ├─ aim.ts             aimAssist(): nearest living target in a 140° cone (read-only over the combat grid)
 │  ├─ simDriver.ts       fixed-step driver with hit-stop (sim freezes, input keeps queueing)
 │  ├─ featureModule.ts   FeatureModule interface (install, optional onInput)
 │  ├─ gameUi.ts          GameUi: HUD/settings stores, menus as screens, night pause, live camera settings
@@ -33,9 +37,11 @@ src/
 │  └─ index.ts           CONTENT: every JSON file, bundled by Vite, validated at startup
 ├─ platform/
 │  ├─ capabilities.ts    WebGL 2 + IndexedDB check
-│  ├─ device.ts          device hints (cores, memory, mobile, GPU string)
-│  └─ input.ts           InputState: actions, bindings, held/pressed edges, move axis, zoom steps; keyboard + wheel wiring
-│                        (events from inside UI dialogs are left to the UI)
+│  ├─ device.ts          device hints (cores, memory, mobile, GPU string); size classes, safe areas, watchLayout (M1)
+│  ├─ input.ts           InputState: actions, bindings, held/pressed edges, move axis, zoom steps, virtual (touch)
+│  │                     actions, analog axis, gesture turn/pinch, input mode; keyboard + wheel + right-drag wiring
+│  │                     (events from inside UI dialogs are left to the UI)
+│  └─ touch/             TouchControls (finger roles: button, floating stick, camera), stick.ts, gestures.ts (ADR 0015)
 ├─ assets/               procedural models (imports three + core only; import from assets/index.ts)
 │  ├─ kit.ts             BuildKit: seeded Rng + material cache ("world" flat + grain, "char" smooth), box/rbox/at helpers
 │  ├─ palette.ts         mockup-16 colors
@@ -62,9 +68,10 @@ src/
 │  └─ zombies/           getZombies(sim): stores, AI and spawn(); registerZombies places content spawn groups
 ├─ render/
 │  ├─ renderer.ts        WebGLRenderer per quality preset
-│  ├─ quality.ts         Low/Medium/High presets + chooseTier()
+│  ├─ quality.ts         Mobile/Low/Medium/High presets + chooseTier()
+│  ├─ resolution.ts      ResolutionGovernor: scales the pixel ratio to hold the frame budget (mobile tier)
 │  ├─ worldView.ts       scene + lighting + camera rig + optional post pipeline; render() and resize()
-│  ├─ cameraRig.ts       perspective/ortho camera: deadzone, look-ahead, zoom, bounds, trauma shake
+│  ├─ cameraRig.ts       perspective/ortho camera: deadzone, look-ahead, zoom, bounds, trauma shake, yaw turn + 45° snap
 │  ├─ cameraMath.ts      pure camera helpers + screen→world move mapping (unit-tested)
 │  ├─ lighting.ts        LIGHT_PRESETS (day/golden/dusk/night/overcast), fitted + texel-snapped sun shadows;
 │  │                     lightAtHour/blendLight: presets blended through the day (B12)
@@ -85,12 +92,13 @@ src/
 │  └─ features/          player.ts (Rook + crowbar, Animator), zombies.ts (hero crowds), combatFx.ts (gore tiers),
 │                        base.ts (instanced barricades and rubble, splinters), bags.ts (dropped bags)
 ├─ ui/                  Preact + signals (ADR 0012; never imports sim/render/three)
-│  ├─ mount.tsx          mountUi(): HUD + menus over the game, theme from settings
+│  ├─ mount.tsx          mountUi(): HUD + menus over the game, theme from settings; data-size/data-input, --safe-*
 │  ├─ store.ts           HudStore (vitals, weapon, night, feed, prompt, menu) and SettingsStore (save, parental lock)
 │  ├─ theme.css          theme tokens (Dark/Light, --ll-alpha) and component styles
 │  ├─ controls.tsx       Choice (radio group), Switch, Slider, useFocusTrap
 │  ├─ hud/               Hud.tsx (vitals, clock card, feed, weapon + quickbar, actions, prompt), clockText.ts
-│  ├─ menus/             QuickSettings.tsx, ParentalLock.tsx, ContentWarning.tsx
+│  ├─ menus/             QuickSettings.tsx, ParentalLock.tsx, ContentWarning.tsx, RotateCard.tsx (phone portrait)
+│  ├─ touch/             TouchOverlay.tsx: the floating stick and the action arc (drawings + data-touch-action hit areas)
 │  ├─ inventory/         InventoryScreen.tsx (mockup 08: drag/drop, keyboard), ItemIcon.tsx, types.ts
 │  └─ strings/en.ts      every UI string
 └─ dev/
@@ -121,7 +129,7 @@ src/
 `core` ← everything. `sim` never imports Three.js, UI, audio or render. `ui` never imports Three.js or sim internals. `dev/` is only loaded by `main.ts`. No circular imports. Non-null `!` is allowed only in ECS code (ADR 0003). Full table: BUILD_PLAN.md §4.3, and `.dependency-cruiser.cjs`.
 
 ## URL options (for testing)
-`?debug=1` overlay (F3 toggles, F4 shake) · `?quality=low|medium|high` · `?light=day|golden|dusk|night|overcast` · `?seed=123` · `?flags=-player,-zombies` · `?spawns=crowd-300` · `?bench=1` · `?lookdev=1`
+`?debug=1` overlay (F3 toggles, F4 shake) · `?quality=low|medium|high` · `?light=day|golden|dusk|night|overcast` · `?seed=123` · `?device=phone|tablet|desktop` · `?flags=-player,-zombies` · `?spawns=crowd-300` · `?bench=1` · `?lookdev=1`
 
 ## Assets and performance
 - Every model is built in code from a seeded `BuildKit`, so the same seed gives the same model. New builders go in `src/assets/builders/` with a unit test (determinism, triangle budget, scale).

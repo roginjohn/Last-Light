@@ -4,11 +4,10 @@ import { CONTENT } from '../content';
 import { FeatureFlags } from '../core/flags';
 import { lerp } from '../core/math';
 import { clampDelta } from '../core/time';
-import { attachInput, InputState } from '../platform/input';
+import { measureLayout, watchLayout } from '../platform/device';
 import { RenderBridge } from '../render/bridge';
 import { extractColliders } from '../render/colliders';
 import type { CameraMode } from '../render/cameraRig';
-import { screenToWorldMove } from '../render/cameraMath';
 import type { LightPresetName } from '../render/lighting';
 import { QUALITY_PRESETS, type QualityTier } from '../render/quality';
 import { createRenderer } from '../render/renderer';
@@ -16,7 +15,10 @@ import { buildStreet, streetHeight } from '../render/scenes/street';
 import { bakeStatic } from '../render/staticBatch';
 import { WorldView } from '../render/worldView';
 import { Simulation } from '../sim/simulation';
-import type { FeatureModule, FrameInput, TimeStart } from './featureModule';
+import { getCombat } from '../sim/combat';
+import { ResolutionGovernor } from '../render/resolution';
+import { GameControls } from './controls';
+import type { FeatureModule, TimeStart } from './featureModule';
 import { DEFAULT_SETTINGS, type Settings } from '../core/settings';
 import { GameUi } from './gameUi';
 import { SimDriver } from './simDriver';
@@ -38,8 +40,6 @@ export interface GameOptions {
   saveSettings?: (s: Settings) => void;
 }
 
-const QUICK_KEYS = ['quick1', 'quick2', 'quick3', 'quick4', 'quick5'] as const;
-
 /** The night defended in the day/night loop until more nights exist (B19). */
 const DEFAULT_NIGHT = 'first-night';
 
@@ -59,7 +59,8 @@ export interface GameStats {
   visuals: { live: number; created: number; free: number; instances: number; instancesVisible: number };
   tier: QualityTier;
   light: LightPresetName;
-  camera: { mode: CameraMode; distance: number };
+  /** Yaw in degrees (45 = the default view; M1 lets the player turn it). */
+  camera: { mode: CameraMode; distance: number; yaw: number };
   postProcessing: boolean;
   seed: string;
   paused: boolean;
@@ -86,7 +87,10 @@ export class Game {
   /** The UI: HUD, quick settings, content warning (B11). */
   readonly ui: GameUi;
   private readonly timer = new THREE.Timer();
-  private readonly input = new InputState();
+  private readonly controls: GameControls;
+  private readonly governor: ResolutionGovernor | null;
+  private readonly pixelRatioCap: number;
+  private lastRender = 0;
   private readonly features: FeatureModule[];
   private readonly detach: (() => void)[] = [];
   private focusEntity = -1;
@@ -108,6 +112,19 @@ export class Game {
     this.screens.push({ id: 'game', pausesSim: false });
     this.ui = new GameUi(opts.settings ?? DEFAULT_SETTINGS, opts.saveSettings ?? (() => {}), this.screens, this.view, opts.tier);
     const settings = this.ui.live;
+    const reach = Math.max(...CONTENT.weapons.all.map((w) => w.range)) + 1;
+    this.controls = new GameControls({
+      canvas,
+      view: this.view,
+      sim: this.sim,
+      settings,
+      reach,
+      focus: () => this.focusEntity,
+      combat: () => (this.focusEntity >= 0 ? getCombat(this.sim, CONTENT) : null),
+      onTouchView: (v) => (this.ui.hud.touch.value = v),
+    });
+    this.pixelRatioCap = preset.pixelRatioCap;
+    this.governor = preset.dynamicResolution ? new ResolutionGovernor(1000 / 60) : null;
     this.sim.collision.addBoxes(extractColliders(street));
     this.debugReaders.set('world.colliders', () => this.sim.collision.size);
     this.view.scene.add(bakeStatic(street));
@@ -153,7 +170,7 @@ export class Game {
       visuals: { live: 0, created: 0, free: 0, instances: 0, instancesVisible: 0 },
       tier: opts.tier,
       light: opts.light,
-      camera: { mode: this.view.rig.mode, distance: this.view.rig.distance },
+      camera: { mode: this.view.rig.mode, distance: this.view.rig.distance, yaw: 45 },
       postProcessing: false,
       seed: String(opts.seed),
       paused: false,
@@ -166,7 +183,19 @@ export class Game {
   start(): void {
     const onResize = (): void => this.resize();
     window.addEventListener('resize', onResize);
-    this.detach.push(() => window.removeEventListener('resize', onResize), attachInput(this.input));
+    this.detach.push(() => window.removeEventListener('resize', onResize), this.controls.attach());
+    // Layout (M1): size class, orientation and safe areas follow the window and Safari's toolbars.
+    const force = new URLSearchParams(location.search).get('device');
+    const layout = measureLayout(force);
+    this.ui.setLayout(layout);
+    // A phone or tablet starts with the touch controls showing; a key press or mouse click switches back.
+    if (layout.sizeClass !== 'desktop') this.controls.input.mode = 'touch';
+    this.detach.push(
+      watchLayout((l) => {
+        this.ui.setLayout(l);
+        this.resize();
+      }, force),
+    );
     const onHidden = (): void => {
       if (document.visibilityState === 'hidden') this.ui.openSettings();
     };
@@ -196,17 +225,15 @@ export class Game {
     this.timer.update();
     const dt = clampDelta(this.timer.getDelta());
 
-    if (this.input.wasPressed('pause')) this.ui.toggleSettings();
-    if (this.input.wasPressed('inventory')) this.ui.toggleInventory();
-    const menu = this.ui.menuOpen;
-    if (!menu && this.input.wasPressed('toggleCamera')) this.ui.toggleCamera();
-    const zoom = this.input.zoomSteps();
-    if (zoom && !menu) this.ui.zoom(zoom);
+    // Battery saver: at most 30 rendered frames a second (the sim still runs on its fixed clock).
+    if (this.ui.live.batterySaver && t0 - this.lastRender < 1000 / 30 - 4) return;
+    this.lastRender = t0;
+    const menu = this.uiInput();
 
     let ticks = 0;
     let simMs = 0;
     if (!this.screens.simPaused) {
-      const frameInput = this.readInput(menu);
+      const frameInput = this.controls.read(menu);
       for (const m of this.features) m.onInput?.(frameInput, this.sim);
       const s0 = performance.now();
       ticks = this.driver.advance(dt);
@@ -222,45 +249,25 @@ export class Game {
     for (const update of this.frameHooks) update(fxDt, camera);
     this.ui.frame(t0 / 1000);
     this.view.render();
-    this.input.endFrame();
-    this.updateStats(dt, ticks, simMs, performance.now() - t0);
+    this.controls.endFrame();
+    const frameMs = performance.now() - t0;
+    if (this.governor?.update(frameMs, dt)) this.resize();
+    this.updateStats(dt, ticks, simMs, frameMs);
   }
 
-  /** This frame's game input. With a menu open (a night that doesn't pause), Rook stands still. */
-  private readInput(menu: boolean): FrameInput {
-    const i = this.input;
-    const axis = menu ? { x: 0, y: 0 } : i.moveAxis();
-    return {
-      move: screenToWorldMove(axis.x, axis.y, this.view.rig.settings.yaw),
-      sprint: !menu && i.isHeld('sprint'),
-      crouch: !menu && i.wasPressed('crouch'),
-      dodge: !menu && i.wasPressed('dodge'),
-      attack: !menu && i.wasPressed('attack'),
-      interact: !menu && i.isHeld('interact'),
-      quick: menu ? 0 : QUICK_KEYS.findIndex((k) => i.wasPressed(k)) + 1,
-      aim: this.aimDirection(),
-    };
-  }
-
-  private readonly aim = { x: 0, z: 0 };
-  private readonly ray = new THREE.Raycaster();
-  private readonly ndc = new THREE.Vector2();
-  private readonly ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-  private readonly hit = new THREE.Vector3();
-
-  /** Direction from the focus entity to the cursor on the ground (0,0 until the mouse moves). */
-  private aimDirection(): { x: number; z: number } {
-    const p = this.input.pointer,
-      focus = this.focusPosition();
-    this.aim.x = this.aim.z = 0;
-    if (!p || !focus) return this.aim;
-    const r = this.canvas.getBoundingClientRect();
-    this.ndc.set(((p.x - r.left) / r.width) * 2 - 1, -((p.y - r.top) / r.height) * 2 + 1);
-    this.ray.setFromCamera(this.ndc, this.view.rig.camera);
-    if (!this.ray.ray.intersectPlane(this.ground, this.hit)) return this.aim;
-    this.aim.x = this.hit.x - focus.x;
-    this.aim.z = this.hit.z - focus.z;
-    return this.aim;
+  /** Menu keys, camera mode, zoom and turning; returns whether a menu is open (game input held back). */
+  private uiInput(): boolean {
+    const input = this.controls.input;
+    if (input.wasPressed('pause')) this.ui.toggleSettings();
+    if (input.wasPressed('inventory')) this.ui.toggleInventory();
+    const menu = this.ui.menuOpen;
+    if (menu) this.controls.touch.reset(); // fingers on the game lift when a menu opens
+    this.ui.hud.inputMode.value = input.mode;
+    if (!menu && input.wasPressed('toggleCamera')) this.ui.toggleCamera();
+    const zoom = input.zoomSteps();
+    if (zoom && !menu) this.ui.zoom(zoom);
+    this.controls.updateCamera(menu);
+    return menu;
   }
 
   private readonly focusPos = { x: 0, z: 0 };
@@ -306,6 +313,7 @@ export class Game {
     s.paused = this.screens.simPaused;
     s.camera.mode = this.view.rig.mode;
     s.camera.distance = this.view.rig.distance;
+    s.camera.yaw = Math.round((this.view.rig.settings.yaw * 180) / Math.PI);
     s.postProcessing = this.view.hasPost;
     if (this.focusEntity >= 0) {
       s.focus.x = this.sim.c.Transform.x[this.focusEntity] ?? 0;
@@ -314,6 +322,9 @@ export class Game {
   }
 
   private resize(): void {
+    // Pixel ratio = the tier's cap × dynamic-resolution scale (phones, M1).
+    const scale = this.governor?.scale ?? 1;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.pixelRatioCap) * scale);
     this.view.resize(this.canvas.clientWidth, this.canvas.clientHeight);
   }
 

@@ -10,7 +10,7 @@ export interface CameraSettings {
   fov: number;
   /** Elevation above the ground plane (degrees). Mockup 16: 42°. */
   pitch: number;
-  /** Fixed yaw (radians); 45° gives the isometric feel. */
+  /** Yaw (radians); 45° gives the isometric feel. The player can turn it (M1): it eases toward the target. */
   yaw: number;
   minDistance: number;
   maxDistance: number;
@@ -45,10 +45,12 @@ export class CameraRig {
   private bounds: { minX: number; maxX: number; minZ: number; maxZ: number } | null = null;
   distance: number;
   private targetDistance: number;
+  private yawTarget: number;
 
   constructor(settings: Partial<CameraSettings> = {}, distance = 16.5) {
     this.settings = { ...DEFAULT_CAMERA, ...settings };
     this.distance = this.targetDistance = clamp(distance, this.settings.minDistance, this.settings.maxDistance);
+    this.yawTarget = this.settings.yaw;
     this.persp = new THREE.PerspectiveCamera(this.settings.fov, 1, 0.5, 220);
     this.ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, -100, 300);
   }
@@ -72,6 +74,21 @@ export class CameraRig {
   /** The distance the camera is easing toward (what zoom steps change). */
   get zoomTarget(): number {
     return this.targetDistance;
+  }
+
+  /** Turns the camera by `radians` (positive = clockwise seen from above); it eases there. */
+  turnBy(radians: number): void {
+    this.yawTarget += radians;
+  }
+
+  /** Snaps the turn target to the nearest `step` (default 45°), e.g. when a drag ends. */
+  snapYaw(step = Math.PI / 4): void {
+    this.yawTarget = Math.round(this.yawTarget / step) * step;
+  }
+
+  /** Where the yaw is heading (radians). */
+  get yawGoal(): number {
+    return this.yawTarget;
   }
 
   /** Positive steps zoom out. */
@@ -106,6 +123,7 @@ export class CameraRig {
     }
     this.focus.lerp(this.desired, damp(0.15, dt));
     this.distance += (this.targetDistance - this.distance) * damp(0.12, dt);
+    this.settings.yaw += (this.yawTarget - this.settings.yaw) * damp(0.1, dt);
     this.trauma = decayTrauma(this.trauma, dt);
     this.place();
   }
