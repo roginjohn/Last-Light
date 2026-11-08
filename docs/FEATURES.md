@@ -1,0 +1,75 @@
+# Feature ledger (live status)
+
+> The single source of truth for **feature status**. The plan for each feature is in [GAME_PLAN.md §19](GAME_PLAN.md#19-feature-ledger-nothing-dropped).
+> Status values: `Planned` · `In progress` · `Done` · `Moved → Pxx` (never deleted). Updated at the end of every batch; `npm run ledger` copies the summary into the README.
+
+| ID | Feature | Release | Batch | Status |
+|---|---|---|---|---|
+| F01 | Three.js engine core, loop, tiers, mockup-16 look | 1.0 | B01–B05 | In progress |
+| F02 | Perspective/ortho camera, follow, zoom | 1.0 | B03 | Planned |
+| F03 | Rook controller (move, sprint, crouch, dodge, stamina) | 1.0 | B06 | Planned |
+| F04 | Segmented character animation (Rook, zombies, survivors, Scout) | 1.0 | B07, B24 | Planned |
+| F05 | Melee combat, durability, feedback tiers | 1.0 | B08 | Planned |
+| F06 | Blood/gore setting, warning, parental lock | 1.0 | B08, B11 | Planned |
+| F07 | Zombie AI (BT + utility + flow fields), Walker and Runner | 1.0 | B09 | Planned |
+| F08 | Walls, breach, repair, first wave; death and backpack drop | 1.0 | B10 | Planned |
+| F09 | HUD (dark/light/auto/opacity), quick settings, pause | 1.0 | B11 | Planned |
+| F10 | Day/night phases | 1.0 | B12 | Planned |
+| F11 | Items, inventory, equipment, quickbar, stash | 1.0 | B13 | Planned |
+| F12 | Scavenging, tool tiers, drop tables, regrowth | 1.0 | B14 | Planned |
+| F13 | Noise and light systems, stealth, takedowns, flashlight | 1.0 | B15 | Planned |
+| F14 | Survival meters, graded consequences, infection (Hard) | 1.0 | B16 | Planned |
+| F15 | Building (grid, sockets, tiers, maze safety, defense rating) | 1.0 | B17 | Planned |
+| F16 | Crafting (tech tree, stations, atomic, queue) | 1.0 | B18 | Planned |
+| F17 | Night director, forecast, Big Nights, bell, breach cost | 1.0 | B19 | Planned |
+| F18 | Dawn report, XP, 4 skill trees, blueprints | 1.0 | B20 | Planned |
+| F19 | Save/load (versioned, atomic, backup, export) | 1.0 | B21 | Planned |
+| F20 | Tiles, streaming, seeded variation and validation | 1.0 | B22 | Planned |
+| F21 | Power (generator, solar, cables, budget, floodlights), traps, Brute | 1.0 | B23 | Planned |
+| F22 | Scout the dog | 1.0 | B24 | Planned |
+| F23 | Radio events | 1.0 | B25, B46 | Planned |
+| F24 | Water rendering, lake and river, swimming, depth bands | 1.0 | B26 | Planned |
+| F25 | Fishing (tension bar, quick-fish, river and lake species, smoker) | 1.0 | B27, B43 | Planned |
+| F26 | Farming (beds, 4 starter crops) | 1.0 | B28, B42 | Planned |
+| F27 | Audio system, adaptive music | 1.0 | B29 | Planned |
+| F28 | Roof cut-away, interiors, slice polish | 1.0 | B30 | Planned |
+| F29 | Full Pinewood Hollow, POIs, landmarks, danger rings | 1.0 | B31 | Planned |
+| F30 | Map screen (diorama style), fog of war, track-on-map | 1.0 | B32 | Planned |
+| F31 | Coast, marsh, Flooded Lowtown, islands, wrecks, the Drowned | 1.0 | B33 | Planned |
+| F32 | Garage, part-slot system, bicycle, pickup | 1.0 | B34 | Planned |
+| F33 | Driving model, fuel, motorbike, trailer, limited ramming | 1.0 | B35 | Planned |
+| F34 | Dock, raft, rowboat, buoyancy | 1.0 | B36 | Planned |
+| F35 | Motorboat, boat HUD, wreck salvage, lighthouse isle | 1.0 | B37 | Planned |
+| F36 | Outposts, fast travel, island outpost, siege simulation | 1.0 | B38 | Planned |
+| F37 | Relay masts, Final Night, rescue, Campaign/Endless/Custom | 1.0 | B39 | Planned |
+| F38 | Survivors (7 roles, needs, injuries, jobs) | 1.0 | B40 | Planned |
+| F39 | Wandering trader | 1.0 | B41 | Planned |
+| F40 | Full farming (fields, soil, compost, sprinkler, greenhouse winter, crows, trampling, 8 crops, oil press, biodiesel) | 1.0 | B42 | Planned |
+| F41 | Full fishing (all species, lures, traps, net, spear, junk and treasure, fish oil) | 1.0 | B43 | Planned |
+| F42 | Weather effects, forecast, lightning rod; fire spread, cold/heat, toxic zones and masks | 1.0 | B44 | Planned |
+| F43 | Crawler, Screamer, Bloater, horde boss, evolving zombies, roaming hordes | 1.0 | B45 | Planned |
+| F44 | **Rekindle the Grid** | 1.0 | B46 | Planned |
+| F45 | **Horde Tides** | 1.0 | B47 | Planned |
+| F46 | Signature sites, lock-and-key, safe rooms | 1.0 | B48 | Planned |
+| F47 | Shipyard, trawler, full boat upgrades; van, armored truck, vehicle customization | 1.0 | B49 | Planned |
+| F48 | Full weapon roster, throwables, mods, forge | 1.0 | B50 | Planned |
+| F49 | Base levels 1–5 visible upgrades, bunkhouse, second floor, decor, med station | 1.0 | B51 | Planned |
+| F50 | Harbor City (verticality, ziplines, smoke/fire), account-wide carry-over | 1.0 | B52 | Planned |
+| F51 | Journal and lore, daily and weekly challenges, cosmetics | 1.0 | B53 | Planned |
+| F52 | Photo mode | 1.0 | B54 | Planned |
+| F53 | Mobile touch controls, responsive HUD | 1.0 | B55 | Planned |
+| F54 | Accessibility, rebinding, gamepad, subtitles, colorblind | 1.0 | B56 | Planned |
+| F55 | Balance, tuning tools, onboarding and tutorial | 1.0 | B57, B59 | Planned |
+| F56 | Performance tiers final, PWA/offline, browser matrix | 1.0 | B58 | Planned |
+| F57 | Release build, hosting, store page | 1.0 | B60 | Planned |
+| F58 | Seasons | Post | P01 | Planned |
+| F59 | Hard mode, permadeath, weekly seeded runs, leaderboards | Post | P02 | Planned |
+| F60 | Frostline Pass (warmth, Frostbitten, blizzards) | Post | P03 | Planned |
+| F61 | Saltmarsh Bayou (rising water, stilt bases, marsh variant) | Post | P04 | Planned |
+| F62 | Dust Basin (water scarcity, heat, Burrower, sandstorms) | Post | P05 | Planned |
+| F63 | Co-op for 2 players (Jess) | Post | P06 | Planned |
+| F64 | Island start (Custom option) | Post | P07 | Planned |
+| F65 | Cloud saves | Post | P08 | Planned |
+| F66 | Quarantine Zone, Island Chain maps | Post | P09 | Planned |
+| F67 | Community seeds and map editor | Post | P10 | Planned |
+| F68 | Desktop wrapper / Steam (if O5 = yes) | Post | P11 | Planned |

@@ -1,0 +1,49 @@
+{
+  "name": "last-light",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Last Light: an open-world zombie survival game for the browser, built with Three.js.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "filesize": "node tools/repo/check-file-size.mjs",
+    "depcruise": "depcruise src --config .dependency-cruiser.cjs",
+    "knip": "knip",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "size": "size-limit",
+    "ledger": "node tools/ledger/update-readme.mjs",
+    "verify": "npm run typecheck && npm run lint && npm run format:check && npm run filesize && npm run depcruise && npm run knip && npm run test && npm run build && npm run size && npm run test:e2e",
+    "maint": "npm run knip && npm run depcruise && npm run filesize && node tools/repo/check-unused-assets.mjs && npm audit --omit=dev --audit-level=high && npm run build && npm run size && npm run ledger"
+  },
+  "dependencies": {
+    "three": "0.186.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.63.0",
+    "@size-limit/file": "14.3.0",
+    "@types/node": "22.20.5",
+    "@types/three": "0.186.0",
+    "dependency-cruiser": "18.7.2",
+    "eslint": "10.14.0",
+    "globals": "17.14.0",
+    "knip": "6.44.2",
+    "prettier": "3.9.10",
+    "size-limit": "14.3.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.72.1",
+    "vite": "8.3.6",
+    "vitest": "5.1.0"
+  }
+}

@@ -1,0 +1,30 @@
+import { defineConfig } from 'vite';
+import { execSync } from 'node:child_process';
+import pkg from './package.json' with { type: 'json' };
+
+// Commit shown in the in-game build label. Cloudflare Pages and GitHub Actions both expose it.
+function commitSha(): string {
+  const fromEnv = process.env.CF_PAGES_COMMIT_SHA ?? process.env.GITHUB_SHA;
+  if (fromEnv) return fromEnv.slice(0, 7);
+  try {
+    return execSync('git rev-parse --short HEAD').toString().trim();
+  } catch {
+    return 'local';
+  }
+}
+
+export default defineConfig({
+  base: './',
+  define: {
+    __APP_VERSION__: JSON.stringify(pkg.version),
+    __APP_COMMIT__: JSON.stringify(commitSha()),
+    __APP_BUILT_AT__: JSON.stringify(new Date().toISOString()),
+  },
+  build: {
+    target: 'es2022',
+    outDir: 'dist',
+    sourcemap: true,
+    chunkSizeWarningLimit: 900,
+  },
+  server: { port: 5173 },
+});

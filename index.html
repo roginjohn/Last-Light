@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1C2440" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <title>Last Light</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #26302a;
+        font-family: system-ui, sans-serif;
+      }
+      #game {
+        position: fixed;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      #build {
+        position: fixed;
+        left: 12px;
+        bottom: 10px;
+        color: #f2efe6;
+        font:
+          600 12px/1.4 system-ui,
+          sans-serif;
+        background: rgba(24, 30, 27, 0.78);
+        padding: 6px 10px;
+        border-radius: 999px;
+        letter-spacing: 0.3px;
+        pointer-events: none;
+      }
+      #unsupported {
+        position: fixed;
+        inset: 0;
+        display: none;
+        place-items: center;
+        color: #f2efe6;
+        text-align: center;
+        padding: 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="game" aria-label="Last Light game view"></canvas>
+    <div id="build"></div>
+    <div id="unsupported" role="alert"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

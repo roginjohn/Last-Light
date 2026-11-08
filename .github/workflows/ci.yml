@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Static checks
+        run: |
+          npm run typecheck
+          npm run lint
+          npm run format:check
+          npm run filesize
+          npm run depcruise
+          npm run knip
+      - name: Unit tests
+        run: npm run test
+      - name: Build
+        run: npm run build
+      - name: Bundle size budget
+        run: npm run size
+      - name: Unused assets
+        run: node tools/repo/check-unused-assets.mjs
+      - name: Production dependency audit
+        run: npm audit --omit=dev --audit-level=high
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end tests
+        run: npm run test:e2e
+        env:
+          CI: 'true'
+      - name: Upload build (playable zip)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: last-light-build-${{ github.sha }}
+          path: dist
+          retention-days: 14
+      - name: Upload test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ github.sha }}
+          path: playwright-report
+          retention-days: 7

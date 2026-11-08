@@ -2,6 +2,7 @@
   "name": "last-light-mockups",
   "private": true,
   "description": "Mockup tooling only (renders pre-production visuals). Not game code.",
-  "scripts": { "render": "node src/render.js 2" },
+  "scripts": { "render": "node src/render.js 2",
+    "textures": "node src/fetch-textures.js" },
   "devDependencies": { "three": "0.186.1" }
 }
