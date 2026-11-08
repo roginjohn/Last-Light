@@ -21,7 +21,6 @@ function Bar(props: { value: number; max: number; color: string; label: string }
   );
 }
 
-
 function Vitals({ hud }: { hud: HudStore }): JSX.Element {
   const v = hud.vitals.value;
   return (

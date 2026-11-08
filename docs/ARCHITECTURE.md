@@ -2,11 +2,11 @@
 
 > How the code fits together **today**. The target design is in [BUILD_PLAN.md §3–§5](BUILD_PLAN.md). This file is updated whenever the structure changes.
 
-## Current state (after B12)
+## Current state (after B13)
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
-├─ features.ts           list of feature modules (each id = its feature flag)
+├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory); index.ts = FEATURES
 ├─ app/
 │  ├─ game.ts            composes sim + renderer + input + screens + features; runs the loop; aim from the cursor
 │  ├─ simDriver.ts       fixed-step driver with hit-stop (sim freezes, input keeps queueing)
@@ -54,6 +54,8 @@ src/
 │  ├─ ai/                zombie AI (ADR 0010): bt.ts (behavior trees), senses.ts (sight, noise board, utility),
 │  │                     nav.ts (NavGrid, FlowField, getNav: breakable wall cells), blackboard.ts, brain.ts (trees, steering,
 │  │                     attacks, breaching, hunters, LOD)
+│  ├─ inventory/         containers.ts (atomic slot operations), index.ts (backpack, stash, equipment, quickbar,
+│  │                     inventory/op commands, weapon wear, death bag; ADR 0014)
 │  ├─ time/              registerClock/getClock: the day/night clock (phases, hours, days, dusk slow-down hook; ADR 0013)
 │  ├─ base/              index.ts: walls with HP, breach, repair, backpack (ADR 0011); night.ts: the night director
 │  │                     (waves at nightfall, stand down at dawn)
@@ -81,7 +83,7 @@ src/
 │  ├─ colliders.ts       extractColliders(): builder footprints → world boxes for the sim
 │  ├─ vfx/               pooled effects: particles.ts, decals.ts (shader fade), damageNumbers.ts (DOM pool)
 │  └─ features/          player.ts (Rook + crowbar, Animator), zombies.ts (hero crowds), combatFx.ts (gore tiers),
-│                        base.ts (instanced barricades and rubble, splinters, backpack)
+│                        base.ts (instanced barricades and rubble, splinters), bags.ts (dropped bags)
 ├─ ui/                  Preact + signals (ADR 0012; never imports sim/render/three)
 │  ├─ mount.tsx          mountUi(): HUD + menus over the game, theme from settings
 │  ├─ store.ts           HudStore (vitals, weapon, night, feed, prompt, menu) and SettingsStore (save, parental lock)
@@ -89,6 +91,7 @@ src/
 │  ├─ controls.tsx       Choice (radio group), Switch, Slider, useFocusTrap
 │  ├─ hud/               Hud.tsx (vitals, clock card, feed, weapon + quickbar, actions, prompt), clockText.ts
 │  ├─ menus/             QuickSettings.tsx, ParentalLock.tsx, ContentWarning.tsx
+│  ├─ inventory/         InventoryScreen.tsx (mockup 08: drag/drop, keyboard), ItemIcon.tsx, types.ts
 │  └─ strings/en.ts      every UI string
 └─ dev/
    ├─ debugOverlay.ts    fps, frame/sim ms, draws, triangles, entities, tier, camera, light, AO (?debug=1, F3, F4 shake)
@@ -112,7 +115,7 @@ src/
 ## How to add a feature
 1. `src/sim/<feature>/index.ts`: `register<Feature>(sim)` creates its component stores and adds systems. Commands and events are declared by augmenting `GameCommandMap` / `GameEventMap`.
 2. `src/render/features/<feature>.ts`: visual factories (registered with the bridge, which pools them). Numbers come from `content` (passed to `install`), never constants in code.
-3. Add a `FeatureModule` entry in `src/features.ts` (id = flag). Add tests next to the code and a scenario in `tests/scenarios/`.
+3. Add a `FeatureModule` in `src/features/<feature>.ts` and list it in `src/features/index.ts` (id = flag). Add tests next to the code and a scenario in `tests/scenarios/`.
 
 ## Layer rules (enforced by dependency-cruiser)
 `core` ← everything. `sim` never imports Three.js, UI, audio or render. `ui` never imports Three.js or sim internals. `dev/` is only loaded by `main.ts`. No circular imports. Non-null `!` is allowed only in ECS code (ADR 0003). Full table: BUILD_PLAN.md §4.3, and `.dependency-cruiser.cjs`.
