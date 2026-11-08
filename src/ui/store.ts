@@ -7,7 +7,7 @@ import type { NightStatus } from './hud/nightText';
  * change, feed entries on events); components only read, so a change re-renders only what shows it.
  * The UI never touches the simulation.
  */
-export interface Vitals {
+interface Vitals {
   health: number;
   healthMax: number;
   stamina: number;
@@ -16,13 +16,13 @@ export interface Vitals {
   down: boolean;
 }
 
-export interface WeaponInfo {
+interface WeaponInfo {
   name: string;
   durability: number;
   durabilityMax: number;
 }
 
-export interface FeedItem {
+interface FeedItem {
   id: number;
   text: string;
   /** Highlighted suffix, e.g. "+15 XP". */
@@ -32,7 +32,7 @@ export interface FeedItem {
 }
 
 /** Which menu is open over the game, if any. */
-export type Menu = 'none' | 'settings' | 'warning';
+type Menu = 'none' | 'settings' | 'warning';
 
 export interface HudStore {
   vitals: Signal<Vitals>;

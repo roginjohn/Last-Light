@@ -4,9 +4,9 @@
  * Anything malformed in storage falls back to its default, field by field.
  */
 export type GoreLevel = 'off' | 'low' | 'full';
-export type HudTheme = 'dark' | 'light';
-export type CameraModeSetting = 'perspective' | 'orthographic';
-export type GraphicsSetting = 'auto' | 'low' | 'medium' | 'high';
+type HudTheme = 'dark' | 'light';
+type CameraModeSetting = 'perspective' | 'orthographic';
+type GraphicsSetting = 'auto' | 'low' | 'medium' | 'high';
 
 export interface Settings {
   /** Blood on hits and kills (GAME_PLAN D3): Off = dust puffs, Low = small splats, Full = sprays and pools. */
