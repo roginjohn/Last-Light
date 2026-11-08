@@ -8,7 +8,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import * as RL from './real.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const ALPHA = /^(biome|portrait|boatp|base_dio)/;
+const ALPHA = /^(biome|portrait|boatp|base_dio|rook2:(front|three|side|back))/;
 export const TIERS = {
   low: { pr: 0.6, shadows: false, grass: 0, ao: false, smap: 512, beams: false },
   medium: { pr: 0.85, shadows: true, grass: 0.45, ao: false, smap: 1024, beams: true },
@@ -222,7 +222,7 @@ const SHOTS = {
   sample_v3(scene, w, h, T) {
     street(scene, T, { fight: true });
     // the kill: Rook mid-swing, a walker falling back, blood spray + pools
-    K.human(scene, -2.4, 0.6, 'rook', { ry: Math.PI / 2 - 0.15, swing: true });
+    if (T.rook2) K.rook2(scene, -2.4, 0.6, { ry: Math.PI / 2 - 0.15, pose: { rArm: [-2.3, 0, 0.25], rFore: [-0.5, 0, 0], lArm: [0.4, 0, 0.1], lLeg: [-0.3, 0, 0], rLeg: [0.25, 0, 0], lKnee: [0.35, 0, 0], rKnee: [0.1, 0, 0] } }); else K.human(scene, -2.4, 0.6, 'rook', { ry: Math.PI / 2 - 0.15, swing: true });
     const dying = K.human(scene, -0.9, 0.85, 'walker', { ry: -Math.PI / 2, shirt: '#5D6E80' });
     dying.rotation.z = 0; dying.rotation.x = 0; dying.children[0].rotation.x = -0.75; dying.children[0].position.set(0.25, -0.05, 0); dying.rotation.y = -Math.PI / 2;
     K.bloodPool(scene, -0.3, 0.9, 1.5, 4); K.bloodPool(scene, 0.5, 1.4, 0.9, 9); K.bloodPool(scene, -1.2, 0.2, 0.5, 12);
@@ -549,6 +549,29 @@ const SHOTS = {
     K.lighting(scene, 'day', { target: V(0, 0, 1), shadow: 20, smap: 2048, ff: 160 });
     return { cam: K.isoCamera(w, h, V(0, 0, 2), 36, 30, 46, 45), anchors: { walls: V(6, 2.4, 0), dock: V(0, 0.8, 12.5), drowned: V(-12.8, 1.4, 5.6) } };
   },
+
+  // ---- 35: detailed Rook ----
+  rook2(scene, w, h, T, view = 'hero') {
+    K.reseed(7);
+    if (view === 'hero') {
+      K.terrain(scene, { size: 40, seg: 40, height: (x, z) => (K.fbm(x * 0.2, z * 0.2) - 0.5) * 0.12 });
+      K.slab(scene, 0.4, -0.4, 3.2, 9, K.P.asphalt, 0.03, 0.6);
+      K.rook2(scene, 0, 0, { ry: 0.3, pose: { head: [0.02, 0.05, 0] } });
+      K.car(scene, -5.5, -6.5, 0.5, '#8A4B3A', { trunkOpen: true }); K.crate(scene, 1.8, -1.6, 0, 0.8, 0.3); K.barrel(scene, 2.4, -2.6, '#3F5E77');
+      K.woodFence(scene, 0, -5.5, 10, 0.1, true); K.pine(scene, -7, -9, 1.5); K.pine(scene, 5, -10, 1.6); K.bush(scene, 2.6, 0.6, 0.9); K.rock(scene, -1.6, 1.4, 0.7);
+      if (T.grass) K.grass(scene, [-10, -10, 10, 10], 1600, { s: 0.6, avoid: (x, z) => Math.hypot(x, z) < 0.9 || Math.abs((x - 0.4) * Math.cos(0.6) - (z + 0.4) * Math.sin(0.6)) < 1.7 });
+      K.realism(scene);
+      K.lighting(scene, 'golden', { target: V(0, 0.9, 0), shadow: 6, smap: 4096, fn: 9, ff: 32 });
+      return { cam: K.isoCamera(w, h, V(-0.1, 0.92, -0.3), 5.0, 30, 16, 25) };
+    }
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.06, 32), K.mat('#E3DDD1')); disc.position.y = -0.03; disc.receiveShadow = true; scene.add(disc);
+    const ry = { front: 0, three: 0.75, side: Math.PI / 2, back: Math.PI }[view];
+    K.rook2(scene, 0, 0, { ry, pose: { lArm: [0, 0, 0.05], rArm: [0, 0, -0.05], lFore: [-0.15, 0, 0], rFore: [-0.15, 0, 0], lLeg: [0, 0, 0], rLeg: [0, 0, 0], lKnee: [0, 0, 0], rKnee: [0, 0, 0], head: [0, 0, 0] }, crowbar: false });
+    K.realism(scene);
+    K.lighting(scene, 'golden', { target: V(0, 0.9, 0), shadow: 2, smap: 2048, fog: false, bg: '#F2EFE9', si: 2.6, hemi: 1.3 });
+    return { cam: K.isoCamera(w, h, V(0, 0.95, 0), 3.7, 32, 6, 0) };
+  },
+  sample_v3_rook2(scene, w, h, T) { return SHOTS.sample_v3(scene, w, h, { ...T, rook2: true }); },
   street_day(scene, w, h, T) {
     const a = street(scene, T);
     K.lighting(scene, 'day', { target: V(-1, 0, 0), shadow: 30, smap: T.smap });

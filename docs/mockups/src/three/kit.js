@@ -566,4 +566,103 @@ export function substation(scene, x, z, on = true) { const g = new THREE.Group()
   [[-1.8, 0], [0, 0], [1.8, 0]].forEach(([a, b]) => { g.add(at(mesh(B(1.2, 1.6, 1.2), '#9AA0A6', { m: 0.4, r: 0.5 }), a, 0.85, b)); g.add(at(mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.9, 6), '#A9B4AE'), a, 2.1, b)); g.add(at(mesh(B(0.3, 0.12, 0.05), on ? '#9BE07A' : '#555', { e: on ? '#6FD04A' : '#000', ei: 2 }), a, 1.2, b + 0.62)); });
   for (let i = -3.5; i <= 3.5; i += 1) [-2.5, 2.5].forEach(pz => g.add(at(mesh(B(0.06, 1.8, 0.06), '#7E8286', { m: 0.5 }), i, 0.9, pz))); [-2.5, 2.5].forEach(pz => g.add(at(mesh(B(7, 1.6, 0.02), '#9AA0A6', { t: true, op: 0.3 }), 0, 0.9, pz)));
   at(g, x, 0, z); scene.add(g); return g; }
+
+// ---------- v6: detailed, non-boxy Rook (organic low-poly, smooth-shaded) ----------
+export function rook2(scene, x, z, o = {}) {
+  const M = (c, r = 0.85, extra = {}) => mat(c, { flat: false, r, ...extra });
+  const C = { skin: '#D9A882', skinD: '#C48F6B', jacket: '#66713F', jacketD: '#525C33', jacketL: '#7A8650', pants: '#4A5263', pantsD: '#3C4352', boot: '#4A372A', sole: '#262220', glove: '#5E4430', scarf: '#E8761C', scarfD: '#C9621A', cap: '#5E7F48', capD: '#4C6A3A', pack: '#7A5636', packD: '#5E412A', strap: '#3B3127', hair: '#3B2A1E', metal: '#6E767C', belt: '#2F2A24', brass: '#B8954A' };
+  const g = new THREE.Group(); g.userData.char = 'rook';
+  const add = (par, geo, col, px = 0, py = 0, pz = 0, rx = 0, ry = 0, rz = 0, r, ex) => { const m = mesh(geo, typeof col === 'string' ? M(col, r, ex) : col); m.position.set(px, py, pz); m.rotation.set(rx, ry, rz); par.add(m); return m; };
+  const J = (par, px, py, pz, rx = 0, ry = 0, rz = 0) => { const j = new THREE.Group(); j.position.set(px, py, pz); j.rotation.set(rx, ry, rz); par.add(j); return j; };
+  const limb = (r1, r2, len) => new THREE.CylinderGeometry(r1, r2, len, 14, 3).translate(0, -len / 2, 0);
+  const lathe = (pts, seg = 20) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
+  const sph = (r, ws = 16, hs = 12) => new THREE.SphereGeometry(r, ws, hs);
+  const pose = { lArm: [-0.15, 0, 0.12], lFore: [-0.35, 0, 0], rArm: [0.12, 0, -0.08], rFore: [-0.2, 0, 0], lLeg: [0.12, 0, 0], rLeg: [-0.12, 0, 0], lKnee: [0.08, 0, 0], rKnee: [0.18, 0, 0], head: [0.05, -0.2, 0], ...(o.pose || {}) };
+  const root = J(g, 0, 0, 0);
+  // ---- legs + boots
+  [[-1, 'lLeg', 'lKnee'], [1, 'rLeg', 'rKnee']].forEach(([sd, hipK, kneeK]) => {
+    const hip = J(root, 0.088 * sd, 0.9, 0, ...pose[hipK]);
+    add(hip, sph(0.092), C.pants, 0, -0.02, 0);
+    add(hip, limb(0.09, 0.068, 0.43), C.pants, 0, 0, 0);
+    add(hip, new THREE.CapsuleGeometry(0.035, 0.08, 4, 10), C.pantsD, 0.06 * sd, -0.2, 0.01, 0, 0, 0);            // cargo pocket
+    const knee = J(hip, 0, -0.43, 0, ...pose[kneeK]);
+    add(knee, sph(0.07, 14, 10).scale(1, 1, 1.05), C.pantsD, 0, 0, 0.012);                                       // knee patch
+    add(knee, limb(0.066, 0.052, 0.4), C.pants, 0, 0, 0);
+    const ank = J(knee, 0, -0.4, 0, -pose[kneeK][0] - pose[hipK][0], 0, 0);
+    add(ank, limb(0.06, 0.062, 0.12).translate(0, 0.1, 0), C.boot, 0, 0, 0, 0, 0, 0, 0.7);                       // boot shaft
+    add(ank, new THREE.CapsuleGeometry(0.055, 0.15, 6, 12).rotateX(Math.PI / 2).scale(1.05, 0.85, 1), C.boot, 0, -0.035, 0.05, 0, 0, 0, 0.7);
+    add(ank, RB(0.12, 0.03, 0.27, 0.012, 2), C.sole, 0, -0.08, 0.05, 0, 0, 0, 0.9);
+    add(ank, new THREE.TorusGeometry(0.062, 0.008, 6, 16).rotateX(Math.PI / 2), C.sole, 0, 0.075, 0);           // boot cuff
+  });
+  // ---- hips, torso (lathe, flattened front-to-back)
+  add(root, lathe([[0, 0.84], [0.15, 0.85], [0.165, 0.92], [0.16, 0.99], [0.0, 1.0]]).scale(1, 1, 0.74), C.pants, 0, 0, 0);
+  const torso = J(root, 0, 0, 0, 0.04, 0, 0);
+  add(torso, lathe([[0, 0.86], [0.175, 0.87], [0.18, 0.95], [0.168, 1.05], [0.178, 1.18], [0.198, 1.3], [0.2, 1.38], [0.18, 1.45], [0.11, 1.5], [0.05, 1.52]], 24).scale(1.05, 1, 0.68), C.jacket, 0, 0, 0);
+  add(torso, new THREE.TorusGeometry(0.162, 0.018, 8, 28).rotateX(Math.PI / 2).scale(1.04, 1, 0.76), C.belt, 0, 0.935, 0, 0, 0, 0, 0.6);     // belt
+  add(torso, RB(0.05, 0.04, 0.02, 0.006), C.brass, 0, 0.935, 0.122, 0, 0, 0, 0.35, { m: 0.8 });
+  add(torso, new THREE.TorusGeometry(0.183, 0.014, 8, 28).rotateX(Math.PI / 2).scale(1.04, 1, 0.7), C.jacketD, 0, 0.88, 0);                // jacket hem
+  add(torso, RB(0.008, 0.5, 0.01, 0.003), C.jacketD, 0.005, 1.15, 0.132, 0.05, 0, 0);                                                     // zipper placket
+  [-1, 1].forEach(sd => {
+    add(torso, RB(0.085, 0.09, 0.025, 0.012, 2), C.jacketD, 0.075 * sd, 1.27, 0.128, -0.12, 0, 0);                                          // chest pockets
+    add(torso, RB(0.09, 0.025, 0.03, 0.01, 2), C.jacketL, 0.075 * sd, 1.315, 0.132, -0.12, 0, 0);                                         // pocket flaps
+    add(torso, RB(0.11, 0.1, 0.03, 0.014, 2), C.jacketD, 0.085 * sd, 1.0, 0.122, 0.05, 0, 0);                                              // hip pockets
+    add(torso, RB(0.06, 0.07, 0.05, 0.012), '#5A4A38', 0.15 * sd, 0.9, 0.06, 0, 0.3 * sd, 0, 0.8);                                         // belt pouches
+  });
+  // ---- backpack + straps + bedroll
+  add(torso, RB(0.3, 0.4, 0.15, 0.05, 3), C.pack, 0, 1.2, -0.19, 0, 0, 0, 0.9);
+  add(torso, RB(0.22, 0.16, 0.07, 0.03, 3), C.packD, 0, 1.1, -0.28, 0, 0, 0, 0.9);
+  add(torso, new THREE.CylinderGeometry(0.06, 0.06, 0.36, 14).rotateZ(Math.PI / 2), '#6B6B4E', 0, 1.43, -0.2);
+  [-1, 1].forEach(sd => { add(torso, new THREE.TorusGeometry(0.055, 0.01, 6, 12).rotateY(Math.PI / 2), C.strap, 0.13 * sd, 1.43, -0.2);
+    const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0.1 * sd, 1.32, -0.13), new THREE.Vector3(0.1 * sd, 1.47, -0.06), new THREE.Vector3(0.1 * sd, 1.45, 0.09), new THREE.Vector3(0.11 * sd, 1.28, 0.14), new THREE.Vector3(0.12 * sd, 1.1, 0.13)]);
+    add(torso, new THREE.TubeGeometry(curve, 20, 0.014, 6).scale(1, 1, 1), C.strap, 0, 0, 0, 0, 0, 0, 0.7); });
+  // ---- scarf + collar + neck
+  add(torso, new THREE.TorusGeometry(0.075, 0.035, 10, 20).rotateX(Math.PI / 2 - 0.15), C.scarf, 0, 1.5, 0.01, 0, 0, 0, 0.95);
+  add(torso, new THREE.CapsuleGeometry(0.03, 0.16, 4, 10).scale(1.3, 1, 0.5), C.scarfD, -0.05, 1.38, 0.12, -0.15, 0, 0.18, 0.95);
+  add(torso, new THREE.TorusGeometry(0.085, 0.022, 8, 20, Math.PI * 1.4).rotateX(Math.PI / 2).rotateY(Math.PI * 0.8), C.jacketL, 0, 1.49, 0);
+  add(torso, limb(0.048, 0.055, 0.09).translate(0, 0.09, 0), C.skin, 0, 1.5, 0, 0, 0, 0, 0.6);
+  // ---- head
+  const head = J(torso, 0, 1.635, 0.005, ...pose.head); head.scale.setScalar(1.12); head.position.y = 1.65;
+  const hg = new THREE.SphereGeometry(1, 28, 22), hp = hg.attributes.position;
+  for (let i = 0; i < hp.count; i++) { let vx = hp.getX(i), vy = hp.getY(i), vz = hp.getZ(i);
+    if (vy < 0) { const t = Math.pow(-vy, 1.4); vx *= 1 - 0.32 * t; vz *= 1 - 0.12 * t; }                    // jaw taper
+    if (vz > 0.3 && vy < 0.35 && vy > -0.45) vz += 0.06 * (1 - Math.abs(vy) * 1.5);                         // face plane
+    if (vz < -0.2) vz *= 1.05;                                                                                  // back of skull
+    hp.setXYZ(i, vx * 0.1, vy * 0.128, vz * 0.112); }
+  hg.computeVertexNormals(); add(head, hg, C.skin, 0, 0, 0, 0, 0, 0, 0.62);
+  add(head, sph(0.03, 12, 8).scale(1.6, 0.9, 0.9), C.skinD, 0, -0.085, 0.065, 0, 0, 0, 0.8);                                                // chin/stubble shade
+  add(head, new THREE.ConeGeometry(0.017, 0.045, 8).rotateX(Math.PI / 2 + 0.25), C.skin, 0, -0.012, 0.125, 0, 0, 0, 0.6);                 // nose
+  add(head, sph(0.017, 10, 8), C.skin, 0, -0.03, 0.118, 0, 0, 0, 0.6);
+  [-1, 1].forEach(sd => {
+    add(head, sph(0.019, 12, 10).scale(1, 0.72, 0.6), '#F1ECE2', 0.039 * sd, 0.012, 0.098, 0, 0, 0, 0.3);                                      // eye white
+    add(head, sph(0.011, 10, 8), '#2E221A', 0.039 * sd, 0.012, 0.107, 0, 0, 0, 0.2);                                                       // iris
+    add(head, RB(0.034, 0.008, 0.012, 0.004), C.hair, 0.04 * sd, 0.038, 0.105, 0, 0, -0.12 * sd, 0.8);                                    // brow
+    add(head, sph(0.03, 10, 8).scale(0.45, 1, 0.75), C.skinD, 0.1 * sd, 0.0, 0.0, 0, 0, 0, 0.6);                                             // ears
+  });
+  add(head, RB(0.04, 0.006, 0.01, 0.003), '#8A5A48', 0, -0.058, 0.108, 0, 0, 0, 0.6);                                                        // mouth
+  add(head, new THREE.SphereGeometry(1, 20, 12, Math.PI * 1.05, Math.PI * 0.9, Math.PI * 0.28, Math.PI * 0.36).scale(0.106, 0.13, 0.122), C.hair, 0, 0.0, -0.004, 0, 0, 0, 0.9); // hair at nape/sides
+  // cap
+  add(head, new THREE.SphereGeometry(1, 22, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(0.114, 0.1, 0.125), C.cap, 0, 0.04, -0.004, -0.06, 0, 0, 0.9);
+  add(head, new THREE.CylinderGeometry(0.113, 0.113, 0.025, 22, 1, true).scale(1, 1, 1.09), C.capD, 0, 0.045, -0.004, -0.06, 0, 0, 0.9, { ds: true });
+  add(head, new THREE.CylinderGeometry(0.1, 0.1, 0.014, 20, 1, false, -Math.PI / 2, Math.PI).scale(1.08, 1, 1.0), C.capD, 0, 0.05, 0.095, 0.28, 0, 0, 0.9);
+  add(head, sph(0.012, 8, 6), C.capD, 0, 0.142, -0.012);
+  // ---- arms (shoulder > elbow > glove)
+  [[-1, 'lArm', 'lFore'], [1, 'rArm', 'rFore']].forEach(([sd, aK, fK]) => {
+    const sh = J(torso, 0.205 * sd, 1.41, -0.005, ...pose[aK]); sh.rotation.z += 0.12 * sd;
+    add(sh, sph(0.068, 14, 10), C.jacket, 0, 0, 0);
+    add(sh, limb(0.064, 0.054, 0.29), C.jacket, 0, 0, 0);
+    const el = J(sh, 0, -0.29, 0, ...pose[fK]);
+    add(el, sph(0.054, 12, 10), C.jacketD, 0, 0, 0);
+    add(el, limb(0.053, 0.045, 0.24), C.jacket, 0, 0, 0);
+    add(el, new THREE.TorusGeometry(0.046, 0.012, 6, 14).rotateX(Math.PI / 2), C.jacketD, 0, -0.22, 0);                                     // cuff
+    const hand = J(el, 0, -0.27, 0.0);
+    add(hand, RB(0.06, 0.09, 0.04, 0.018, 3), C.glove, 0, -0.02, 0.01, 0, 0, 0, 0.75);
+    add(hand, new THREE.CapsuleGeometry(0.014, 0.035, 4, 8), C.glove, -0.03 * sd, -0.005, 0.03, 0.5, 0, 0.5 * sd, 0.75);
+    if (sd === 1 && o.crowbar !== false) { const cb = J(hand, 0, -0.03, 0.02, Math.PI / 2 - 0.35, 0, 0);
+      add(cb, new THREE.CylinderGeometry(0.012, 0.012, 0.85, 10).translate(0, 0.32, 0), C.metal, 0, 0, 0, 0, 0, 0, 0.35, { m: 0.8 });
+      add(cb, new THREE.TorusGeometry(0.04, 0.012, 8, 12, Math.PI * 0.9), C.metal, 0, 0.74, 0.04, 0, Math.PI / 2, 0, 0.35, { m: 0.8 });
+      add(cb, new THREE.CylinderGeometry(0.014, 0.01, 0.08, 8).rotateX(-0.8), C.metal, 0, -0.1, 0.03, 0, 0, 0, 0.35, { m: 0.8 }); }
+  });
+  g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+  g.position.set(x, o.y || 0, z); g.rotation.y = o.ry || 0; g.scale.setScalar(o.scale || 1); scene.add(g); return g;
+}
 export { THREE };

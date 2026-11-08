@@ -320,5 +320,47 @@
 "h": 720,
 "tier": "high",
 "out": "real_sample"
+},
+{
+"shot": "rook2:hero",
+"w": 760,
+"h": 720,
+"tier": "high",
+"out": "rook2_hero"
+},
+{
+"shot": "sample_v3_rook2",
+"w": 1280,
+"h": 720,
+"tier": "high",
+"out": "sample_v3_rook2"
+},
+{
+"shot": "rook2:front",
+"w": 300,
+"h": 420,
+"tier": "high",
+"out": "rook2_front"
+},
+{
+"shot": "rook2:three",
+"w": 300,
+"h": 420,
+"tier": "high",
+"out": "rook2_three"
+},
+{
+"shot": "rook2:side",
+"w": 300,
+"h": 420,
+"tier": "high",
+"out": "rook2_side"
+},
+{
+"shot": "rook2:back",
+"w": 300,
+"h": 420,
+"tier": "high",
+"out": "rook2_back"
 }
 ]

@@ -1,4 +1,4 @@
-# Last Light: mockups 05–34
+# Last Light: mockups 05–35
 
 These pre-production UI and gameplay mockups continue the original deck (01–04).
 
@@ -35,6 +35,7 @@ These pre-production UI and gameplay mockups continue the original deck (01–04
 | `png/31-island-option.png` | Island outpost option, to scale | Menu + Three.js |
 | `png/32-full-base-diorama.png` | The whole base in the original deck style (floating diorama). Map screen and menus only | Three.js |
 | `png/33-full-base-open-world.png` | The whole base in the game's realistic v3 style, in the open world | Three.js + HUD |
+| `png/35-rook-character.png` | Rook character model: hero, turnaround, before/after, game zoom | Three.js |
 | `png/34-realism-sample.png` | Realism sample: PBR textures, HDRI, foliage cards, post chain | Three.js |
 | `png/renders/*` | Raw render shots (`.jpg`, or `.png` when transparent) + `.json` screen anchors for overlays | Three.js |
 
