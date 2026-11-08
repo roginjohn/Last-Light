@@ -96,6 +96,7 @@ export function createHudStore(): HudStore {
       portrait: false,
       coarse: false,
       safe: { top: 0, right: 0, bottom: 0, left: 0 },
+      canAddToHome: false,
     }),
     inputMode: signal<InputMode>('keyboard'),
     touch: signal<TouchView>({ stick: null, held: [] }),

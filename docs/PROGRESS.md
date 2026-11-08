@@ -4,17 +4,18 @@
 
 ## Current state
 - **Milestone:** M2 · The loop (B12–). M1 is complete.
-- **Last completed batch:** M1 · Mobile foundations
-- **Next batch:** **M2 · Mobile menus and gates**, then B14 · Scavenging (BUILD_PLAN.md §6)
-- **Mobile plan approved** (2026-11-08, `docs/MOBILE_PLAN.md`, mockups 36–43): landscape-only gameplay on phones, camera turning on both platforms, aim assist on for touch, iOS 17+, your test devices are the iPhone 13 Pro Max and 17 Pro Max. **M1 · Mobile foundations** is done; **M2 · Mobile menus and gates** runs before B14. From M1 on, every batch must pass on desktop and mobile.
-- **Please try it on your iPhones:** open the live build in Safari in landscape on the iPhone 13 Pro Max and 17 Pro Max, and tell me anything that feels off (the checklist is in the M1 pull request).
+- **Last completed batch:** M2 · Mobile menus and gates
+- **Next batch:** **B14 · Scavenging** (BUILD_PLAN.md §6)
+- **Mobile plan approved** (2026-11-08, `docs/MOBILE_PLAN.md`, mockups 36–43): landscape-only gameplay on phones, camera turning on both platforms, aim assist on for touch, iOS 17+, your test devices are the iPhone 13 Pro Max and 17 Pro Max. **M1** and **M2** are done: play and every menu work by touch. From now on, every batch must pass on desktop and mobile, and each PR carries an iPhone checklist and a QR code for its preview.
+- **Please try it on your iPhones:** open the live build in Safari in landscape on the iPhone 13 Pro Max and 17 Pro Max, and tell me anything that feels off (the checklists are in the M1 and M2 pull requests).
 - **Waiting on you:** **G1: is the fight fun?** Play the live build (the default page is now the full day/night loop; `?spawns=arena` for a close fight) and tell me what to fix. I'll fold it in as it comes.
 - **Live build:** https://last-light-35i.pages.dev (Cloudflare Pages, production = `main`)
 - **Also open:** G0 whenever you have time (run `?bench=1` on your devices, tell me your lowest-end device: O3). Not blocking.
 - **Forecast:** 60 batches to 1.0. Re-forecast at the end of M1
 
 ## Known issues
-- The touch settings (size, left-handed, opacity, sprint lock, aim assist, camera turn, battery saver) exist and are saved, but their controls arrive in the settings sheet in M2. Menus (settings, inventory) still use their desktop layout on phones until M2.
+- The mobile UI goldens use the system font. If CI's fonts render differently, the baselines are refreshed from CI's images.
+- The pause menu's Character page arrives with progression (B20); the inventory's Drop with scavenging (B14); Use for food and medicine with survival (B16).
 - Real iPhone performance is unmeasured: the emulators run WebGL in software. The mobile tier is picked on iPhones automatically; G0 on your devices will tell.
 - Going down is still simple: Rook gets up (at the base's home on a night) after 4 s with 3 s of invulnerability, and drops a backpack with his weapon. Full death rules arrive with survival in B14.
 - Every night is the first night (two waves) until the night director proper in B19 scales them. Balance is untuned: a Rook who just stands and swings loses walls in both waves. That's for G1.
@@ -23,6 +24,42 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## M2 · Mobile menus and gates (2026-11-09)
+**Done**
+- **The pause menu** (mockup 42, ADR 0016), the same on desktop and phones: a rail with Resume, Settings, Touch controls and Help beside the settings sheet, and a 44 pt Close button. Esc or the pause button opens it.
+  - **Settings** is the quick settings, now with camera turn (snap 45° or free) and battery saver.
+  - **Touch controls** (when touch is in use): button size S/M/L, right- or left-handed, control opacity, aim assist, sprint lock. Changes apply at once.
+  - **Help:** the controls for keyboard and mouse and for touch.
+- **The phone inventory** (mockup 38):
+  - Equipped · Backpack · Stash as a segmented switch, 62 pt cells, and an action panel beside it
+  - **tap an item, then an action:** Wield or Wear, To stash or To backpack, **Split ½** (also on desktop), quickbar keys 1–5
+  - tap an empty slot to move the selected item there; **hold to drag** (300 ms), so a quick swipe still scrolls
+  - works upright too
+- **The content warning** fits phones in both orientations, with bigger choices, a switch for the PIN lock and the numeric keypad for the PIN.
+- **Touch sizes everywhere:** buttons, choices and switches at least 44 pt; sliders with a 28 pt thumb on a 44 pt track.
+- **Scrolling stays in panels:** the page never scrolls, a swipe on an inventory item scrolls the grid (B13 blocked it), and touches on menu backdrops never reach the game.
+- **Portrait:** the Bag and Pause buttons stay above the rotate card, so menus open upright; the HUD hides behind full-screen menus on phones.
+- **Add to Home Screen:** a one-time tip in the pause menu in iPhone Safari; Help repeats it.
+- **PRs** now carry the iPhone checklist and a QR code for the preview (`docs/preview-qr.png`, the branch's preview link).
+
+**Verified**
+- 272 unit and scenario tests, including:
+  - the pause menu's pages, touch settings, the home-screen tip
+  - the phone inventory's segments, tap-then-act, Split, and no right-click on phones
+- 81 e2e tests (13 more skipped: the Chromium-only gestures and goldens on WebKit), new in M2:
+  - **the hit-target audit on every screen** at 712×327, 750×342 and 838×390: every pause page, every inventory segment, the content warning in landscape and portrait, and menus after rotation. It scrolls every panel and checks only the open dialog.
+  - **scroll vs. gameplay:** scrolling the stash and the settings sheet moves neither Rook nor the page
+  - long-press drag, tap-then-Wield, tap an empty slot to move
+  - touch settings change the controls at once
+  - menus survive rotation with their state; menus open in portrait
+  - **mobile visual goldens:** HUD, pause menu, inventory and rotate card at 852×393 and 750×342
+  - **the mobile tier's perf budgets:** street 84 draws and 87k triangles; 300-zombie crowd 92 draws and 130k triangles (budget 120 and 250k)
+- The desktop suite is unchanged and green.
+
+**Decisions:** ADR 0016 (menus by touch).
 
 ---
 

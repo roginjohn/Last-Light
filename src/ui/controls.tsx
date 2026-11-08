@@ -96,14 +96,17 @@ export function Slider(props: {
 const FOCUSABLE = 'button:not([disabled]):not([tabindex="-1"]), input:not([disabled]), [tabindex="0"]';
 
 /**
- * Keeps keyboard focus inside a dialog: focuses its first control on open, wraps Tab and
- * Shift+Tab, and puts focus back where it was on close.
+ * Keeps keyboard focus inside a dialog: focuses its first control on open (the first inside
+ * `start`, if given), wraps Tab and Shift+Tab, and puts focus back where it was on close.
  */
-export function useFocusTrap<T extends HTMLElement>(): { ref: { current: T | null }; onKeyDown(e: KeyboardEvent): void } {
+export function useFocusTrap<T extends HTMLElement>(start?: string): { ref: { current: T | null }; onKeyDown(e: KeyboardEvent): void } {
   const ref = useRef<T | null>(null);
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
-    ref.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+    const root = ref.current;
+    const first =
+      (start && root?.querySelector(start)?.querySelector<HTMLElement>(FOCUSABLE)) || root?.querySelector<HTMLElement>(FOCUSABLE);
+    first?.focus();
     return () => {
       if (before && before !== document.body && document.contains(before)) before.focus();
       else (document.activeElement as HTMLElement | null)?.blur();

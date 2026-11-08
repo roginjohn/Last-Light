@@ -44,6 +44,8 @@ export interface Layout {
   coarse: boolean;
   /** Safe-area insets in CSS px (notch / Dynamic Island / home indicator). */
   safe: Insets;
+  /** Safari on an iPhone or iPad, not opened from the home screen: Add to Home Screen would help (M2). */
+  canAddToHome: boolean;
 }
 
 /** A phone is anything whose short side is at most this many CSS px (largest iPhone: 440). */
@@ -72,12 +74,28 @@ function readSafeArea(): Insets {
   return out;
 }
 
+/** iOS Safari in a browser tab (not a home-screen web app). iPads report a Mac with touch. */
+function canAddToHome(): boolean {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone =
+    (navigator as Navigator & { standalone?: boolean }).standalone === true || window.matchMedia?.('(display-mode: standalone)').matches;
+  return ios && !standalone;
+}
+
 export function measureLayout(force?: string | null): Layout {
   const vv = window.visualViewport;
   const width = Math.round(vv?.width ?? window.innerWidth),
     height = Math.round(vv?.height ?? window.innerHeight);
   const coarse = window.matchMedia?.('(pointer: coarse)').matches ?? navigator.maxTouchPoints > 0;
-  return { sizeClass: classify(width, height, coarse, force), width, height, portrait: height > width, coarse, safe: readSafeArea() };
+  return {
+    sizeClass: classify(width, height, coarse, force),
+    width,
+    height,
+    portrait: height > width,
+    coarse,
+    safe: readSafeArea(),
+    canAddToHome: canAddToHome(),
+  };
 }
 
 /**

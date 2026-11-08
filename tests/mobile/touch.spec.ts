@@ -97,7 +97,7 @@ test('the Inventory and Pause buttons open their screens; the touch controls hid
   await page.getByRole('button', { name: 'Inventory' }).tap();
   await expect(page.getByRole('dialog', { name: 'Last Light' })).toBeVisible();
   await expect(page.locator('#ui .ll-touch')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Done' }).tap();
+  await page.getByRole('button', { name: 'Close' }).tap();
   await expect(page.locator('#ui .ll-touch')).toBeVisible();
   await page.getByRole('button', { name: 'Pause menu' }).tap();
   await expect.poll(async () => (await stats(page)).paused).toBe(true);

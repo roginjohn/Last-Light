@@ -27,14 +27,14 @@ const view: InventoryView = {
   quickbar: [],
 };
 
-function mount() {
+function mount(phone = false) {
   const hud = createHudStore();
   const sent: InventoryAction[] = [];
   hud.inventory.value = view;
   hud.actions.inventory = (a) => sent.push(a);
   const host = document.createElement('div');
   document.body.appendChild(host);
-  act(() => render(<InventoryScreen hud={hud} onClose={() => {}} />, host));
+  act(() => render(<InventoryScreen hud={hud} onClose={() => {}} phone={phone} />, host));
   const slot = (c: string, i: number) => host.querySelector<HTMLElement>(`[data-c="${c}"][data-slot="${i}"]`)!;
   const key = (el: Element, k: string, shift = false) =>
     act(() => void el.dispatchEvent(new KeyboardEvent('keydown', { key: k, shiftKey: shift, bubbles: true, cancelable: true })));
@@ -87,5 +87,49 @@ describe('inventory screen (B13)', () => {
     act(() => render(<InventoryScreen hud={hud} onClose={() => {}} />, host));
     expect(host.textContent).toContain('only reachable at home');
     expect([...host.querySelectorAll<HTMLButtonElement>('[data-c="stash"]')].every((b) => b.disabled)).toBe(true);
+  });
+});
+
+describe('inventory screen on a phone (M2)', () => {
+  const tap = (el: HTMLElement) =>
+    act(() => {
+      el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'touch' }));
+      el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, pointerType: 'touch' }));
+      el.click();
+    });
+  const button = (host: HTMLElement, text: string) => [...host.querySelectorAll('button')].find((b) => b.textContent?.trim() === text)!;
+
+  it('segments switch between Equipped, Backpack and Stash', () => {
+    const { host, slot } = mount(true);
+    const tabs = [...host.querySelectorAll<HTMLElement>('.ll-seg [role=tab]')];
+    expect(tabs.map((t) => t.textContent)).toEqual(['Equipped', 'Backpack · 2/4', 'Stash · 0/2']);
+    expect(slot('backpack', 0)).not.toBeNull();
+    expect(host.querySelector('[data-c="equipment"]')).toBeNull();
+    act(() => tabs[0]!.click());
+    expect(host.querySelector('[data-c="equipment"]')).not.toBeNull();
+    expect(host.querySelector('[data-c="backpack"]')).toBeNull();
+  });
+
+  it('tap selects, tap an empty slot moves there; the action panel acts on the selection', () => {
+    const { host, sent, slot } = mount(true);
+    tap(slot('backpack', 2));
+    expect(host.querySelector('.ll-inv-act h3')?.textContent).toBe('bat');
+    tap(slot('backpack', 1)); // empty: the bat moves here
+    tap(slot('backpack', 0)); // cloth ×3
+    act(() => button(host, 'Split ½').click());
+    act(() => button(host, 'To stash').click());
+    act(() => (host.querySelector('[aria-label="Quickbar key 4"]') as HTMLElement).click());
+    expect(sent).toEqual([
+      { kind: 'move', from: 'backpack', fromSlot: 2, to: 'backpack', toSlot: 1 },
+      { kind: 'move', from: 'backpack', fromSlot: 0, to: 'backpack', toSlot: 1, count: 1 },
+      { kind: 'quick', from: 'backpack', slot: 0 },
+      { kind: 'bind', key: 4, item: 'cloth' },
+    ]);
+  });
+
+  it('a long press is not a right-click on a phone', () => {
+    const { sent, slot } = mount(true);
+    act(() => void slot('backpack', 2).dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })));
+    expect(sent).toEqual([]);
   });
 });

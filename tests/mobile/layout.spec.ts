@@ -23,7 +23,7 @@ for (const [w, h] of [
   });
 }
 
-test('portrait shows the rotate card and pauses; landscape resumes', async ({ page }) => {
+test('portrait shows the rotate card and pauses (menus still open); landscape resumes', async ({ page }) => {
   await open(page);
   const vw = viewport(page);
   await page.setViewportSize({ width: vw.height, height: vw.width });
@@ -31,6 +31,12 @@ test('portrait shows the rotate card and pauses; landscape resumes', async ({ pa
   await expect(page.locator('.ll-rotate')).toBeVisible();
   await expect(page.locator('#ui .ll-touch')).toHaveCount(0);
   await expect.poll(async () => (await stats(page)).paused).toBe(true);
+  // Menus work upright: Pause and Inventory stay reachable above the card (M2).
+  expect(await auditTargets(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Pause menu' }).tap();
+  await expect(page.getByRole('dialog', { name: 'Quick settings' })).toBeVisible();
+  await page.getByRole('button', { name: 'Resume' }).tap();
+  await expect(page.locator('.ll-rotate')).toBeVisible();
   await page.setViewportSize(vw);
   await expect(page.locator('.ll-rotate')).toHaveCount(0);
   await expect.poll(async () => (await stats(page)).paused).toBe(false);
