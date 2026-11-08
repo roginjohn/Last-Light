@@ -37,13 +37,13 @@
 - Play it: **`?night=first-night`**.
 
 **Verified**
-- 211 unit and scenario tests, including:
+- 212 unit and scenario tests, including:
   - **a breach scenario** (a zombie that can't reach Rook batters a wall down, comes through and attacks)
   - walls stop claws
   - repair and rebuild
   - **backpack recovery**
   - **one night start to finish** (dusk, two waves, dawn)
-  - night content references, banner text, the new models' budgets
+  - nav wall costs (round by a gap or straight through), night content references, banner text, the new models' budgets
 - 21 e2e tests, including the night starting in the browser.
 - In the browser, the first wave broke through two segments and reached Rook.
 
