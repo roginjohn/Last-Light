@@ -116,7 +116,7 @@ Notes:
 |---|---|---|---|
 | 1 | ✅ Approved (2026-11-08) | — | — |
 | 2 | ✅ Plan merged into `main` | — | — |
-| 3 | ✅ Hosting: **Cloudflare Pages.** Remaining: you connect the repo (§4.1) after B01 merges | Playable links for gates | Right after B01 |
+| 3 | ✅ Hosting: **Cloudflare Pages connected**: https://last-light-35i.pages.dev | — | — |
 | 4 | ✅ Claude merges each batch PR once all checks pass | — | — |
 | 5 | Optional: **branch protection on `main`** (require CI to pass) | Keeps `main` stable | B01 |
 | 6 | Optional: allow me to **create GitHub Issues and labels** for bugs and backlog | Tracking | B01 |

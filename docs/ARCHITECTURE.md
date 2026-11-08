@@ -24,6 +24,6 @@ src/
 | `npm run maint` | The after-every-batch maintenance checks (BUILD_PLAN.md §8.2) |
 
 ## Deployment
-- **Cloudflare Pages** builds `main` → production and every PR → its own preview. The build command is `npm run build` with output `dist`. The Node version comes from `.nvmrc`/`.node-version`.
+- **Cloudflare Pages** (https://last-light-35i.pages.dev) builds `main` → production and every PR → its own preview. The build command is `npm run build` with output `dist`. The Node version comes from `.nvmrc`/`.node-version`.
 - `public/_headers` sets caching: hashed assets are immutable, and HTML always revalidates so testers get the newest build.
 - CI also uploads `dist/` as a downloadable artifact.
