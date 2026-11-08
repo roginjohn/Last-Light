@@ -13,7 +13,7 @@ Full list: [`docs/FEATURES.md`](docs/FEATURES.md)
 <!-- ledger:end -->
 
 ## Play / run
-- **Online:** Cloudflare Pages (the URL is added here once connected). Every pull request also gets a preview link.
+- **Online (latest `main`):** **https://last-light-35i.pages.dev**. Every pull request also gets its own Cloudflare preview link.
 - **Locally:** Node 22, then `npm ci` and `npm run dev`, and open http://localhost:5173.
 - **Without Node:** download the `last-light-build-*` artifact from the latest CI run and serve the folder with any static server.
 

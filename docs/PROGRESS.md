@@ -6,7 +6,8 @@
 - **Milestone:** M0 · Foundations
 - **Last completed batch:** B01 · Repository scaffold and CI
 - **Next batch:** **B02 · Engine core** (BUILD_PLAN.md §6)
-- **Waiting on you:** connect Cloudflare Pages to the repo (RESOURCES.md §4.1), then send me the `*.pages.dev` URL
+- **Live build:** https://last-light-35i.pages.dev (Cloudflare Pages, production = `main`, verified 2026-11-08)
+- **Waiting on you:** nothing. Say "go" for B02
 - **Forecast:** 60 batches to 1.0. Re-forecast at the end of M0
 
 ## Known issues
