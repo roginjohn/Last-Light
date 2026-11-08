@@ -1,0 +1,28 @@
+import type { RenderBridge } from '../render/bridge';
+import type { Simulation } from '../sim/simulation';
+
+/** Per-frame input as the game sees it (already mapped to world space). */
+export interface FrameInput {
+  /** World-space XZ move direction, length 0..1. */
+  move: { x: number; z: number };
+}
+
+interface FeatureContext {
+  sim: Simulation;
+  bridge: RenderBridge;
+  /** Makes the camera follow this entity. */
+  setCameraFocus(eid: number): void;
+}
+
+/**
+ * A feature module (BUILD_PLAN.md §3.4): one entry point that installs a feature's sim systems
+ * and visuals. Every feature sits behind a flag with the same id, listed in `src/features.ts`.
+ */
+export interface FeatureModule {
+  id: string;
+  description: string;
+  defaultEnabled: boolean;
+  install(ctx: FeatureContext): void;
+  /** Optional: turn this frame's input into commands for the sim. */
+  onInput?(input: FrameInput, sim: Simulation): void;
+}
