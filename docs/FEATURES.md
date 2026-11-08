@@ -9,8 +9,8 @@
 | F02 | Perspective/ortho camera, follow, zoom | 1.0 | B03 | Done |
 | F03 | Rook controller (move, sprint, crouch, dodge, stamina) | 1.0 | B06 | Done |
 | F04 | Segmented character animation (Rook, zombies, survivors, Scout) | 1.0 | B07, B24 | In progress |
-| F05 | Melee combat, durability, feedback tiers | 1.0 | B08 | Planned |
-| F06 | Blood/gore setting, warning, parental lock | 1.0 | B08, B11 | Planned |
+| F05 | Melee combat, durability, feedback tiers | 1.0 | B08 | Done |
+| F06 | Blood/gore setting, warning, parental lock | 1.0 | B08, B11 | In progress |
 | F07 | Zombie AI (BT + utility + flow fields), Walker and Runner | 1.0 | B09 | Planned |
 | F08 | Walls, breach, repair, first wave; death and backpack drop | 1.0 | B10 | Planned |
 | F09 | HUD (dark/light/auto/opacity), quick settings, pause | 1.0 | B11 | Planned |

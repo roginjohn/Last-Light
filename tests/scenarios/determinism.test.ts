@@ -5,7 +5,6 @@ import { registerPlayer } from '../../src/sim/player';
 import { Simulation } from '../../src/sim/simulation';
 import { registerZombies } from '../../src/sim/zombies';
 
-const PLAYER = CONTENT.balance.player;
 const input = (x: number, z: number, extra: Partial<{ sprint: boolean; crouch: boolean; dodge: boolean }> = {}) => ({
   move: { x, z },
   sprint: false,
@@ -17,7 +16,7 @@ const input = (x: number, z: number, extra: Partial<{ sprint: boolean; crouch: b
 /** Runs the player and the street zombies for N ticks with a scripted input burst; returns every position. */
 function run(seed: number, ticks: number): number[] {
   const sim = new Simulation(seed);
-  registerPlayer(sim, PLAYER);
+  registerPlayer(sim, CONTENT);
   registerZombies(sim, CONTENT, ['street-demo']);
   for (let t = 0; t < ticks; t++) {
     if (t >= 100 && t < 140) sim.commands.push('player/input', input(1, 0, { sprint: t > 120, dodge: t === 130 }));
@@ -37,8 +36,8 @@ describe('simulation determinism', () => {
   it('two simulations never share component data', () => {
     const a = new Simulation(1),
       b = new Simulation(1);
-    const pa = registerPlayer(a, PLAYER),
-      pb = registerPlayer(b, PLAYER);
+    const pa = registerPlayer(a, CONTENT),
+      pb = registerPlayer(b, CONTENT);
     for (let t = 0; t < 20; t++) {
       a.commands.push('player/input', input(1, 0));
       a.step();

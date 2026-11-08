@@ -2,45 +2,69 @@
   {
     "id": "crowbar",
     "class": "melee",
+    "damageType": "blunt",
     "damage": 22,
+    "arc": 100,
+    "windup": 0.25,
     "range": 1.6,
     "cooldown": 0.75,
     "staminaCost": 10,
     "durability": 120,
     "knockback": 0.8,
-    "critChance": 0.08
+    "critChance": 0.08,
+    "stagger": 0.45,
+    "feedback": "medium",
+    "noise": 8
   },
   {
     "id": "baseball-bat",
     "class": "melee",
+    "damageType": "blunt",
     "damage": 18,
+    "arc": 120,
+    "windup": 0.2,
     "range": 1.7,
     "cooldown": 0.6,
     "staminaCost": 8,
     "durability": 80,
     "knockback": 1.1,
-    "critChance": 0.05
+    "critChance": 0.05,
+    "stagger": 0.4,
+    "feedback": "medium",
+    "noise": 8
   },
   {
     "id": "machete",
     "class": "melee",
+    "damageType": "edged",
     "damage": 30,
+    "arc": 110,
+    "windup": 0.2,
     "range": 1.5,
     "cooldown": 0.65,
     "staminaCost": 9,
     "durability": 60,
     "knockback": 0.3,
-    "critChance": 0.15
+    "critChance": 0.15,
+    "stagger": 0.25,
+    "feedback": "small",
+    "noise": 6
   },
   {
     "id": "fire-axe",
     "class": "melee",
+    "damageType": "edged",
     "damage": 42,
+    "arc": 90,
+    "windup": 0.42,
     "range": 1.8,
     "cooldown": 1.1,
     "staminaCost": 16,
     "durability": 90,
     "knockback": 1.4,
-    "critChance": 0.12
+    "critChance": 0.12,
+    "stagger": 0.7,
+    "feedback": "large",
+    "noise": 10
   }
 ]

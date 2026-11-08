@@ -1,5 +1,6 @@
 import { addComponent, query } from 'bitecs';
 import type { Content } from '../../content';
+import { getCombat } from '../combat';
 import { f32, u16 } from '../components';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
 
@@ -15,7 +16,6 @@ export const zombieVisual = (zombieId: string): string => `zombie/${zombieId}`;
 export interface ZombieStores {
   /** Index into `content.zombies.all`. */
   type: Uint16Array;
-  health: Float32Array;
   heading: Float32Array;
   homeX: Float32Array;
   homeZ: Float32Array;
@@ -31,7 +31,8 @@ export function registerZombies(
   const { Transform, Velocity, Visual, Body } = sim.c;
   const types = content.zombies.all;
   const tuning = content.balance.zombies;
-  const Zombie: ZombieStores = { type: u16(), health: f32(), heading: f32(), homeX: f32(), homeZ: f32(), leash: f32() };
+  const Zombie: ZombieStores = { type: u16(), heading: f32(), homeX: f32(), homeZ: f32(), leash: f32() };
+  const combat = getCombat(sim, content);
 
   const spawned: number[] = [];
   const spawnOne = (zombieId: string, x: number, z: number, leash: number): void => {
@@ -44,7 +45,7 @@ export function registerZombies(
     Body.radius[eid] = def.radius;
     Visual.kind[eid] = zombieVisual(def.id);
     Zombie.type[eid] = types.indexOf(def);
-    Zombie.health[eid] = def.health;
+    combat.makeHittable(eid, def.health, def.armor, def.knockbackResist);
     Zombie.heading[eid] = Transform.rot[eid]!;
     Zombie.homeX[eid] = x;
     Zombie.homeZ[eid] = z;
@@ -65,6 +66,7 @@ export function registerZombies(
     'zombies/shamble',
     (ctx: SimContext) => {
       for (const e of query(ctx.world, [Zombie, Velocity, Transform])) {
+        if (combat.isDisabled(e)) continue; // knocked back, staggered or dead: combat drives it
         const def = types[Zombie.type[e]!]!;
         const dx = Zombie.homeX[e]! - Transform.x[e]!,
           dz = Zombie.homeZ[e]! - Transform.z[e]!;

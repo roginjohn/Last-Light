@@ -15,5 +15,6 @@
   "dodgeIframes": 0.22,
   "dodgeCost": 22,
   "dodgeCooldown": 0.18,
-  "inputBuffer": 0.12
+  "inputBuffer": 0.12,
+  "startWeapon": "crowbar"
 }

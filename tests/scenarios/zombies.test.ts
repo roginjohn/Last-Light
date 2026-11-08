@@ -1,6 +1,7 @@
 import { query } from 'bitecs';
 import { describe, expect, it } from 'vitest';
 import { CONTENT } from '../../src/content';
+import { getCombat } from '../../src/sim/combat';
 import { Simulation } from '../../src/sim/simulation';
 import { registerZombies, zombieVisual } from '../../src/sim/zombies';
 
@@ -15,7 +16,7 @@ describe('zombies from content', () => {
       const eid = spawned[i]!;
       const def = CONTENT.zombies.get(m.zombie);
       expect(sim.c.Visual.kind[eid]).toBe(zombieVisual(def.id));
-      expect(Zombie.health[eid]).toBe(def.health);
+      expect(getCombat(sim, CONTENT).Health.hp[eid]).toBe(def.health);
       expect(CONTENT.zombies.all[Zombie.type[eid]!]).toBe(def);
       expect([sim.c.Transform.x[eid], sim.c.Transform.z[eid]]).toEqual([m.x, m.z]);
     });

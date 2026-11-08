@@ -1,7 +1,8 @@
 import type * as THREE from 'three';
 import { attachItem, BuildKit, character, crowbar, type CharacterRig } from '../../assets';
 import { ROOK_ACTIONS, ROOK_LOCOMOTION } from '../../assets/clips/rook';
-import { PlayerState, type PlayerStores } from '../../sim/player';
+import type { Content } from '../../content';
+import { PlayerState, type PlayerHandle } from '../../sim/player';
 import type { Simulation } from '../../sim/simulation';
 import { Animator } from '../anim/animator';
 import { applyPose, captureRest, type RestPose } from '../anim/pose';
@@ -18,12 +19,14 @@ interface RookAnim {
   state: number;
   speed: number;
   rot: number;
+  swingId: number;
+  weapon: THREE.Object3D | null;
 }
 
 /** Rook with the crowbar in the weapon-hand socket, compacted per joint so the joints stay posable. */
 export function createRookVisual(): THREE.Object3D {
   const rig = character(kit, 'rook', { phase: 0, stride: 0, weapon: false });
-  attachItem(rig, 'weaponHand', crowbar(kit));
+  const weapon = attachItem(rig, 'weaponHand', crowbar(kit));
   compactRig(rig.root);
   const anim: RookAnim = {
     rig,
@@ -33,13 +36,25 @@ export function createRookVisual(): THREE.Object3D {
     state: PlayerState.Idle,
     speed: 0,
     rot: 0,
+    swingId: 0,
+    weapon,
   };
   rig.root.userData.anim = anim;
   return rig.root;
 }
 
-/** Drives Rook's animator from the simulation each frame (B07): locomotion, crouch, dodge, lean. */
-export function rookAnimation(sim: Simulation, Player: PlayerStores): VisualUpdate {
+/** The swing clip's impact frame, as a fraction of the clip (the strike between wind-up and follow-through). */
+const SWING_IMPACT = 0.5;
+
+/**
+ * Drives Rook's animator from the simulation each frame: locomotion, crouch, dodge and lean (B07),
+ * and swings timed so the clip's impact frame lands on the weapon's (B08). A broken weapon disappears.
+ */
+export function rookAnimation(sim: Simulation, player: PlayerHandle, content: Content): VisualUpdate {
+  const { Player, Attack } = player;
+  const swingClip = ROOK_ACTIONS.find((c) => c.id === 'rook-swing');
+  const windupOf = (e: number) =>
+    (content.weapons.all[Attack.weapon[e] ?? -1]?.windup ?? content.balance.combat.unarmed.windup) * (Attack.scale[e] ?? 1);
   return (obj, eid, time) => {
     const a = obj.userData.anim as RookAnim | undefined;
     if (!a) return;
@@ -49,6 +64,12 @@ export function rookAnimation(sim: Simulation, Player: PlayerStores): VisualUpda
     const speed = Math.hypot(V.x[eid] ?? 0, V.z[eid] ?? 0);
     const state = Player.state[eid] ?? PlayerState.Idle;
     if (state === PlayerState.Dodge && a.state !== PlayerState.Dodge) a.animator.play('rook-dodge', 0.05);
+    const swingId = Attack.swingId[eid] ?? 0;
+    if (swingId !== a.swingId && swingClip) {
+      a.swingId = swingId;
+      a.animator.play('rook-swing', 0.04, (SWING_IMPACT * swingClip.duration) / windupOf(eid));
+    }
+    if (a.weapon) a.weapon.visible = (Attack.weapon[eid] ?? -1) >= 0;
     a.state = state;
     a.animator.setLocomotion(speed, state === PlayerState.Crouch || state === PlayerState.CrouchWalk);
     if (dt > 0) {

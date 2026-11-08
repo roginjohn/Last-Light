@@ -16,7 +16,7 @@ describe('Rook on the real mockup-16 street (B06 "done when")', () => {
     it(`sprinting and dodging toward ${Math.round((a * 180) / Math.PI)}° never ends up inside a building, car, fence or prop`, () => {
       const sim = new Simulation(i);
       sim.collision.addBoxes(BOXES);
-      const p = registerPlayer(sim, P, { x: 0, z: 2.2 });
+      const p = registerPlayer(sim, CONTENT, { x: 0, z: 2.2 });
       const out = { x: 0, z: 0 };
       let hits = 0;
       for (let t = 0; t < 400; t++) {

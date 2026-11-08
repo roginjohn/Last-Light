@@ -3,7 +3,18 @@
  * Bindings are data, so rebinding (B56) and gamepad/touch (B55/B56) plug in without touching gameplay.
  */
 export type Action =
-  'moveUp' | 'moveDown' | 'moveLeft' | 'moveRight' | 'sprint' | 'crouch' | 'dodge' | 'pause' | 'zoomIn' | 'zoomOut' | 'toggleCamera';
+  | 'moveUp'
+  | 'moveDown'
+  | 'moveLeft'
+  | 'moveRight'
+  | 'sprint'
+  | 'crouch'
+  | 'dodge'
+  | 'attack'
+  | 'pause'
+  | 'zoomIn'
+  | 'zoomOut'
+  | 'toggleCamera';
 
 export type Bindings = Readonly<Record<Action, readonly string[]>>;
 
@@ -15,6 +26,7 @@ const DEFAULT_BINDINGS: Bindings = {
   sprint: ['ShiftLeft', 'ShiftRight'],
   crouch: ['KeyC', 'ControlLeft'],
   dodge: ['Space'],
+  attack: ['Mouse0', 'KeyF'],
   pause: ['Escape', 'KeyP'],
   zoomIn: ['Equal', 'NumpadAdd'],
   zoomOut: ['Minus', 'NumpadSubtract'],
@@ -26,6 +38,8 @@ export class InputState {
   private readonly downCodes = new Set<string>();
   private readonly pressedThisFrame = new Set<Action>();
   private wheel = 0;
+  /** Last pointer position in CSS pixels, or null before the pointer has moved. */
+  pointer: { x: number; y: number } | null = null;
 
   constructor(bindings: Bindings = DEFAULT_BINDINGS) {
     for (const [action, codes] of Object.entries(bindings) as [Action, readonly string[]][]) {
@@ -93,6 +107,19 @@ export function attachInput(state: InputState, target: Window = window): () => v
     if (state.keyDown(e.code, e.repeat)) e.preventDefault();
   };
   const up = (e: KeyboardEvent): void => state.keyUp(e.code);
+  // Mouse buttons are bound like keys ("Mouse0" = left button).
+  const pdown = (e: PointerEvent): void => {
+    if (e.pointerType === 'mouse') state.keyDown(`Mouse${e.button}`);
+  };
+  const pup = (e: PointerEvent): void => {
+    if (e.pointerType === 'mouse') state.keyUp(`Mouse${e.button}`);
+  };
+  const pmove = (e: PointerEvent): void => {
+    if (state.pointer) {
+      state.pointer.x = e.clientX;
+      state.pointer.y = e.clientY;
+    } else state.pointer = { x: e.clientX, y: e.clientY };
+  };
   const release = (): void => state.releaseAll();
   const vis = (): void => {
     if (document.visibilityState === 'hidden') state.releaseAll();
@@ -101,9 +128,15 @@ export function attachInput(state: InputState, target: Window = window): () => v
   target.addEventListener('keyup', up);
   target.addEventListener('blur', release);
   target.addEventListener('wheel', wheel, { passive: true });
+  target.addEventListener('pointerdown', pdown);
+  target.addEventListener('pointerup', pup);
+  target.addEventListener('pointermove', pmove);
   document.addEventListener('visibilitychange', vis);
   return () => {
     target.removeEventListener('wheel', wheel);
+    target.removeEventListener('pointerdown', pdown);
+    target.removeEventListener('pointerup', pup);
+    target.removeEventListener('pointermove', pmove);
     target.removeEventListener('keydown', down);
     target.removeEventListener('keyup', up);
     target.removeEventListener('blur', release);

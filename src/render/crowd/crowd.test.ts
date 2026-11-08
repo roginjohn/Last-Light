@@ -49,7 +49,7 @@ describe('animation bake', () => {
     const bake = bakeClips(crowdRig(), ZOMBIE_CLIPS, 30);
     expect(bake.width).toBe(JOINT_NAMES.length * 3);
     expect(bake.height).toBe(ZOMBIE_CLIPS.reduce((n, c) => n + Math.round(c.duration * 30), 0));
-    expect(bake.clips.map((c) => c.firstRow)).toEqual([0, 48, 69, 165, 192]); // appended clips never move existing rows
+    expect(bake.clips.map((c) => c.firstRow)).toEqual([0, 48, 69, 165, 192, 213]); // appended clips never move existing rows
     expect(bake.data.every(Number.isFinite)).toBe(true);
   });
 

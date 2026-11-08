@@ -24,11 +24,14 @@ export class EventBus<M extends object = GameEventMap> {
     this.handlers.get(type)?.delete(handler as Handler<never>);
   }
 
-  /** Calls every handler; one failing handler never stops the others. */
+  /**
+   * Calls every handler; one failing handler never stops the others. Doesn't copy the handler set,
+   * so hot events (combat hits) don't allocate. Handlers may unsubscribe themselves while running.
+   */
   emit<K extends keyof M>(type: K, payload: M[K]): void {
     const set = this.handlers.get(type);
     if (!set) return;
-    for (const h of [...set]) {
+    for (const h of set) {
       try {
         (h as Handler<M[K]>)(payload);
       } catch (err) {

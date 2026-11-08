@@ -75,6 +75,7 @@ export function buildContent(files: Readonly<Record<string, unknown>>): { conten
   }
   for (const name of Object.keys(collected) as CollectionName[]) checkUniqueIds(name, collected, issues);
   checkReferences(collected, issues);
+  checkBalanceReferences(balance, collected, issues);
 
   // Stable sort: grouped by file, in the order each check found them.
   if (issues.length > 0) return { content: null, issues: issues.sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0)) };
@@ -135,6 +136,12 @@ function checkUniqueIds(name: CollectionName, collected: Collected, issues: Cont
     if (first) issues.push({ file, where: `[${index}].id`, message: `duplicate ${name} id "${entry.id}" (first defined in ${first})` });
     else seen.set(entry.id, file);
   }
+}
+
+function checkBalanceReferences(balance: Partial<Record<string, unknown>>, c: Collected, issues: ContentIssue[]): void {
+  const startWeapon = (balance.player as { startWeapon?: string } | undefined)?.startWeapon;
+  if (startWeapon && !c.weapons.some((w) => w.entry.id === startWeapon))
+    issues.push({ file: 'balance/player.json', where: '.startWeapon', message: `unknown weapon "${startWeapon}"` });
 }
 
 function checkReferences(c: Collected, issues: ContentIssue[]): void {

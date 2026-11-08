@@ -10,7 +10,7 @@ const input = (x: number, z: number, extra: Press = {}) => ({ move: { x, z }, sp
 
 function setup(): { sim: Simulation; p: PlayerHandle; tick: (x?: number, z?: number, extra?: Press) => void } {
   const sim = new Simulation(1);
-  const p = registerPlayer(sim, P);
+  const p = registerPlayer(sim, CONTENT);
   const tick = (x = 0, z = 0, extra: Press = {}) => {
     sim.commands.push('player/input', input(x, z, extra));
     sim.step();
@@ -149,7 +149,7 @@ describe('Rook vs walls (B06 "done when")', () => {
     for (let a = -1.2; a <= 1.2; a += 0.3) {
       const sim = new Simulation(2);
       sim.collision.addBox({ x: 3, z: 0, hw: 0.05, hd: 1000, rot: 0 }); // 10 cm wall, face at x = 2.95, no way round
-      const p = registerPlayer(sim, P);
+      const p = registerPlayer(sim, CONTENT);
       for (let t = 0; t < 300; t++) {
         sim.commands.push('player/input', input(Math.cos(a), Math.sin(a), { sprint: true, dodge: t % 7 === 0 }));
         sim.step();
@@ -162,7 +162,7 @@ describe('Rook vs walls (B06 "done when")', () => {
   it('slides along a wall instead of sticking to it', () => {
     const sim = new Simulation(3);
     sim.collision.addBox({ x: 0, z: 2, hw: 30, hd: 0.5, rot: 0 }); // face at z = 1.5
-    const p = registerPlayer(sim, P);
+    const p = registerPlayer(sim, CONTENT);
     for (let t = 0; t < 40; t++) {
       sim.commands.push('player/input', input(Math.SQRT1_2, Math.SQRT1_2));
       sim.step();

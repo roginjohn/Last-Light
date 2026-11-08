@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { BuildKit } from '../assets';
 import { CONTENT } from '../content';
 import { FeatureFlags } from '../core/flags';
-import { FixedStepClock } from '../core/fixedStep';
 import { lerp } from '../core/math';
 import { clampDelta } from '../core/time';
 import { attachInput, InputState } from '../platform/input';
@@ -13,12 +12,14 @@ import { screenToWorldMove } from '../render/cameraMath';
 import type { LightPresetName } from '../render/lighting';
 import { QUALITY_PRESETS, type QualityTier } from '../render/quality';
 import { createRenderer } from '../render/renderer';
-import { buildStreet } from '../render/scenes/street';
+import { buildStreet, streetHeight } from '../render/scenes/street';
 import { bakeStatic } from '../render/staticBatch';
 import { WorldView } from '../render/worldView';
 import { Simulation } from '../sim/simulation';
 import { createPauseOverlay } from '../ui/pauseScreen';
 import type { FeatureModule, FrameInput } from './featureModule';
+import { DEFAULT_SETTINGS, type Settings } from '../core/settings';
+import { SimDriver } from './simDriver';
 import { ScreenStack, type Screen } from './screens';
 
 export interface GameOptions {
@@ -28,6 +29,7 @@ export interface GameOptions {
   flagOverrides?: string | null;
   /** Content spawn groups to place; default ["street-demo"]. */
   spawnGroups?: readonly string[];
+  settings?: Readonly<Settings>;
 }
 
 /** Live numbers for the debug overlay and the perf scenes. */
@@ -68,7 +70,9 @@ export class Game {
   private readonly renderer: THREE.WebGLRenderer;
   private readonly view: WorldView;
   private readonly bridge: RenderBridge;
-  private readonly clock = new FixedStepClock();
+  private readonly driver: SimDriver;
+  private readonly frameHooks: ((dt: number, camera: THREE.Camera) => void)[] = [];
+  private readonly settings: Readonly<Settings>;
   private readonly timer = new THREE.Timer();
   private readonly input = new InputState();
   private readonly features: FeatureModule[];
@@ -88,6 +92,8 @@ export class Game {
     this.view = new WorldView(this.renderer, preset, opts.light);
     const street = buildStreet(new BuildKit('pinewood-street'), preset.grassDensity);
     this.sim = new Simulation(opts.seed);
+    this.driver = new SimDriver(this.sim);
+    this.settings = opts.settings ?? DEFAULT_SETTINGS;
     this.sim.collision.addBoxes(extractColliders(street));
     this.debugReaders.set('world.colliders', () => this.sim.collision.size);
     this.view.scene.add(bakeStatic(street));
@@ -106,11 +112,19 @@ export class Game {
         setCameraFocus: (eid) => (this.focusEntity = eid),
         cameraFocus: () => this.focusPosition(),
         debugValue: (key, read) => this.debugReaders.set(key, read),
+        settings: this.settings,
+        scene: this.view.scene,
+        groundHeight: streetHeight,
+        onFrame: (update) => this.frameHooks.push(update),
+        feedback: (trauma, hitStop) => {
+          this.view.rig.addTrauma(trauma * this.settings.screenShake);
+          this.driver.hitStop(hitStop);
+        },
       });
 
     const overlay = createPauseOverlay();
     this.pauseScreen = { id: 'pause', pausesSim: true, onEnter: overlay.show, onExit: overlay.hide };
-    this.screens = new ScreenStack(() => this.clock.reset());
+    this.screens = new ScreenStack(() => this.driver.clock.reset());
     this.screens.push({ id: 'game', pausesSim: false });
 
     this.stats = {
@@ -182,20 +196,46 @@ export class Game {
         sprint: this.input.isHeld('sprint'),
         crouch: this.input.wasPressed('crouch'),
         dodge: this.input.wasPressed('dodge'),
+        attack: this.input.wasPressed('attack'),
+        aim: this.aimDirection(),
       };
       for (const m of this.features) m.onInput?.(frameInput, this.sim);
-      ticks = this.clock.advance(dt);
       const s0 = performance.now();
-      for (let i = 0; i < ticks; i++) this.sim.step();
+      ticks = this.driver.advance(dt);
       simMs = performance.now() - s0;
     }
 
     this.followFocus(dt);
-    this.view.rig.camera.updateMatrixWorld();
-    this.bridge.sync(this.clock.alpha, this.view.rig.camera);
+    const camera = this.view.rig.camera;
+    camera.updateMatrixWorld();
+    this.bridge.sync(this.driver.clock.alpha, camera);
+    // Effects freeze with the world during hit-stop and pause.
+    const fxDt = this.screens.simPaused || this.driver.frozen ? 0 : dt;
+    for (const update of this.frameHooks) update(fxDt, camera);
     this.view.render();
     this.input.endFrame();
     this.updateStats(dt, ticks, simMs, performance.now() - t0);
+  }
+
+  private readonly aim = { x: 0, z: 0 };
+  private readonly ray = new THREE.Raycaster();
+  private readonly ndc = new THREE.Vector2();
+  private readonly ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  private readonly hit = new THREE.Vector3();
+
+  /** Direction from the focus entity to the cursor on the ground (0,0 until the mouse moves). */
+  private aimDirection(): { x: number; z: number } {
+    const p = this.input.pointer,
+      focus = this.focusPosition();
+    this.aim.x = this.aim.z = 0;
+    if (!p || !focus) return this.aim;
+    const r = this.canvas.getBoundingClientRect();
+    this.ndc.set(((p.x - r.left) / r.width) * 2 - 1, -((p.y - r.top) / r.height) * 2 + 1);
+    this.ray.setFromCamera(this.ndc, this.view.rig.camera);
+    if (!this.ray.ray.intersectPlane(this.ground, this.hit)) return this.aim;
+    this.aim.x = this.hit.x - focus.x;
+    this.aim.z = this.hit.z - focus.z;
+    return this.aim;
   }
 
   private readonly focusPos = { x: 0, z: 0 };
@@ -214,7 +254,7 @@ export class Game {
     const paused = this.screens.simPaused;
     // Follow the interpolated position (what's on screen), not the 20 Hz tick position: following
     // the tick position makes the camera step at 20 Hz, which reads as jitter on high-refresh screens.
-    const a = this.clock.alpha;
+    const a = this.driver.clock.alpha;
     const x = lerp(T.px[e] ?? 0, T.x[e] ?? 0, a),
       z = lerp(T.pz[e] ?? 0, T.z[e] ?? 0, a);
     this.view.rig.update(x, z, paused ? 0 : (V.x[e] ?? 0), paused ? 0 : (V.z[e] ?? 0), dt);

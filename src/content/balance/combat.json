@@ -1,0 +1,14 @@
+{
+  "critMultiplier": 1.8,
+  "bluntArmorPierce": 0.5,
+  "knockbackTime": 0.16,
+  "swingMoveScale": 0.45,
+  "tiredSwingScale": 1.5,
+  "corpseLinger": 8,
+  "unarmed": { "damage": 7, "range": 1.1, "arc": 70, "windup": 0.16, "cooldown": 0.5, "staminaCost": 4, "knockback": 0.3, "stagger": 0.2 },
+  "feedback": {
+    "small": { "trauma": 0.16, "hitStop": 0.035, "particles": 8 },
+    "medium": { "trauma": 0.28, "hitStop": 0.06, "particles": 14 },
+    "large": { "trauma": 0.42, "hitStop": 0.09, "particles": 22 }
+  }
+}

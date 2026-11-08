@@ -13,7 +13,7 @@ import { CameraRig } from '../../src/render/cameraRig';
  */
 function cameraSteps(fps: number, interpolate: boolean): number[] {
   const sim = new Simulation(1);
-  const p = registerPlayer(sim, CONTENT.balance.player);
+  const p = registerPlayer(sim, CONTENT);
   const clock = new FixedStepClock();
   const rig = new CameraRig();
   const { Transform: T, Velocity: V } = sim.c;

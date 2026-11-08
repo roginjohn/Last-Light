@@ -4,8 +4,8 @@
 
 ## Current state
 - **Milestone:** M1 · Core fight (B06–B11, ends with **G1: is the fight fun?**)
-- **Last completed batch:** B07 · Animation system
-- **Next batch:** **B08 · Melee combat and gore** (BUILD_PLAN.md §6)
+- **Last completed batch:** B08 · Melee combat and gore
+- **Next batch:** **B09 · Zombie AI v1** (BUILD_PLAN.md §6)
 - **Live build:** https://last-light-35i.pages.dev (Cloudflare Pages, production = `main`)
 - **Waiting on you:** G0 is still open whenever you have time (run `?bench=1` on your devices, tell me your lowest-end device: O3). Not blocking.
 - **Forecast:** 60 batches to 1.0. Re-forecast at the end of M1
@@ -14,11 +14,48 @@
 - The look-dev scene has no blood or HUD yet; those arrive in B08 (gore) and B11 (HUD). Figures are posed statically until animation lands in B07.
 - Rook can walk through buildings and props: collision arrives in B06.
 - Zombies only shamble around their spawn point and don't notice Rook yet (AI arrives in B09). They now collide with the world but still overlap each other; separation arrives in B09.
-- Swing, hit, pry, build and death clips exist but nothing in gameplay triggers them yet (combat in B08, building in B10); see them in `?animdev=1`. There's no stamina bar yet (HUD in B11); the debug overlay shows stamina.
-- Crowd zombies far from Rook only loop; their deaths will need a hero promotion or a baked death pose (B08/B09).
+- Zombies don't fight back yet (AI in B09), so Rook can't be hurt; his health and dodge invulnerability get real use then. Pry and build clips wait for B10.
+- No HUD yet (B11): stamina, weapon and durability show in the debug overlay (`?debug=1`). Settings (gore, damage numbers, shake) have no screen yet: use `?gore=off|low|full`, `?damagenumbers=0`, `?shake=0.5`.
 - Every crowd zombie plays the same shamble clip (at its own phase and speed). Per-state clips and close-up hero posing arrive in B07.
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B08 · Melee combat and gore (2026-11-08)
+**Done**
+- **Swings:**
+  - Click or F swings toward the mouse cursor (or where Rook faces): wind-up, then an **impact frame** arc sweep, then recovery.
+  - Weapon data covers damage, damage type, arc, wind-up, range, cooldown, stamina, durability, knockback, stagger, crit, feedback tier and noise.
+  - Swings are buffered like dodges, and a dodge can cancel the recovery but not the wind-up.
+  - Out of stamina, swings are slower, not blocked.
+- **Damage pipeline** (ADR 0009):
+  - armor, blunt armor-piercing, crits, knockback (Brutes resist, distance exact to data), stagger, death
+  - bodies stop blocking, then clear after 8 s
+  - zombies have armor and knockback resistance in data
+- **Durability:** connecting hits wear the weapon; at 0 it breaks (the crowbar disappears) and Rook fights bare-handed.
+- **Feedback tiers** (small, medium, large; one up on kills): screen shake (scaled by a setting), **hit-stop** (35–90 ms, outside the sim, so input is never lost), particles, **damage numbers**.
+- **Gore setting** (default Full, GAME_PLAN D3):
+  - Full: sprays, landing splats, pools on kills
+  - Low: a short spray and one splat
+  - Off: dust puffs
+  - Splats and pools fade after 20–40 s.
+- **Zombie reactions:** a hit flinch, then a death animation on kill (dying zombies get priority hero slots); a lying-still crowd fallback.
+- **Pools for everything:** particles (512), decals (128), damage numbers (24 DOM labels), one reused hit event.
+- Settings module (localStorage + URL overrides); `arena` test spawn group (`?spawns=arena`) for fighting a few zombies up close.
+
+**Verified**
+- 174 unit and scenario tests, including:
+  - **damage maths:** armor, blunt pierce, edged, crits; arc and range inclusion and exclusion; knockback exact and resisted; stagger freezes; death and corpse clearing
+  - **durability:** misses don't wear it, breaks fall back to bare hands with an event
+  - impact frame timing, stamina cost, aim facing, tired swings, dodge-cancel rules
+  - **hit-stop:** freezes then resumes, **a dodge pressed during the freeze happens right after**, the longest freeze wins
+  - **gore setting:** Off = no blood or decals, Low = no pool, Full = pool and splats
+  - **pools fixed after 1,000 hits; one event object for every hit**
+  - settings load, save and URL override
+- 19 e2e tests, including **fighting a test zombie to a kill** (hits, blood decals, durability, the damage-number pool) and **gore Off leaves no decals**. Budgets unchanged.
+
+**Decisions:** ADR 0009 (combat and gore).
 
 ---
 

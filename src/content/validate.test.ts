@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CONTENT } from '.';
+import COMBAT from './balance/combat.json';
 import PLAYER from './balance/player.json';
 import { buildContent, formatIssues } from './validate';
 
@@ -14,6 +15,12 @@ function base(): Record<string, unknown> {
       {
         id: 'crowbar',
         class: 'melee',
+        damageType: 'blunt',
+        arc: 100,
+        windup: 0.25,
+        stagger: 0.4,
+        feedback: 'medium',
+        noise: 8,
         damage: 20,
         range: 1.6,
         cooldown: 0.7,
@@ -30,6 +37,8 @@ function base(): Record<string, unknown> {
         visual: 'walker',
         health: 60,
         radius: 0.3,
+        armor: 0,
+        knockbackResist: 0,
         speed: 1.2,
         damage: 8,
         attackInterval: 1.4,
@@ -42,6 +51,7 @@ function base(): Record<string, unknown> {
     'loot/a.json': [{ id: 'drops', rolls: 1, entries: [{ item: 'cloth', weight: 1, min: 1, max: 2 }] }],
     'spawns/a.json': [{ id: 'demo', leash: 2, members: [{ zombie: 'walker', x: 0, z: 0 }] }],
     'balance/player.json': structuredClone(PLAYER),
+    'balance/combat.json': structuredClone(COMBAT),
     'balance/zombies.json': { wanderSpeedScale: 0.35, wanderTurn: 0.3 },
   };
 }

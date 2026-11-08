@@ -2,13 +2,14 @@
 
 > How the code fits together **today**. The target design is in [BUILD_PLAN.md §3–§5](BUILD_PLAN.md). This file is updated whenever the structure changes.
 
-## Current state (after B07)
+## Current state (after B08)
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
 ├─ features.ts           list of feature modules (each id = its feature flag)
 ├─ app/
-│  ├─ game.ts            composes sim + renderer + input + screens + features; runs the loop
+│  ├─ game.ts            composes sim + renderer + input + screens + features; runs the loop; aim from the cursor
+│  ├─ simDriver.ts       fixed-step driver with hit-stop (sim freezes, input keeps queueing)
 │  ├─ featureModule.ts   FeatureModule interface (install, optional onInput)
 │  └─ screens.ts         ScreenStack (game, pause…); screens can pause the sim
 ├─ core/                 (depends on nothing else in src)
@@ -18,6 +19,7 @@ src/
 │  ├─ commands.ts        CommandQueue + GameCommandMap (augmented by features)
 │  ├─ flags.ts           FeatureFlags with URL overrides
 │  ├─ math.ts            lerp, lerpAngle, damp
+│  ├─ settings.ts        player settings: gore / damage numbers / shake (localStorage + URL overrides)
 │  ├─ noise.ts           hash2, valueNoise2, fbm2 (deterministic, for terrain and builders)
 │  ├─ time.ts            clampDelta
 │  └─ buildInfo.ts       build label
@@ -41,8 +43,9 @@ src/
 │  ├─ simulation.ts      Simulation: bitECS world, per-sim component stores, ordered systems, step()
 │  ├─ simulation.ts      also: despawn(), collision world, and the core movement system (bodies slide) at MOVEMENT_ORDER
 │  ├─ components.ts      core stores: Transform (+prev for interpolation), Velocity, Body (radius), Visual
-│  ├─ collision/         CollisionWorld: rotated boxes in a spatial hash, circle push-out, swept move (ADR 0007)
-│  ├─ player/            Rook controller: walk/sprint/crouch/dodge, stamina, i-frames, input buffering
+│  ├─ collision/         CollisionWorld (static boxes, ADR 0007); AgentGrid (moving bodies, rebuilt per tick)
+│  ├─ combat/            getCombat(sim): Health/Defense/Knockback/Stagger/Dead, strike() arc sweeps, damage pipeline (ADR 0009)
+│  ├─ player/            Rook controller: walk/sprint/crouch/dodge, stamina, i-frames, input buffering; attack.ts (swings, durability)
 │  └─ zombies/           zombies spawned from content spawn groups; wander near home (AI in B09)
 ├─ render/
 │  ├─ renderer.ts        WebGLRenderer per quality preset
@@ -64,7 +67,8 @@ src/
 │  │                     material.ts (skinning shader patch + depth), batch.ts (CrowdBatch: instancing, culling,
 │  │                     hero rows), heroes.ts (HeroCrowd: CPU-posed nearest zombies, phase hand-over)
 │  ├─ colliders.ts       extractColliders(): builder footprints → world boxes for the sim
-│  └─ features/          player.ts (Rook + crowbar, driven by an Animator), zombies.ts (types → hero crowds)
+│  ├─ vfx/               pooled effects: particles.ts, decals.ts (shader fade), damageNumbers.ts (DOM pool)
+│  └─ features/          player.ts (Rook + crowbar, Animator), zombies.ts (hero crowds), combatFx.ts (gore tiers)
 ├─ ui/pauseScreen.ts     minimal pause overlay (Preact UI arrives in B11)
 └─ dev/
    ├─ debugOverlay.ts    fps, frame/sim ms, draws, triangles, entities, tier, camera, light, AO (?debug=1, F3, F4 shake)

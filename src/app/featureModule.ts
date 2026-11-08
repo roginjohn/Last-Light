@@ -1,4 +1,6 @@
+import type * as THREE from 'three';
 import type { Content } from '../content';
+import type { Settings } from '../core/settings';
 import type { RenderBridge } from '../render/bridge';
 import type { QualityPreset } from '../render/quality';
 import type { Simulation } from '../sim/simulation';
@@ -12,6 +14,9 @@ export interface FrameInput {
   /** Pressed this frame (edges). */
   crouch: boolean;
   dodge: boolean;
+  attack: boolean;
+  /** World-space direction from the focus entity toward the cursor on the ground, or 0,0. */
+  aim: { x: number; z: number };
 }
 
 interface FeatureContext {
@@ -27,6 +32,19 @@ interface FeatureContext {
   setCameraFocus(eid: number): void;
   /** World position of the camera's focus entity (the player), or null if none. */
   cameraFocus(): { x: number; z: number } | null;
+  /** Player settings (gore level, damage numbers, shake). */
+  settings: Readonly<Settings>;
+  /** The world scene, for feature visuals that aren't per-entity (particles, decals). */
+  scene: THREE.Scene;
+  /** Ground height at a point (decals sit on it). */
+  groundHeight(x: number, z: number): number;
+  /**
+   * Runs every frame after the sim and bridge. `dt` is frame time, 0 during hit-stop (effects freeze
+   * with the world); `camera` is ready for projection.
+   */
+  onFrame(update: (dt: number, camera: THREE.Camera) => void): void;
+  /** Camera shake (0..1, scaled by the shake setting) and hit-stop (seconds). */
+  feedback(trauma: number, hitStop: number): void;
   /** Adds a live value to the debug overlay and `__lastLight.stats().debug` (read when stats are read). */
   debugValue(key: string, read: () => number | string | boolean): void;
 }

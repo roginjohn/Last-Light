@@ -39,6 +39,9 @@ export class HeroCrowd implements InstancedVisual<CrowdParams> {
   private readonly heroes = new Map<number, Hero>();
   private readonly freeSlots: number[] = [];
   private readonly spare: Animator[] = [];
+  /** Instances that must be heroes (dying), with the action to play on promotion. */
+  private readonly forced = new Map<number, string>();
+  private readonly handleOf = new Map<number, number>();
   private lastTime = -1;
 
   constructor(
@@ -54,11 +57,15 @@ export class HeroCrowd implements InstancedVisual<CrowdParams> {
   add(eid: number, p: CrowdParams): number {
     const h = this.batch.add(eid, p);
     this.eidOf.set(h, eid);
+    this.handleOf.set(eid, h);
     return h;
   }
 
   remove(h: number): void {
     this.demote(h);
+    const eid = this.eidOf.get(h);
+    if (eid !== undefined && this.handleOf.get(eid) === h) this.handleOf.delete(eid);
+    this.forced.delete(h);
     this.eidOf.delete(h);
     this.pose.delete(h);
     this.batch.remove(h);
@@ -74,15 +81,25 @@ export class HeroCrowd implements InstancedVisual<CrowdParams> {
     } else this.pose.set(h, { x, z, rot });
   }
 
-  /** Plays an action on an entity if it's currently a hero (B08/B09 trigger hits, claws, deaths). Returns whether it played. */
+  /** Plays an action on an entity if it's currently a hero (hit reactions, claws). Returns whether it played. */
   playOn(eid: number, clipId: string): boolean {
-    for (const [h, hero] of this.heroes) {
-      if (this.eidOf.get(h) === eid) {
-        hero.animator.play(clipId);
-        return true;
-      }
-    }
-    return false;
+    const h = this.handleOf.get(eid);
+    const hero = h === undefined ? undefined : this.heroes.get(h);
+    hero?.animator.play(clipId);
+    return hero !== undefined;
+  }
+
+  /**
+   * An entity died (B08): it becomes a hero ahead of everyone else, so its death animation plays,
+   * and its crowd instance switches to `fallbackClip` (lying still) in case no slot is free.
+   */
+  kill(eid: number, deathClip: string, fallbackClip: number): void {
+    const h = this.handleOf.get(eid);
+    if (h === undefined) return;
+    this.batch.setClip(h, fallbackClip);
+    const hero = this.heroes.get(h);
+    if (hero) hero.animator.play(deathClip, 0.05);
+    else this.forced.set(h, deathClip);
   }
 
   get heroCount(): number {
@@ -122,19 +139,49 @@ export class HeroCrowd implements InstancedVisual<CrowdParams> {
       const p = this.pose.get(h);
       return focus && p ? (p.x - focus.x) ** 2 + (p.z - focus.z) ** 2 : Infinity;
     };
-    for (const h of [...this.heroes.keys()]) if (d2(h) > keep2) this.demote(h);
+    for (const h of [...this.heroes.keys()]) if (d2(h) > keep2 && !this.dying(h)) this.demote(h);
+    // Dying instances first, evicting the farthest living hero if every slot is taken.
+    for (const [h, clip] of this.forced) {
+      if (this.freeSlots.length === 0) this.evictFarthest(d2);
+      if (!this.promote(h, time)) break;
+      this.heroes.get(h)?.animator.play(clip, 0.05);
+      this.forced.delete(h);
+    }
     if (!focus || this.freeSlots.length === 0) return;
     const candidates = [...this.pose.keys()].filter((h) => !this.heroes.has(h) && d2(h) <= r2).sort((a, b) => d2(a) - d2(b));
-    for (const h of candidates) {
-      const slot = this.freeSlots.pop();
-      if (slot === undefined) break;
-      const animator = this.spare.pop() ?? new Animator(this.o.locomotion, this.o.actions);
-      const eid = this.eidOf.get(h);
-      animator.setLocomotion(eid === undefined ? 0 : this.o.speedOf(eid), false);
-      animator.snap();
-      animator.setPhase(this.batch.phaseOf(h, time));
-      this.heroes.set(h, { slot, animator });
+    for (const h of candidates) if (!this.promote(h, time)) break;
+  }
+
+  private dying(h: number): boolean {
+    const hero = this.heroes.get(h);
+    return hero?.animator.action === 'zombie-death';
+  }
+
+  private evictFarthest(d2: (h: number) => number): void {
+    let worst = -1,
+      worstD = -1;
+    for (const h of this.heroes.keys()) {
+      if (this.dying(h)) continue;
+      const d = d2(h);
+      if (d > worstD) {
+        worst = h;
+        worstD = d;
+      }
     }
+    if (worst >= 0) this.demote(worst);
+  }
+
+  private promote(h: number, time: number): boolean {
+    if (this.heroes.has(h)) return true;
+    const slot = this.freeSlots.pop();
+    if (slot === undefined) return false;
+    const animator = this.spare.pop() ?? new Animator(this.o.locomotion, this.o.actions);
+    const eid = this.eidOf.get(h);
+    animator.setLocomotion(eid === undefined ? 0 : this.o.speedOf(eid), false);
+    animator.snap();
+    animator.setPhase(this.batch.phaseOf(h, time));
+    this.heroes.set(h, { slot, animator });
+    return true;
   }
 
   private demote(h: number): void {

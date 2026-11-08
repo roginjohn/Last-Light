@@ -108,6 +108,13 @@ export class CrowdBatch implements InstancedVisual<CrowdParams> {
     this.pose.set([x, y, z, rot], h * 4);
   }
 
+  /** Switches an instance to another baked clip (e.g. a corpse to the lying-still loop). */
+  setClip(h: number, clipIndex: number, rateScale = 1): void {
+    const clip = this.bake.clips[clipIndex];
+    if (!clip) throw new Error(`unknown clip index ${clipIndex}`);
+    this.animState.set([clip.firstRow, clip.frames, 0, (clip.frames / clip.duration) * rateScale], h * 4);
+  }
+
   /** Where an instance is in its baked cycle at `time` (0..1). */
   phaseOf(h: number, time: number): number {
     const [, frames, phase, fps] = this.animState.subarray(h * 4, h * 4 + 4);

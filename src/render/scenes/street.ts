@@ -28,7 +28,7 @@ import {
 } from '../../assets';
 
 /** Ground height for the street area: flat road corridor, gentle undulation elsewhere. */
-const streetHeight = (x: number, z: number): number => (Math.abs(z) < 5 ? 0 : (fbm2(x * 0.06, z * 0.06) - 0.5) * 0.5);
+export const streetHeight = (x: number, z: number): number => (Math.abs(z) < 5 ? 0 : (fbm2(x * 0.06, z * 0.06) - 0.5) * 0.5);
 
 /** Building and road footprints where grass must not grow. [minX, minZ, maxX, maxZ] */
 const NO_GRASS: [number, number, number, number][] = [
