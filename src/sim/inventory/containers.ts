@@ -111,16 +111,24 @@ export function moveStack(from: Container, fromSlot: number, to: Container, toSl
     take(from, fromSlot, n);
     return n;
   }
-  const max = rules.stackOf(src.item);
-  if (dst.item === src.item && max > 1) {
-    const moved = Math.min(n, max - dst.count);
-    if (moved <= 0) return 0;
-    dst.count += moved;
-    take(from, fromSlot, moved);
-    return moved;
-  }
-  // Different items (or unstackable ones): swap whole stacks, both ways allowed.
-  if (n !== src.count || !to.accepts(src.item, toSlot) || !from.accepts(dst.item, fromSlot)) return 0;
+  if (dst.item === src.item && rules.stackOf(src.item) > 1) return merge(from, fromSlot, dst, n, rules.stackOf(src.item));
+  return swap(from, fromSlot, to, toSlot, n);
+}
+
+/** Tops `dst` up with up to `n` from the source slot, as far as the stack limit allows. */
+function merge(from: Container, fromSlot: number, dst: Stack, n: number, max: number): number {
+  const moved = Math.min(n, max - dst.count);
+  if (moved <= 0) return 0;
+  dst.count += moved;
+  take(from, fromSlot, moved);
+  return moved;
+}
+
+/** Different items (or unstackable ones): whole stacks swap, if each may sit in the other's slot. */
+function swap(from: Container, fromSlot: number, to: Container, toSlot: number, n: number): number {
+  const src = from.slots[fromSlot],
+    dst = to.slots[toSlot];
+  if (!src || !dst || n !== src.count || !to.accepts(src.item, toSlot) || !from.accepts(dst.item, fromSlot)) return 0;
   to.slots[toSlot] = src;
   from.slots[fromSlot] = dst;
   return n;

@@ -22,11 +22,35 @@ interface SlotProps {
   sub?: string;
 }
 
+const slotClass = (p: SlotProps) =>
+  ['ll-inv-slot', p.s ? '' : 'empty', p.selected ? 'selected' : '', p.held ? 'held' : '', p.label ? 'gear' : ''].filter(Boolean).join(' ');
+
+/** What's drawn inside a slot: icon, the gear label and name, the count, the wear bar. */
+function SlotFace({ s, label }: { s: SlotView | null; label?: string | undefined }): JSX.Element {
+  return (
+    <>
+      {s && <ItemIcon item={s.item} category={s.category} size={label ? 28 : 34} />}
+      {label && (
+        <span>
+          <small>{label}</small>
+          {s?.name ?? '—'}
+        </span>
+      )}
+      {!label && s && s.count > 1 && <b>{s.count}</b>}
+      {s && s.wear >= 0 && (
+        <i class="ll-wear">
+          <i style={{ width: `${Math.round(s.wear * 100)}%` }} />
+        </i>
+      )}
+    </>
+  );
+}
+
 function Slot(p: SlotProps): JSX.Element {
   return (
     <button
       type="button"
-      class={`ll-inv-slot${p.s ? '' : ' empty'}${p.selected ? ' selected' : ''}${p.held ? ' held' : ''}${p.label ? ' gear' : ''}`}
+      class={slotClass(p)}
       data-c={p.r.c}
       data-slot={p.r.slot}
       tabIndex={p.focusable ? 0 : -1}
@@ -34,19 +58,7 @@ function Slot(p: SlotProps): JSX.Element {
       aria-label={p.label ? `${p.label}: ${p.s?.name ?? I.empty}` : slotLabel(p.r.slot, p.s)}
       aria-pressed={p.selected}
     >
-      {p.s && <ItemIcon item={p.s.item} category={p.s.category} size={p.label ? 28 : 34} />}
-      {p.label && (
-        <span>
-          <small>{p.label}</small>
-          {p.s?.name ?? '—'}
-        </span>
-      )}
-      {!p.label && p.s && p.s.count > 1 && <b>{p.s.count}</b>}
-      {p.s && p.s.wear >= 0 && (
-        <i class="ll-wear">
-          <i style={{ width: `${Math.round(p.s.wear * 100)}%` }} />
-        </i>
-      )}
+      <SlotFace s={p.s} label={p.label} />
     </button>
   );
 }
@@ -193,17 +205,19 @@ export function InventoryScreen({ hud, onClose }: { hud: HudStore; onClose(): vo
       setFocus({ ...focus, [r.c]: next });
       setSelected({ c: r.c, slot: next });
       (e.currentTarget as HTMLElement).querySelector<HTMLElement>(`[data-c="${r.c}"][data-slot="${next}"]`)?.focus();
-    } else if (e.key === 'Enter' && e.shiftKey) {
-      e.preventDefault();
-      send({ kind: 'quick', from: r.c, slot: r.slot });
-    } else if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      if (held) {
-        moveTo(held, r);
-        setHeld(null);
-      } else if (slotAt(r)) setHeld(r);
-    } else if (e.key === 'u' || e.key === 'U') send({ kind: 'use', from: r.c, slot: r.slot });
-    else if (/^[1-5]$/.test(e.key) && slotAt(r)) send({ kind: 'bind', key: Number(e.key), item: slotAt(r)?.item ?? '' });
+    } else if (actOn(e, r)) e.preventDefault();
+  };
+  /** Enter picks up / puts down, Shift+Enter sends across, U wears or wields, 1–5 binds. Returns whether the key was used. */
+  const actOn = (e: KeyboardEvent, r: Ref): boolean => {
+    const s = slotAt(r);
+    if (e.key === 'Enter' && e.shiftKey) send({ kind: 'quick', from: r.c, slot: r.slot });
+    else if (e.key === 'Enter' || e.key === ' ') {
+      if (held) moveTo(held, r);
+      setHeld(held || !s ? null : r);
+    } else if (e.key.toLowerCase() === 'u') send({ kind: 'use', from: r.c, slot: r.slot });
+    else if (/^[1-5]$/.test(e.key) && s) send({ kind: 'bind', key: Number(e.key), item: s.item });
+    else return false;
+    return true;
   };
 
   const sel = selected && slotAt(selected);

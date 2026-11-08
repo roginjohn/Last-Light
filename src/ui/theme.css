@@ -559,7 +559,7 @@ kbd {
   font-weight: 500;
   font-size: 11px;
 }
-.ll-inv-slot.empty {
+#ui .ll-inv-slot.empty {
   background: transparent;
   border: 2px dashed #d3cdbf;
 }

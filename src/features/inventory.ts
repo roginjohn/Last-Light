@@ -1,5 +1,6 @@
 import type { FeatureModule } from '../app/featureModule';
 import type { Content } from '../content';
+import type { Weapon } from '../content/schemas';
 import { EQUIP_SLOTS } from '../content/schemas';
 import { createBagVisuals } from '../render/features/bags';
 import type { Container, Stack } from '../sim/inventory/containers';
@@ -33,15 +34,17 @@ function slotView(content: Content, s: Stack | null, wear?: number): SlotView | 
     count: s.count,
     stack: item?.stack ?? 1,
     wear: weapon ? Math.max(0, Math.min(1, dur / weapon.durability)) : -1,
-    stats: weapon
-      ? [
-          { label: 'Damage', value: String(weapon.damage) },
-          { label: 'Durability', value: `${Math.ceil(dur)}/${weapon.durability}` },
-          { label: 'Swing noise', value: weapon.noise >= 8 ? 'High' : weapon.noise >= 5 ? 'Medium' : 'Low' },
-          { label: 'Stamina', value: String(weapon.staminaCost) },
-        ]
-      : [],
+    stats: weapon ? weaponStats(weapon, dur) : [],
   };
+}
+
+function weaponStats(w: Weapon, durability: number): SlotView['stats'] {
+  return [
+    { label: 'Damage', value: String(w.damage) },
+    { label: 'Durability', value: `${Math.ceil(durability)}/${w.durability}` },
+    { label: 'Swing noise', value: w.noise >= 8 ? 'High' : w.noise >= 5 ? 'Medium' : 'Low' },
+    { label: 'Stamina', value: String(w.staminaCost) },
+  ];
 }
 
 function buildView(content: Content, inv: Inventory, primaryWear: number): InventoryView {

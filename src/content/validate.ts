@@ -181,6 +181,28 @@ function checkInventoryStart(inv: Balance['inventory'], c: Collected, issues: Co
   });
 }
 
+/** Weapons and weapon items must match both ways; weapons don't set `equip`. */
+function checkWeaponItems(
+  c: Collected,
+  items: Map<string, Item>,
+  weapons: Set<string>,
+  issues: ContentIssue[],
+  ref: (file: string, index: number, field: string, kind: string, id: string, known: { has(id: string): boolean }) => void,
+): void {
+  for (const { file, index, entry } of c.weapons) {
+    const item = items.get(entry.id);
+    if (!item) ref(file, index, 'id', 'item', entry.id, items);
+    else if (item.category !== 'weapon')
+      issues.push({ file, where: `[${index}].id`, message: `item "${entry.id}" has category "${item.category}", not "weapon"` });
+  }
+  for (const { file, index, entry } of c.items) {
+    if (entry.category !== 'weapon') continue;
+    if (entry.equip)
+      issues.push({ file, where: `[${index}].equip`, message: `weapon "${entry.id}" is equipped by its class, not "equip"` });
+    if (!weapons.has(entry.id)) issues.push({ file, where: `[${index}]`, message: `weapon item "${entry.id}" has no stats in weapons/` });
+  }
+}
+
 function checkReferences(c: Collected, issues: ContentIssue[]): void {
   const ids = (k: CollectionName) => new Set(c[k].map((e) => e.entry.id));
   const items = new Map(c.items.map((e) => [e.entry.id, e.entry]));
@@ -191,18 +213,7 @@ function checkReferences(c: Collected, issues: ContentIssue[]): void {
     if (!known.has(id)) issues.push({ file, where: `[${index}].${field}`, message: `unknown ${kind} "${id}"` });
   };
 
-  for (const { file, index, entry } of c.weapons) {
-    const item = items.get(entry.id);
-    if (!item) ref(file, index, 'id', 'item', entry.id, items);
-    else if (item.category !== 'weapon')
-      issues.push({ file, where: `[${index}].id`, message: `item "${entry.id}" has category "${item.category}", not "weapon"` });
-  }
-  for (const { file, index, entry } of c.items) {
-    if (entry.category === 'weapon' && entry.equip)
-      issues.push({ file, where: `[${index}].equip`, message: `weapon "${entry.id}" is equipped by its class, not "equip"` });
-    if (entry.category === 'weapon' && !weapons.has(entry.id))
-      issues.push({ file, where: `[${index}]`, message: `weapon item "${entry.id}" has no stats in weapons/` });
-  }
+  checkWeaponItems(c, items, weapons, issues, ref);
   for (const { file, index, entry } of c.zombies) ref(file, index, 'loot', 'loot table', entry.loot, loot);
   for (const { file, index, entry } of c.loot)
     entry.entries.forEach((e, i) => ref(file, index, `entries[${i}].item`, 'item', e.item, items));

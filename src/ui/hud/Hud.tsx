@@ -21,12 +21,6 @@ function Bar(props: { value: number; max: number; color: string; label: string }
   );
 }
 
-/** A crowbar glyph (the only weapon until B13 brings more). */
-const CrowbarIcon = ({ size = 34 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-    <path d="M7 26 L22 8 Q24 5 27 7" fill="none" stroke="#8a949a" stroke-width="3.2" stroke-linecap="round" />
-  </svg>
-);
 
 function Vitals({ hud }: { hud: HudStore }): JSX.Element {
   const v = hud.vitals.value;
@@ -114,7 +108,7 @@ function WeaponAndQuickbar({ hud }: { hud: HudStore }): JSX.Element {
   return (
     <div class="ll-bottom-left">
       <section class="ll-panel ll-weapon" aria-label="Weapon">
-        {w ? <CrowbarIcon /> : <span aria-hidden="true" />}
+        {w ? <ItemIcon item={w.item} category="weapon" /> : <span aria-hidden="true" />}
         <div>{w?.name ?? EN.fists}</div>
         {w ? <Bar label="Durability" value={w.durability} max={w.durabilityMax} color="var(--ll-good)" /> : <div />}
       </section>

@@ -27,6 +27,7 @@ export const player: FeatureModule = {
         hud.weapon,
         id
           ? {
+              item: id,
               name: content.items.has(id) ? content.items.get(id).name : id,
               durability: Math.ceil(player.Attack.durability[e] ?? 0),
               durabilityMax: content.weapons.get(id).durability,

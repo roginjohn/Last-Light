@@ -16,7 +16,7 @@ describe('HUD', () => {
     expect(meter('Health')?.getAttribute('aria-valuenow')).toBe('64');
     expect((meter('Stamina')?.firstElementChild as HTMLElement).style.width).toBe('30.0%');
     expect(host.textContent).toContain('Bare hands');
-    act(() => hud.set(hud.weapon, { name: 'Crowbar', durability: 60, durabilityMax: 120 }));
+    act(() => hud.set(hud.weapon, { item: 'crowbar', name: 'Crowbar', durability: 60, durabilityMax: 120 }));
     expect(host.querySelector('[aria-label=Weapon]')?.textContent).toContain('Crowbar');
     expect(meter('Durability')?.getAttribute('aria-valuenow')).toBe('60');
     expect(host.querySelector('[aria-label=Clock]')).toBeNull(); // sandbox: no clock card

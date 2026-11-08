@@ -18,6 +18,8 @@ interface Vitals {
 }
 
 interface WeaponInfo {
+  /** Item id (for the icon). */
+  item: string;
   name: string;
   durability: number;
   durabilityMax: number;

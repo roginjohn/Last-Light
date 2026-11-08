@@ -145,17 +145,18 @@ export function registerInventory(
     }
     if (op.kind === 'select') return select(op.key);
     const from = container(op.from);
-    if (!usable(from) || !from) return false;
+    if (!from || !usable(from)) return false;
     if (op.kind === 'move') {
       const to = container(op.to);
-      return usable(to) && !!to && moveStack(from, op.fromSlot, to, op.toSlot, rules, op.count) > 0;
+      return !!to && usable(to) && moveStack(from, op.fromSlot, to, op.toSlot, rules, op.count) > 0;
     }
-    if (op.kind === 'quick') {
-      const to = from === equipment || from === stash ? backpack : usable(stash) ? stash : equipment;
-      if (to === equipment) return use(from, op.slot);
-      return !!to && quickMove(from, op.slot, to, rules) > 0;
-    }
-    return use(from, op.slot);
+    return op.kind === 'quick' ? quick(from, op.slot) : use(from, op.slot);
+  };
+
+  /** Shift-click: worn or stashed things go to the backpack; backpack things to the stash at home, or onto Rook. */
+  const quick = (from: Container, slot: number): boolean => {
+    const to = from === equipment || from === stash ? backpack : usable(stash) ? stash : null;
+    return to ? quickMove(from, slot, to, rules) > 0 : use(from, slot);
   };
 
   /** Wear/wield an item from the backpack or stash (swapping out what was there), or take worn gear off. */
