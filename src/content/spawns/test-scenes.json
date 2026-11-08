@@ -1,0 +1,13 @@
+[
+  {
+    "id": "street-demo",
+    "leash": 2.5,
+    "members": [
+      { "zombie": "walker", "x": -6, "z": 2 },
+      { "zombie": "walker", "x": 7, "z": -1.5 },
+      { "zombie": "walker", "x": -11, "z": -2 },
+      { "zombie": "runner", "x": 11, "z": 2 },
+      { "zombie": "brute", "x": -16, "z": 0.5 }
+    ]
+  }
+]

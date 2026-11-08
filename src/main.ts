@@ -6,7 +6,7 @@ import { probeDevice } from './platform/device';
 import { isLightPreset } from './render/lighting';
 import { resolveTier } from './render/quality';
 
-const CURRENT_BATCH = 'B03';
+const CURRENT_BATCH = 'B04';
 
 /**
  * Entry point. URL options (handy for testing):

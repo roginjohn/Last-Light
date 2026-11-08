@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BuildKit } from '../assets';
+import { CONTENT } from '../content';
 import { FeatureFlags } from '../core/flags';
 import { FixedStepClock } from '../core/fixedStep';
 import { clampDelta } from '../core/time';
@@ -35,6 +36,8 @@ export interface GameStats {
   drawCalls: number;
   triangles: number;
   entities: number;
+  /** Visuals on screen, and pooled visuals built so far (BUILD_PLAN.md §3.5). */
+  visuals: { live: number; created: number; free: number };
   tier: QualityTier;
   light: LightPresetName;
   camera: { mode: CameraMode; distance: number };
@@ -81,7 +84,8 @@ export class Game {
     this.flags = new FeatureFlags(Object.fromEntries(modules.map((m) => [m.id, m.defaultEnabled])));
     this.flags.applyOverrides(opts.flagOverrides);
     this.features = modules.filter((m) => this.flags.isEnabled(m.id));
-    for (const m of this.features) m.install({ sim: this.sim, bridge: this.bridge, setCameraFocus: (eid) => (this.focusEntity = eid) });
+    for (const m of this.features)
+      m.install({ sim: this.sim, content: CONTENT, bridge: this.bridge, setCameraFocus: (eid) => (this.focusEntity = eid) });
 
     const overlay = createPauseOverlay();
     this.pauseScreen = { id: 'pause', pausesSim: true, onEnter: overlay.show, onExit: overlay.hide };
@@ -97,6 +101,7 @@ export class Game {
       drawCalls: 0,
       triangles: 0,
       entities: 0,
+      visuals: { live: 0, created: 0, free: 0 },
       tier: opts.tier,
       light: opts.light,
       camera: { mode: this.view.rig.mode, distance: this.view.rig.distance },
@@ -181,6 +186,10 @@ export class Game {
     s.drawCalls = this.renderer.info.render.calls;
     s.triangles = this.renderer.info.render.triangles;
     s.entities = this.sim.entityCount();
+    const pool = this.bridge.pool.stats;
+    s.visuals.live = this.bridge.visualCount;
+    s.visuals.created = pool.created;
+    s.visuals.free = pool.free;
     s.paused = this.screens.simPaused;
     s.camera.mode = this.view.rig.mode;
     s.camera.distance = this.view.rig.distance;
@@ -199,6 +208,7 @@ export class Game {
     this.renderer.setAnimationLoop(null);
     for (const d of this.detach.splice(0)) d();
     this.timer.dispose();
+    this.bridge.dispose();
     this.view.dispose();
     this.renderer.dispose();
   }

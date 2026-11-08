@@ -1,4 +1,14 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+
+/** Size of the "street-demo" spawn group, read from the content data the game ships. */
+const DEMO_ZOMBIES =
+  (
+    JSON.parse(readFileSync(new URL('../../src/content/spawns/test-scenes.json', import.meta.url), 'utf8')) as {
+      id: string;
+      members: unknown[];
+    }[]
+  ).find((g) => g.id === 'street-demo')?.members.length ?? 0;
 
 type Stats = {
   tick: number;
@@ -7,6 +17,7 @@ type Stats = {
   focus: { x: number; z: number };
   features: string[];
   camera: { mode: string; distance: number };
+  visuals: { live: number; created: number; free: number };
 };
 const stats = (page: Page) => page.evaluate(() => (window as unknown as { __lastLight: { stats: () => Stats } }).__lastLight.stats());
 
@@ -21,7 +32,7 @@ test('boots, renders the scene and shows the build label', async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto('/');
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
-  await expect(page.locator('#build')).toContainText('Last Light · B03');
+  await expect(page.locator('#build')).toContainText('Last Light · B04');
 
   await page.waitForTimeout(500);
   // Decode a real screenshot (the renderer doesn't keep its drawing buffer, which is faster).
@@ -52,7 +63,7 @@ test('debug overlay, pause and movement work', async ({ page }) => {
   await expect.poll(async () => (await stats(page)).tick).toBeGreaterThan(5);
   const s0 = await stats(page);
   expect(s0.features).toContain('sandbox');
-  expect(s0.entities).toBe(1);
+  expect(s0.entities).toBe(1 + DEMO_ZOMBIES);
 
   // Pause stops the simulation; resume restarts it.
   await page.keyboard.press('Escape');
@@ -94,9 +105,22 @@ test('camera: V toggles orthographic, wheel zooms, F4 shake is safe', async ({ p
 });
 
 test('feature flags can switch a feature off from the URL', async ({ page }) => {
-  await page.goto('/?debug=1&flags=-sandbox');
+  await page.goto('/?debug=1&flags=-sandbox,-zombies');
   await expect(page.locator('#debug-overlay')).toContainText('features');
   const s = await stats(page);
   expect(s.features).not.toContain('sandbox');
+  expect(s.features).not.toContain('zombies');
   expect(s.entities).toBe(0);
+});
+
+test('zombies are spawned from content data and drawn through pooled visuals', async ({ page }) => {
+  await page.goto('/?debug=1&flags=-sandbox');
+  await page.waitForFunction(
+    () => ((window as unknown as { __lastLight?: { stats: () => { tick: number } } }).__lastLight?.stats().tick ?? 0) > 5,
+  );
+  const s = await stats(page);
+  expect(s.features).toContain('zombies');
+  expect(s.entities).toBe(DEMO_ZOMBIES);
+  expect(s.visuals.live).toBe(DEMO_ZOMBIES);
+  expect(s.visuals.created).toBe(DEMO_ZOMBIES);
 });

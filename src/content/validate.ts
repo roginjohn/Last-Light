@@ -1,0 +1,165 @@
+import * as v from 'valibot';
+import { Registry } from './registry';
+import {
+  BALANCE_SCHEMAS,
+  ItemSchema,
+  LootTableSchema,
+  SpawnGroupSchema,
+  WeaponSchema,
+  ZombieSchema,
+  type Balance,
+  type Item,
+  type LootTable,
+  type SpawnGroup,
+  type Weapon,
+  type Zombie,
+} from './schemas';
+
+/** All game content, validated and indexed. */
+export interface Content {
+  items: Registry<Item>;
+  weapons: Registry<Weapon>;
+  zombies: Registry<Zombie>;
+  loot: Registry<LootTable>;
+  spawns: Registry<SpawnGroup>;
+  balance: Balance;
+}
+
+export interface ContentIssue {
+  /** File relative to `src/content/`, e.g. "items/basic.json". */
+  file: string;
+  /** Where in the file, e.g. "[2].stack". Empty for whole-file problems. */
+  where: string;
+  message: string;
+}
+
+/** Collections: each JSON file in the folder is an array of entries. */
+const COLLECTIONS = {
+  items: ItemSchema,
+  weapons: WeaponSchema,
+  zombies: ZombieSchema,
+  loot: LootTableSchema,
+  spawns: SpawnGroupSchema,
+} as const;
+type CollectionName = keyof typeof COLLECTIONS;
+type Collected = { [K in CollectionName]: { file: string; index: number; entry: v.InferOutput<(typeof COLLECTIONS)[K]> }[] };
+
+/**
+ * Validates raw content files (path relative to `src/content/` → parsed JSON) and builds the
+ * registries. Returns every problem found rather than stopping at the first, so one CI run shows
+ * them all. `content` is null when there are issues.
+ */
+export function buildContent(files: Readonly<Record<string, unknown>>): { content: Content | null; issues: ContentIssue[] } {
+  const issues: ContentIssue[] = [];
+  const collected: Collected = { items: [], weapons: [], zombies: [], loot: [], spawns: [] };
+  const balance: Partial<Record<string, unknown>> = {};
+
+  for (const file of Object.keys(files).sort()) {
+    const [folder, name, ...rest] = file.split('/');
+    const data = files[file];
+    if (!name || rest.length > 0 || !name.endsWith('.json')) {
+      issues.push({ file, where: '', message: 'content files must be <folder>/<name>.json' });
+    } else if (folder === 'balance') {
+      const section = name.slice(0, -'.json'.length);
+      const schema = (BALANCE_SCHEMAS as Record<string, v.GenericSchema>)[section];
+      if (!schema) issues.push({ file, where: '', message: `unknown balance section "${section}" (add it to BALANCE_SCHEMAS)` });
+      else balance[section] = parseInto(schema, data, file, '', issues);
+    } else if (folder && folder in COLLECTIONS) {
+      collect(folder as CollectionName, data, file, collected, issues);
+    } else {
+      issues.push({ file, where: '', message: `unknown content folder "${folder ?? ''}"` });
+    }
+  }
+  for (const section of Object.keys(BALANCE_SCHEMAS)) {
+    if (!(section in balance)) issues.push({ file: `balance/${section}.json`, where: '', message: 'missing balance file' });
+  }
+  for (const name of Object.keys(collected) as CollectionName[]) checkUniqueIds(name, collected, issues);
+  checkReferences(collected, issues);
+
+  // Stable sort: grouped by file, in the order each check found them.
+  if (issues.length > 0) return { content: null, issues: issues.sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0)) };
+  const reg = <K extends CollectionName>(k: K) =>
+    new Registry(
+      k,
+      collected[k].map((c) => c.entry),
+    );
+  return {
+    content: {
+      items: reg('items'),
+      weapons: reg('weapons'),
+      zombies: reg('zombies'),
+      loot: reg('loot'),
+      spawns: reg('spawns'),
+      balance: balance as Balance,
+    },
+    issues,
+  };
+}
+
+export function formatIssues(issues: readonly ContentIssue[]): string {
+  return issues.map((i) => `  content/${i.file}${i.where ? ` ${i.where}` : ''}: ${i.message}`).join('\n');
+}
+
+function parseInto<T extends v.GenericSchema>(
+  schema: T,
+  data: unknown,
+  file: string,
+  prefix: string,
+  issues: ContentIssue[],
+): v.InferOutput<T> | undefined {
+  const r = v.safeParse(schema, data);
+  if (r.success) return r.output;
+  for (const issue of r.issues) {
+    const path = v.getDotPath(issue);
+    issues.push({ file, where: prefix + (path ? `.${path}` : ''), message: issue.message });
+  }
+  return undefined;
+}
+
+function collect(name: CollectionName, data: unknown, file: string, out: Collected, issues: ContentIssue[]): void {
+  if (!Array.isArray(data)) {
+    issues.push({ file, where: '', message: 'expected a JSON array of entries' });
+    return;
+  }
+  const schema: v.GenericSchema = COLLECTIONS[name];
+  data.forEach((raw, index) => {
+    const entry = parseInto(schema, raw, file, `[${index}]`, issues);
+    if (entry) (out[name] as { file: string; index: number; entry: unknown }[]).push({ file, index, entry });
+  });
+}
+
+function checkUniqueIds(name: CollectionName, collected: Collected, issues: ContentIssue[]): void {
+  const seen = new Map<string, string>();
+  for (const { file, index, entry } of collected[name]) {
+    const first = seen.get(entry.id);
+    if (first) issues.push({ file, where: `[${index}].id`, message: `duplicate ${name} id "${entry.id}" (first defined in ${first})` });
+    else seen.set(entry.id, file);
+  }
+}
+
+function checkReferences(c: Collected, issues: ContentIssue[]): void {
+  const ids = (k: CollectionName) => new Set(c[k].map((e) => e.entry.id));
+  const items = new Map(c.items.map((e) => [e.entry.id, e.entry]));
+  const weapons = ids('weapons'),
+    loot = ids('loot'),
+    zombies = ids('zombies');
+  const ref = (file: string, index: number, field: string, kind: string, id: string, known: { has(id: string): boolean }) => {
+    if (!known.has(id)) issues.push({ file, where: `[${index}].${field}`, message: `unknown ${kind} "${id}"` });
+  };
+
+  for (const { file, index, entry } of c.weapons) {
+    const item = items.get(entry.id);
+    if (!item) ref(file, index, 'id', 'item', entry.id, items);
+    else if (item.category !== 'weapon')
+      issues.push({ file, where: `[${index}].id`, message: `item "${entry.id}" has category "${item.category}", not "weapon"` });
+  }
+  for (const { file, index, entry } of c.items) {
+    if (entry.category === 'weapon' && !weapons.has(entry.id))
+      issues.push({ file, where: `[${index}]`, message: `weapon item "${entry.id}" has no stats in weapons/` });
+  }
+  for (const { file, index, entry } of c.zombies) ref(file, index, 'loot', 'loot table', entry.loot, loot);
+  for (const { file, index, entry } of c.loot)
+    entry.entries.forEach((e, i) => ref(file, index, `entries[${i}].item`, 'item', e.item, items));
+  for (const { file, index, entry } of c.spawns)
+    entry.members.forEach((m, i) => ref(file, index, `members[${i}].zombie`, 'zombie', m.zombie, zombies));
+}

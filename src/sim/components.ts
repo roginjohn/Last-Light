@@ -6,6 +6,7 @@
 const MAX_ENTITIES = 16384;
 
 export const f32 = (): Float32Array => new Float32Array(MAX_ENTITIES);
+export const u16 = (): Uint16Array => new Uint16Array(MAX_ENTITIES);
 
 export function createCoreComponents() {
   return {

@@ -2,15 +2,14 @@ import { query } from 'bitecs';
 import type * as THREE from 'three';
 import { lerp, lerpAngle } from '../core/math';
 import type { Simulation } from '../sim/simulation';
-
-export type VisualFactory = () => THREE.Object3D;
+import { VisualPool, type VisualFactory } from './visualPool';
 
 /**
- * Render bridge (BUILD_PLAN.md §3.5): maps sim entities to visuals and copies interpolated
+ * Render bridge (BUILD_PLAN.md §3.5): maps sim entities to pooled visuals and copies interpolated
  * transforms every frame. It only *reads* the simulation; presentation never changes game state.
  */
 export class RenderBridge {
-  private readonly factories = new Map<string, VisualFactory>();
+  readonly pool = new VisualPool();
   private readonly live = new Map<number, THREE.Object3D>();
   private readonly seen = new Set<number>();
 
@@ -20,8 +19,7 @@ export class RenderBridge {
   ) {}
 
   register(kind: string, factory: VisualFactory): void {
-    if (this.factories.has(kind)) throw new Error(`Visual "${kind}" registered twice`);
-    this.factories.set(kind, factory);
+    this.pool.register(kind, factory);
   }
 
   /** Interpolates between the previous and current sim tick (`alpha` 0..1). */
@@ -29,16 +27,16 @@ export class RenderBridge {
     const { Transform, Visual } = this.sim.c;
     this.seen.clear();
     for (const eid of query(this.sim.world, [Transform, Visual])) {
-      this.seen.add(eid);
       let obj = this.live.get(eid);
       if (!obj) {
-        const kind = Visual.kind[eid] ?? '';
-        const make = this.factories.get(kind);
-        if (!make) continue; // no visual registered for this kind (e.g. feature flag off on the render side)
-        obj = make();
+        // No visual registered for this kind (e.g. its feature is off on the render side): skip it.
+        const made = this.pool.acquire(Visual.kind[eid] ?? '');
+        if (!made) continue;
+        obj = made;
         this.live.set(eid, obj);
         this.scene.add(obj);
       }
+      this.seen.add(eid);
       obj.position.set(
         lerp(Transform.px[eid]!, Transform.x[eid]!, alpha),
         lerp(Transform.py[eid]!, Transform.y[eid]!, alpha),
@@ -48,12 +46,18 @@ export class RenderBridge {
     }
     for (const [eid, obj] of this.live) {
       if (this.seen.has(eid)) continue;
-      obj.removeFromParent();
+      this.pool.release(obj);
       this.live.delete(eid);
     }
   }
 
   get visualCount(): number {
     return this.live.size;
+  }
+
+  dispose(): void {
+    for (const obj of this.live.values()) this.pool.release(obj);
+    this.live.clear();
+    this.pool.dispose();
   }
 }

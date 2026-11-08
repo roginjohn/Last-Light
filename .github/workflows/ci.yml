@@ -29,6 +29,8 @@ jobs:
           npm run filesize
           npm run depcruise
           npm run knip
+      - name: Content check
+        run: npm run content
       - name: Unit tests
         run: npm run test
       - name: Build

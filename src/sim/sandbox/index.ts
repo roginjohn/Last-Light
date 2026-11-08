@@ -1,6 +1,7 @@
 import { addComponent, query } from 'bitecs';
+import type { Balance } from '../../content';
 import { f32 } from '../components';
-import type { SimContext, Simulation } from '../simulation';
+import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
 
 /**
  * Sandbox feature (B02): a test probe that wanders, or moves with player input.
@@ -14,11 +15,8 @@ declare module '../../core/commands' {
 }
 
 export const PROBE_VISUAL = 'sandbox/probe';
-const CONTROL_SPEED = 4;
-const WANDER_SPEED = 1.5;
-const LEASH = 8;
 
-export function registerSandbox(sim: Simulation): number {
+export function registerSandbox(sim: Simulation, tuning: Balance['sandbox']): number {
   const { Transform, Velocity, Visual } = sim.c;
   const Probe = { heading: f32() };
 
@@ -35,8 +33,8 @@ export function registerSandbox(sim: Simulation): number {
       for (const e of query(ctx.world, [Probe, Velocity, Transform])) {
         if (move && (move.x !== 0 || move.z !== 0)) {
           const len = Math.hypot(move.x, move.z);
-          Velocity.x[e] = (move.x / len) * CONTROL_SPEED;
-          Velocity.z[e] = (move.z / len) * CONTROL_SPEED;
+          Velocity.x[e] = (move.x / len) * tuning.controlSpeed;
+          Velocity.z[e] = (move.z / len) * tuning.controlSpeed;
           Probe.heading[e] = Math.atan2(move.x, move.z);
           continue;
         }
@@ -44,27 +42,13 @@ export function registerSandbox(sim: Simulation): number {
         let heading = Probe.heading[e]! + ctx.rng.range(-0.35, 0.35);
         const x = Transform.x[e]!,
           z = Transform.z[e]!;
-        if (Math.hypot(x, z) > LEASH) heading = Math.atan2(-x, -z);
+        if (Math.hypot(x, z) > tuning.leash) heading = Math.atan2(-x, -z);
         Probe.heading[e] = heading;
-        Velocity.x[e] = Math.sin(heading) * WANDER_SPEED;
-        Velocity.z[e] = Math.cos(heading) * WANDER_SPEED;
+        Velocity.x[e] = Math.sin(heading) * tuning.wanderSpeed;
+        Velocity.z[e] = Math.cos(heading) * tuning.wanderSpeed;
       }
     },
-    10,
-  );
-
-  sim.addSystem(
-    'sandbox/integrate',
-    (ctx: SimContext) => {
-      for (const e of query(ctx.world, [Velocity, Transform])) {
-        const vx = Velocity.x[e]!,
-          vz = Velocity.z[e]!;
-        Transform.x[e] = Transform.x[e]! + vx * ctx.dt;
-        Transform.z[e] = Transform.z[e]! + vz * ctx.dt;
-        if (vx !== 0 || vz !== 0) Transform.rot[e] = Math.atan2(vx, vz);
-      }
-    },
-    20,
+    MOVEMENT_ORDER - 10,
   );
   return eid;
 }

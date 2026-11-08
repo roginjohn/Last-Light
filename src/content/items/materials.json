@@ -1,0 +1,50 @@
+[
+  {
+    "id": "scrap-metal",
+    "name": "Scrap metal",
+    "category": "material",
+    "stack": 50,
+    "weight": 0.5,
+    "description": "Bent panels and pipe. The furnace turns it into metal parts."
+  },
+  {
+    "id": "planks",
+    "name": "Planks",
+    "category": "material",
+    "stack": 40,
+    "weight": 0.8,
+    "description": "Rough-sawn boards for early walls and fuel."
+  },
+  {
+    "id": "nails",
+    "name": "Nails",
+    "category": "material",
+    "stack": 200,
+    "weight": 0.01,
+    "description": "Recipe glue for walls, traps and weapon mods."
+  },
+  {
+    "id": "cloth",
+    "name": "Cloth",
+    "category": "material",
+    "stack": 50,
+    "weight": 0.1,
+    "description": "Rags and torn shirts. Bandages, rope and molotov wicks."
+  },
+  {
+    "id": "tape",
+    "name": "Duct tape",
+    "category": "material",
+    "stack": 20,
+    "weight": 0.15,
+    "description": "Fixes most things for a while."
+  },
+  {
+    "id": "battery",
+    "name": "Battery",
+    "category": "part",
+    "stack": 20,
+    "weight": 0.05,
+    "description": "Powers the flashlight and radios."
+  }
+]

@@ -7,6 +7,7 @@ Every third-party asset or library that ships to players is listed here (BUILD_P
 |---|---|---|
 | [three.js](https://threejs.org) r186 | MIT | 3D rendering |
 | [bitECS](https://github.com/NateTheGreatt/bitECS) 0.4 | MPL-2.0 | Simulation data (ECS) |
+| [valibot](https://valibot.dev) 1.5 | MIT | Content schemas (later also save validation) |
 
 ## Fonts
 | Font | License | Use |

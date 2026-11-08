@@ -1,0 +1,34 @@
+[
+  {
+    "id": "canned-food",
+    "name": "Canned food",
+    "category": "food",
+    "stack": 10,
+    "weight": 0.4,
+    "description": "Beans, mostly. Still good."
+  },
+  {
+    "id": "water-bottle",
+    "name": "Water bottle",
+    "category": "water",
+    "stack": 10,
+    "weight": 0.5,
+    "description": "Sealed, so it's safe to drink."
+  },
+  {
+    "id": "bandage",
+    "name": "Bandage",
+    "category": "medical",
+    "stack": 10,
+    "weight": 0.05,
+    "description": "Stops bleeding and restores a little health."
+  },
+  {
+    "id": "flashlight",
+    "name": "Flashlight",
+    "category": "tool",
+    "stack": 1,
+    "weight": 0.3,
+    "description": "Slows zombies caught in the beam. Uses batteries."
+  }
+]
