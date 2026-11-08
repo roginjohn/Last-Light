@@ -5,7 +5,7 @@ import { MOVEMENT_ORDER, type Simulation } from '../simulation';
 import { Container, moveStack, quickMove, type ItemRules, type Stack } from './containers';
 
 export type ContainerId = 'backpack' | 'stash' | 'equipment';
-export type EquipSlot = (typeof EQUIP_SLOTS)[number];
+type EquipSlot = (typeof EQUIP_SLOTS)[number];
 
 /** Inventory operations, sent by the UI as commands so they run inside the deterministic sim. */
 export type InventoryOp =
@@ -35,7 +35,7 @@ declare module '../../core/events' {
   }
 }
 
-export interface DroppedBag {
+interface DroppedBag {
   x: number;
   z: number;
   items: Container;
