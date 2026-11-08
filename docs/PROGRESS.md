@@ -44,14 +44,14 @@
 - **Fixed while testing:** starting straight into a night (`?time=night`) didn't start the waves.
 
 **Verified**
-- 236 unit and scenario tests, including:
+- 235 unit and scenario tests, including:
   - **phase timing** (each change on its tick, ~13.5 min cycle, clock hours)
   - the slow-down hook only at dusk
   - the dawn trigger firing once
   - a whole clock-driven night (nightfall → two waves → quiet → dawn → next morning)
   - **light presets interpolate** (exact at keys, halfway in between, smooth all day, night darker than day)
   - the clock card text
-- 27 e2e tests, including the default page starting at Day 1 06:00 and `?time=night` starting the waves.
+- 26 e2e tests, including the default page starting at Day 1 06:00 and `?time=night` starting the waves.
 - In the browser: all four phases show the right clock and light, with no errors.
 
 **Decisions:** ADR 0013 (the day/night cycle).
