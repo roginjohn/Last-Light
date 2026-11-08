@@ -28,7 +28,7 @@ export function probeDevice(): DeviceProfile {
 /** Layout size classes (MOBILE_PLAN §5.1): the UI picks its layout from these, never gameplay. */
 export type SizeClass = 'phone-landscape' | 'phone-portrait' | 'tablet' | 'desktop';
 
-export interface Insets {
+interface Insets {
   top: number;
   right: number;
   bottom: number;
@@ -104,6 +104,3 @@ export function watchLayout(onChange: (l: Layout) => void, force?: string | null
     vv?.removeEventListener('resize', update);
   };
 }
-
-/** Apple's GPUs report "Apple GPU" (Safari masks the model); used to pick the mobile tier on iPhones. */
-export const isAppleMobile = (p: DeviceProfile): boolean => p.mobile && /apple/i.test(p.gpu || 'apple');

@@ -59,7 +59,8 @@ export interface GameStats {
   visuals: { live: number; created: number; free: number; instances: number; instancesVisible: number };
   tier: QualityTier;
   light: LightPresetName;
-  camera: { mode: CameraMode; distance: number };
+  /** Yaw in degrees (45 = the default view; M1 lets the player turn it). */
+  camera: { mode: CameraMode; distance: number; yaw: number };
   postProcessing: boolean;
   seed: string;
   paused: boolean;
@@ -169,7 +170,7 @@ export class Game {
       visuals: { live: 0, created: 0, free: 0, instances: 0, instancesVisible: 0 },
       tier: opts.tier,
       light: opts.light,
-      camera: { mode: this.view.rig.mode, distance: this.view.rig.distance },
+      camera: { mode: this.view.rig.mode, distance: this.view.rig.distance, yaw: 45 },
       postProcessing: false,
       seed: String(opts.seed),
       paused: false,
@@ -185,7 +186,10 @@ export class Game {
     this.detach.push(() => window.removeEventListener('resize', onResize), this.controls.attach());
     // Layout (M1): size class, orientation and safe areas follow the window and Safari's toolbars.
     const force = new URLSearchParams(location.search).get('device');
-    this.ui.setLayout(measureLayout(force));
+    const layout = measureLayout(force);
+    this.ui.setLayout(layout);
+    // A phone or tablet starts with the touch controls showing; a key press or mouse click switches back.
+    if (layout.sizeClass !== 'desktop') this.controls.input.mode = 'touch';
     this.detach.push(
       watchLayout((l) => {
         this.ui.setLayout(l);
@@ -309,6 +313,7 @@ export class Game {
     s.paused = this.screens.simPaused;
     s.camera.mode = this.view.rig.mode;
     s.camera.distance = this.view.rig.distance;
+    s.camera.yaw = Math.round((this.view.rig.settings.yaw * 180) / Math.PI);
     s.postProcessing = this.view.hasPost;
     if (this.focusEntity >= 0) {
       s.focus.x = this.sim.c.Transform.x[this.focusEntity] ?? 0;

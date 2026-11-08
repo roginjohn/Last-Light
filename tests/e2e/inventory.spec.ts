@@ -66,7 +66,7 @@ test('quickbar: keys 1–5 in the game wield what is bound; the HUD shows the bi
   await page.goto('/?debug=1&seed=4&quality=low');
   const bar = page.getByRole('list', { name: 'Quickbar' });
   await expect(bar.locator('li')).toHaveCount(5);
-  await expect(bar.locator('li.active')).toHaveCount(1);
+  await expect(bar.locator('.ll-slot.active')).toHaveCount(1);
   await page.keyboard.press('Digit2');
   await expect.poll(() => debug(page, 'player.weapon')).toBe('baseball-bat');
   await page.keyboard.press('Digit1');

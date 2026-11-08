@@ -8,14 +8,14 @@ const T = EN.touch;
 
 /**
  * Buttons of the action arc (mockup 37/43): size and centre (x left of, y above the safe area's
- * bottom-right corner), in pt. Attack sits in the corner; the others form an arc around it with
- * every pair of centres farther apart than their two radii.
+ * bottom-right corner), in pt. Attack sits in the corner; the others form an arc around it. The
+ * square hit boxes of no two buttons overlap (the hit-target audit checks this at every iPhone size).
  */
 const ARC = {
   attack: { size: 84, x: 52, y: 52 },
   dodge: { size: 58, x: 147, y: 52 },
-  crouch: { size: 52, x: 119, y: 119 },
-  swapWeapon: { size: 52, x: 193, y: 103 },
+  crouch: { size: 52, x: 121, y: 121 },
+  swapWeapon: { size: 52, x: 206, y: 103 },
   interact: { size: 64, x: 52, y: 147 },
 } as const;
 

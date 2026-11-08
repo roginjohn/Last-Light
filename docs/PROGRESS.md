@@ -4,15 +4,18 @@
 
 ## Current state
 - **Milestone:** M2 · The loop (B12–). M1 is complete.
-- **Last completed batch:** B13 · Items and inventory
-- **Next batch:** **M1 · Mobile foundations**, then M2, then B14 · Scavenging (BUILD_PLAN.md §6)
-- **Mobile plan approved** (2026-11-08, `docs/MOBILE_PLAN.md`, mockups 36–43): landscape-only gameplay on phones, camera turning on both platforms, aim assist on for touch, iOS 17+, your test devices are the iPhone 13 Pro Max and 17 Pro Max. **M1 · Mobile foundations** and **M2 · Mobile menus and gates** run before B14. From M1 on, every batch must pass on desktop and mobile.
+- **Last completed batch:** M1 · Mobile foundations
+- **Next batch:** **M2 · Mobile menus and gates**, then B14 · Scavenging (BUILD_PLAN.md §6)
+- **Mobile plan approved** (2026-11-08, `docs/MOBILE_PLAN.md`, mockups 36–43): landscape-only gameplay on phones, camera turning on both platforms, aim assist on for touch, iOS 17+, your test devices are the iPhone 13 Pro Max and 17 Pro Max. **M1 · Mobile foundations** is done; **M2 · Mobile menus and gates** runs before B14. From M1 on, every batch must pass on desktop and mobile.
+- **Please try it on your iPhones:** open the live build in Safari in landscape on the iPhone 13 Pro Max and 17 Pro Max, and tell me anything that feels off (the checklist is in the M1 pull request).
 - **Waiting on you:** **G1: is the fight fun?** Play the live build (the default page is now the full day/night loop; `?spawns=arena` for a close fight) and tell me what to fix. I'll fold it in as it comes.
 - **Live build:** https://last-light-35i.pages.dev (Cloudflare Pages, production = `main`)
 - **Also open:** G0 whenever you have time (run `?bench=1` on your devices, tell me your lowest-end device: O3). Not blocking.
 - **Forecast:** 60 batches to 1.0. Re-forecast at the end of M1
 
 ## Known issues
+- The touch settings (size, left-handed, opacity, sprint lock, aim assist, camera turn, battery saver) exist and are saved, but their controls arrive in the settings sheet in M2. Menus (settings, inventory) still use their desktop layout on phones until M2.
+- Real iPhone performance is unmeasured: the emulators run WebGL in software. The mobile tier is picked on iPhones automatically; G0 on your devices will tell.
 - Going down is still simple: Rook gets up (at the base's home on a night) after 4 s with 3 s of invulnerability, and drops a backpack with his weapon. Full death rules arrive with survival in B14.
 - Every night is the first night (two waves) until the night director proper in B19 scales them. Balance is untuned: a Rook who just stands and swings loses walls in both waves. That's for G1.
 - Zombies overlap a little at the front of a big crowd (soft separation); sidesteps (`ai.stuck` in the overlay) sort it out.
@@ -20,6 +23,40 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## M1 · Mobile foundations (2026-11-08)
+**Done**
+- **Touch controls** (ADR 0015, mockups 37 and 43), feeding the same actions as the keyboard:
+  - a floating stick wherever the left thumb lands on the left side; push past the rim to sprint, held 0.6 s it locks
+  - an action arc: Attack (hold to keep swinging, drag to aim), Dodge, Crouch, Swap weapon, and the context action (repair) when there is one
+  - drag on the right side to turn the camera, pinch to zoom, two-finger twist to turn
+  - tap the quickbar to wield or use items; the Bag and Pause buttons sit at the top
+- **Aim assist** for touch (on by default): the nearest zombie in a 140° cone in front of Rook within reach.
+- **The camera turns on both platforms:** Q/R step 45°, right-drag on desktop, a thumb drag on touch; it snaps to 45° when the turn ends. X swaps weapons on desktop.
+- **Phone layout:**
+  - a compact HUD inside the safe areas (notch, Dynamic Island, home bar)
+  - a rotate card that pauses the game in portrait
+  - a phone starts with the touch controls; a key press or click switches to the desktop HUD
+- **The HUD is clickable:** quickbar slots, the action buttons and the new Bag and Pause buttons.
+- **Mobile graphics tier** for iPhones: pixel ratio up to 2, no crowd shadows, lighter grass and shadows, and dynamic resolution that holds the frame budget. Optional battery saver (30 fps).
+- **The page behaves like an app:** no page zoom, scroll, text selection or callouts over the game; menus still scroll. A web app manifest and home-screen icon for Add to Home Screen.
+- **New settings** (saved; their controls come in M2): camera turn, aim assist, touch size, left-handed, touch opacity, sprint lock, battery saver.
+
+**Verified**
+- 265 unit and scenario tests, including the floating stick, gestures, size classes and safe areas, the mobile tier choice, the resolution governor, aim assist, and weapon cycling (added to the inventory fuzz test).
+- 49 e2e tests (3 more skipped), new in M1:
+  - **mobile on Chromium (iPhone 13 Pro Max landscape) and WebKit (iPhone 17 Pro Max landscape):**
+    - the stick moves Rook while the other thumb holds Attack
+    - sprint past the rim, camera turn with snap, pinch zoom (Chromium only: real multi-touch)
+    - quickbar taps, Swap, the Bag and Pause buttons
+    - **a hit-target audit at 712×327, 750×342 and 838×390:** every control at least 44 pt, on screen, uncovered and not overlapping
+    - portrait rotate card pauses and landscape resumes; switching between touch and keyboard modes
+  - desktop: Q/R camera steps; a mouse keeps the desktop HUD
+- CI now installs WebKit and runs the mobile projects on every push.
+
+**Decisions:** ADR 0015 (mobile foundations).
 
 ---
 
