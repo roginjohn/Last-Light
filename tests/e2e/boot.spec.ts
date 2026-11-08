@@ -14,9 +14,13 @@ type Stats = {
   focus: { x: number; z: number };
   features: string[];
   camera: { mode: string; distance: number };
-  visuals: { live: number; created: number; free: number };
+  visuals: { live: number; created: number; free: number; instances: number; instancesVisible: number };
 };
-const stats = (page: Page) => page.evaluate(() => (window as unknown as { __lastLight: { stats: () => Stats } }).__lastLight.stats());
+/** Debug-hook stats; waits for the lazily loaded debug overlay to attach `window.__lastLight` first. */
+async function stats(page: Page): Promise<Stats> {
+  await page.waitForFunction(() => '__lastLight' in window);
+  return page.evaluate(() => (window as unknown as { __lastLight: { stats: () => Stats } }).__lastLight.stats());
+}
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -29,7 +33,7 @@ test('boots, renders the scene and shows the build label', async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto('/');
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
-  await expect(page.locator('#build')).toContainText('Last Light · B04');
+  await expect(page.locator('#build')).toContainText('Last Light · B05');
 
   await page.waitForTimeout(500);
   // Decode a real screenshot (the renderer doesn't keep its drawing buffer, which is faster).
@@ -113,7 +117,7 @@ test('feature flags can switch a feature off from the URL', async ({ page }) => 
   expect(s.entities).toBe(0);
 });
 
-test('zombies are spawned from content data and drawn through pooled visuals', async ({ page }) => {
+test('zombies are spawned from content data and drawn as instanced crowds', async ({ page }) => {
   await page.goto('/?debug=1&flags=-sandbox');
   await page.waitForFunction(
     () => ((window as unknown as { __lastLight?: { stats: () => { tick: number } } }).__lastLight?.stats().tick ?? 0) > 5,
@@ -122,5 +126,16 @@ test('zombies are spawned from content data and drawn through pooled visuals', a
   expect(s.features).toContain('zombies');
   expect(s.entities).toBe(DEMO_ZOMBIES);
   expect(s.visuals.live).toBe(DEMO_ZOMBIES);
-  expect(s.visuals.created).toBe(DEMO_ZOMBIES);
+  expect(s.visuals.instances).toBe(DEMO_ZOMBIES);
+  expect(s.visuals.created).toBe(0); // no per-zombie meshes: all instanced
+});
+
+test('benchmark measures the 300-zombie scene and reports a result', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto('/?bench=1&quality=low');
+  await expect(page.locator('#benchmark')).toHaveAttribute('data-done', 'true', { timeout: 40_000 });
+  const text = await page.locator('#benchmark textarea').inputValue();
+  expect(text).toContain('tier low · target 30 fps');
+  expect(text).toMatch(/avg \d+\.\d fps · 1% low \d+\.\d fps/);
+  expect(text).toContain('300 zombies');
 });

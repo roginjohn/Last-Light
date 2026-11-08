@@ -1,12 +1,13 @@
 import { Game } from './app/game';
 import { buildInfo, formatBuildLabel } from './core/buildInfo';
+import { CONTENT } from './content';
 import { FEATURES } from './features';
 import { evaluateCapabilities, probeBrowser } from './platform/capabilities';
 import { probeDevice } from './platform/device';
 import { isLightPreset } from './render/lighting';
 import { resolveTier } from './render/quality';
 
-const CURRENT_BATCH = 'B04';
+const CURRENT_BATCH = 'B05';
 
 /**
  * Entry point. URL options (handy for testing):
@@ -15,7 +16,9 @@ const CURRENT_BATCH = 'B04';
  *   ?light=day|golden|dusk|night|overcast   lighting preset (default: golden)
  *   ?seed=123                   fixed world seed
  *   ?flags=-sandbox             turn feature flags on/off
- *   ?lookdev=1                  the mockup-16 visual-target scene
+ *   ?spawns=crowd-300           content spawn groups to place (default: street-demo)
+ *   ?bench=1                    device benchmark on the 300-zombie scene (for the gates)
+ *   ?lookdev=1 | ?lookdev=crowd the visual-target scenes (static)
  */
 function boot(): void {
   const params = new URLSearchParams(location.search);
@@ -33,18 +36,33 @@ function boot(): void {
   }
   const canvas = document.getElementById('game');
   if (!(canvas instanceof HTMLCanvasElement)) throw new Error('Missing #game canvas');
-  const tier = resolveTier(params.get('quality'), probeDevice());
+  const device = probeDevice();
+  const tier = resolveTier(params.get('quality'), device);
   const lightParam = params.get('light');
   const light = isLightPreset(lightParam) ? lightParam : 'golden';
 
   if (params.has('lookdev')) {
-    void import('./dev/lookdev').then((m) => m.startLookdev(canvas, tier, light));
+    void import('./dev/lookdev').then((m) => m.startLookdev(canvas, tier, light, params.get('lookdev') ?? '1'));
     return;
   }
 
   const seed = params.get('seed') ?? String(Math.floor(Math.random() * 1e9));
-  const game = new Game(canvas, FEATURES, { seed, tier, light, flagOverrides: params.get('flags') });
+  const bench = params.has('bench');
+  const spawnGroups = readSpawnGroups(params.get('spawns') ?? (bench ? 'crowd-300' : null));
+  const game = new Game(canvas, FEATURES, {
+    seed,
+    tier,
+    light,
+    flagOverrides: params.get('flags'),
+    ...(spawnGroups.length ? { spawnGroups } : {}),
+  });
   game.start();
+
+  if (bench) {
+    void import('./dev/benchmark').then((m) =>
+      m.startBenchmark({ stats: () => game.getStats(), gpu: device.gpu, build: formatBuildLabel(buildInfo, CURRENT_BATCH) }),
+    );
+  }
 
   if (import.meta.env.DEV || params.has('debug')) {
     void import('./dev/debugOverlay').then((m) =>
@@ -52,6 +70,14 @@ function boot(): void {
     );
   }
   document.body.dataset.ready = 'true';
+}
+
+/** Spawn groups from `?spawns=a,b`; unknown ids are skipped with a warning. */
+function readSpawnGroups(list: string | null): string[] {
+  const ids = list?.split(',').filter(Boolean) ?? [];
+  const known = ids.filter((id) => CONTENT.spawns.has(id));
+  for (const id of ids) if (!known.includes(id)) console.warn(`Unknown spawn group "${id}" ignored`);
+  return known;
 }
 
 boot();

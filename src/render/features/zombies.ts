@@ -1,14 +1,32 @@
-import type * as THREE from 'three';
-import { BuildKit, character } from '../../assets';
 import type { Content } from '../../content';
 import { zombieVisual } from '../../sim/zombies';
-import { bakeStatic } from '../staticBatch';
+import type { RenderBridge } from '../bridge';
+import { createZombieCrowd, CROWD_CLIP, CROWD_TINTS, type CrowdArchetype, type CrowdBatch } from '../crowd';
 
 /**
- * Zombie visuals: one pooled character build per zombie type, using the type's `visual` field.
- * Each is baked to a couple of draw calls; B05 replaces this with the instanced crowd renderer.
+ * Zombie visuals (B05): every zombie type draws through the instanced crowd batch of its `visual`
+ * archetype, one draw call per archetype however many zombies there are. Close-up hero posing
+ * arrives with the animation system in B07.
  */
-export function zombieVisualFactories(content: Content, seed = 'zombie-visuals'): [kind: string, make: () => THREE.Object3D][] {
-  const kit = new BuildKit(seed);
-  return content.zombies.all.map((def) => [zombieVisual(def.id), () => bakeStatic(character(kit, def.visual).root)]);
+export function registerZombieCrowds(
+  bridge: RenderBridge,
+  content: Content,
+  shadows: boolean,
+  capacity = 1024,
+): Map<CrowdArchetype, CrowdBatch> {
+  const batches = new Map<CrowdArchetype, CrowdBatch>();
+  const wanderScale = content.balance.zombies.wanderSpeedScale;
+  for (const def of content.zombies.all) {
+    let batch = batches.get(def.visual);
+    if (!batch) {
+      batch = createZombieCrowd(def.visual, capacity, shadows);
+      batches.set(def.visual, batch);
+    }
+    bridge.registerInstanced(zombieVisual(def.id), batch, {
+      clip: CROWD_CLIP.shamble,
+      speed: def.speed * wanderScale,
+      tints: CROWD_TINTS[def.visual],
+    });
+  }
+  return batches;
 }

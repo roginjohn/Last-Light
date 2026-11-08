@@ -3,11 +3,61 @@
     "id": "street-demo",
     "leash": 2.5,
     "members": [
-      { "zombie": "walker", "x": -6, "z": 2 },
-      { "zombie": "walker", "x": 7, "z": -1.5 },
-      { "zombie": "walker", "x": -11, "z": -2 },
-      { "zombie": "runner", "x": 11, "z": 2 },
-      { "zombie": "brute", "x": -16, "z": 0.5 }
+      {
+        "zombie": "walker",
+        "x": -6,
+        "z": 2
+      },
+      {
+        "zombie": "walker",
+        "x": 7,
+        "z": -1.5
+      },
+      {
+        "zombie": "walker",
+        "x": -11,
+        "z": -2
+      },
+      {
+        "zombie": "runner",
+        "x": 11,
+        "z": 2
+      },
+      {
+        "zombie": "brute",
+        "x": -16,
+        "z": 0.5
+      }
+    ]
+  },
+  {
+    "id": "crowd-300",
+    "leash": 2,
+    "scatter": [
+      {
+        "zombie": "walker",
+        "count": 240,
+        "x": 0,
+        "z": 0,
+        "width": 70,
+        "depth": 6
+      },
+      {
+        "zombie": "runner",
+        "count": 40,
+        "x": 0,
+        "z": 0,
+        "width": 70,
+        "depth": 6
+      },
+      {
+        "zombie": "brute",
+        "count": 20,
+        "x": 0,
+        "z": 0,
+        "width": 70,
+        "depth": 6
+      }
     ]
   }
 ]

@@ -160,6 +160,8 @@ function checkReferences(c: Collected, issues: ContentIssue[]): void {
   for (const { file, index, entry } of c.zombies) ref(file, index, 'loot', 'loot table', entry.loot, loot);
   for (const { file, index, entry } of c.loot)
     entry.entries.forEach((e, i) => ref(file, index, `entries[${i}].item`, 'item', e.item, items));
-  for (const { file, index, entry } of c.spawns)
+  for (const { file, index, entry } of c.spawns) {
     entry.members.forEach((m, i) => ref(file, index, `members[${i}].zombie`, 'zombie', m.zombie, zombies));
+    entry.scatter.forEach((m, i) => ref(file, index, `scatter[${i}].zombie`, 'zombie', m.zombie, zombies));
+  }
 }

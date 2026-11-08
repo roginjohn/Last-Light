@@ -5,6 +5,7 @@ import { Simulation } from '../sim/simulation';
 import { RenderBridge } from './bridge';
 import { VisualPool } from './visualPool';
 
+const CAMERA = new THREE.PerspectiveCamera();
 const box = () => new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial());
 const must = <T>(v: T | null | undefined): T => {
   if (v == null) throw new Error('expected a value');
@@ -60,19 +61,19 @@ describe('RenderBridge with pools', () => {
     bridge.register('crate', box);
 
     const a = spawnVisual(sim, 2);
-    bridge.sync(1);
+    bridge.sync(1, CAMERA);
     expect(bridge.visualCount).toBe(1);
     expect(must(scene.children[0]).position.x).toBe(2);
     const first = scene.children[0];
 
     sim.despawn(a);
-    bridge.sync(1);
+    bridge.sync(1, CAMERA);
     expect(bridge.visualCount).toBe(0);
     expect(scene.children).toHaveLength(0);
     expect(bridge.pool.stats).toEqual({ created: 1, free: 1 });
 
     spawnVisual(sim, -3);
-    bridge.sync(1);
+    bridge.sync(1, CAMERA);
     expect(scene.children[0]).toBe(first);
     expect(must(scene.children[0]).position.x).toBe(-3);
     expect(bridge.pool.stats.created).toBe(1);
@@ -82,7 +83,7 @@ describe('RenderBridge with pools', () => {
     const sim = new Simulation(1);
     const bridge = new RenderBridge(new THREE.Scene(), sim);
     spawnVisual(sim, 0);
-    bridge.sync(1);
+    bridge.sync(1, CAMERA);
     expect(bridge.visualCount).toBe(0);
   });
 });
