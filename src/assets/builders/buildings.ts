@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { at, box, shade, type BuildKit } from '../kit';
+import { at, box, solid, shade, type BuildKit } from '../kit';
 import { PALETTE } from '../palette';
 import { debris } from './props';
 
@@ -58,7 +58,7 @@ export function house(k: BuildKit, x: number, z: number, ry = 0, o: HouseOptions
     g.add(at(k.mesh(box(w * 0.64, 0.1, 1.9), roof), px, 2.85, d / 2 + 0.85, 0, -0.18));
   }
   addGableRoof(k, g, w, d, h, roof, wall, o);
-  return at(g, x, 0, z, ry);
+  return solid(at(g, x, 0, z, ry), (w + 0.3) / 2, (d + 0.3) / 2);
 }
 
 function windowFrame(k: BuildKit, state: WindowState): THREE.Group {
@@ -139,7 +139,7 @@ export function shop(k: BuildKit, x: number, z: number, ry = 0, o: ShopOptions =
   if (o.awning) g.add(at(k.mesh(box(w * 0.8, 0.08, 1.6), o.awning), 0, 2.9, d / 2 + 0.75, 0, 0.25));
   g.add(at(k.mesh(box(w * 0.5, 0.6, 0.12), '#E9E3D3'), 0, h - 0.5, d / 2 + 0.07));
   if (o.airCon) g.add(at(k.mesh(box(1.2, 0.7, 0.9), '#B7B9B4', { metalness: 0.3 }), w * 0.25, h + 0.6, -d * 0.2));
-  return at(g, x, 0, z, ry);
+  return solid(at(g, x, 0, z, ry), w / 2, d / 2);
 }
 
 /** Picket fence; `broken` drops roughly a third of the pickets. */
@@ -151,5 +151,5 @@ export function woodFence(k: BuildKit, x: number, z: number, len: number, ry = 0
     if (broken && k.rr(0, 1) <= 0.3) continue;
     g.add(at(k.mesh(box(0.14, k.rr(1.0, 1.15), 0.03), k.pick([PALETTE.woodGrey, '#9A8E7C', '#8A7F6E'])), -len / 2 + i, 0.55, 0.04));
   }
-  return at(g, x, 0, z, ry);
+  return solid(at(g, x, 0, z, ry), len / 2 + 0.06, 0.08);
 }

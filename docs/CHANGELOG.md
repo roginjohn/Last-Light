@@ -4,6 +4,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 
 ## [Unreleased]
 ### Added
+- B06: Rook controller (walk, sprint, crouch, dodge with invulnerability frames, stamina, input buffering) and world collision (builder footprints, spatial hash, sliding, no tunnelling). The camera now follows the interpolated position (smoother on high-refresh screens).
 - B05: instanced, animated zombie crowds (rigid-part skinning from a baked animation texture, one draw call per archetype, per-instance culling), knee joints and a crowd level of detail, an animation clip format, a 300-zombie perf scene (`?spawns=crowd-300`), a device benchmark (`?bench=1`) and a crowd look-dev golden (`?lookdev=crowd`).
 - B04: content and data layer: JSON content with valibot schemas and cross-reference checks (`npm run content`), item/weapon/zombie/loot/balance data, zombies spawned from data on the street, and pooled visuals.
 - B03: the mockup-16 look in the engine: procedural asset builders (terrain, buildings, props, vegetation, characters), lighting presets with fitted shadows, GTAO on High, a perspective/orthographic camera rig with zoom and shake, static batching, and the mockup-16 street as the play scene (`?lookdev=1`, `?light=`).
@@ -11,5 +12,6 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 - B01: project scaffold (Vite, TypeScript, Three.js r186), CI with all quality gates, Cloudflare Pages build config, and a "Hello, Last Light" test scene with a build label.
 
 ### Changed
+- B06: the sandbox test probe is gone; Rook is the player. CI actions moved to their Node 24 versions.
 - B03: Rook replaces the orange test probe. Keyboard: V camera mode, mouse wheel or +/− zoom.
 - Mockup renderer moved from `docs/mockups/` to `tools/mockups/`.

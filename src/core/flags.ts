@@ -1,7 +1,7 @@
 /**
  * Feature flags (BUILD_PLAN.md §1). Every feature module is behind a flag so it can be turned off,
  * moved to a later update, or tested in isolation. Overrides come from the URL, e.g.
- * `?flags=-sandbox,debugGrid` (enable `debugGrid`, disable `sandbox`).
+ * `?flags=-zombies,debugGrid` (enable `debugGrid`, disable `zombies`).
  */
 export class FeatureFlags {
   private readonly values = new Map<string, boolean>();

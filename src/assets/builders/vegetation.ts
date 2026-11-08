@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { at, type BuildKit } from '../kit';
+import { at, solid, type BuildKit } from '../kit';
 import { PALETTE } from '../palette';
 
 /** Three-tier low-poly pine. */
@@ -13,7 +13,7 @@ export function pine(k: BuildKit, x: number, z: number, s = 1): THREE.Group {
     const color = PALETTE.pine[(i + Math.floor(k.rr(0, 2))) % PALETTE.pine.length] ?? PALETTE.pine[0];
     g.add(at(k.mesh(cone, color), 0, (1.4 + i * 0.95) * s + h * 0.2, 0, k.rr(0, 3)));
   }
-  return at(g, x, 0, z, k.rr(0, Math.PI * 2));
+  return solid(at(g, x, 0, z, k.rr(0, Math.PI * 2)), 0.17 * s, 0.17 * s);
 }
 
 /** Broadleaf tree: trunk, branch and four jittered foliage blobs. */
@@ -32,7 +32,7 @@ export function broadleaf(k: BuildKit, x: number, z: number, s = 1): THREE.Group
       ),
     );
   }
-  return at(g, x, 0, z, k.rr(0, Math.PI * 2));
+  return solid(at(g, x, 0, z, k.rr(0, Math.PI * 2)), 0.2 * s, 0.2 * s);
 }
 
 export function deadTree(k: BuildKit, x: number, z: number, s = 1): THREE.Group {
@@ -47,7 +47,7 @@ export function deadTree(k: BuildKit, x: number, z: number, s = 1): THREE.Group 
       at(k.mesh(new THREE.CylinderGeometry(0.03 * s, 0.06 * s, 1.2 * s, 4), PALETTE.deadwood), dx * s * 0.6, y * s, 0, k.rr(0, 3), 0, rz),
     );
   }
-  return at(g, x, 0, z, k.rr(0, Math.PI * 2));
+  return solid(at(g, x, 0, z, k.rr(0, Math.PI * 2)), 0.16 * s, 0.16 * s);
 }
 
 export function bush(k: BuildKit, x: number, z: number, s = 1): THREE.Group {
@@ -68,5 +68,5 @@ export function bush(k: BuildKit, x: number, z: number, s = 1): THREE.Group {
 export function rock(k: BuildKit, x: number, z: number, s = 1, color: string = PALETTE.rock): THREE.Mesh {
   const geo = k.jitter(new THREE.DodecahedronGeometry(0.6 * s, 0), 0.12 * s);
   geo.scale(1, k.rr(0.5, 0.8), k.rr(0.8, 1.2));
-  return at(k.mesh(geo, color), x, 0.15 * s, z, k.rr(0, Math.PI * 2));
+  return solid(at(k.mesh(geo, color), x, 0.15 * s, z, k.rr(0, Math.PI * 2)), 0.5 * s, 0.45 * s);
 }

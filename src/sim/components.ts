@@ -14,6 +14,8 @@ export function createCoreComponents() {
     Transform: { x: f32(), y: f32(), z: f32(), rot: f32(), px: f32(), py: f32(), pz: f32(), prot: f32() },
     /** Planar velocity (metres per second). */
     Velocity: { x: f32(), z: f32() },
+    /** Collides with the static world as a circle of this radius (metres), sliding along walls. */
+    Body: { radius: f32() },
     /** Which visual the renderer shows for this entity (e.g. "sandbox/probe"). Presentation decides how it looks. */
     Visual: { kind: [] as string[] },
   };

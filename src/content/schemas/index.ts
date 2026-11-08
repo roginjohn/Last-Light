@@ -51,6 +51,8 @@ export const ZombieSchema = v.strictObject({
   /** Which character build the renderer uses. */
   visual: v.picklist(ZOMBIE_VISUALS),
   health: Positive,
+  /** Collision radius, metres. */
+  radius: v.pipe(v.number(), v.gtValue(0), v.maxValue(1.5)),
   /** Chase speed, m/s. Wandering uses `balance/zombies.json` → wanderSpeedScale. */
   speed: Positive,
   damage: NonNegative,
@@ -107,14 +109,37 @@ export const SpawnGroupSchema = v.pipe(
 
 /** One schema per file in `balance/` (file name = section name). */
 export const BALANCE_SCHEMAS = {
-  sandbox: v.strictObject({
-    /** Probe speed under player control, m/s. */
-    controlSpeed: Positive,
-    /** Probe speed while wandering, m/s. */
-    wanderSpeed: Positive,
-    /** Wander radius around the origin, metres. */
-    leash: Positive,
-  }),
+  /** Rook's movement feel (B06). Speeds in m/s, rates per second, times in seconds. */
+  player: v.pipe(
+    v.strictObject({
+      walkSpeed: Positive,
+      sprintSpeed: Positive,
+      crouchSpeed: Positive,
+      /** How fast speed builds up toward the target, and how fast it drops (m/s²). */
+      acceleration: Positive,
+      deceleration: Positive,
+      /** Collision radius, metres. */
+      radius: v.pipe(v.number(), v.gtValue(0), v.maxValue(1)),
+      staminaMax: Positive,
+      sprintDrain: Positive,
+      staminaRegen: Positive,
+      /** Pause after spending stamina before it regenerates. */
+      regenDelay: NonNegative,
+      /** After running dry, sprinting needs this much stamina back. */
+      sprintMinStamina: NonNegative,
+      dodgeSpeed: Positive,
+      dodgeDuration: Positive,
+      /** Invulnerable for this long from the start of a dodge. */
+      dodgeIframes: NonNegative,
+      dodgeCost: NonNegative,
+      dodgeCooldown: NonNegative,
+      /** A dodge pressed this long before it's allowed still happens (input buffering, ~120 ms). */
+      inputBuffer: NonNegative,
+    }),
+    v.check((p) => p.walkSpeed < p.sprintSpeed && p.crouchSpeed < p.walkSpeed, 'speeds must be crouch < walk < sprint'),
+    v.check((p) => p.dodgeIframes <= p.dodgeDuration, 'dodgeIframes must be ≤ dodgeDuration'),
+    v.check((p) => p.dodgeCost <= p.staminaMax && p.sprintMinStamina <= p.staminaMax, 'costs must fit in staminaMax'),
+  ),
   zombies: v.strictObject({
     /** Wander speed as a fraction of each zombie's chase speed. */
     wanderSpeedScale: v.pipe(v.number(), v.gtValue(0), v.maxValue(1)),

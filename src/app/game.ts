@@ -3,9 +3,11 @@ import { BuildKit } from '../assets';
 import { CONTENT } from '../content';
 import { FeatureFlags } from '../core/flags';
 import { FixedStepClock } from '../core/fixedStep';
+import { lerp } from '../core/math';
 import { clampDelta } from '../core/time';
 import { attachInput, InputState } from '../platform/input';
 import { RenderBridge } from '../render/bridge';
+import { extractColliders } from '../render/colliders';
 import type { CameraMode } from '../render/cameraRig';
 import { screenToWorldMove } from '../render/cameraMath';
 import type { LightPresetName } from '../render/lighting';
@@ -51,6 +53,8 @@ export interface GameStats {
   features: string[];
   /** World position of the camera's focus entity. */
   focus: { x: number; z: number };
+  /** Values features publish for debugging and tests (e.g. "player.stamina"). */
+  debug: Record<string, number | string | boolean>;
 }
 
 /**
@@ -71,6 +75,7 @@ export class Game {
   private readonly detach: (() => void)[] = [];
   private readonly pauseScreen: Screen;
   private focusEntity = -1;
+  private readonly debugReaders = new Map<string, () => number | string | boolean>();
   private readonly stats: GameStats;
 
   constructor(
@@ -81,8 +86,11 @@ export class Game {
     const preset = QUALITY_PRESETS[opts.tier];
     this.renderer = createRenderer(canvas, preset);
     this.view = new WorldView(this.renderer, preset, opts.light);
-    this.view.scene.add(bakeStatic(buildStreet(new BuildKit('pinewood-street'), preset.grassDensity)));
+    const street = buildStreet(new BuildKit('pinewood-street'), preset.grassDensity);
     this.sim = new Simulation(opts.seed);
+    this.sim.collision.addBoxes(extractColliders(street));
+    this.debugReaders.set('world.colliders', () => this.sim.collision.size);
+    this.view.scene.add(bakeStatic(street));
     this.bridge = new RenderBridge(this.view.scene, this.sim);
 
     this.flags = new FeatureFlags(Object.fromEntries(modules.map((m) => [m.id, m.defaultEnabled])));
@@ -96,6 +104,7 @@ export class Game {
         quality: preset,
         spawnGroups: opts.spawnGroups ?? ['street-demo'],
         setCameraFocus: (eid) => (this.focusEntity = eid),
+        debugValue: (key, read) => this.debugReaders.set(key, read),
       });
 
     const overlay = createPauseOverlay();
@@ -122,6 +131,7 @@ export class Game {
       paused: false,
       features: this.features.map((m) => m.id),
       focus: { x: 0, z: 0 },
+      debug: {},
     };
   }
 
@@ -143,6 +153,7 @@ export class Game {
   }
 
   getStats(): Readonly<GameStats> {
+    for (const [key, read] of this.debugReaders) this.stats.debug[key] = read();
     return this.stats;
   }
 
@@ -165,7 +176,12 @@ export class Game {
     let simMs = 0;
     if (!this.screens.simPaused) {
       const axis = this.input.moveAxis();
-      const frameInput: FrameInput = { move: screenToWorldMove(axis.x, axis.y, this.view.rig.settings.yaw) };
+      const frameInput: FrameInput = {
+        move: screenToWorldMove(axis.x, axis.y, this.view.rig.settings.yaw),
+        sprint: this.input.isHeld('sprint'),
+        crouch: this.input.wasPressed('crouch'),
+        dodge: this.input.wasPressed('dodge'),
+      };
       for (const m of this.features) m.onInput?.(frameInput, this.sim);
       ticks = this.clock.advance(dt);
       const s0 = performance.now();
@@ -186,7 +202,12 @@ export class Game {
     if (e < 0) return this.view.rig.update(0, 0, 0, 0, dt);
     const { Transform: T, Velocity: V } = this.sim.c;
     const paused = this.screens.simPaused;
-    this.view.rig.update(T.x[e] ?? 0, T.z[e] ?? 0, paused ? 0 : (V.x[e] ?? 0), paused ? 0 : (V.z[e] ?? 0), dt);
+    // Follow the interpolated position (what's on screen), not the 20 Hz tick position: following
+    // the tick position makes the camera step at 20 Hz, which reads as jitter on high-refresh screens.
+    const a = this.clock.alpha;
+    const x = lerp(T.px[e] ?? 0, T.x[e] ?? 0, a),
+      z = lerp(T.pz[e] ?? 0, T.z[e] ?? 0, a);
+    this.view.rig.update(x, z, paused ? 0 : (V.x[e] ?? 0), paused ? 0 : (V.z[e] ?? 0), dt);
   }
 
   private updateStats(dt: number, ticks: number, simMs: number, frameMs: number): void {

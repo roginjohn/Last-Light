@@ -7,6 +7,11 @@ import type { Simulation } from '../sim/simulation';
 export interface FrameInput {
   /** World-space XZ move direction, length 0..1. */
   move: { x: number; z: number };
+  /** Held this frame. */
+  sprint: boolean;
+  /** Pressed this frame (edges). */
+  crouch: boolean;
+  dodge: boolean;
 }
 
 interface FeatureContext {
@@ -20,6 +25,8 @@ interface FeatureContext {
   spawnGroups: readonly string[];
   /** Makes the camera follow this entity. */
   setCameraFocus(eid: number): void;
+  /** Adds a live value to the debug overlay and `__lastLight.stats().debug` (read when stats are read). */
+  debugValue(key: string, read: () => number | string | boolean): void;
 }
 
 /**

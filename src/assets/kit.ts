@@ -138,4 +138,23 @@ export function at<T extends THREE.Object3D>(o: T, x: number, y: number, z: numb
   return o;
 }
 
+/** A ground footprint in the object's local space: half-width (x), half-depth (z) and centre offset. */
+export interface Footprint {
+  hw: number;
+  hd: number;
+  ox: number;
+  oz: number;
+}
+
+/**
+ * Marks an object as solid for the simulation (BUILD_PLAN.md §5.4): its footprint is recorded in
+ * `userData.colliders` and turned into world-space boxes when the scene is loaded.
+ */
+export function solid<T extends THREE.Object3D>(o: T, hw: number, hd: number, ox = 0, oz = 0): T {
+  const list = (o.userData.colliders ?? []) as Footprint[];
+  list.push({ hw, hd, ox, oz });
+  o.userData.colliders = list;
+  return o;
+}
+
 export const shade = (hex: string, dl: number): string => new THREE.Color(hex).offsetHSL(0, 0, dl).getStyle();

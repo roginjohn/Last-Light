@@ -2,7 +2,7 @@
 
 > How the code fits together **today**. The target design is in [BUILD_PLAN.md §3–§5](BUILD_PLAN.md). This file is updated whenever the structure changes.
 
-## Current state (after B05)
+## Current state (after B06)
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
@@ -38,9 +38,10 @@ src/
 │  └─ clips/             animation clips as data (clip.ts: format, validateClip, sampleJoint; zombie.ts: shamble, lurch, idle)
 ├─ sim/                  (never imports three/ui/audio/render)
 │  ├─ simulation.ts      Simulation: bitECS world, per-sim component stores, ordered systems, step()
-│  ├─ simulation.ts      also: despawn(), and the core movement system (Velocity → Transform) at MOVEMENT_ORDER
-│  ├─ components.ts      core stores: Transform (+prev for interpolation), Velocity, Visual
-│  ├─ sandbox/           test controller (now drawn as Rook), speeds from balance/sandbox.json — replaced in B06
+│  ├─ simulation.ts      also: despawn(), collision world, and the core movement system (bodies slide) at MOVEMENT_ORDER
+│  ├─ components.ts      core stores: Transform (+prev for interpolation), Velocity, Body (radius), Visual
+│  ├─ collision/         CollisionWorld: rotated boxes in a spatial hash, circle push-out, swept move (ADR 0007)
+│  ├─ player/            Rook controller: walk/sprint/crouch/dodge, stamina, i-frames, input buffering
 │  └─ zombies/           zombies spawned from content spawn groups; wander near home (AI in B09)
 ├─ render/
 │  ├─ renderer.ts        WebGLRenderer per quality preset
@@ -58,7 +59,8 @@ src/
 │  ├─ visualPool.ts      VisualPool: per-kind factories, acquire/release/prewarm, stats
 │  ├─ crowd/             instanced animated crowds (ADR 0006): bake.ts (clips → texture, joint-space geometry),
 │  │                     material.ts (skinning shader patch + depth), batch.ts (CrowdBatch: instancing + culling)
-│  └─ features/          sandbox.ts (Rook visual), zombies.ts (zombie types → crowd batches)
+│  ├─ colliders.ts       extractColliders(): builder footprints → world boxes for the sim
+│  └─ features/          player.ts (Rook visual + placeholder pose), zombies.ts (zombie types → crowd batches)
 ├─ ui/pauseScreen.ts     minimal pause overlay (Preact UI arrives in B11)
 └─ dev/
    ├─ debugOverlay.ts    fps, frame/sim ms, draws, triangles, entities, tier, camera, light, AO (?debug=1, F3, F4 shake)
@@ -87,7 +89,7 @@ src/
 `core` ← everything. `sim` never imports Three.js, UI, audio or render. `ui` never imports Three.js or sim internals. `dev/` is only loaded by `main.ts`. No circular imports. Non-null `!` is allowed only in ECS code (ADR 0003). Full table: BUILD_PLAN.md §4.3, and `.dependency-cruiser.cjs`.
 
 ## URL options (for testing)
-`?debug=1` overlay (F3 toggles, F4 shake) · `?quality=low|medium|high` · `?light=day|golden|dusk|night|overcast` · `?seed=123` · `?flags=-sandbox,-zombies` · `?spawns=crowd-300` · `?bench=1` · `?lookdev=1`
+`?debug=1` overlay (F3 toggles, F4 shake) · `?quality=low|medium|high` · `?light=day|golden|dusk|night|overcast` · `?seed=123` · `?flags=-player,-zombies` · `?spawns=crowd-300` · `?bench=1` · `?lookdev=1`
 
 ## Assets and performance
 - Every model is built in code from a seeded `BuildKit`, so the same seed gives the same model. New builders go in `src/assets/builders/` with a unit test (determinism, triangle budget, scale).

@@ -7,7 +7,7 @@ import { probeDevice } from './platform/device';
 import { isLightPreset } from './render/lighting';
 import { resolveTier } from './render/quality';
 
-const CURRENT_BATCH = 'B05';
+const CURRENT_BATCH = 'B06';
 
 /**
  * Entry point. URL options (handy for testing):
@@ -15,7 +15,7 @@ const CURRENT_BATCH = 'B05';
  *   ?quality=low|medium|high    force a quality tier (default: auto-detect)
  *   ?light=day|golden|dusk|night|overcast   lighting preset (default: golden)
  *   ?seed=123                   fixed world seed
- *   ?flags=-sandbox             turn feature flags on/off
+ *   ?flags=-zombies             turn feature flags on/off
  *   ?spawns=crowd-300           content spawn groups to place (default: street-demo)
  *   ?bench=1                    device benchmark on the 300-zombie scene (for the gates)
  *   ?lookdev=1 | ?lookdev=crowd the visual-target scenes (static)

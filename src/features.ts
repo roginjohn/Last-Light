@@ -1,24 +1,29 @@
 import type { FeatureModule } from './app/featureModule';
-import { createProbeVisual } from './render/features/sandbox';
+import { createRookVisual, rookPoser } from './render/features/player';
 import { registerZombieCrowds } from './render/features/zombies';
-import { PROBE_VISUAL, registerSandbox } from './sim/sandbox';
+import { PLAYER_VISUAL, registerPlayer } from './sim/player';
 import { registerZombies } from './sim/zombies';
 
 /**
  * Every feature module in the game, in install order (BUILD_PLAN.md §3.4).
- * Each id is also its feature flag; override from the URL with `?flags=-sandbox`.
+ * Each id is also its feature flag; override from the URL with `?flags=-zombies`.
  */
 export const FEATURES: readonly FeatureModule[] = [
   {
-    id: 'sandbox',
-    description: 'B02 test probe (now Rook): wanders, or moves with WASD/arrows. Replaced by the Rook controller in B06.',
+    id: 'player',
+    description: 'Rook: walk, sprint (Shift), crouch (C), dodge (Space) on stamina, sliding along walls (B06).',
     defaultEnabled: true,
-    install({ sim, content, bridge, setCameraFocus }) {
-      setCameraFocus(registerSandbox(sim, content.balance.sandbox));
-      bridge.register(PROBE_VISUAL, createProbeVisual);
+    install({ sim, content, bridge, setCameraFocus, debugValue }) {
+      const player = registerPlayer(sim, content.balance.player);
+      setCameraFocus(player.eid);
+      bridge.register(PLAYER_VISUAL, createRookVisual, rookPoser(sim, player.Player));
+      const names = ['idle', 'walk', 'sprint', 'crouch', 'crouch-walk', 'dodge'];
+      debugValue('player.state', () => names[player.Player.state[player.eid] ?? 0] ?? '?');
+      debugValue('player.stamina', () => Math.round(player.Player.stamina[player.eid] ?? 0));
+      debugValue('player.invulnerable', () => player.isInvulnerable(player.eid));
     },
     onInput(input, sim) {
-      sim.commands.push('sandbox/move', input.move);
+      sim.commands.push('player/input', input);
     },
   },
   {

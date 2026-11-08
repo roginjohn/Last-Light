@@ -3,12 +3,15 @@ import { CommandQueue, type Command } from '../core/commands';
 import { EventBus } from '../core/events';
 import { SIM_STEP } from '../core/fixedStep';
 import { Rng } from '../core/rng';
+import { CollisionWorld } from './collision';
 import { createCoreComponents, type CoreComponents } from './components';
 
 type SimWorld = ReturnType<typeof createSimWorld>;
 
 export interface SimContext {
   readonly world: SimWorld;
+  /** Static-world colliders. */
+  readonly collision: CollisionWorld;
   /** Fixed step in seconds (always SIM_STEP). */
   readonly dt: number;
   readonly tick: number;
@@ -28,15 +31,33 @@ function createSimWorld() {
 export const MOVEMENT_ORDER = 20;
 const MOVEMENT_SYSTEM = 'core/movement';
 
-/** Moves every entity with a Velocity and faces it along its motion. */
+const moved = { x: 0, z: 0 };
+
+/**
+ * Moves every entity with a Velocity and faces it along its motion. Entities with a Body slide
+ * along static colliders, and their velocity becomes what they actually moved (so pushing into a
+ * wall doesn't build up speed).
+ */
 function integrateMovement(ctx: SimContext): void {
-  const { Transform, Velocity } = ctx.world.components;
+  const { Transform, Velocity, Body } = ctx.world.components;
   for (const e of query(ctx.world, [Velocity, Transform])) {
     const vx = Velocity.x[e]!,
       vz = Velocity.z[e]!;
     if (vx === 0 && vz === 0) continue;
-    Transform.x[e] = Transform.x[e]! + vx * ctx.dt;
-    Transform.z[e] = Transform.z[e]! + vz * ctx.dt;
+    const x = Transform.x[e]!,
+      z = Transform.z[e]!;
+    const r = Body.radius[e]!;
+    if (r > 0 && ctx.collision.size > 0) {
+      if (ctx.collision.move(x, z, r, vx * ctx.dt, vz * ctx.dt, moved)) {
+        Velocity.x[e] = (moved.x - x) / ctx.dt;
+        Velocity.z[e] = (moved.z - z) / ctx.dt;
+      }
+      Transform.x[e] = moved.x;
+      Transform.z[e] = moved.z;
+    } else {
+      Transform.x[e] = x + vx * ctx.dt;
+      Transform.z[e] = z + vz * ctx.dt;
+    }
     Transform.rot[e] = Math.atan2(vx, vz);
   }
 }
@@ -57,6 +78,7 @@ export class Simulation {
   readonly c: CoreComponents = this.world.components;
   readonly events = new EventBus();
   readonly commands = new CommandQueue();
+  readonly collision = new CollisionWorld();
   readonly rng: Rng;
   private systems: RegisteredSystem[] = [];
   private _tick = 0;
@@ -109,6 +131,7 @@ export class Simulation {
     }
     const ctx: SimContext = {
       world: this.world,
+      collision: this.collision,
       dt: SIM_STEP,
       tick: this._tick,
       rng: this.rng,

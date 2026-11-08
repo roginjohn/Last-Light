@@ -3,23 +3,43 @@
 > Read this first at the start of every session. Newest batch at the top.
 
 ## Current state
-- **Milestone:** M0 · Foundations
-- **Last completed batch:** B05 · Crowd rendering (end of M0)
-- **Gate G0 is open: waiting on you** (see below). After G0: **B06 · Rook controller** (M1 · Core fight)
-- **Live build:** https://last-light-35i.pages.dev (Cloudflare Pages, production = `main`, verified 2026-11-08)
-- **Waiting on you, G0 (about 15 minutes):**
-  1. On each laptop or phone you'll play on, open https://last-light-35i.pages.dev/?bench=1 and wait 18 s. Press **Copy result** and paste it to me.
-  2. Look around https://last-light-35i.pages.dev/?spawns=crowd-300 (WASD, mouse wheel, V). Does the horde read well in the mockup-16 style, and does it feel smooth?
-  3. Tell me the **lowest-end device** you want supported (decision O3). That sets the Low tier and confirms the §7.4 budgets
-- **Forecast:** 60 batches to 1.0. Re-forecast at the end of M0
+- **Milestone:** M1 · Core fight (B06–B11, ends with **G1: is the fight fun?**)
+- **Last completed batch:** B06 · Rook controller
+- **Next batch:** **B07 · Animation system** (BUILD_PLAN.md §6)
+- **Live build:** https://last-light-35i.pages.dev (Cloudflare Pages, production = `main`)
+- **Waiting on you:** G0 is still open whenever you have time (run `?bench=1` on your devices, tell me your lowest-end device: O3). Not blocking.
+- **Forecast:** 60 batches to 1.0. Re-forecast at the end of M1
 
 ## Known issues
 - The look-dev scene has no blood or HUD yet; those arrive in B08 (gore) and B11 (HUD). Figures are posed statically until animation lands in B07.
 - Rook can walk through buildings and props: collision arrives in B06.
-- Zombies only shamble around their spawn point and don't notice Rook yet (AI arrives in B09). They walk through cars and each other; collision and separation arrive in B06 and B09.
+- Zombies only shamble around their spawn point and don't notice Rook yet (AI arrives in B09). They now collide with the world but still overlap each other; separation arrives in B09.
+- Rook's walk, crouch and lean are a placeholder procedural pose; real clips and blending arrive in B07. There's no stamina bar yet (HUD in B11); the debug overlay shows stamina.
 - Every crowd zombie plays the same shamble clip (at its own phase and speed). Per-state clips and close-up hero posing arrive in B07.
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B06 · Rook controller (2026-11-08)
+**Done**
+- **Rook controller** (`sim/player`), replacing the sandbox probe. Walk, **sprint** (Shift), **crouch** toggle (C or Ctrl), **dodge** (Space) with **invulnerability frames**, on **stamina**: sprint drains it, dodges cost it, regen starts after a delay, and running dry blocks sprinting until it recovers. Acceleration and deceleration give weight. **~120 ms input buffering** for dodges, and presses arriving between ticks are never lost. All numbers in `content/balance/player.json`.
+- **Collision** (ADR 0007): builders declare footprints with `solid()`; the game extracts them into `sim.collision`. That's 35 boxes on the street: houses, the shop, cars, fences, poles, trees, crates, barrels and sandbags. A spatial hash, circle-vs-box sliding, and swept moves in half-radius steps. Zombies collide too.
+- **Camera** follows the interpolated position. That fixed a subtle 20 Hz stutter on high-refresh screens.
+- **Rook visual:** a procedural stride synced to distance travelled, crouch height and lean for sprint and dodge (placeholder until B07).
+- **CI:** actions updated to their Node 24 versions (checkout v6, setup-node v6, upload-artifact v6), which removes the deprecation warning.
+
+**Verified**
+- 138 unit and scenario tests, including:
+  - collision: hash, faces, corners, inside, rotated boxes, sliding, a 3 m move into a 10 cm wall
+  - Rook: speeds from data, acceleration, the stamina cycle, the dodge length and invulnerability window, buffered vs. too-early presses, no dodge without stamina, input carried across ticks
+  - **no tunnelling at max speed** (sprint plus dodge spam, 9 angles)
+  - **on the real street:** 8 directions × 400 ticks, never inside any collider
+  - **camera steps steady at 30, 60 and 144 fps**
+- 15 e2e tests, including sprint, dodge (spends stamina), crouch, and colliders loaded.
+- Budgets unchanged. `verify` and `maint` are clean.
+
+**Decisions:** ADR 0007 (collision).
 
 ---
 
