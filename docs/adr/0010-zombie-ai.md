@@ -28,6 +28,8 @@ B09 makes zombies hunt (BUILD_PLAN.md §5.8): behavior trees with a blackboard, 
    - Hero zombies claw while attacking.
    - Rook flinches when hit and falls when downed.
 
+8. **Fix found while testing:** GTAO's depth/normal pass uses one override material, so crowd instances went in unskinned and left dark AO ghosts on High (since B05). Two no-op composer passes now hide `userData.noAO` objects (crowds, particles, decals) around GTAO.
+
 ## Consequences
 - Measured: 100 walkers around the real street all reach Rook within 60 s; 300 aware zombies stay under 4 ms per tick in Node; in the browser the 300-zombie scene ran at 0.87 ms per tick of sim time.
 - If a later map needs bigger fields, the field can be time-sliced across ticks, which keeps it deterministic, before a worker is reconsidered.

@@ -36,9 +36,10 @@
 - **Surrounding:** separation keeps zombies from stacking; stuck detection sidesteps.
 - **Simulation LOD:** full AI near, slower decisions out to 64 m, plain wandering beyond. Decisions are staggered.
 - Rook can be hurt: health, a hit flinch, going down and getting up (placeholder), and spawn grace. Crowd zombies switch idle, shamble or lurch by speed without popping, and hero zombies claw.
+- **Fixed (since B05):** on High, the AO pass rendered crowds without their skinning shader and left dark box-shaped "ghosts" on the ground. Crowds, particles and decals now sit out the AO input pass (`userData.noAO`); the crowd golden was re-approved without the ghosts.
 
 **Verified**
-- 200 unit and scenario tests, including:
+- 201 unit and scenario tests, including:
   - **BT unit tests**, senses, utility and hysteresis
   - nav and flow-field routing, corners, unreachable cells, cost
   - **100 agents reach the goal on the real street, none stuck, after 60 s**

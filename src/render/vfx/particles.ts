@@ -32,6 +32,7 @@ export class ParticlePool {
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.mesh.setColorAt(0, this.c.set('#ffffff')); // allocates instanceColor once
     this.mesh.frustumCulled = false;
+    this.mesh.userData.noAO = true;
     this.mesh.count = 0;
     this.pos = new Float32Array(capacity * 3);
     this.vel = new Float32Array(capacity * 3);

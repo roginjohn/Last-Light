@@ -67,6 +67,7 @@ export class CrowdBatch implements InstancedVisual<CrowdParams> {
     mesh.castShadow = shadows;
     mesh.receiveShadow = shadows;
     mesh.frustumCulled = false; // culled per instance in flush()
+    mesh.userData.noAO = true; // see post.ts: the AO pass can't skin
     mesh.count = 0;
     this.object = mesh;
     this.pose = new Float32Array(capacity * 4);
