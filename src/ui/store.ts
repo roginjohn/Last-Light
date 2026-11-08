@@ -1,6 +1,6 @@
 import { signal, type Signal } from '@preact/signals';
 import { hashPin, type Settings } from '../core/settings';
-import type { NightStatus } from './hud/nightText';
+import type { ClockStatus, NightStatus } from './hud/clockText';
 
 /**
  * UI state as signals (BUILD_PLAN.md §5.17). The game writes facts in (vitals each frame when they
@@ -37,6 +37,8 @@ type Menu = 'none' | 'settings' | 'warning';
 export interface HudStore {
   vitals: Signal<Vitals>;
   weapon: Signal<WeaponInfo | null>;
+  /** The day/night clock (B12), or null in the sandbox (fixed light). */
+  clock: Signal<ClockStatus | null>;
   night: Signal<NightStatus | null>;
   feed: Signal<FeedItem[]>;
   /** Context prompt: key and text (e.g. E · Repair wall), or null. */
@@ -64,6 +66,7 @@ export function createHudStore(): HudStore {
   return {
     vitals: signal<Vitals>({ health: 0, healthMax: 1, stamina: 0, staminaMax: 1, down: false }),
     weapon: signal<WeaponInfo | null>(null),
+    clock: signal<ClockStatus | null>(null),
     night: signal<NightStatus | null>(null),
     feed,
     prompt: signal(null),

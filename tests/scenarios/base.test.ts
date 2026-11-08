@@ -7,6 +7,7 @@ import { buildStreet } from '../../src/render/scenes/street';
 import { AiState } from '../../src/sim/ai/brain';
 import { registerBase } from '../../src/sim/base';
 import { registerNight } from '../../src/sim/base/night';
+import { registerClock } from '../../src/sim/time';
 import { getCombat } from '../../src/sim/combat';
 import { PlayerState, registerPlayer } from '../../src/sim/player';
 import { Simulation } from '../../src/sim/simulation';
@@ -122,24 +123,27 @@ describe('base defence (B10)', () => {
     expect(p.Attack.durability[p.eid]).toBe(42);
   });
 
-  it('one night plays start to finish: dusk, two waves, dawn', () => {
-    const { sim, combat, zombies, run } = scene();
+  it('one night plays start to finish off the clock: nightfall, two waves, a quiet spell, dawn, then it waits for the next', () => {
+    const { sim, zombies, run } = scene();
+    const clock = registerClock(sim, CONTENT);
     const night = registerNight(sim, CONTENT, 'first-night');
     const phases: string[] = [];
-    sim.events.on('night/phase', (e) => phases.push(`${e.phase}${e.phase === 'dawn' ? '' : e.wave}`));
-    expect(night.phase()).toBe('dusk');
-    // A turret-like helper: anything that gets inside the walls dies (Rook's fighting isn't under test).
-    sim.addSystem('test/defender', () => {
-      for (const e of zombies.brain.bb.hunter.keys()) {
-        if (!zombies.brain.bb.hunter[e] || combat.isDead(e)) continue;
-        const x = sim.c.Transform.x[e]!,
-          z = sim.c.Transform.z[e]!;
-        if (Math.abs(x - 30) < 9 && Math.abs(z) < 7) combat.Health.hp[e] = 0;
-      }
-    });
-    const total = CONTENT.nights.get('first-night').waves.reduce((n, w) => n + w.spawns.reduce((m, s) => m + s.count, 0), 0);
-    expect(run(600, () => night.phase() === 'dawn')).toBe(true);
-    expect(phases).toEqual(['wave0', 'gap0', 'wave1', 'dawn']);
+    sim.events.on('night/phase', (e) => phases.push(`${e.phase}${e.phase === 'dawn' || e.phase === 'waiting' ? '' : e.wave}`));
+    expect(night.phase()).toBe('waiting');
+    clock.jumpTo('dusk', 1);
+    expect(run(2, () => night.phase() === 'wave')).toBe(true);
+    expect(clock.phase()).toBe('night');
+    const def = CONTENT.nights.get('first-night');
+    const total = def.waves.reduce((n, w) => n + w.spawns.reduce((m, s) => m + s.count, 0), 0);
+    // The waves fit inside the night, leaving a quiet spell before dawn.
+    expect(def.waves.reduce((t, w) => t + w.timeout, 0) + def.gap * (def.waves.length - 1)).toBeLessThan(CONTENT.balance.time.night);
+    expect(run(CONTENT.balance.time.night + 5, () => clock.phase() === 'dawn')).toBe(true);
+    expect(phases).toEqual(['wave0', 'gap0', 'wave1', 'clear1', 'dawn']);
     expect(night.spawned()).toBe(total);
+    const hunting = () => [...zombies.brain.bb.hunter].filter((h) => h === 1).length;
+    expect(hunting()).toBe(0); // stood down at dawn
+    expect(run(CONTENT.balance.time.dawn + 1, () => clock.phase() === 'day')).toBe(true);
+    expect(night.phase()).toBe('waiting');
+    expect(clock.day()).toBe(2);
   }, 30_000);
 });

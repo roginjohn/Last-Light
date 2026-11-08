@@ -23,8 +23,8 @@ export class GameUi {
     const menu = this.hud.menu.value;
     if (menu === 'none') return false;
     if (menu === 'warning') return true;
-    const night = this.hud.night.value;
-    return this.settings.settings.value.nightPause || night === null || night.phase === 'dawn';
+    // Night pause off: a menu doesn't stop the night (nightfall to dawn), so the horde keeps coming.
+    return this.settings.settings.value.nightPause || this.hud.clock.value?.phase !== 'night';
   });
 
   constructor(

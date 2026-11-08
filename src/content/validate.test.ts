@@ -61,6 +61,7 @@ function base(): Record<string, unknown> {
     'balance/combat.json': structuredClone(COMBAT),
     'balance/ai.json': structuredClone(AI),
     'balance/base.json': structuredClone(BASE),
+    'balance/time.json': { day: 420, dusk: 90, night: 270, dawn: 30, buildSlowdown: 0.5 },
     'bases/a.json': [
       {
         id: 'home',
@@ -70,7 +71,7 @@ function base(): Record<string, unknown> {
       },
     ],
     'nights/a.json': [
-      { id: 'n1', base: 'home', dusk: 5, gap: 2, waves: [{ timeout: 60, spawns: [{ zombie: 'walker', count: 3, point: 'road' }] }] },
+      { id: 'n1', base: 'home', gap: 2, waves: [{ timeout: 60, spawns: [{ zombie: 'walker', count: 3, point: 'road' }] }] },
     ],
     'balance/zombies.json': { wanderSpeedScale: 0.35, wanderTurn: 0.3 },
   };

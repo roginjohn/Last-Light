@@ -4,17 +4,7 @@ import type { WorldView } from '../render/worldView';
 import { GameUi } from './gameUi';
 import { ScreenStack } from './screens';
 
-const night = {
-  wave: 0,
-  waves: 2,
-  timeLeft: 60,
-  alive: 5,
-  wallsStanding: 18,
-  wallsTotal: 18,
-  canRepair: false,
-  repairing: false,
-  backpack: false,
-};
+const clockAt = (phase: 'day' | 'dusk' | 'night' | 'dawn') => ({ day: 1, time: '21:00', phase, phaseLeft: 60, cycle: 0.6, segments: [1] });
 
 function setup(nightPause: boolean) {
   const cameras: unknown[] = [];
@@ -28,17 +18,19 @@ function setup(nightPause: boolean) {
 describe('GameUi', () => {
   it('quick settings pause the game, except during a night when night pause is off', () => {
     const on = setup(true);
-    on.ui.hud.night.value = { ...night, phase: 'wave' };
+    on.ui.hud.clock.value = clockAt('night');
     on.ui.toggleSettings();
     expect(on.ui.menuOpen).toBe(true);
     expect(on.screens.simPaused).toBe(true);
 
     const off = setup(false);
     off.ui.toggleSettings();
-    expect(off.screens.simPaused).toBe(true); // no night: menus always pause
-    off.ui.hud.night.value = { ...night, phase: 'wave' };
+    expect(off.screens.simPaused).toBe(true); // no clock (sandbox): menus always pause
+    off.ui.hud.clock.value = clockAt('day');
+    expect(off.screens.simPaused).toBe(true);
+    off.ui.hud.clock.value = clockAt('night');
     expect(off.screens.simPaused).toBe(false); // the night goes on behind the menu
-    off.ui.hud.night.value = { ...night, phase: 'dawn' };
+    off.ui.hud.clock.value = clockAt('dawn');
     expect(off.screens.simPaused).toBe(true);
     off.ui.toggleSettings();
     expect(off.ui.menuOpen).toBe(false);

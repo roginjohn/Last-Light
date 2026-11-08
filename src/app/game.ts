@@ -16,7 +16,7 @@ import { buildStreet, streetHeight } from '../render/scenes/street';
 import { bakeStatic } from '../render/staticBatch';
 import { WorldView } from '../render/worldView';
 import { Simulation } from '../sim/simulation';
-import type { FeatureModule, FrameInput } from './featureModule';
+import type { FeatureModule, FrameInput, TimeStart } from './featureModule';
 import { DEFAULT_SETTINGS, type Settings } from '../core/settings';
 import { GameUi } from './gameUi';
 import { SimDriver } from './simDriver';
@@ -31,10 +31,15 @@ export interface GameOptions {
   spawnGroups?: readonly string[];
   /** Night to play (content id) from the base; null = free roam on the street. */
   night?: string | null;
+  /** Clock start for the day/night loop (B12); null or omitted = sandbox with fixed lighting. */
+  time?: TimeStart | null;
   settings?: Readonly<Settings>;
   /** Persists settings changes (B11); omitted in tests. */
   saveSettings?: (s: Settings) => void;
 }
+
+/** The night defended in the day/night loop until more nights exist (B19). */
+const DEFAULT_NIGHT = 'first-night';
 
 /** Live numbers for the debug overlay and the perf scenes. */
 export interface GameStats {
@@ -116,7 +121,9 @@ export class Game {
         bridge: this.bridge,
         quality: preset,
         spawnGroups: opts.spawnGroups ?? (opts.night ? [] : ['street-demo']),
-        night: opts.night ?? null,
+        night: opts.night ?? (opts.time ? DEFAULT_NIGHT : null),
+        time: opts.time ?? null,
+        setHour: (h) => this.view.lighting.setHour(h),
         setCameraFocus: (eid) => (this.focusEntity = eid),
         cameraFocus: () => this.focusPosition(),
         debugValue: (key, read) => this.debugReaders.set(key, read),

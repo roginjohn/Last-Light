@@ -6,6 +6,12 @@ import type { QualityPreset } from '../render/quality';
 import type { Simulation } from '../sim/simulation';
 import type { HudStore } from '../ui/store';
 
+/** Where the clock starts: a phase, optionally with only `left` seconds of it remaining. */
+export interface TimeStart {
+  phase: 'day' | 'dusk' | 'night' | 'dawn';
+  left?: number;
+}
+
 /** Per-frame input as the game sees it (already mapped to world space). */
 export interface FrameInput {
   /** World-space XZ move direction, length 0..1. */
@@ -29,10 +35,14 @@ interface FeatureContext {
   bridge: RenderBridge;
   /** Render quality, e.g. whether crowds cast shadows. Never changes gameplay. */
   quality: QualityPreset;
-  /** Spawn groups to place (from `?spawns=`, default "street-demo"; none on a night). */
+  /** Spawn groups to place (from `?spawns=`, default "street-demo"; none with `?night=`). */
   spawnGroups: readonly string[];
-  /** Night to play (from `?night=`, B10), or null for free roam. */
+  /** Night defended at the base (B10), or null in the sandbox. */
   night: string | null;
+  /** Where the day/night clock starts (B12), or null in the sandbox (fixed lighting, no clock). */
+  time: TimeStart | null;
+  /** Sets the world's light for a clock hour (B12). */
+  setHour(hour: number): void;
   /** Makes the camera follow this entity. */
   setCameraFocus(eid: number): void;
   /** World position of the camera's focus entity (the player), or null if none. */

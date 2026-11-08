@@ -1,0 +1,7 @@
+{
+  "day": 420,
+  "dusk": 90,
+  "night": 270,
+  "dawn": 30,
+  "buildSlowdown": 0.5
+}

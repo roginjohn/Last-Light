@@ -1,4 +1,5 @@
-import { Game } from './app/game';
+import type { TimeStart } from './app/featureModule';
+import { Game, type GameOptions } from './app/game';
 import { loadSettings, saveSettings } from './core/settings';
 import { buildInfo, formatBuildLabel } from './core/buildInfo';
 import { CONTENT } from './content';
@@ -18,7 +19,9 @@ const CURRENT_BATCH = 'B11';
  *   ?seed=123                   fixed world seed
  *   ?flags=-zombies             turn feature flags on/off
  *   ?spawns=crowd-300           content spawn groups to place (default: street-demo)
- *   ?night=first-night          play a night defending the base (B10)
+ *   ?night=first-night          jump to 15 s before nightfall at the base (B10)
+ *   ?time=day|dusk|night|dawn   start the day/night clock in a phase (B12)
+ *   (with ?spawns= there's no clock: a sandbox with fixed lighting, ?light= picks it)
  *   ?bench=1                    device benchmark on the 300-zombie scene (for the gates)
  *   ?lookdev=1 | ?lookdev=crowd the visual-target scenes (static)
  *   ?animdev=1                  animation viewer: every clip with blends (← → step, Space pause)
@@ -40,18 +43,14 @@ function boot(): void {
 
   if (startDevScene(params, canvas, tier, light)) return;
 
-  const seed = params.get('seed') ?? String(Math.floor(Math.random() * 1e9));
   const bench = params.has('bench');
-  const spawnGroups = readSpawnGroups(params.get('spawns') ?? (bench ? 'crowd-300' : null));
   const game = new Game(canvas, FEATURES, {
-    seed,
+    ...worldOptions(params, bench),
     tier,
     light,
     flagOverrides: params.get('flags'),
     settings,
     saveSettings: (s) => saveSettings(safeStorage(), s),
-    night: readNight(params.get('night')),
-    ...(spawnGroups.length ? { spawnGroups } : {}),
   });
   game.start();
 
@@ -104,6 +103,28 @@ function readSpawnGroups(list: string | null): string[] {
   const known = ids.filter((id) => CONTENT.spawns.has(id));
   for (const id of ids) if (!known.includes(id)) console.warn(`Unknown spawn group "${id}" ignored`);
   return known;
+}
+
+/** What world to start: seed, spawn groups, the night and the clock (sandbox when `?spawns=` or `?bench`). */
+function worldOptions(params: URLSearchParams, bench: boolean): Pick<GameOptions, 'seed' | 'night' | 'time' | 'spawnGroups'> {
+  const spawnGroups = readSpawnGroups(params.get('spawns') ?? (bench ? 'crowd-300' : null));
+  const night = readNight(params.get('night'));
+  return {
+    seed: params.get('seed') ?? String(Math.floor(Math.random() * 1e9)),
+    night,
+    time: readTime(params.get('time'), night !== null, params.has('spawns') || bench),
+    ...(spawnGroups.length ? { spawnGroups } : {}),
+  };
+}
+
+/**
+ * Where the day/night clock starts: `?time=day|dusk|night|dawn`; a `?night=` playtest starts 15 s
+ * before nightfall; the sandbox (`?spawns=`, the benchmark) has no clock and keeps fixed lighting.
+ */
+function readTime(param: string | null, night: boolean, sandbox: boolean): TimeStart | null {
+  if (param === 'day' || param === 'dusk' || param === 'night' || param === 'dawn') return { phase: param };
+  if (night) return { phase: 'dusk', left: 15 };
+  return sandbox ? null : { phase: 'day' };
 }
 
 function readNight(id: string | null): string | null {

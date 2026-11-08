@@ -2,24 +2,26 @@ import { entityExists } from 'bitecs';
 import type { Content } from '../../content';
 import { getCombat } from '../combat';
 import type { Simulation } from '../simulation';
+import { registerClock } from '../time';
 import { getZombies } from '../zombies';
 
-type NightPhase = 'dusk' | 'wave' | 'gap' | 'dawn';
+/** waiting (day/dusk) → wave ⇄ gap → clear (all waves done, night goes on) → dawn → waiting… */
+type NightState = 'waiting' | 'wave' | 'gap' | 'clear' | 'dawn';
 
 declare module '../../core/events' {
   interface GameEventMap {
     /** The night moved on: `wave` is 0-based (the wave starting, or the one just survived during a gap). */
-    'night/phase': { phase: NightPhase; wave: number; waves: number };
+    'night/phase': { phase: NightState; wave: number; waves: number };
   }
 }
 
 export interface NightHandle {
   id: string;
-  phase(): NightPhase;
+  phase(): NightState;
   /** Current (or last) wave, 0-based. */
   wave(): number;
   waves: number;
-  /** Seconds left in the current phase (the wave's timeout during a wave; 0 at dawn). */
+  /** Seconds left in a wave (its timeout) or a gap; 0 otherwise. */
   timeLeft(): number;
   /** Zombies from the current wave still standing. */
   alive(): number;
@@ -28,25 +30,27 @@ export interface NightHandle {
 }
 
 /**
- * The night director (B10, BUILD_PLAN.md §5.9): dusk to get ready, then each wave from
- * `content/nights/` spawns at the base's spawn points and hunts Rook; a wave ends when it's all dead
- * or after its timeout, then a gap, then the next. At dawn the leftovers lose interest and shamble
- * back where they came from.
+ * The night director (B10, driven by the clock since B12; BUILD_PLAN.md §5.9). At nightfall each
+ * wave from `content/nights/` spawns at the base's spawn points and hunts Rook; a wave ends when
+ * it's all dead or after its timeout, then a gap, then the next. Once the waves are done the night
+ * is quiet until dawn. At dawn the leftovers lose interest and shamble back where they came from;
+ * the next night starts over (night scaling arrives with the night director proper in B19).
  */
 export function registerNight(sim: Simulation, content: Content, nightId: string): NightHandle {
   const night = content.nights.get(nightId);
   const base = content.bases.get(night.base);
   const zombies = getZombies(sim, content);
   const combat = getCombat(sim, content);
-  let phase: NightPhase = 'dusk';
+  registerClock(sim, content); // the clock drives the night (time/phase events)
+  let phase: NightState = 'waiting';
   let wave = 0;
-  let left = night.dusk;
+  let left = 0;
   let total = 0;
   const alive: number[] = [];
   /** Every zombie the night sent and where it came from, for the retreat at dawn. */
   const sent: { eid: number; x: number; z: number }[] = [];
 
-  const enter = (p: NightPhase, w: number, seconds: number) => {
+  const enter = (p: NightState, w: number, seconds: number) => {
     phase = p;
     wave = w;
     left = seconds;
@@ -71,7 +75,7 @@ export function registerNight(sim: Simulation, content: Content, nightId: string
     enter('wave', w, def.timeout);
   };
 
-  const dawn = () => {
+  const standDown = () => {
     for (const s of sent) {
       if (!entityExists(sim.world, s.eid) || combat.isDead(s.eid)) continue;
       zombies.brain.reset(s.eid);
@@ -83,19 +87,24 @@ export function registerNight(sim: Simulation, content: Content, nightId: string
     enter('dawn', wave, 0);
   };
 
+  sim.events.on('time/phase', (e) => {
+    if (e.phase === 'night' && phase === 'waiting') startWave(0);
+    else if (e.phase === 'dawn' && phase !== 'waiting') standDown();
+    else if (e.phase === 'day') enter('waiting', 0, 0);
+  });
+
   sim.addSystem('night/director', (ctx) => {
-    if (phase === 'dawn') return;
+    if (phase !== 'wave' && phase !== 'gap') return;
     left -= ctx.dt;
     if (phase === 'wave') {
       // Forget the dead as soon as they fall (their ids get recycled once the corpse is cleared).
       for (let i = alive.length - 1; i >= 0; i--) if (combat.isDead(alive[i]!)) alive.splice(i, 1);
       if (alive.length > 0 && left > 0) return;
-      if (wave + 1 >= night.waves.length) dawn();
+      if (wave + 1 >= night.waves.length) enter('clear', wave, 0);
       else enter('gap', wave, night.gap);
       return;
     }
-    if (left > 1e-6) return;
-    startWave(phase === 'dusk' ? 0 : wave + 1);
+    if (left <= 1e-6) startWave(wave + 1);
   });
 
   return {

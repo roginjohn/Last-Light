@@ -158,12 +158,10 @@ export const BaseSchema = v.strictObject({
   spawnPoints: v.pipe(v.array(v.strictObject({ id: Id, x: v.number(), z: v.number(), radius: Positive })), v.minLength(1)),
 });
 
-/** A night (B10): dusk prep time, then waves from the base's spawn points. */
+/** A night (B10): waves from the base's spawn points, started by the clock at nightfall (B12). */
 export const NightSchema = v.strictObject({
   id: Id,
   base: Id,
-  /** Seconds of dusk to repair and get ready. */
-  dusk: Positive,
   /** Seconds between one wave ending and the next starting. */
   gap: NonNegative,
   waves: v.pipe(
@@ -180,6 +178,19 @@ export const NightSchema = v.strictObject({
 
 /** One schema per file in `balance/` (file name = section name). */
 export const BALANCE_SCHEMAS = {
+  /** The day/night cycle (B12, GAME_PLAN §2). Phase lengths in real seconds at 1× speed. */
+  time: v.strictObject({
+    /** Day: scavenge (~7 min), 06:00 → 18:00 on the clock. */
+    day: Positive,
+    /** Dusk: build (~1.5 min), 18:00 → 20:00. */
+    dusk: Positive,
+    /** Night: defend (~4–5 min), 20:00 → 05:00. */
+    night: Positive,
+    /** Dawn: recover (~30 s), 05:00 → 06:00. */
+    dawn: Positive,
+    /** Dusk runs at this speed while build mode is open (B16 hooks in), so building doesn't eat the evening. */
+    buildSlowdown: v.pipe(v.number(), v.gtValue(0), v.maxValue(1)),
+  }),
   /** Rook's movement feel (B06). Speeds in m/s, rates per second, times in seconds. */
   player: v.pipe(
     v.strictObject({
