@@ -1,7 +1,7 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import type { GoreLevel } from '../../core/settings';
-import { Choice, useFocusTrap } from '../controls';
+import { Choice, Switch, useFocusTrap } from '../controls';
 import { EN } from '../strings/en';
 import { validPin, type SettingsStore } from '../store';
 import { GORE_OPTIONS } from './QuickSettings';
@@ -27,7 +27,7 @@ export function ContentWarning({ store, onDone }: { store: SettingsStore; onDone
     onDone();
   };
   return (
-    <div class="ll-dialog-backdrop">
+    <div class="ll-dialog-backdrop" data-ui-control>
       <div
         class="ll-panel ll-dialog"
         role="alertdialog"
@@ -54,14 +54,7 @@ export function ContentWarning({ store, onDone }: { store: SettingsStore; onDone
               onChange={(g) => setGore(g)}
               options={GORE_OPTIONS}
             />
-            {locked ? (
-              <p class="ll-note">{EN.lock.locked}</p>
-            ) : (
-              <label class="ll-row">
-                <span>{W.lockLabel}</span>
-                <input type="checkbox" checked={lock} onChange={(e) => setLock((e.currentTarget as HTMLInputElement).checked)} />
-              </label>
-            )}
+            {locked ? <p class="ll-note">{EN.lock.locked}</p> : <Switch label={W.lockLabel} checked={lock} onChange={setLock} />}
             {lock && (
               <div class="ll-pin">
                 <input

@@ -1,6 +1,6 @@
 import type { JSX } from 'preact';
 import { SETTING_RANGES, type GoreLevel } from '../../core/settings';
-import { Choice, Slider, Switch, useFocusTrap } from '../controls';
+import { Choice, Slider, Switch } from '../controls';
 import { EN } from '../strings/en';
 import type { SettingsStore } from '../store';
 import { ParentalLock } from './ParentalLock';
@@ -15,46 +15,26 @@ export const GORE_OPTIONS = [
 
 export interface QuickSettingsProps {
   store: SettingsStore;
-  /** Whether the game is paused behind the menu (night pause off keeps a night going). */
-  paused: boolean;
   /** The graphics tier the game is running with now ("auto" resolved). */
   activeGraphics: string;
-  onClose(): void;
   onReload(): void;
 }
 
 /**
- * Quick settings (mockup 16, GAME_PLAN "Quick settings"): HUD theme and opacity, blood, camera,
- * graphics tier, night pause. Every change applies and saves at once (graphics after a reload).
- * Fully keyboard-navigable: focus is trapped inside, radio groups use arrow keys, Esc closes.
+ * Quick settings (mockup 16, GAME_PLAN "Quick settings"): the Settings page of the pause menu.
+ * HUD theme and opacity, blood, camera (including turning), graphics tier, battery saver, night
+ * pause. Every change applies and saves at once (graphics after a reload).
  */
 export function QuickSettings(props: QuickSettingsProps): JSX.Element {
   const { store } = props;
   const s = store.settings.value;
   const set = store.update;
-  const trap = useFocusTrap<HTMLDivElement>();
   const [fovLo, fovHi] = SETTING_RANGES.fov;
   const [zoomLo, zoomHi] = SETTING_RANGES.zoom;
   const [opLo, opHi] = SETTING_RANGES.hudOpacity;
   const gfxChanged = s.graphics !== 'auto' && s.graphics !== props.activeGraphics;
   return (
-    <div
-      class="ll-panel ll-sheet"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="ll-qs-title"
-      data-ui-dialog
-      ref={trap.ref}
-      onKeyDown={trap.onKeyDown}
-    >
-      <header>
-        <h2 id="ll-qs-title">{S.title}</h2>
-        <span>
-          <kbd>Esc</kbd>
-          {`${S.close} · ${props.paused ? S.paused : S.running}`}
-        </span>
-      </header>
-
+    <>
       <section class="ll-section">
         <h3>{S.hudTheme}</h3>
         <Choice
@@ -89,6 +69,18 @@ export function QuickSettings(props: QuickSettingsProps): JSX.Element {
             { value: 'orthographic', label: S.iso, note: S.isoNote },
           ]}
         />
+        <div class="ll-field">
+          <span>{S.cameraTurn}</span>
+          <Choice
+            label={S.cameraTurn}
+            value={s.cameraTurn}
+            onChange={(cameraTurn) => set({ cameraTurn })}
+            options={[
+              { value: 'snap', label: S.snap },
+              { value: 'free', label: S.free },
+            ]}
+          />
+        </div>
         <Slider label={S.fov} min={fovLo} max={fovHi} step={1} value={s.fov} onChange={(fov) => set({ fov })} />
         <Slider
           label={S.zoom}
@@ -122,6 +114,7 @@ export function QuickSettings(props: QuickSettingsProps): JSX.Element {
             </button>
           )}
         </div>
+        <Switch label={S.batterySaver} checked={s.batterySaver} onChange={(batterySaver) => set({ batterySaver })} />
       </section>
 
       <section class="ll-section">
@@ -129,10 +122,6 @@ export function QuickSettings(props: QuickSettingsProps): JSX.Element {
         <Switch label={S.nightPause} checked={s.nightPause} onChange={(nightPause) => set({ nightPause })} />
         <p class="ll-note">{S.nightPauseNote}</p>
       </section>
-
-      <button type="button" class="ll-btn primary" onClick={props.onClose}>
-        {S.resume}
-      </button>
-    </div>
+    </>
   );
 }

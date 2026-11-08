@@ -30,7 +30,7 @@ async function stats(page: Page): Promise<Stats> {
  */
 const VIEWPORT = { width: 640, height: 360 };
 
-for (const tier of ['low', 'medium', 'high'] as QualityTier[]) {
+for (const tier of ['mobile', 'low', 'medium', 'high'] as QualityTier[]) {
   test(`300-zombie crowd stays within ${tier} budgets`, async ({ page }) => {
     test.setTimeout(240_000); // CI renders on a software GPU: High can take seconds per frame
     await page.setViewportSize(VIEWPORT);

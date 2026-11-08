@@ -1,172 +1,224 @@
 import type { JSX } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { useFocusTrap } from '../controls';
 import { EN } from '../strings/en';
 import type { HudStore } from '../store';
+import { ActionPanel, Details } from './Details';
 import { ItemIcon } from './ItemIcon';
-import type { ContainerName, InventoryAction, SlotView } from './types';
+import { refOf, same, Slot, type Ref } from './Slot';
+import type { ContainerName, InventoryAction, InventoryView, SlotView } from './types';
+import { useSlotDrag } from './useSlotDrag';
+import './phone.css';
 
 const I = EN.inventory;
-type Ref = { c: ContainerName; slot: number };
-const same = (a: Ref | null, b: Ref) => !!a && a.c === b.c && a.slot === b.slot;
-const slotLabel = (n: number, s: SlotView | null) => `${n + 1}: ${s ? `${s.name}${s.count > 1 ? ` ×${s.count}` : ''}` : I.empty}`;
+const used = (list: readonly (SlotView | null)[]) => list.filter(Boolean).length;
 
-interface SlotProps {
-  r: Ref;
-  s: SlotView | null;
-  focusable: boolean;
-  selected: boolean;
-  held: boolean;
-  disabled?: boolean;
-  label?: string;
-  sub?: string;
+interface Shared {
+  view: InventoryView;
+  send(a: InventoryAction): void;
+  selected: Ref | null;
+  held: Ref | null;
+  focus: Record<ContainerName, number>;
+  stashOpen: boolean;
+  onClose(): void;
 }
 
-const slotClass = (p: SlotProps) =>
-  ['ll-inv-slot', p.s ? '' : 'empty', p.selected ? 'selected' : '', p.held ? 'held' : '', p.label ? 'gear' : ''].filter(Boolean).join(' ');
-
-/** What's drawn inside a slot: icon, the gear label and name, the count, the wear bar. */
-function SlotFace({ s, label }: { s: SlotView | null; label?: string | undefined }): JSX.Element {
+function Tabs(): JSX.Element {
   return (
-    <>
-      {s && <ItemIcon item={s.item} category={s.category} size={label ? 28 : 34} />}
-      {label && (
-        <span>
-          <small>{label}</small>
-          {s?.name ?? '—'}
+    <nav class="ll-tabs" aria-label={I.tabs}>
+      <span class="active">{I.backpack}</span>
+      {I.later.map((t) => (
+        <span key={t} title={I.soon} aria-disabled="true">
+          {t}
         </span>
-      )}
-      {!label && s && s.count > 1 && <b>{s.count}</b>}
-      {s && s.wear >= 0 && (
-        <i class="ll-wear">
-          <i style={{ width: `${Math.round(s.wear * 100)}%` }} />
-        </i>
-      )}
-    </>
+      ))}
+    </nav>
   );
 }
 
-function Slot(p: SlotProps): JSX.Element {
+function Grid({
+  c,
+  list,
+  disabled = false,
+  p,
+}: {
+  c: ContainerName;
+  list: readonly (SlotView | null)[];
+  disabled?: boolean;
+  p: Shared;
+}): JSX.Element {
   return (
-    <button
-      type="button"
-      class={slotClass(p)}
-      data-c={p.r.c}
-      data-slot={p.r.slot}
-      tabIndex={p.focusable ? 0 : -1}
-      disabled={p.disabled}
-      aria-label={p.label ? `${p.label}: ${p.s?.name ?? I.empty}` : slotLabel(p.r.slot, p.s)}
-      aria-pressed={p.selected}
-    >
-      <SlotFace s={p.s} label={p.label} />
-    </button>
-  );
-}
-
-function Details({ s, r, send, stash }: { s: SlotView; r: Ref; send: (a: InventoryAction) => void; stash: boolean }): JSX.Element {
-  const wearable = s.category === 'weapon' || s.category === 'clothing' || s.category === 'tool';
-  const other = r.c === 'backpack' ? (stash ? I.toStash : null) : I.toBackpack;
-  return (
-    <div class="ll-inv-details" aria-live="polite">
-      <h3>{s.name}</h3>
-      <span class="ll-tag">{s.category}</span>
-      <p class="ll-note">{s.description}</p>
-      {s.stats.length > 0 && (
-        <dl>
-          {s.stats.map((x) => (
-            <div key={x.label}>
-              <dt>{x.label}</dt>
-              <dd>{x.value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-      <div class="ll-pin">
-        {wearable && (
-          <button type="button" class="ll-btn primary" onClick={() => send({ kind: 'use', from: r.c, slot: r.slot })}>
-            {r.c === 'equipment' ? I.takeOff : s.category === 'weapon' ? I.wield : I.wear}
-          </button>
-        )}
-        {other && r.c !== 'equipment' && (
-          <button type="button" class="ll-btn" onClick={() => send({ kind: 'quick', from: r.c, slot: r.slot })}>
-            {other}
-          </button>
-        )}
-      </div>
-      <div class="ll-pin" role="group" aria-label={I.bind}>
-        <span class="ll-note">{I.bind}</span>
-        {[1, 2, 3, 4, 5].map((k) => (
-          <button
-            key={k}
-            type="button"
-            class="ll-btn"
-            aria-label={`${I.bind} ${k}`}
-            onClick={() => send({ kind: 'bind', key: k, item: s.item })}
-          >
-            {k}
-          </button>
-        ))}
-      </div>
+    <div class="ll-inv-grid" role="group" aria-label={c === 'backpack' ? I.backpack : I.stash}>
+      {list.map((s, i) => (
+        <Slot
+          key={i}
+          r={{ c, slot: i }}
+          s={s}
+          focusable={!disabled && p.focus[c] === i}
+          selected={same(p.selected, { c, slot: i })}
+          held={same(p.held, { c, slot: i })}
+          disabled={disabled}
+        />
+      ))}
     </div>
   );
 }
 
+function Gear({ p }: { p: Shared }): JSX.Element {
+  return (
+    <div class="ll-inv-gear" role="group" aria-label={I.equipped}>
+      {p.view.equipment.map((g, i) => (
+        <Slot
+          key={g.slot}
+          r={{ c: 'equipment', slot: i }}
+          s={g.item}
+          label={g.label}
+          focusable={p.focus.equipment === i}
+          selected={same(p.selected, { c: 'equipment', slot: i })}
+          held={same(p.held, { c: 'equipment', slot: i })}
+        />
+      ))}
+    </div>
+  );
+}
+
+const stashTitle = (p: Shared, stash: readonly (SlotView | null)[]) =>
+  `${I.stash} · ${used(stash)} / ${stash.length}${p.stashOpen ? '' : ` (${I.stashFar})`}`;
+
+/** Desktop and tablet (B13, mockup 08): equipment, backpack + stash, details in three columns. */
+function DesktopLayout({ p, sel }: { p: Shared; sel: SlotView | null }): JSX.Element {
+  const { view } = p;
+  return (
+    <>
+      <header>
+        <h2 id="ll-inv-title">{I.title}</h2>
+        <Tabs />
+        <span class="ll-note">
+          <kbd>Esc</kbd>
+          {I.close}
+        </span>
+        <button type="button" class="ll-btn" onClick={p.onClose}>
+          {I.done}
+        </button>
+      </header>
+      <div class="ll-inv-cols">
+        <section class="ll-inv-card" aria-label={I.equipped}>
+          <h3>{I.equipped}</h3>
+          <Gear p={p} />
+        </section>
+        <section class="ll-inv-card" aria-label={I.backpack}>
+          <h3>{`${I.backpack} · ${used(view.backpack)} / ${view.backpack.length} ${I.slots}`}</h3>
+          <Grid c="backpack" list={view.backpack} p={p} />
+          <p class="ll-note">{I.help}</p>
+          {view.stash && (
+            <>
+              <h3>{stashTitle(p, view.stash)}</h3>
+              <Grid c="stash" list={view.stash} disabled={!p.stashOpen} p={p} />
+            </>
+          )}
+        </section>
+        <section class="ll-inv-card" aria-label={I.details}>
+          <h3>{I.details}</h3>
+          {sel && p.selected ? (
+            <Details s={sel} r={p.selected} send={p.send} stash={p.stashOpen} view={view} />
+          ) : (
+            <p class="ll-note">{I.pick}</p>
+          )}
+        </section>
+      </div>
+    </>
+  );
+}
+
+/** Phones (M2, mockup 38): a segmented switch between Equipped, Backpack and Stash, and the action panel beside it. */
+function PhoneLayout({
+  p,
+  sel,
+  seg,
+  setSeg,
+}: {
+  p: Shared;
+  sel: SlotView | null;
+  seg: ContainerName;
+  setSeg(c: ContainerName): void;
+}): JSX.Element {
+  const { view } = p;
+  const segs: [ContainerName, string][] = [
+    ['equipment', I.equippedShort],
+    ['backpack', `${I.backpack} · ${used(view.backpack)}/${view.backpack.length}`],
+  ];
+  if (view.stash) segs.push(['stash', `${I.stashShort} · ${used(view.stash)}/${view.stash.length}`]);
+  return (
+    <>
+      <header>
+        <h2 id="ll-inv-title" class="ll-sr">
+          {I.title}
+        </h2>
+        <Tabs />
+        <button type="button" class="ll-close" aria-label={I.close2} onClick={p.onClose}>
+          ×
+        </button>
+      </header>
+      <div class="ll-inv-phone">
+        <section class="ll-inv-card ll-inv-main" aria-label={I.backpack}>
+          <div class="ll-seg" role="tablist" aria-label={I.segments}>
+            {segs.map(([c, label]) => (
+              <button key={c} type="button" role="tab" aria-selected={seg === c} onClick={() => setSeg(c)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <div class="ll-inv-scroll">
+            {seg === 'equipment' && <Gear p={p} />}
+            {seg === 'backpack' && <Grid c="backpack" list={view.backpack} p={p} />}
+            {seg === 'stash' && view.stash && (
+              <>
+                {!p.stashOpen && <p class="ll-note">{I.stashFar}</p>}
+                <Grid c="stash" list={view.stash} disabled={!p.stashOpen} p={p} />
+              </>
+            )}
+            <p class="ll-note">{I.phoneHelp}</p>
+          </div>
+        </section>
+        <section class="ll-inv-card ll-inv-side" aria-label={I.details}>
+          {sel && p.selected ? (
+            <ActionPanel s={sel} r={p.selected} send={p.send} stash={p.stashOpen} view={view} />
+          ) : (
+            <p class="ll-note">{I.pick}</p>
+          )}
+        </section>
+      </div>
+    </>
+  );
+}
+
 /**
- * The inventory (B13, mockup 08): equipment, the backpack grid and the home stash, with item
- * details. Mouse: drag to move (onto a different item to swap), Shift+click to send to the other
- * side, right-click or double-click to wear/wield. Keyboard: arrows move, Enter picks up and puts
- * down, Shift+Enter sends across, U wears/wields, 1–5 binds to the quickbar. The game keeps running.
+ * The inventory (B13, mockup 08; phone layout M2, mockup 38): equipment, the backpack grid and the
+ * home stash, with what the selected item can do. The game keeps running behind it.
+ * - Mouse: drag to move (onto a different item to swap), Shift+click to send across, right-click or
+ *   double-click to wear/wield.
+ * - Touch: tap to select, tap an empty slot to move the selected item there, hold 300 ms to drag.
+ * - Keyboard: arrows move, Enter picks up and puts down, Shift+Enter sends across, U wears/wields, 1–5 binds.
  */
-export function InventoryScreen({ hud, onClose }: { hud: HudStore; onClose(): void }): JSX.Element | null {
+export function InventoryScreen({ hud, onClose, phone = false }: { hud: HudStore; onClose(): void; phone?: boolean }): JSX.Element | null {
   const view = hud.inventory.value;
   const send = (a: InventoryAction) => hud.actions.inventory(a);
   const trap = useFocusTrap<HTMLDivElement>();
   const [selected, setSelected] = useState<Ref | null>({ c: 'backpack', slot: 0 });
   const [held, setHeld] = useState<Ref | null>(null);
   const [focus, setFocus] = useState<Record<ContainerName, number>>({ backpack: 0, stash: 0, equipment: 0 });
-  const drag = useRef<{ from: Ref; x: number; y: number; moved: boolean } | null>(null);
-  const [ghost, setGhost] = useState<{ s: SlotView; x: number; y: number } | null>(null);
-  // Start on the first backpack slot rather than the header buttons.
-  useEffect(() => trap.ref.current?.querySelector<HTMLElement>('[data-c="backpack"][data-slot="0"]')?.focus(), []);
-
+  const [seg, setSeg] = useState<ContainerName>('backpack');
   const slotAt = (r: Ref): SlotView | null =>
     (r.c === 'backpack' ? view?.backpack[r.slot] : r.c === 'stash' ? view?.stash?.[r.slot] : view?.equipment[r.slot]?.item) ?? null;
-  const refOf = (el: EventTarget | null): Ref | null => {
-    const b = el instanceof Element ? el.closest<HTMLElement>('[data-c]') : null;
-    if (!b || b.hasAttribute('disabled')) return null;
-    return { c: b.dataset.c as ContainerName, slot: Number(b.dataset.slot) };
-  };
   const moveTo = (from: Ref, to: Ref) => {
     if (!same(from, to)) send({ kind: 'move', from: from.c, fromSlot: from.slot, to: to.c, toSlot: to.slot });
   };
-
-  useEffect(() => {
-    const move = (e: PointerEvent) => {
-      const d = drag.current;
-      if (!d) return;
-      if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 5) return;
-      d.moved = true;
-      const s = slotAt(d.from);
-      if (s) setGhost({ s, x: e.clientX, y: e.clientY });
-    };
-    const up = (e: PointerEvent) => {
-      const d = drag.current;
-      drag.current = null;
-      setGhost(null);
-      if (!d?.moved) return;
-      const to = refOf(document.elementFromPoint(e.clientX, e.clientY));
-      if (to) {
-        moveTo(d.from, to);
-        setSelected(to);
-      }
-    };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
-    return () => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-    };
+  const drag = useSlotDrag(slotAt, (from, to) => {
+    moveTo(from, to);
+    setSelected(to);
   });
+  // Start on the first backpack slot rather than the header buttons.
+  useEffect(() => trap.ref.current?.querySelector<HTMLElement>('[data-c="backpack"][data-slot="0"]')?.focus(), []);
 
   if (!view) return null;
   const stashOpen = !!view.stash && view.stashReachable;
@@ -174,23 +226,30 @@ export function InventoryScreen({ hud, onClose }: { hud: HudStore; onClose(): vo
   const onPointerDown = (e: PointerEvent) => {
     const r = refOf(e.target);
     if (!r || e.button !== 0) return;
-    if (e.shiftKey) {
-      send({ kind: 'quick', from: r.c, slot: r.slot });
-      return;
-    }
-    setSelected(r);
-    if (slotAt(r)) drag.current = { from: r, x: e.clientX, y: e.clientY, moved: false };
+    if (e.shiftKey) return send({ kind: 'quick', from: r.c, slot: r.slot });
+    if (!phone) setSelected(r);
+    if (slotAt(r)) drag.start(e, r);
   };
+  // Phones select on tap; a tap on an empty slot moves the selected item there.
+  const onClick = (e: MouseEvent) => {
+    const r = refOf(e.target);
+    if (!phone || !r) return;
+    if (selected && slotAt(selected) && !slotAt(r) && !same(selected, r)) moveTo(selected, r);
+    setSelected(r);
+  };
+  // Right-click or double-click wears/wields. Not on phones: a long press (which some browsers report
+  // as a right-click) starts a drag there, and the action panel has the buttons.
   const onUse = (e: Event) => {
     const r = refOf(e.target);
     if (!r || !slotAt(r)) return;
     e.preventDefault();
+    if (phone) return;
     send({ kind: 'use', from: r.c, slot: r.slot });
   };
 
   const grids: Record<ContainerName, { size: number; cols: number }> = {
-    backpack: { size: view.backpack.length, cols: 4 },
-    stash: { size: view.stash?.length ?? 0, cols: 4 },
+    backpack: { size: view.backpack.length, cols: phone ? 6 : 4 },
+    stash: { size: view.stash?.length ?? 0, cols: phone ? 6 : 4 },
     equipment: { size: view.equipment.length, cols: 2 },
   };
   const onKeyDown = (e: KeyboardEvent) => {
@@ -220,28 +279,13 @@ export function InventoryScreen({ hud, onClose }: { hud: HudStore; onClose(): vo
     return true;
   };
 
+  const shared: Shared = { view, send, selected, held, focus, stashOpen, onClose };
   const sel = selected && slotAt(selected);
-  const grid = (c: ContainerName, list: readonly (SlotView | null)[], disabled = false) => (
-    <div class="ll-inv-grid" role="group" aria-label={c === 'backpack' ? I.backpack : I.stash}>
-      {list.map((s, i) => (
-        <Slot
-          key={i}
-          r={{ c, slot: i }}
-          s={s}
-          focusable={!disabled && focus[c] === i}
-          selected={same(selected, { c, slot: i })}
-          held={same(held, { c, slot: i })}
-          disabled={disabled}
-        />
-      ))}
-    </div>
-  );
-  const used = (list: readonly (SlotView | null)[]) => list.filter(Boolean).length;
-
+  const ghost = drag.ghost;
   return (
-    <div class="ll-dialog-backdrop ll-inv-backdrop">
+    <div class="ll-dialog-backdrop ll-inv-backdrop" data-ui-control>
       <div
-        class="ll-inv"
+        class={`ll-inv${phone ? ' phone' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="ll-inv-title"
@@ -249,60 +293,11 @@ export function InventoryScreen({ hud, onClose }: { hud: HudStore; onClose(): vo
         ref={trap.ref}
         onKeyDown={onKeyDown}
         onPointerDown={onPointerDown}
+        onClick={onClick}
         onContextMenu={onUse}
         onDblClick={onUse}
       >
-        <header>
-          <h2 id="ll-inv-title">{I.title}</h2>
-          <nav class="ll-tabs" aria-label={I.tabs}>
-            <span class="active">{I.backpack}</span>
-            {I.later.map((t) => (
-              <span key={t} title={I.soon} aria-disabled="true">
-                {t}
-              </span>
-            ))}
-          </nav>
-          <span class="ll-note">
-            <kbd>Esc</kbd>
-            {I.close}
-          </span>
-          <button type="button" class="ll-btn" onClick={onClose}>
-            {I.done}
-          </button>
-        </header>
-        <div class="ll-inv-cols">
-          <section class="ll-inv-card" aria-label={I.equipped}>
-            <h3>{I.equipped}</h3>
-            <div class="ll-inv-gear" role="group" aria-label={I.equipped}>
-              {view.equipment.map((g, i) => (
-                <Slot
-                  key={g.slot}
-                  r={{ c: 'equipment', slot: i }}
-                  s={g.item}
-                  label={g.label}
-                  focusable={focus.equipment === i}
-                  selected={same(selected, { c: 'equipment', slot: i })}
-                  held={same(held, { c: 'equipment', slot: i })}
-                />
-              ))}
-            </div>
-          </section>
-          <section class="ll-inv-card" aria-label={I.backpack}>
-            <h3>{`${I.backpack} · ${used(view.backpack)} / ${view.backpack.length} ${I.slots}`}</h3>
-            {grid('backpack', view.backpack)}
-            <p class="ll-note">{I.help}</p>
-            {view.stash && (
-              <>
-                <h3>{`${I.stash} · ${used(view.stash)} / ${view.stash.length}${stashOpen ? '' : ` (${I.stashFar})`}`}</h3>
-                {grid('stash', view.stash, !stashOpen)}
-              </>
-            )}
-          </section>
-          <section class="ll-inv-card" aria-label={I.details}>
-            <h3>{I.details}</h3>
-            {sel && selected ? <Details s={sel} r={selected} send={send} stash={stashOpen} /> : <p class="ll-note">{I.pick}</p>}
-          </section>
-        </div>
+        {phone ? <PhoneLayout p={shared} sel={sel} seg={seg} setSeg={setSeg} /> : <DesktopLayout p={shared} sel={sel} />}
         {ghost && (
           <div class="ll-inv-ghost" style={{ left: `${ghost.x}px`, top: `${ghost.y}px` }} aria-hidden="true">
             <ItemIcon item={ghost.s.item} category={ghost.s.category} />

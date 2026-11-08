@@ -12,7 +12,7 @@ import { PERF_BUDGETS, type QualityTier } from '../../src/render/quality';
  */
 const VIEWPORT = { width: 640, height: 360 };
 
-for (const tier of ['low', 'medium', 'high'] as QualityTier[]) {
+for (const tier of ['mobile', 'low', 'medium', 'high'] as QualityTier[]) {
   test(`stays within ${tier} budgets`, async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     await page.goto(`/?debug=1&seed=7&quality=${tier}`);

@@ -361,6 +361,7 @@ kbd {
   cursor: pointer;
 }
 .ll-choice button {
+  min-height: 44px;
   padding: 10px 8px;
   border-radius: 12px;
   border: 2px solid transparent;
@@ -385,39 +386,81 @@ kbd {
   grid-template-columns: 1fr 180px;
   align-items: center;
   gap: 12px;
-  min-height: 36px;
+  min-height: 44px;
 }
+/* Sliders: a 44 pt tall hit area with a 28 pt thumb (M2, mockup 42). */
 .ll-row input[type='range'] {
   width: 100%;
-  accent-color: var(--ll-accent);
+  height: 44px;
+  margin: 0;
+  background: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.ll-row input[type='range']::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--ll-track);
+}
+.ll-row input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -11px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--ll-accent);
+}
+.ll-row input[type='range']::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--ll-track);
+}
+.ll-row input[type='range']::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--ll-accent);
 }
 .ll-switch {
   justify-self: end;
+  width: 56px;
+  height: 44px;
+  border: 0;
+  background: none;
+  position: relative;
+}
+/* The track is drawn 52 × 28; the button around it is a 44 pt tall hit area (M2). */
+.ll-switch::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 8px;
   width: 52px;
   height: 28px;
   border-radius: 999px;
-  border: 0;
   background: var(--ll-track);
-  position: relative;
 }
 .ll-switch::after {
   content: '';
   position: absolute;
-  top: 3px;
-  left: 3px;
+  top: 11px;
+  left: 5px;
   width: 22px;
   height: 22px;
   border-radius: 50%;
   background: #fff;
   transition: transform 0.15s;
 }
-.ll-switch[aria-checked='true'] {
+.ll-switch[aria-checked='true']::before {
   background: var(--ll-accent);
 }
 .ll-switch[aria-checked='true']::after {
   transform: translateX(24px);
 }
 .ll-btn {
+  min-height: 44px;
   padding: 10px 18px;
   border-radius: 12px;
   border: 0;
@@ -435,6 +478,7 @@ kbd {
 }
 .ll-pin input {
   width: 110px;
+  min-height: 44px;
   padding: 9px 12px;
   border-radius: 10px;
   border: 2px solid var(--ll-line);
@@ -561,7 +605,8 @@ kbd {
   border: 2px solid transparent;
   border-radius: 14px;
   background: var(--ll-raised);
-  touch-action: none;
+  /* A swipe that starts on a slot scrolls the grid; a long press starts a drag (M2). */
+  touch-action: pan-y;
 }
 #ui .ll-inv-slot.gear {
   aspect-ratio: auto;
@@ -887,4 +932,36 @@ kbd {
   color: #c3c7be;
   font-weight: 500;
   max-width: 260px;
+}
+
+/* Dialogs on phones (M2): the content warning fits inside the safe areas and scrolls when it doesn't (landscape). */
+.ll-dialog {
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+#ui[data-size^='phone'] .ll-dialog-backdrop {
+  padding: calc(var(--safe-t) + 8px) calc(var(--safe-r) + 8px) calc(var(--safe-b) + 8px) calc(var(--safe-l) + 8px);
+}
+#ui[data-size^='phone'] .ll-dialog {
+  width: min(560px, 100%);
+  max-height: 100%;
+  padding: 16px 18px;
+}
+#ui[data-size^='phone'] .ll-dialog .ll-choice button {
+  min-height: 52px;
+}
+#ui[data-size^='phone'] .ll-dialog .ll-btn.primary {
+  width: 100%;
+  min-height: 52px;
+}
+/* Upright, the Bag and Pause buttons stay above the rotate card (menus work in portrait); the rest of the HUD is hidden (M2). */
+#ui[data-size='phone-portrait'][data-menu='none'] .ll-top {
+  z-index: 31;
+}
+/* On a phone a menu fills the screen: the HUD behind it is hidden. */
+#ui[data-size^='phone']:not([data-menu='none']) .ll-hud {
+  visibility: hidden;
+}
+#ui[data-size='phone-portrait'] .ll-hud > :not(.ll-top) {
+  visibility: hidden;
 }

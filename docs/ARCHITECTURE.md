@@ -2,7 +2,7 @@
 
 > How the code fits together **today**. The target design is in [BUILD_PLAN.md §3–§5](BUILD_PLAN.md). This file is updated whenever the structure changes.
 
-## Current state (after M1)
+## Current state (after M2)
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
@@ -92,14 +92,17 @@ src/
 │  └─ features/          player.ts (Rook + crowbar, Animator), zombies.ts (hero crowds), combatFx.ts (gore tiers),
 │                        base.ts (instanced barricades and rubble, splinters), bags.ts (dropped bags)
 ├─ ui/                  Preact + signals (ADR 0012; never imports sim/render/three)
-│  ├─ mount.tsx          mountUi(): HUD + menus over the game, theme from settings; data-size/data-input, --safe-*
+│  ├─ mount.tsx          mountUi(): HUD + menus over the game, theme from settings; data-size/data-input/data-menu, --safe-*
 │  ├─ store.ts           HudStore (vitals, weapon, night, feed, prompt, menu) and SettingsStore (save, parental lock)
 │  ├─ theme.css          theme tokens (Dark/Light, --ll-alpha) and component styles
-│  ├─ controls.tsx       Choice (radio group), Switch, Slider, useFocusTrap
+│  ├─ controls.tsx       Choice (radio group), Switch, Slider (44 pt hit areas), useFocusTrap
 │  ├─ hud/               Hud.tsx (vitals, clock card, feed, weapon + quickbar, actions, prompt), clockText.ts
-│  ├─ menus/             QuickSettings.tsx, ParentalLock.tsx, ContentWarning.tsx, RotateCard.tsx (phone portrait)
+│  ├─ menus/             PauseMenu.tsx (rail + sheet, ADR 0016) with QuickSettings.tsx, TouchSettings.tsx, Help.tsx
+│  │                     (+ the Add to Home Screen tip), pause.css; ParentalLock.tsx, ContentWarning.tsx, RotateCard.tsx
 │  ├─ touch/             TouchOverlay.tsx: the floating stick and the action arc (drawings + data-touch-action hit areas)
-│  ├─ inventory/         InventoryScreen.tsx (mockup 08: drag/drop, keyboard), ItemIcon.tsx, types.ts
+│  ├─ inventory/         InventoryScreen.tsx (desktop mockup 08 / phone mockup 38 layouts, keyboard), Slot.tsx,
+│  │                     Details.tsx (details + phone action panel), useSlotDrag.ts (mouse drag, long-press drag),
+│  │                     ItemIcon.tsx, types.ts, phone.css
 │  └─ strings/en.ts      every UI string
 └─ dev/
    ├─ debugOverlay.ts    fps, frame/sim ms, draws, triangles, entities, tier, camera, light, AO (?debug=1, F3, F4 shake)

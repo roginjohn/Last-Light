@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_SETTINGS } from '../../core/settings';
 import { createSettingsStore } from '../store';
 import { ContentWarning } from './ContentWarning';
-import { QuickSettings } from './QuickSettings';
+import { PauseMenu } from './PauseMenu';
 
 let host: HTMLElement;
 function mount(node: preact.ComponentChild): HTMLElement {
@@ -24,10 +24,21 @@ const key = (el: Element, k: string, shift = false) =>
 const radios = (root: Element, label: string) =>
   [...root.querySelectorAll(`[role=radiogroup][aria-label="${label}"] [role=radio]`)] as HTMLElement[];
 const settingsStore = () => createSettingsStore({ ...DEFAULT_SETTINGS, contentWarningSeen: true }, () => {});
-const open = (store = settingsStore(), onClose = () => {}) =>
-  mount(<QuickSettings store={store} paused activeGraphics="medium" onClose={onClose} onReload={() => {}} />);
+const open = (store = settingsStore(), onClose = () => {}, opts: { touch?: boolean; homeTip?: boolean } = {}) =>
+  mount(
+    <PauseMenu
+      store={store}
+      paused
+      activeGraphics="medium"
+      touch={opts.touch ?? false}
+      homeTip={opts.homeTip ?? false}
+      onClose={onClose}
+      onReload={() => {}}
+    />,
+  );
+const button = (root: Element, text: string) => [...root.querySelectorAll('button')].find((b) => b.textContent?.trim() === text)!;
 
-describe('quick settings', () => {
+describe('pause menu: settings page', () => {
   it('opens with focus on the first control and says the game is paused', () => {
     const root = open();
     expect(document.activeElement?.getAttribute('data-value')).toBe('dark');
@@ -70,8 +81,9 @@ describe('quick settings', () => {
       fov.dispatchEvent(new Event('input', { bubbles: true }));
     });
     expect(store.settings.value.fov).toBe(30);
-    act(() => [...root.querySelectorAll('button')].find((b) => b.textContent === 'Resume')!.click());
-    expect(onClose).toHaveBeenCalledOnce();
+    act(() => button(root, '▶ Resume').click());
+    act(() => (root.querySelector('[aria-label=Close]') as HTMLElement).click());
+    expect(onClose).toHaveBeenCalledTimes(2);
   });
 
   it('parental lock: locking disables the blood choice until the PIN is entered', () => {
@@ -102,6 +114,58 @@ describe('quick settings', () => {
   });
 });
 
+describe('pause menu: rail, touch controls, help, home-screen tip', () => {
+  it('the rail switches pages; Touch controls only shows for touch', () => {
+    const desk = open();
+    expect(button(desk, 'Touch controls')).toBeUndefined();
+    act(() => button(desk, 'Help').click());
+    expect(desk.querySelector('h2')?.textContent).toBe('Help');
+    expect(desk.querySelector('.ll-help dt')?.textContent).toBe('WASD / arrows'); // keyboard first on desktop
+    expect(button(desk, 'Help').getAttribute('aria-current')).toBe('page');
+  });
+
+  it('touch page: size, handedness, opacity, aim assist and sprint lock save', () => {
+    const store = settingsStore();
+    const root = open(store, () => {}, { touch: true });
+    act(() => button(root, 'Touch controls').click());
+    expect(root.querySelector('h2')?.textContent).toBe('Touch controls');
+    act(() => radios(root, 'Button size')[2]!.click());
+    act(() => radios(root, 'Layout')[1]!.click());
+    act(() => (root.querySelector('[role=switch][aria-label="Aim assist"]') as HTMLElement).click());
+    act(() => (root.querySelector('[role=switch][aria-label="Sprint lock"]') as HTMLElement).click());
+    const op = [...root.querySelectorAll('label.ll-row')].find((l) => l.textContent?.includes('Control opacity'))!.querySelector('input')!;
+    act(() => {
+      op.value = '0.5';
+      op.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(store.settings.value).toMatchObject({
+      touchSize: 'large',
+      leftHanded: true,
+      aimAssist: false,
+      sprintLock: false,
+      touchOpacity: 0.5,
+    });
+    act(() => button(root, 'Help').click());
+    expect(root.querySelector('.ll-help dt')?.textContent).toBe('Left thumb'); // touch first on touch
+  });
+
+  it('settings page: camera turn and battery saver', () => {
+    const store = settingsStore();
+    const root = open(store);
+    act(() => radios(root, 'Camera turn')[1]!.click());
+    act(() => (root.querySelector('[role=switch][aria-label="Battery saver (30 fps)"]') as HTMLElement).click());
+    expect(store.settings.value).toMatchObject({ cameraTurn: 'free', batterySaver: true });
+  });
+
+  it('the home-screen tip is dismissed once and saved', () => {
+    const store = settingsStore();
+    const root = open(store, () => {}, { touch: true, homeTip: true });
+    expect(root.querySelector('.ll-tip')).not.toBeNull();
+    act(() => button(root, 'Got it').click());
+    expect(store.settings.value.homeScreenTipSeen).toBe(true);
+  });
+});
+
 describe('content warning', () => {
   it('asks for a blood level, can lock it, and marks itself seen', () => {
     const store = createSettingsStore({ ...DEFAULT_SETTINGS }, () => {});
@@ -109,11 +173,7 @@ describe('content warning', () => {
     const root = mount(<ContentWarning store={store} onDone={onDone} />);
     expect(root.querySelector('[role=alertdialog]')).not.toBeNull();
     key(radios(root, 'Blood & gore')[2]!, 'ArrowLeft'); // Full → Low
-    act(() => {
-      const box = root.querySelector<HTMLInputElement>('input[type=checkbox]')!;
-      box.checked = true;
-      box.dispatchEvent(new Event('change', { bubbles: true }));
-    });
+    act(() => root.querySelector<HTMLElement>('[role=switch]')!.click());
     act(() => {
       const pin = root.querySelector<HTMLInputElement>('input[type=password]')!;
       pin.value = '1357';

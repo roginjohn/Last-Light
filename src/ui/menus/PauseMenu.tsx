@@ -1,0 +1,83 @@
+import type { JSX } from 'preact';
+import { useState } from 'preact/hooks';
+import { useFocusTrap } from '../controls';
+import { EN } from '../strings/en';
+import type { SettingsStore } from '../store';
+import { Help, HomeScreenTip } from './Help';
+import { QuickSettings } from './QuickSettings';
+import { TouchSettings } from './TouchSettings';
+import './pause.css';
+
+type Page = 'settings' | 'touch' | 'help';
+
+export interface PauseMenuProps {
+  store: SettingsStore;
+  /** Whether the game is paused behind the menu (night pause off keeps a night going). */
+  paused: boolean;
+  /** The graphics tier the game is running with now ("auto" resolved). */
+  activeGraphics: string;
+  /** A touch screen is in use (or the layout is a phone/tablet): shows the Touch controls page and touch help first. */
+  touch: boolean;
+  /** Show the one-time Add to Home Screen tip (iPhone Safari, not opened from the home screen). */
+  homeTip: boolean;
+  onClose(): void;
+  onReload(): void;
+}
+
+const P = EN.pause;
+const TITLES: Record<Page, string> = { settings: EN.settings.title, touch: P.touch, help: P.help };
+
+/**
+ * The pause menu (M2, mockup 42), the same on desktop and phones: a rail (Resume, Settings, Touch
+ * controls, Help) beside a sheet with the chosen page. Esc or the pause button opens it; Resume,
+ * Close or Esc closes it. Focus starts on the sheet's first control and stays inside.
+ */
+export function PauseMenu(props: PauseMenuProps): JSX.Element {
+  const [page, setPage] = useState<Page>('settings');
+  const trap = useFocusTrap<HTMLDivElement>('.ll-sheet-body');
+  const pages: Page[] = props.touch ? ['settings', 'touch', 'help'] : ['settings', 'help'];
+  const shown = pages.includes(page) ? page : 'settings';
+  const label = { settings: P.settings, touch: P.touch, help: P.help };
+  return (
+    <div class="ll-pause-backdrop" data-ui-control>
+      <div
+        class="ll-pause"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ll-pm-title"
+        data-ui-dialog
+        ref={trap.ref}
+        onKeyDown={trap.onKeyDown}
+      >
+        <nav class="ll-rail" aria-label={P.rail}>
+          <button type="button" class="ll-rail-btn primary" onClick={props.onClose}>
+            <span aria-hidden="true">▶</span> {P.resume}
+          </button>
+          {pages.map((p) => (
+            <button key={p} type="button" class="ll-rail-btn" aria-current={p === shown ? 'page' : undefined} onClick={() => setPage(p)}>
+              {label[p]}
+            </button>
+          ))}
+        </nav>
+        <div class="ll-panel ll-sheet">
+          <header>
+            <h2 id="ll-pm-title">{TITLES[shown]}</h2>
+            <span class="ll-sheet-status">
+              {!props.touch && <kbd>Esc</kbd>}
+              {props.paused ? EN.settings.paused : EN.settings.running}
+            </span>
+            <button type="button" class="ll-close" aria-label={P.close} onClick={props.onClose}>
+              ×
+            </button>
+          </header>
+          {props.homeTip && <HomeScreenTip onDismiss={() => props.store.update({ homeScreenTipSeen: true })} />}
+          <div class="ll-sheet-body">
+            {shown === 'settings' && <QuickSettings store={props.store} activeGraphics={props.activeGraphics} onReload={props.onReload} />}
+            {shown === 'touch' && <TouchSettings store={props.store} />}
+            {shown === 'help' && <Help touch={props.touch} />}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -2,7 +2,7 @@ import { effect, type ReadonlySignal } from '@preact/signals';
 import { render, type JSX } from 'preact';
 import { Hud } from './hud/Hud';
 import { ContentWarning } from './menus/ContentWarning';
-import { QuickSettings } from './menus/QuickSettings';
+import { PauseMenu } from './menus/PauseMenu';
 import { InventoryScreen } from './inventory/InventoryScreen';
 import { RotateCard } from './menus/RotateCard';
 import { TouchOverlay } from './touch/TouchOverlay';
@@ -22,22 +22,27 @@ export interface UiOptions {
 
 function App(o: UiOptions): JSX.Element {
   const menu = o.hud.menu.value;
+  const layout = o.hud.layout.value;
+  const touch = o.hud.inputMode.value === 'touch' || layout.sizeClass !== 'desktop';
+  const homeTip = layout.canAddToHome && layout.sizeClass.startsWith('phone') && !o.settings.settings.value.homeScreenTipSeen;
   return (
     <>
       {menu !== 'warning' && menu !== 'inventory' && <Hud hud={o.hud} />}
       <TouchOverlay hud={o.hud} settings={o.settings} />
       <RotateCard hud={o.hud} />
       {menu === 'settings' && (
-        <QuickSettings
+        <PauseMenu
           store={o.settings}
           paused={o.paused.value}
           activeGraphics={o.activeGraphics}
+          touch={touch}
+          homeTip={homeTip}
           onClose={o.closeMenu}
           onReload={o.reload}
         />
       )}
       {menu === 'warning' && <ContentWarning store={o.settings} onDone={o.closeMenu} />}
-      {menu === 'inventory' && <InventoryScreen hud={o.hud} onClose={o.closeMenu} />}
+      {menu === 'inventory' && <InventoryScreen hud={o.hud} onClose={o.closeMenu} phone={layout.sizeClass.startsWith('phone')} />}
     </>
   );
 }
@@ -57,11 +62,12 @@ export function mountUi(parent: HTMLElement, o: UiOptions): () => void {
     root.dataset.theme = dark ? 'dark' : 'light';
     root.style.setProperty('--ll-alpha', String(s.hudOpacity));
   });
-  // Layout (M1): size class and input mode as attributes for the CSS; measured safe areas as variables.
+  // Layout (M1): size class, input mode and the open menu as attributes for the CSS; measured safe areas as variables.
   const stopLayout = effect(() => {
     const l = o.hud.layout.value;
     root.dataset.size = l.sizeClass;
     root.dataset.input = o.hud.inputMode.value;
+    root.dataset.menu = o.hud.menu.value;
     for (const [k, v] of Object.entries({ t: l.safe.top, r: l.safe.right, b: l.safe.bottom, l: l.safe.left }))
       root.style.setProperty(`--safe-${k}`, `${v}px`);
   });
