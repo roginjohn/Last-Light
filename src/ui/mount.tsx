@@ -38,7 +38,7 @@ function App(o: UiOptions): JSX.Element {
 
 /**
  * Mounts the Preact UI over the game (B11). The theme follows the settings: Dark/Light, or Auto
- * (light by day, dark during a night), with the HUD opacity as a CSS variable. Returns an unmount.
+ * (light by day, dark from dusk to dawn), with the HUD opacity as a CSS variable. Returns an unmount.
  */
 export function mountUi(parent: HTMLElement, o: UiOptions): () => void {
   const root = document.createElement('div');
@@ -46,8 +46,8 @@ export function mountUi(parent: HTMLElement, o: UiOptions): () => void {
   parent.appendChild(root);
   const stopTheme = effect(() => {
     const s = o.settings.settings.value;
-    const night = o.hud.night.value;
-    const dark = s.hudAuto ? night !== null && night.phase !== 'dawn' : s.hudTheme === 'dark';
+    const clock = o.hud.clock.value;
+    const dark = s.hudAuto ? clock !== null && clock.phase !== 'day' : s.hudTheme === 'dark';
     root.dataset.theme = dark ? 'dark' : 'light';
     root.style.setProperty('--ll-alpha', String(s.hudOpacity));
   });

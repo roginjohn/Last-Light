@@ -19,7 +19,7 @@ describe('HUD', () => {
     act(() => hud.set(hud.weapon, { name: 'Crowbar', durability: 60, durabilityMax: 120 }));
     expect(host.querySelector('[aria-label=Weapon]')?.textContent).toContain('Crowbar');
     expect(meter('Durability')?.getAttribute('aria-valuenow')).toBe('60');
-    expect(host.querySelector('[aria-label=Night]')).toBeNull(); // free roam: no night card
+    expect(host.querySelector('[aria-label=Clock]')).toBeNull(); // sandbox: no clock card
     act(() =>
       hud.set(hud.night, {
         phase: 'wave',
@@ -34,7 +34,12 @@ describe('HUD', () => {
         backpack: false,
       }),
     );
-    expect(host.querySelector('[aria-label=Night]')?.textContent).toBe('Wave 2 of 25 left · Walls 16/18');
+    expect(host.querySelector('[aria-label=Clock]')?.textContent).toBe('Wave 2 of 2 · 5 left · Walls 16/18');
+    act(() => hud.set(hud.clock, { day: 2, time: '21:30', phase: 'night', phaseLeft: 200, cycle: 0.6, segments: [0.5, 0.1, 0.35, 0.05] }));
+    const card = host.querySelector('[aria-label=Clock]');
+    expect(card?.querySelector('strong')?.textContent).toBe('Day 2 · 21:30');
+    expect(card?.querySelectorAll('.ll-cycle i')).toHaveLength(4);
+    expect((card?.querySelector('.ll-cycle b') as HTMLElement).style.left).toBe('60.00%');
     act(() => hud.set(hud.prompt, { key: 'E', text: 'Repair wall', detail: 'Hold to repair' }));
     expect(host.querySelector('.ll-prompt')?.textContent).toBe('ERepair wallHold to repair');
     act(() => hud.pushFeed('Walker down', '', 0));

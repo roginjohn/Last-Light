@@ -6,17 +6,18 @@ const stats = async (page: Page): Promise<Stats> => {
   return page.evaluate(() => (window as unknown as { __lastLight: { stats: () => Stats } }).__lastLight.stats());
 };
 
-test('a night at the base: dusk countdown, walls up, then the first wave arrives (B10)', async ({ page }) => {
+test('a night at the base: 15 s before nightfall, walls up, then the first wave arrives at nightfall (B10, B12)', async ({ page }) => {
   test.setTimeout(120_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.setViewportSize({ width: 640, height: 360 });
   await page.goto('/?debug=1&seed=4&quality=low&night=first-night');
   const s = await stats(page);
-  expect(s.debug['night.phase']).toBe('dusk');
+  expect(s.debug['night.phase']).toBe('waiting');
+  expect(s.debug['time.phase']).toBe('dusk');
   expect(s.debug['base.standing']).toBe(18);
-  await expect(page.getByRole('region', { name: 'Night' })).toContainText('Dusk — they come in');
-  await expect(page.getByRole('region', { name: 'Night' })).toContainText('Walls 18/18');
+  await expect(page.getByRole('region', { name: 'Clock' })).toContainText('Night falls in 0:1');
+  await expect(page.getByRole('region', { name: 'Clock' })).toContainText('Walls 18/18');
   // Nothing to repair yet: holding E leaves Rook as he is.
   await page.keyboard.down('KeyE');
   await page.waitForFunction(
@@ -25,7 +26,7 @@ test('a night at the base: dusk countdown, walls up, then the first wave arrives
   );
   await page.keyboard.up('KeyE');
   expect((await stats(page)).debug['player.state']).not.toBe('repair');
-  // Dusk is 15 s of sim time; then wave 1 spawns at the spawn points.
+  // 15 s of dusk left; at nightfall wave 1 spawns at the spawn points.
   await page.waitForFunction(
     () => (window as unknown as { __lastLight: { stats: () => Stats } }).__lastLight.stats().debug['night.phase'] === 'wave',
     null,
@@ -33,6 +34,24 @@ test('a night at the base: dusk countdown, walls up, then the first wave arrives
   );
   const w = await stats(page);
   expect(w.debug['night.spawned']).toBe(12);
-  await expect(page.getByRole('region', { name: 'Night' })).toContainText('Wave 1 of 2');
+  await expect(page.getByRole('region', { name: 'Clock' })).toContainText('Wave 1 of 2');
+  expect(errors).toEqual([]);
+});
+
+test('the default page is the day/night loop: morning at home; ?time=night starts the waves straight away (B12)', async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.setViewportSize({ width: 640, height: 360 });
+  await page.goto('/?debug=1&seed=4&quality=low');
+  const s = await stats(page);
+  expect(s.debug['time.phase']).toBe('day');
+  expect(s.debug['time.day']).toBe(1);
+  expect(s.debug['base.standing']).toBe(18);
+  await expect(page.getByRole('region', { name: 'Clock' })).toContainText(/Day 1 · 06:\d\d/);
+  await expect(page.getByRole('region', { name: 'Clock' })).toContainText('Dusk in');
+  await page.goto('/?debug=1&seed=4&quality=low&time=night');
+  await expect.poll(async () => (await stats(page)).debug['night.phase']).toBe('wave');
+  expect((await stats(page)).debug['night.spawned']).toBe(12);
   expect(errors).toEqual([]);
 });

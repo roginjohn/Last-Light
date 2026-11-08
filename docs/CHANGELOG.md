@@ -4,6 +4,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 
 ## [Unreleased]
 ### Added
+- B12: the day/night cycle: a deterministic clock (day, dusk, night, dawn; ~13.5 min) with days counted, light that changes through the day, nights whose waves come at nightfall and stand down at dawn, a dusk slow-down hook for build mode, and the clock card in the HUD (`?time=day|dusk|night|dawn`).
 - B11: the HUD (vitals, night card, feed, weapon and quickbar, action hints, repair prompt, restyled damage numbers) in Preact with Dark/Light/Auto themes and opacity; quick settings on Esc (blood, damage numbers, camera mode, FOV, zoom, shake, graphics tier, night pause), all saved; a first-launch content warning with an optional parental PIN lock; full keyboard navigation in menus.
 - B10: the base and the first night (`?night=first-night`): barricade walls with HP that zombies batter down (brutes hardest), breaches open a path, hold E to repair or rebuild, a night director (dusk, two waves, gap, dawn) with a banner, going down drops a backpack with your weapon and you get up at home to fetch it. Claws and swings no longer pass through walls.
 - B09: zombie AI: behavior trees and utility targeting, sight (crouch helps), hearing (noise from swings and sprinting), nav grid and flow fields, walkers that crowd and claw, runners that flank, stuck handling, simulation LOD. Rook can be hurt, goes down and gets back up (placeholder until B14).
@@ -17,6 +18,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 - B01: project scaffold (Vite, TypeScript, Three.js r186), CI with all quality gates, Cloudflare Pages build config, and a "Hello, Last Light" test scene with a build label.
 
 ### Changed
+- B12: the default page is now the day/night loop (Rook starts at home in the morning); `?spawns=…` pages are a sandbox with fixed lighting. Auto HUD theme and night pause follow the clock.
 - B11: Esc opens quick settings (replacing the plain pause overlay); the build label moved to the top-right.
 - B06: the sandbox test probe is gone; Rook is the player. CI actions moved to their Node 24 versions.
 - B03: Rook replaces the orange test probe. Keyboard: V camera mode, mouse wheel or +/− zoom.

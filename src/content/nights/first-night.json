@@ -2,11 +2,10 @@
   {
     "id": "first-night",
     "base": "pinewood-home",
-    "dusk": 15,
     "gap": 8,
     "waves": [
       {
-        "timeout": 120,
+        "timeout": 100,
         "spawns": [
           {
             "zombie": "walker",
@@ -21,7 +20,7 @@
         ]
       },
       {
-        "timeout": 150,
+        "timeout": 130,
         "spawns": [
           {
             "zombie": "walker",

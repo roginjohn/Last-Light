@@ -1,7 +1,7 @@
 import type { JSX } from 'preact';
 import { EN } from '../strings/en';
 import type { HudStore } from '../store';
-import { nightText } from './nightText';
+import { clockText, type DayPhase } from './clockText';
 
 const pct = (v: number, max: number) => `${Math.max(0, Math.min(100, (v / Math.max(max, 1e-6)) * 100)).toFixed(1)}%`;
 
@@ -41,15 +41,52 @@ function Vitals({ hud }: { hud: HudStore }): JSX.Element {
   );
 }
 
-function NightCard({ hud }: { hud: HudStore }): JSX.Element | null {
-  const n = hud.night.value;
-  if (!n) return null;
-  const t = nightText(n);
+const PHASE_COLORS = ['#8fc4e6', '#e8984f', '#34416b', '#f0c48a'] as const;
+
+/** Sun by day, half-sun at dusk and dawn, moon at night. */
+function PhaseIcon({ phase }: { phase: DayPhase }): JSX.Element {
+  if (phase === 'night')
+    return (
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M15 3a9 9 0 1 0 6 15A8 8 0 0 1 15 3z" fill="#c9d6f2" />
+      </svg>
+    );
   return (
-    <section class="ll-panel ll-night" aria-label="Night" aria-live="polite">
-      <strong>{t.title}</strong>
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy={phase === 'day' ? 12 : 15} r="5" fill="#f2c14b" />
+      {phase === 'day' &&
+        [0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+          <rect key={a} x="11" y="1.5" width="2" height="4" rx="1" fill="#f2c14b" transform={`rotate(${a} 12 12)`} />
+        ))}
+      {phase !== 'day' && <rect x="2" y="16" width="20" height="2" rx="1" fill="#f2c14b" />}
+    </svg>
+  );
+}
+
+/** Top-centre clock (mockup 06): day and time, what's next, and the cycle bar. Night waves fill the detail line. */
+function ClockCard({ hud }: { hud: HudStore }): JSX.Element | null {
+  const c = hud.clock.value,
+    n = hud.night.value;
+  if (!c && !n) return null;
+  const t = clockText(c, n);
+  return (
+    <section class="ll-panel ll-night" aria-label="Clock" aria-live="polite">
+      {c && (
+        <strong>
+          <PhaseIcon phase={c.phase} />
+          {t.title}
+        </strong>
+      )}
       <span>{t.detail}</span>
-      {n.backpack && !n.repairing && !n.canRepair && <span>{` · ${t.hint}`}</span>}
+      {t.hint && !n?.repairing && !n?.canRepair && <span>{` · ${t.hint}`}</span>}
+      {c && (
+        <div class="ll-cycle" aria-hidden="true">
+          {c.segments.map((w, i) => (
+            <i key={i} style={{ width: `${(w * 100).toFixed(2)}%`, background: PHASE_COLORS[i] }} />
+          ))}
+          <b style={{ left: `${(c.cycle * 100).toFixed(2)}%` }} />
+        </div>
+      )}
     </section>
   );
 }
@@ -136,7 +173,7 @@ export function Hud({ hud }: { hud: HudStore }): JSX.Element {
   return (
     <div class="ll-hud">
       <Vitals hud={hud} />
-      <NightCard hud={hud} />
+      <ClockCard hud={hud} />
       <Feed hud={hud} />
       <Prompt hud={hud} />
       <Down hud={hud} />

@@ -3,21 +3,58 @@
 > Read this first at the start of every session. Newest batch at the top.
 
 ## Current state
-- **Milestone:** M1 · Core fight (B06–B11, ends with **G1: is the fight fun?**)
-- **Last completed batch:** B11 · HUD v1 and settings (M1 complete)
-- **Next:** **G1: is the fight fun?** Your turn: play it (free roam, `?spawns=arena`, `?night=first-night`) and tell me what to fix before M2 (B12 · Day/night cycle).
+- **Milestone:** M2 · The loop (B12–). M1 is complete.
+- **Last completed batch:** B12 · Day/night cycle
+- **Next batch:** **B13 · Items and inventory** (BUILD_PLAN.md §6)
+- **Waiting on you:** **G1: is the fight fun?** Play the live build (the default page is now the full day/night loop; `?spawns=arena` for a close fight) and tell me what to fix. I'll fold it in as it comes.
 - **Live build:** https://last-light-35i.pages.dev (Cloudflare Pages, production = `main`)
-- **Waiting on you:** G0 is still open whenever you have time (run `?bench=1` on your devices, tell me your lowest-end device: O3). Not blocking.
+- **Also open:** G0 whenever you have time (run `?bench=1` on your devices, tell me your lowest-end device: O3). Not blocking.
 - **Forecast:** 60 batches to 1.0. Re-forecast at the end of M1
 
 ## Known issues
 - Going down is still simple: Rook gets up (at the base's home on a night) after 4 s with 3 s of invulnerability, and drops a backpack with his weapon. Full death rules arrive with survival in B14.
-- The night is opt-in (`?night=first-night`) until the day/night cycle in B12. Balance is untuned: a Rook who just stands and swings loses walls in both waves. That's for G1.
+- Every night is the first night (two waves) until the night director proper in B19 scales them. Balance is untuned: a Rook who just stands and swings loses walls in both waves. That's for G1.
 - Zombies overlap a little at the front of a big crowd (soft separation); sidesteps (`ai.stuck` in the overlay) sort it out.
 - The HUD's quickbar has one slot filled (the crowbar) until items and inventory in B13; Food/Water arrive with survival (B15), the clock with B12. Kills show in the feed without XP until progression exists.
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B12 · Day/night cycle (2026-11-08)
+**Done**
+- **The clock** (ADR 0013): day, dusk, night and dawn on a deterministic sim clock.
+  - Default lengths are 7 min, 1.5 min, 4.5 min and 30 s, so one cycle is 13.5 min (`content/balance/time.json`).
+  - The clock reads 06:00 to 18:00 by day, with dusk to 20:00, night to 05:00 and dawn to 06:00.
+  - It counts days, and a phase event fires on every change (dawn is the dawn trigger).
+- **Nights run off the clock:** the waves come at nightfall. After the last wave the night stays quiet until dawn, when any leftovers wander off. The next night starts again. The first night's waves were shortened to fit inside the night (100 s and 130 s).
+- **Light through the day:** daylight from 09:00 to 15:30, with golden hour, dusk tones and a genuinely dark night either side. It blends smoothly between presets, without allocating per frame.
+- **Dusk slow-down hook:** dusk runs at half speed while build mode (coming in B16) asks for it.
+- **The clock card** (mockup 06):
+  - a sun or moon icon with "Day 1 · 15:40"
+  - what's next: "Dusk in 3:12", "Night falls in 1:05", "Dawn in 2:10", or the waves during a night
+  - walls standing
+  - the cycle bar with a marker
+- **Clock-aware settings:** Auto HUD theme is now light by day and dark from dusk to dawn. With night pause off, menus don't stop the night.
+- **The default page is the loop:** Rook wakes at home at 06:00 with the street's zombies about. The base is attacked at night.
+  - `?time=day|dusk|night|dawn` starts in a phase.
+  - `?night=first-night` starts 15 s before nightfall.
+  - `?spawns=…` is the sandbox: no clock, fixed light.
+- **Fixed while testing:** starting straight into a night (`?time=night`) didn't start the waves.
+
+**Verified**
+- 235 unit and scenario tests, including:
+  - **phase timing** (each change on its tick, ~13.5 min cycle, clock hours)
+  - the slow-down hook only at dusk
+  - the dawn trigger firing once
+  - a whole clock-driven night (nightfall → two waves → quiet → dawn → next morning)
+  - **light presets interpolate** (exact at keys, halfway in between, smooth all day, night darker than day)
+  - the clock card text
+- 26 e2e tests, including the default page starting at Day 1 06:00 and `?time=night` starting the waves.
+- In the browser: all four phases show the right clock and light, with no errors.
+
+**Decisions:** ADR 0013 (the day/night cycle).
 
 ---
 

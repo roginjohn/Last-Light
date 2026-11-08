@@ -14,7 +14,7 @@
 | F07 | Zombie AI (BT + utility + flow fields), Walker and Runner | 1.0 | B09 | Done |
 | F08 | Walls, breach, repair, first wave; death and backpack drop | 1.0 | B10 | Done |
 | F09 | HUD (dark/light/auto/opacity), quick settings, pause | 1.0 | B11 | Done |
-| F10 | Day/night phases | 1.0 | B12 | Planned |
+| F10 | Day/night phases | 1.0 | B12 | Done |
 | F11 | Items, inventory, equipment, quickbar, stash | 1.0 | B13 | Planned |
 | F12 | Scavenging, tool tiers, drop tables, regrowth | 1.0 | B14 | Planned |
 | F13 | Noise and light systems, stealth, takedowns, flashlight | 1.0 | B15 | Planned |
