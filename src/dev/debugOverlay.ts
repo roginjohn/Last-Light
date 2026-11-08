@@ -1,10 +1,16 @@
 import type { GameStats } from '../app/game';
 
+export interface DebugApi {
+  stats(): Readonly<GameStats>;
+  /** Adds camera trauma (0..1) to test screen shake. */
+  shake(amount: number): void;
+}
+
 /**
  * Debug overlay (dev-only, BUILD_PLAN.md §4.3). Loaded on demand with `?debug=1` (or in `npm run dev`).
- * F3 toggles it. Shows the numbers the performance budgets are measured against.
+ * F3 toggles it; F4 shakes the camera. Shows the numbers the performance budgets are measured against.
  */
-export function attachDebugOverlay(getStats: () => Readonly<GameStats>): () => void {
+export function attachDebugOverlay(api: DebugApi): () => void {
   const el = document.createElement('pre');
   el.id = 'debug-overlay';
   Object.assign(el.style, {
@@ -23,10 +29,10 @@ export function attachDebugOverlay(getStats: () => Readonly<GameStats>): () => v
   } satisfies Partial<CSSStyleDeclaration>);
   document.body.appendChild(el);
   // Read-only hook for automated tests and manual debugging in the console.
-  (window as Window & { __lastLight?: { stats: () => Readonly<GameStats> } }).__lastLight = { stats: getStats };
+  (window as Window & { __lastLight?: DebugApi }).__lastLight = api;
 
   const render = (): void => {
-    const s = getStats();
+    const s = api.stats();
     el.textContent = [
       `fps        ${s.fps.toFixed(0)}`,
       `frame      ${s.frameMs.toFixed(2)} ms`,
@@ -36,15 +42,18 @@ export function attachDebugOverlay(getStats: () => Readonly<GameStats>): () => v
       `triangles  ${s.triangles}`,
       `entities   ${s.entities}`,
       `focus      ${s.focus.x.toFixed(2)}, ${s.focus.z.toFixed(2)}`,
-      `tier       ${s.tier}`,
+      `camera     ${s.camera.mode} · ${s.camera.distance.toFixed(1)} m`,
+      `tier       ${s.tier}${s.postProcessing ? ' + AO' : ''} · light ${s.light}`,
       `seed       ${s.seed}`,
       `features   ${s.features.join(', ') || '—'}`,
+      `keys       V camera · wheel/±  zoom · F4 shake`,
     ].join('\n');
   };
   render();
   const interval = window.setInterval(render, 250);
   const onKey = (e: KeyboardEvent): void => {
     if (e.code === 'F3') el.style.display = el.style.display === 'none' ? 'block' : 'none';
+    if (e.code === 'F4') api.shake(0.7);
   };
   window.addEventListener('keydown', onKey);
   return () => {

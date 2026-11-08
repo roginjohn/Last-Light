@@ -7,7 +7,10 @@ export function createRenderer(canvas: HTMLCanvasElement, preset: QualityPreset)
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, preset.pixelRatioCap));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = preset.shadows;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  // Count draw calls across all passes of a frame (shadows, AO, output); the game resets it per frame.
+  renderer.info.autoReset = false;
   return renderer;
 }

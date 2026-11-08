@@ -4,15 +4,36 @@
 
 ## Current state
 - **Milestone:** M0 · Foundations
-- **Last completed batch:** B02 · Engine core
-- **Next batch:** **B03 · Look, camera and asset builders** (BUILD_PLAN.md §6)
+- **Last completed batch:** B03 · Look, camera and asset builders
+- **Next batch:** **B04 · Content and data layer** (BUILD_PLAN.md §6)
 - **Live build:** https://last-light-35i.pages.dev (Cloudflare Pages, production = `main`, verified 2026-11-08)
-- **Waiting on you:** nothing. Say "go" for B03. Optional: try https://last-light-35i.pages.dev/?debug=1 and move the orange probe with WASD
+- **Waiting on you:** nothing. Say "go" for B04. Optional: compare https://last-light-35i.pages.dev/?lookdev=1 with mockup 16, and walk Rook around the street (WASD, V, mouse wheel)
 - **Forecast:** 60 batches to 1.0. Re-forecast at the end of M0
 
 ## Known issues
+- The look-dev scene has no blood or HUD yet; those arrive in B08 (gore) and B11 (HUD). Figures are posed statically until animation lands in B07.
+- Rook can walk through buildings and props: collision arrives in B06.
 - Sandbox speeds (4 m/s controlled, 1.5 m/s wander) are hard-coded in `src/sim/sandbox`. It's a throwaway test feature; balance data moves to `content/` from B04.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B03 · Look, camera and asset builders (2026-11-08)
+**Done**
+- **Procedural builder framework** (`src/assets/`): the mockup kit ported to typed builders. A seeded `BuildKit` gives repeatable models and a shared material cache. Builders cover terrain, road, slab, instanced grass, trees, bushes, rocks, props, power poles and wires, cars, houses, shops, fences, and segmented characters (Rook, survivor, walker, runner, brute) with named joints for B07.
+- **The mockup-16 look in the engine:** flat-shaded world with a grain detail texture, smooth-shaded characters, ACES tone mapping, fog, five lighting presets (`day`, `golden`, `dusk`, `night`, `overcast`), a shadow frustum fitted to the view with texel snapping (no shimmer), and **GTAO** on High (lazy-loaded chunk, 10 kB gzip).
+- **Camera rig:** slight-perspective (fov 38°) and orthographic modes (V), deadzone, velocity look-ahead, zoom (wheel, +/−) with clamps, world bounds, trauma shake (F4 in debug).
+- **Static batching:** world meshes are baked into vertex colors and merged by surface type. Characters are compacted per joint. This took the High scene from 371 to 157 draw calls.
+- **Street scene** recreating mockup 16 is now the playable scene; Rook replaces the orange probe.
+- **Look-dev page** `?lookdev=1` (static mockup-16 composition, used by the golden screenshot), `?light=` presets.
+
+**Verified**
+- 67 unit tests, including builder determinism, triangle budgets, real-world scale (Rook 1.8–2.2 m), shading roles, the material cache, batching and camera math.
+- 8 e2e tests, including:
+  - **visual golden screenshot** of the look-dev scene (2% tolerance)
+  - **per-tier budgets:** low 37 draws / 44k triangles (budget 80 / 100k), medium 76 / 94k (150 / 250k), high 157 / 273k (250 / 500k)
+  - V switches to orthographic, the wheel zooms, F4 shake is safe
+- Bundle 147 kB brotli (budget 220 kB). `verify` and `maint` are clean (no lint warnings).
 
 ---
 

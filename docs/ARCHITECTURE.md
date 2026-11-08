@@ -2,7 +2,7 @@
 
 > How the code fits together **today**. The target design is in [BUILD_PLAN.md §3–§5](BUILD_PLAN.md). This file is updated whenever the structure changes.
 
-## Current state (after B02)
+## Current state (after B03)
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
@@ -18,12 +18,17 @@ src/
 │  ├─ commands.ts        CommandQueue + GameCommandMap (augmented by features)
 │  ├─ flags.ts           FeatureFlags with URL overrides
 │  ├─ math.ts            lerp, lerpAngle, damp
+│  ├─ noise.ts           hash2, valueNoise2, fbm2 (deterministic, for terrain and builders)
 │  ├─ time.ts            clampDelta
 │  └─ buildInfo.ts       build label
 ├─ platform/
 │  ├─ capabilities.ts    WebGL 2 + IndexedDB check
 │  ├─ device.ts          device hints (cores, memory, mobile, GPU string)
-│  └─ input.ts           InputState: actions, bindings, held/pressed edges, move axis; keyboard wiring
+│  └─ input.ts           InputState: actions, bindings, held/pressed edges, move axis, zoom steps; keyboard + wheel wiring
+├─ assets/               procedural models (imports three + core only; import from assets/index.ts)
+│  ├─ kit.ts             BuildKit: seeded Rng + material cache ("world" flat + grain, "char" smooth), box/rbox/at helpers
+│  ├─ palette.ts         mockup-16 colors
+│  └─ builders/          ground (terrain, road, slab, grass), vegetation, props, buildings, characters (named joints)
 ├─ sim/                  (never imports three/ui/audio/render)
 │  ├─ simulation.ts      Simulation: bitECS world, per-sim component stores, ordered systems, step()
 │  ├─ components.ts      core stores: Transform (+prev for interpolation), Velocity, Visual
@@ -31,12 +36,21 @@ src/
 ├─ render/
 │  ├─ renderer.ts        WebGLRenderer per quality preset
 │  ├─ quality.ts         Low/Medium/High presets + chooseTier()
-│  ├─ stage.ts           test stage (ground, path, pines, sun, fog) + disposeScene
-│  ├─ followCamera.ts    fixed-angle smoothed camera + screen→world move mapping
+│  ├─ worldView.ts       scene + lighting + camera rig + optional post pipeline; render() and resize()
+│  ├─ cameraRig.ts       perspective/ortho camera: deadzone, look-ahead, zoom, bounds, trauma shake
+│  ├─ cameraMath.ts      pure camera helpers + screen→world move mapping (unit-tested)
+│  ├─ lighting.ts        LIGHT_PRESETS (day/golden/dusk/night/overcast), fitted + texel-snapped sun shadows
+│  ├─ post.ts            GTAO + output pass (High only, lazy chunk)
+│  ├─ staticBatch.ts     bakeStatic(): material color → vertex colors, merge by surface key (ADR 0004)
+│  ├─ compactRig.ts      merges a character's meshes per joint and material
+│  ├─ dispose.ts         disposeObject
+│  ├─ scenes/street.ts   the mockup-16 street (play scene and look-dev)
 │  ├─ bridge.ts          RenderBridge: entity → visual, interpolated transforms
-│  └─ features/sandbox.ts probe visual
+│  └─ features/sandbox.ts Rook visual for the test controller
 ├─ ui/pauseScreen.ts     minimal pause overlay (Preact UI arrives in B11)
-└─ dev/debugOverlay.ts   fps, frame/sim ms, draws, triangles, entities, tier, seed (?debug=1, F3)
+└─ dev/
+   ├─ debugOverlay.ts    fps, frame/sim ms, draws, triangles, entities, tier, camera, light, AO (?debug=1, F3, F4 shake)
+   └─ lookdev.ts         static mockup-16 composition for the visual golden test (?lookdev=1)
 ```
 
 ## How a frame runs
@@ -44,7 +58,7 @@ src/
 2. If the top screen doesn't pause the sim: input → `FrameInput` (world-space move) → each feature's `onInput` pushes **commands**.
 3. `FixedStepClock.advance(dt)` → run 0..5 `sim.step()` (20 Hz). Each step saves the previous transforms, drains commands, and runs the systems in order.
 4. `RenderBridge.sync(alpha)` interpolates visuals between the previous and current tick.
-5. The camera follows the focus entity. Render. Input edges are cleared. Stats are updated.
+5. The camera rig follows the focus entity (deadzone + velocity look-ahead), lighting refits the shadow box to the view, then render (through GTAO on High). `renderer.info` is reset once per frame so the stats count every pass. Input edges are cleared. Stats are updated.
 
 ## How to add a feature
 1. `src/sim/<feature>/index.ts`: `register<Feature>(sim)` creates its component stores and adds systems. Commands and events are declared by augmenting `GameCommandMap` / `GameEventMap`.
@@ -55,7 +69,12 @@ src/
 `core` ← everything. `sim` never imports Three.js, UI, audio or render. `ui` never imports Three.js or sim internals. `dev/` is only loaded by `main.ts`. No circular imports. Non-null `!` is allowed only in ECS code (ADR 0003). Full table: BUILD_PLAN.md §4.3, and `.dependency-cruiser.cjs`.
 
 ## URL options (for testing)
-`?debug=1` overlay (F3 toggles) · `?quality=low|medium|high` · `?seed=123` · `?flags=-sandbox`
+`?debug=1` overlay (F3 toggles, F4 shake) · `?quality=low|medium|high` · `?light=day|golden|dusk|night|overcast` · `?seed=123` · `?flags=-sandbox` · `?lookdev=1`
+
+## Assets and performance
+- Every model is built in code from a seeded `BuildKit`, so the same seed gives the same model. New builders go in `src/assets/builders/` with a unit test (determinism, triangle budget, scale).
+- Static scenery goes through `bakeStatic()` before it's added to the scene. Instanced, transparent and multi-material meshes are left as they are.
+- Per-tier budgets live in `PERF_BUDGETS` (`render/quality.ts`) and are enforced by `tests/perf/budgets.spec.ts`. The look is guarded by `tests/visual/lookdev.spec.ts`; after an intended visual change, refresh the baseline with `npx playwright test tests/visual --update-snapshots` and review the image in the PR.
 
 ## Build and run
 | Command | What it does |

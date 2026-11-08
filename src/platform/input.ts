@@ -2,7 +2,7 @@
  * Input actions (BUILD_PLAN.md §5.18): gameplay asks "is `pause` pressed?", never "is Escape pressed?".
  * Bindings are data, so rebinding (B56) and gamepad/touch (B55/B56) plug in without touching gameplay.
  */
-export type Action = 'moveUp' | 'moveDown' | 'moveLeft' | 'moveRight' | 'pause' | 'debug';
+export type Action = 'moveUp' | 'moveDown' | 'moveLeft' | 'moveRight' | 'pause' | 'zoomIn' | 'zoomOut' | 'toggleCamera';
 
 export type Bindings = Readonly<Record<Action, readonly string[]>>;
 
@@ -12,13 +12,16 @@ const DEFAULT_BINDINGS: Bindings = {
   moveLeft: ['KeyA', 'ArrowLeft'],
   moveRight: ['KeyD', 'ArrowRight'],
   pause: ['Escape', 'KeyP'],
-  debug: ['F3'],
+  zoomIn: ['Equal', 'NumpadAdd'],
+  zoomOut: ['Minus', 'NumpadSubtract'],
+  toggleCamera: ['KeyV'],
 };
 
 export class InputState {
   private readonly codeToActions = new Map<string, Action[]>();
   private readonly downCodes = new Set<string>();
   private readonly pressedThisFrame = new Set<Action>();
+  private wheel = 0;
 
   constructor(bindings: Bindings = DEFAULT_BINDINGS) {
     for (const [action, codes] of Object.entries(bindings) as [Action, readonly string[]][]) {
@@ -62,14 +65,26 @@ export class InputState {
     return len > 1 ? { x: x / len, y: y / len } : { x, y };
   }
 
+  /** Mouse-wheel input in "notches" (positive = scroll down = zoom out). */
+  addWheel(deltaY: number): void {
+    this.wheel += Math.sign(deltaY) * Math.min(3, Math.abs(deltaY) / 100 || 1);
+  }
+
+  /** Zoom steps this frame from wheel + zoom keys (positive = out). */
+  zoomSteps(): number {
+    return this.wheel + Number(this.wasPressed('zoomOut')) - Number(this.wasPressed('zoomIn'));
+  }
+
   /** Call once at the end of every frame. */
   endFrame(): void {
     this.pressedThisFrame.clear();
+    this.wheel = 0;
   }
 }
 
-/** Wires browser keyboard events into an InputState. Returns a function that removes the listeners. */
-export function attachKeyboard(state: InputState, target: Window = window): () => void {
+/** Wires browser keyboard and wheel events into an InputState. Returns a function that removes the listeners. */
+export function attachInput(state: InputState, target: Window = window): () => void {
+  const wheel = (e: WheelEvent): void => state.addWheel(e.deltaY);
   const down = (e: KeyboardEvent): void => {
     if (state.keyDown(e.code, e.repeat)) e.preventDefault();
   };
@@ -81,8 +96,10 @@ export function attachKeyboard(state: InputState, target: Window = window): () =
   target.addEventListener('keydown', down);
   target.addEventListener('keyup', up);
   target.addEventListener('blur', release);
+  target.addEventListener('wheel', wheel, { passive: true });
   document.addEventListener('visibilitychange', vis);
   return () => {
+    target.removeEventListener('wheel', wheel);
     target.removeEventListener('keydown', down);
     target.removeEventListener('keyup', up);
     target.removeEventListener('blur', release);
