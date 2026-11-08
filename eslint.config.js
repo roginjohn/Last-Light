@@ -16,9 +16,16 @@ export default tseslint.config(
     },
   },
   {
-    // ECS stores and crowd instance buffers are typed arrays indexed in range (ADR 0003, 0006, 0008).
+    // ECS stores and crowd instance buffers are typed arrays indexed in range (ADR 0003, 0006, 0008, 0009).
     // `noUncheckedIndexedAccess` still types reads as `number | undefined`; `!` is allowed here only. See ADR 0003.
-    files: ['src/sim/**/*.ts', 'src/render/bridge.ts', 'src/render/crowd/**/*.ts', 'src/render/anim/**/*.ts', 'tests/scenarios/**/*.ts'],
+    files: [
+      'src/sim/**/*.ts',
+      'src/render/bridge.ts',
+      'src/render/crowd/**/*.ts',
+      'src/render/anim/**/*.ts',
+      'src/render/vfx/**/*.ts',
+      'tests/scenarios/**/*.ts',
+    ],
     rules: { '@typescript-eslint/no-non-null-assertion': 'off' },
   },
 );

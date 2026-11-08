@@ -1,30 +1,40 @@
 import { addComponent, query } from 'bitecs';
-import type { Balance } from '../../content';
+import type { Balance, Content } from '../../content';
 import { f32 } from '../components';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
+import { PlayerAttack, type AttackStores } from './attack';
+import { regen, spend } from './stamina';
 
 /**
  * Rook's controller (B06, BUILD_PLAN.md §5.6): walk, sprint, crouch and dodge on a stamina budget,
- * with dodge invulnerability frames and ~120 ms input buffering. Every number comes from
- * `content/balance/player.json`. Collision and sliding happen in the core movement system.
+ * with dodge invulnerability frames and ~120 ms input buffering; melee swings from B08 (`attack.ts`).
+ * Every number comes from content. Collision and sliding happen in the core movement system.
  */
 declare module '../../core/commands' {
   interface GameCommandMap {
     /**
      * One frame of player input. `move` is world-space (length ≤ 1), `sprint` is held, and
-     * `crouch`/`dodge` are presses (edges). Several may arrive in one tick; presses are never lost.
+     * `crouch`/`dodge`/`attack` are presses (edges). `aim` is the world-space direction toward the
+     * cursor (0,0 = none). Several may arrive in one tick; presses are never lost.
      */
-    'player/input': { move: { x: number; z: number }; sprint: boolean; crouch: boolean; dodge: boolean };
+    'player/input': {
+      move: { x: number; z: number };
+      sprint: boolean;
+      crouch: boolean;
+      dodge: boolean;
+      attack?: boolean;
+      aim?: { x: number; z: number };
+    };
   }
 }
 
 export const PLAYER_VISUAL = 'player/rook';
 
 /** What Rook is doing; the renderer and (later) noise, animation and the HUD read it. */
-export const PlayerState = { Idle: 0, Walk: 1, Sprint: 2, Crouch: 3, CrouchWalk: 4, Dodge: 5 } as const;
+export const PlayerState = { Idle: 0, Walk: 1, Sprint: 2, Crouch: 3, CrouchWalk: 4, Dodge: 5, Attack: 6 } as const;
 type PlayerStateId = (typeof PlayerState)[keyof typeof PlayerState];
 
-export interface PlayerStores {
+interface PlayerStores {
   state: Uint8Array;
   stamina: Float32Array;
   /** Seconds until stamina starts regenerating. */
@@ -42,16 +52,30 @@ export interface PlayerStores {
 }
 
 type Tuning = Balance['player'];
-type Input = { mx: number; mz: number; sprint: boolean; crouchPresses: number; dodge: boolean };
+type Input = {
+  mx: number;
+  mz: number;
+  sprint: boolean;
+  crouchPresses: number;
+  dodge: boolean;
+  attack: boolean;
+  aimX: number;
+  aimZ: number;
+};
 
 export interface PlayerHandle {
   eid: number;
   Player: PlayerStores;
+  /** Weapon, durability and swing state. */
+  Attack: AttackStores;
+  attack: PlayerAttack;
   /** True during the dodge's invulnerability window (combat checks this from B08). */
   isInvulnerable(eid: number): boolean;
 }
 
-export function registerPlayer(sim: Simulation, tuning: Tuning, spawn = { x: 0, z: 0 }): PlayerHandle {
+export function registerPlayer(sim: Simulation, content: Content, spawn = { x: 0, z: 0 }): PlayerHandle {
+  const tuning = content.balance.player;
+  const attack = new PlayerAttack(sim, content);
   const { Velocity, Visual, Body } = sim.c;
   const n = f32().length;
   const Player: PlayerStores = {
@@ -74,21 +98,36 @@ export function registerPlayer(sim: Simulation, tuning: Tuning, spawn = { x: 0, 
   Visual.kind[eid] = PLAYER_VISUAL;
   Body.radius[eid] = tuning.radius;
   Player.stamina[eid] = tuning.staminaMax;
+  attack.equip(eid, tuning.startWeapon);
+  const combat = attack.combat;
+  combat.makeHittable(eid, 100);
 
   // Held input carries over ticks that get no command (e.g. several ticks in one slow frame).
-  const held: Input = { mx: 0, mz: 0, sprint: false, crouchPresses: 0, dodge: false };
+  const held: Input = { mx: 0, mz: 0, sprint: false, crouchPresses: 0, dodge: false, attack: false, aimX: 0, aimZ: 0 };
   sim.addSystem(
     'player/control',
     (ctx) => {
       const input = readInput(ctx, held);
-      for (const e of query(ctx.world, [Player, Velocity])) stepPlayer(ctx, e, input, Player, tuning);
+      for (const e of query(ctx.world, [Player, Velocity])) stepPlayer(ctx, e, input, Player, tuning, attack);
     },
     MOVEMENT_ORDER - 10,
+  );
+  // After movement turns Rook to face where he walks: hold the swing direction while swinging.
+  sim.addSystem(
+    'player/face',
+    (ctx) => {
+      const { Transform } = ctx.world.components;
+      for (const e of query(ctx.world, [Player]))
+        if (attack.swinging(e)) Transform.rot[e] = Math.atan2(attack.A.dirX[e]!, attack.A.dirZ[e]!);
+    },
+    MOVEMENT_ORDER + 1,
   );
 
   return {
     eid,
     Player,
+    Attack: attack.A,
+    attack,
     isInvulnerable: (e) => Player.dodgeLeft[e]! > 0 && tuning.dodgeDuration - Player.dodgeLeft[e]! < tuning.dodgeIframes - 1e-6,
   };
 }
@@ -96,6 +135,7 @@ export function registerPlayer(sim: Simulation, tuning: Tuning, spawn = { x: 0, 
 function readInput(ctx: SimContext, held: Input): Input {
   held.crouchPresses = 0;
   held.dodge = false;
+  held.attack = false;
   for (const c of ctx.commands) {
     if (c.type !== 'player/input') continue;
     held.mx = c.payload.move.x;
@@ -103,24 +143,29 @@ function readInput(ctx: SimContext, held: Input): Input {
     held.sprint = c.payload.sprint;
     if (c.payload.crouch) held.crouchPresses++;
     if (c.payload.dodge) held.dodge = true;
+    if (c.payload.attack) held.attack = true;
+    held.aimX = c.payload.aim?.x ?? 0;
+    held.aimZ = c.payload.aim?.z ?? 0;
   }
   return held;
 }
 
-function stepPlayer(ctx: SimContext, e: number, input: Input, P: PlayerStores, t: Tuning): void {
+function stepPlayer(ctx: SimContext, e: number, input: Input, P: PlayerStores, t: Tuning, attack: PlayerAttack): void {
   const dt = ctx.dt;
   if (input.crouchPresses % 2 === 1) P.crouched[e] = P.crouched[e] ? 0 : 1;
   if (input.dodge) P.dodgeBuffer[e] = t.inputBuffer + dt; // counts this tick too
   P.dodgeCooldown[e] = Math.max(0, P.dodgeCooldown[e]! - dt);
-  tryStartDodge(ctx, e, input, P, t);
+  if (attack.canDodge(e) && tryStartDodge(ctx, e, input, P, t)) attack.cancel(e);
   P.dodgeBuffer[e] = Math.max(0, P.dodgeBuffer[e]! - dt);
+  attack.step(ctx, e, input, P, t, ctx.world.components.Transform.rot[e]!, P.dodgeLeft[e]! > 0);
   if (P.dodgeLeft[e]! > 0) stepDodge(ctx, e, P, t);
-  else stepLocomotion(ctx, e, input, P, t);
+  else stepLocomotion(ctx, e, input, P, t, attack.swinging(e) ? attack.moveScale : 1);
+  if (attack.swinging(e) && P.dodgeLeft[e]! <= 0) P.state[e] = PlayerState.Attack;
 }
 
 /** Starts a buffered dodge when it's allowed: not mid-dodge, off cooldown, and enough stamina. */
-function tryStartDodge(ctx: SimContext, e: number, input: Input, P: PlayerStores, t: Tuning): void {
-  if (P.dodgeLeft[e]! > 0 || P.dodgeBuffer[e]! <= 0 || P.dodgeCooldown[e]! > 0 || P.stamina[e]! < t.dodgeCost) return;
+function tryStartDodge(ctx: SimContext, e: number, input: Input, P: PlayerStores, t: Tuning): boolean {
+  if (P.dodgeLeft[e]! > 0 || P.dodgeBuffer[e]! <= 0 || P.dodgeCooldown[e]! > 0 || P.stamina[e]! < t.dodgeCost) return false;
   // Dodge where the stick points, or straight ahead when standing still.
   const len = Math.hypot(input.mx, input.mz);
   const rot = ctx.world.components.Transform.rot[e]!;
@@ -130,6 +175,7 @@ function tryStartDodge(ctx: SimContext, e: number, input: Input, P: PlayerStores
   P.dodgeBuffer[e] = 0;
   P.crouched[e] = 0;
   spend(e, P, t, t.dodgeCost);
+  return true;
 }
 
 function stepDodge(ctx: SimContext, e: number, P: PlayerStores, t: Tuning): void {
@@ -142,13 +188,13 @@ function stepDodge(ctx: SimContext, e: number, P: PlayerStores, t: Tuning): void
   regen(e, P, t, ctx.dt);
 }
 
-function stepLocomotion(ctx: SimContext, e: number, input: Input, P: PlayerStores, t: Tuning): void {
+function stepLocomotion(ctx: SimContext, e: number, input: Input, P: PlayerStores, t: Tuning, speedScale: number): void {
   const moving = Math.hypot(input.mx, input.mz) > 0.05;
   if (P.exhausted[e] && P.stamina[e]! >= t.sprintMinStamina) P.exhausted[e] = 0;
   const sprinting = input.sprint && moving && !P.exhausted[e];
   if (sprinting) P.crouched[e] = 0;
   const crouched = P.crouched[e] === 1;
-  const speed = sprinting ? t.sprintSpeed : crouched ? t.crouchSpeed : t.walkSpeed;
+  const speed = (sprinting ? t.sprintSpeed : crouched ? t.crouchSpeed : t.walkSpeed) * speedScale;
   accelerate(e, ctx.world.components.Velocity, input.mx * speed, input.mz * speed, t, ctx.dt);
   if (sprinting) {
     spend(e, P, t, t.sprintDrain * ctx.dt);
@@ -173,14 +219,4 @@ function accelerate(e: number, V: { x: Float32Array; z: Float32Array }, tx: numb
   const step = Math.min(gap, (slowing ? t.deceleration : t.acceleration) * dt);
   V.x[e] = V.x[e]! + (dx / gap) * step;
   V.z[e] = V.z[e]! + (dz / gap) * step;
-}
-
-function spend(e: number, P: PlayerStores, t: Tuning, amount: number): void {
-  P.stamina[e] = Math.max(0, P.stamina[e]! - amount);
-  P.regenWait[e] = t.regenDelay;
-}
-
-function regen(e: number, P: PlayerStores, t: Tuning, dt: number): void {
-  if (P.regenWait[e]! > 0) P.regenWait[e] = Math.max(0, P.regenWait[e]! - dt);
-  else P.stamina[e] = Math.min(t.staminaMax, P.stamina[e]! + t.staminaRegen * dt);
 }

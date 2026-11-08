@@ -1,0 +1,55 @@
+import { expect, test, type Page } from '@playwright/test';
+
+type Debug = Record<string, number | string | boolean>;
+const debug = async (page: Page): Promise<Debug> => {
+  await page.waitForFunction(() => '__lastLight' in window);
+  return page.evaluate(() => (window as unknown as { __lastLight: { stats: () => { debug: Debug } } }).__lastLight.stats().debug);
+};
+const tick = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __lastLight: { stats: () => { tick: number } } }).__lastLight.stats().tick);
+
+/** Steps toward screen-right (where the arena walker stands) and swings, until `done` or out of tries. */
+async function fight(page: Page, done: (d: Debug) => boolean): Promise<Debug> {
+  for (let i = 0; i < 40; i++) {
+    const d = await debug(page);
+    if (done(d)) return d;
+    await page.keyboard.down('KeyD');
+    const t0 = await tick(page);
+    await page.waitForFunction(
+      (n) => (window as unknown as { __lastLight: { stats: () => { tick: number } } }).__lastLight.stats().tick > n,
+      t0 + 2,
+    );
+    await page.keyboard.up('KeyD');
+    await page.keyboard.press('KeyF');
+    const t1 = await tick(page);
+    await page.waitForFunction(
+      (n) => (window as unknown as { __lastLight: { stats: () => { tick: number } } }).__lastLight.stats().tick > n,
+      t1 + 12,
+    );
+  }
+  return debug(page);
+}
+
+test('fighting a test zombie: hits, a kill, blood decals and damage numbers', async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.setViewportSize({ width: 640, height: 360 });
+  await page.goto('/?debug=1&seed=4&quality=low&spawns=arena');
+  const d = await fight(page, (x) => Number(x['combat.kills']) > 0);
+  expect(Number(d['combat.hits'])).toBeGreaterThan(0);
+  expect(Number(d['combat.kills'])).toBeGreaterThan(0);
+  expect(Number(d['fx.decals'])).toBeGreaterThan(0);
+  expect(Number(d['player.durability'])).toBeLessThan(120);
+  expect(await page.locator('#fx-overlay .damage-number').count()).toBe(24); // the fixed pool
+  expect(errors).toEqual([]);
+});
+
+test('gore Off: hits land but leave no blood decals', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 640, height: 360 });
+  await page.goto('/?debug=1&seed=4&quality=low&spawns=arena&gore=off');
+  const d = await fight(page, (x) => Number(x['combat.hits']) >= 2);
+  expect(Number(d['combat.hits'])).toBeGreaterThanOrEqual(2);
+  expect(Number(d['fx.decals'])).toBe(0);
+});

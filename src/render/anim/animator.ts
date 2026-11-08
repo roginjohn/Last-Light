@@ -18,6 +18,8 @@ export interface LocomotionSet {
 interface ActiveAction {
   clip: Clip;
   time: number;
+  /** Playback speed (1 = as authored). */
+  rate: number;
   weight: number;
   /** Weight change per second (+ fading in, − fading out). */
   fade: number;
@@ -111,12 +113,15 @@ export class Animator {
     this.leanTargetS = Math.max(-0.2, Math.min(0.2, -turnRate * 0.05));
   }
 
-  /** Starts an action, crossfading from whatever is playing. Unknown ids throw. */
-  play(id: string, fadeIn = 0.1): void {
+  /**
+   * Starts an action, crossfading from whatever is playing. `rate` speeds it up or slows it down
+   * (e.g. a swing timed to the weapon's wind-up). Unknown ids throw.
+   */
+  play(id: string, fadeIn = 0.1, rate = 1): void {
     const clip = this.clips.get(id);
     if (!clip) throw new Error(`Unknown clip "${id}"`);
     for (const a of this.actions) a.fade = -1 / Math.max(0.05, fadeIn);
-    this.actions.push({ clip, time: 0, weight: 0, fade: 1 / Math.max(0.01, fadeIn) });
+    this.actions.push({ clip, time: 0, rate: Math.max(0.05, rate), weight: 0, fade: 1 / Math.max(0.01, fadeIn) });
   }
 
   /** Fades every action out (e.g. stop prying), back to locomotion. */
@@ -174,10 +179,11 @@ export class Animator {
 
   private updateActions(dt: number): void {
     for (const act of this.actions) {
-      act.time += dt;
+      act.time += dt * act.rate;
       const { clip } = act;
       // One-shots fade themselves out over their last 20% (unless they hold their final pose).
-      if (clip.loop === false && !clip.hold && act.fade >= 0 && act.time >= clip.duration * 0.8) act.fade = -1 / (clip.duration * 0.2);
+      if (clip.loop === false && !clip.hold && act.fade >= 0 && act.time >= clip.duration * 0.8)
+        act.fade = -act.rate / (clip.duration * 0.2);
       act.weight = clamp01(act.weight + act.fade * dt);
       const t = clip.loop === false ? act.time / clip.duration : (act.time / clip.duration) % 1;
       sampleClip(clip, t, this.a);

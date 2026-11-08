@@ -49,7 +49,7 @@ export function attachDebugOverlay(api: DebugApi): () => void {
       `seed       ${s.seed}`,
       `features   ${s.features.join(', ') || '—'}`,
       ...Object.entries(s.debug).map(([k, v]) => `${k.padEnd(10)} ${typeof v === 'number' ? v.toFixed(0) : String(v)}`),
-      `keys       Shift sprint · C crouch · Space dodge · V camera · wheel zoom · F4 shake`,
+      `keys       F/click swing · Shift sprint · C crouch · Space dodge · V camera · wheel zoom · F4 shake`,
     ].join('\n');
   };
   render();

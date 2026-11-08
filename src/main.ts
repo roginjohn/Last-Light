@@ -1,4 +1,5 @@
 import { Game } from './app/game';
+import { loadSettings } from './core/settings';
 import { buildInfo, formatBuildLabel } from './core/buildInfo';
 import { CONTENT } from './content';
 import { FEATURES } from './features';
@@ -7,7 +8,7 @@ import { probeDevice } from './platform/device';
 import { isLightPreset } from './render/lighting';
 import { resolveTier } from './render/quality';
 
-const CURRENT_BATCH = 'B07';
+const CURRENT_BATCH = 'B08';
 
 /**
  * Entry point. URL options (handy for testing):
@@ -59,6 +60,7 @@ function boot(): void {
     tier,
     light,
     flagOverrides: params.get('flags'),
+    settings: loadSettings(safeStorage(), params),
     ...(spawnGroups.length ? { spawnGroups } : {}),
   });
   game.start();
@@ -75,6 +77,15 @@ function boot(): void {
     );
   }
   document.body.dataset.ready = 'true';
+}
+
+/** localStorage, or null where it's blocked (private modes, sandboxed frames). */
+function safeStorage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
 }
 
 /** Spawn groups from `?spawns=a,b`; unknown ids are skipped with a warning. */

@@ -19,7 +19,7 @@ export const CROWD_TINTS: Readonly<Record<CrowdArchetype, readonly string[]>> = 
 };
 
 /** Clip indices in every zombie crowd bake. */
-export const CROWD_CLIP = { shamble: 0, lurch: 1, idle: 2, claw: 3, bang: 4 } as const;
+export const CROWD_CLIP = { shamble: 0, lurch: 1, idle: 2, claw: 3, bang: 4, dead: 5 } as const;
 
 /**
  * Builds one instanced crowd batch for a zombie archetype: the crowd-LOD character, its geometry

@@ -27,21 +27,35 @@ export const ItemSchema = v.strictObject({
 });
 
 /** Combat stats for an item. `id` is the item's id, and that item must have category "weapon". */
-export const WeaponSchema = v.strictObject({
-  id: Id,
-  class: v.picklist(['melee', 'ranged']),
-  damage: Positive,
-  /** Reach (melee) or effective range (ranged), metres. */
-  range: Positive,
-  /** Seconds between attacks. */
-  cooldown: Positive,
-  staminaCost: NonNegative,
-  /** Hits before it breaks. */
-  durability: Count,
-  /** Push distance on hit, metres. */
-  knockback: NonNegative,
-  critChance: Chance,
-});
+export const WeaponSchema = v.pipe(
+  v.strictObject({
+    id: Id,
+    class: v.picklist(['melee', 'ranged']),
+    damageType: v.picklist(['blunt', 'edged']),
+    damage: Positive,
+    /** Width of the swing arc, degrees. */
+    arc: v.pipe(v.number(), v.gtValue(0), v.maxValue(360)),
+    /** Seconds from the start of the swing to the impact frame. Must be shorter than the cooldown. */
+    windup: Positive,
+    /** Seconds a hit target is staggered (can't act). */
+    stagger: NonNegative,
+    /** Feedback tier: screen shake, hit-stop and particles (balance/combat.json). */
+    feedback: v.picklist(['small', 'medium', 'large']),
+    /** Noise radius of a swing that connects, metres (used by the AI from B09). */
+    noise: NonNegative,
+    /** Reach (melee) or effective range (ranged), metres. */
+    range: Positive,
+    /** Seconds between attacks. */
+    cooldown: Positive,
+    staminaCost: NonNegative,
+    /** Hits before it breaks. */
+    durability: Count,
+    /** Push distance on hit, metres. */
+    knockback: NonNegative,
+    critChance: Chance,
+  }),
+  v.check((w) => w.windup < w.cooldown, 'windup must be shorter than cooldown'),
+);
 
 const ZOMBIE_VISUALS = ['walker', 'runner', 'brute'] as const;
 
@@ -53,6 +67,10 @@ export const ZombieSchema = v.strictObject({
   health: Positive,
   /** Collision radius, metres. */
   radius: v.pipe(v.number(), v.gtValue(0), v.maxValue(1.5)),
+  /** Damage reduction 0..1 before damage-type modifiers. */
+  armor: v.pipe(v.number(), v.minValue(0), v.maxValue(0.9)),
+  /** How much knockback it shrugs off, 0..1 (Brutes barely move). */
+  knockbackResist: v.pipe(v.number(), v.minValue(0), v.maxValue(1)),
   /** Chase speed, m/s. Wandering uses `balance/zombies.json` → wanderSpeedScale. */
   speed: Positive,
   damage: NonNegative,
@@ -133,13 +151,46 @@ export const BALANCE_SCHEMAS = {
       dodgeIframes: NonNegative,
       dodgeCost: NonNegative,
       dodgeCooldown: NonNegative,
-      /** A dodge pressed this long before it's allowed still happens (input buffering, ~120 ms). */
+      /** A dodge or attack pressed this long before it's allowed still happens (input buffering, ~120 ms). */
       inputBuffer: NonNegative,
+      /** Weapon (item id) Rook starts with. */
+      startWeapon: Id,
     }),
     v.check((p) => p.walkSpeed < p.sprintSpeed && p.crouchSpeed < p.walkSpeed, 'speeds must be crouch < walk < sprint'),
     v.check((p) => p.dodgeIframes <= p.dodgeDuration, 'dodgeIframes must be ≤ dodgeDuration'),
     v.check((p) => p.dodgeCost <= p.staminaMax && p.sprintMinStamina <= p.staminaMax, 'costs must fit in staminaMax'),
   ),
+  /** Combat rules and feel (B08). */
+  combat: v.strictObject({
+    critMultiplier: v.pipe(v.number(), v.minValue(1)),
+    /** Blunt weapons ignore this much of a target's armor; edged weapons take the full armor. */
+    bluntArmorPierce: v.pipe(v.number(), v.minValue(0), v.maxValue(1)),
+    /** Seconds a knockback push lasts. */
+    knockbackTime: Positive,
+    /** Movement speed scale while swinging. */
+    swingMoveScale: v.pipe(v.number(), v.minValue(0), v.maxValue(1)),
+    /** Swing timings scale when Rook is out of stamina ("slower swings"). */
+    tiredSwingScale: v.pipe(v.number(), v.minValue(1)),
+    /** Seconds a body stays before it's cleared. */
+    corpseLinger: Positive,
+    /** Bare-handed stats when the weapon breaks. */
+    unarmed: v.strictObject({
+      damage: Positive,
+      range: Positive,
+      arc: Positive,
+      windup: Positive,
+      cooldown: Positive,
+      staminaCost: NonNegative,
+      knockback: NonNegative,
+      stagger: NonNegative,
+    }),
+    /** Feedback tiers (GAME_PLAN §6): camera trauma 0..1, hit-stop seconds, particle count at Full gore. */
+    feedback: v.strictObject({
+      small: v.strictObject({ trauma: Chance, hitStop: NonNegative, particles: v.pipe(v.number(), v.integer(), v.minValue(0)) }),
+      medium: v.strictObject({ trauma: Chance, hitStop: NonNegative, particles: v.pipe(v.number(), v.integer(), v.minValue(0)) }),
+      large: v.strictObject({ trauma: Chance, hitStop: NonNegative, particles: v.pipe(v.number(), v.integer(), v.minValue(0)) }),
+    }),
+  }),
   zombies: v.strictObject({
     /** Wander speed as a fraction of each zombie's chase speed. */
     wanderSpeedScale: v.pipe(v.number(), v.gtValue(0), v.maxValue(1)),

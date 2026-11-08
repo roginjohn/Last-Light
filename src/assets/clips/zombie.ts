@@ -132,8 +132,22 @@ const ZOMBIE_DEATH: Clip = {
   },
 };
 
+/** Lying still where it fell: the death clip's last pose as a loop, for corpses in the crowd (B08). */
+const ZOMBIE_DEAD: Clip = {
+  id: 'zombie-dead',
+  duration: 1,
+  speed: 0,
+  keys: [0, 1],
+  tracks: Object.fromEntries(
+    Object.entries(ZOMBIE_DEATH.tracks).map(([joint, track]) => [
+      joint,
+      Object.fromEntries(Object.entries(track).map(([ch, v]) => [ch, [v.at(-1) ?? 0, v.at(-1) ?? 0]])),
+    ]),
+  ),
+};
+
 /** Looping clips baked into every zombie crowd, in texture order (crowd instances can only loop). */
-export const ZOMBIE_CLIPS: readonly Clip[] = [ZOMBIE_SHAMBLE, ZOMBIE_LURCH, ZOMBIE_IDLE, ZOMBIE_CLAW, ZOMBIE_BANG];
+export const ZOMBIE_CLIPS: readonly Clip[] = [ZOMBIE_SHAMBLE, ZOMBIE_LURCH, ZOMBIE_IDLE, ZOMBIE_CLAW, ZOMBIE_BANG, ZOMBIE_DEAD];
 /** Actions hero zombies (CPU-posed, nearest to the player) can also play. */
 export const ZOMBIE_ACTIONS: readonly Clip[] = [ZOMBIE_CLAW, ZOMBIE_BANG, ZOMBIE_HIT, ZOMBIE_DEATH];
 /** Wandering zombies (≤ ~1.5 m/s) stay on the shamble, matching their crowd instances; chasers (B09) lurch. */
