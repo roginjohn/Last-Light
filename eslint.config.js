@@ -15,4 +15,10 @@ export default tseslint.config(
       '@typescript-eslint/consistent-type-imports': 'error',
     },
   },
+  {
+    // ECS stores are typed arrays sized to MAX_ENTITIES, so an entity id is always in range.
+    // `noUncheckedIndexedAccess` still types reads as `number | undefined`; `!` is allowed here only. See ADR 0003.
+    files: ['src/sim/**/*.ts', 'src/render/bridge.ts', 'tests/scenarios/**/*.ts'],
+    rules: { '@typescript-eslint/no-non-null-assertion': 'off' },
+  },
 );
