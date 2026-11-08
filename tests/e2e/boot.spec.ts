@@ -1,14 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
+const readContent = <T>(file: string): T => JSON.parse(readFileSync(new URL(`../../src/content/${file}`, import.meta.url), 'utf8')) as T;
 /** Size of the "street-demo" spawn group, read from the content data the game ships. */
 const DEMO_ZOMBIES =
-  (
-    JSON.parse(readFileSync(new URL('../../src/content/spawns/test-scenes.json', import.meta.url), 'utf8')) as {
-      id: string;
-      members: unknown[];
-    }[]
-  ).find((g) => g.id === 'street-demo')?.members.length ?? 0;
+  readContent<{ id: string; members: unknown[] }[]>('spawns/test-scenes.json').find((g) => g.id === 'street-demo')?.members.length ?? 0;
+const CONTROL_SPEED = readContent<{ controlSpeed: number }>('balance/sandbox.json').controlSpeed;
 
 type Stats = {
   tick: number;
@@ -76,13 +73,16 @@ test('debug overlay, pause and movement work', async ({ page }) => {
   await expect.poll(async () => (await stats(page)).tick).toBeGreaterThan(pausedAt);
 
   // Holding D moves the probe toward screen-right: world direction (+x, -z) for the 45° camera.
-  const before = (await stats(page)).focus;
+  // Measured in sim ticks, not wall time: a slow CI GPU runs fewer ticks per second (stalls are capped).
+  const s1 = await stats(page);
   await page.keyboard.down('KeyD');
-  await page.waitForTimeout(1200);
+  await expect.poll(async () => (await stats(page)).tick, { timeout: 20_000 }).toBeGreaterThan(s1.tick + 30);
   await page.keyboard.up('KeyD');
-  const after = (await stats(page)).focus;
-  const alongRight = (after.x - before.x - (after.z - before.z)) / Math.SQRT2;
-  expect(alongRight).toBeGreaterThan(2.5);
+  const s2 = await stats(page);
+  const alongRight = (s2.focus.x - s1.focus.x - (s2.focus.z - s1.focus.z)) / Math.SQRT2;
+  const expected = CONTROL_SPEED * (s2.tick - s1.tick) * 0.05; // 20 Hz ticks
+  expect(alongRight).toBeGreaterThan(expected * 0.6); // allows for the frame or two before input lands
+  expect(alongRight).toBeLessThan(expected * 1.1);
   expect(errors).toEqual([]);
 });
 
