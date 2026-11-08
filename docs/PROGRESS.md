@@ -47,7 +47,7 @@
   - Esc closes. Keys typed into a menu never reach the game.
 
 **Verified**
-- 230 unit and scenario tests, including:
+- 226 unit and scenario tests, including:
   - UI components (HUD, quick settings, the focus trap, radio keys, the parental lock, the content warning)
   - stores
   - settings validation
