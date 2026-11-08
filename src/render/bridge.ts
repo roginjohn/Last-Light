@@ -21,8 +21,11 @@ export interface InstancedVisual<P> {
   dispose(): void;
 }
 
+/** Per-frame hook for a pooled visual, after its transform is set (e.g. procedural posing). `time` is sim time in seconds. */
+export type VisualUpdate = (obj: THREE.Object3D, eid: number, time: number) => void;
+
 type InstancedKind = { visual: InstancedVisual<unknown>; params: unknown };
-type Live = { obj: THREE.Object3D } | { inst: InstancedKind; handle: number };
+type Live = { obj: THREE.Object3D; update: VisualUpdate | undefined } | { inst: InstancedKind; handle: number };
 
 /**
  * Render bridge (BUILD_PLAN.md §3.5): maps sim entities to pooled visuals or instance slots and
@@ -32,6 +35,7 @@ type Live = { obj: THREE.Object3D } | { inst: InstancedKind; handle: number };
 export class RenderBridge {
   readonly pool = new VisualPool();
   private readonly instanced = new Map<string, InstancedKind>();
+  private readonly updates = new Map<string, VisualUpdate>();
   private readonly instancedVisuals = new Set<InstancedVisual<unknown>>();
   private readonly live = new Map<number, Live>();
   private readonly seen = new Set<number>();
@@ -41,9 +45,10 @@ export class RenderBridge {
     private readonly sim: Simulation,
   ) {}
 
-  register(kind: string, factory: VisualFactory): void {
+  register(kind: string, factory: VisualFactory, update?: VisualUpdate): void {
     if (this.instanced.has(kind)) throw new Error(`Visual "${kind}" registered twice`);
     this.pool.register(kind, factory);
+    if (update) this.updates.set(kind, update);
   }
 
   /** Entities of `kind` become instances of `visual`, created with `params`. Several kinds may share one visual. */
@@ -60,6 +65,7 @@ export class RenderBridge {
   /** Interpolates between the previous and current sim tick (`alpha` 0..1), then flushes instanced visuals. */
   sync(alpha: number, camera: THREE.Camera): void {
     const { Transform, Visual } = this.sim.c;
+    const time = Math.max(0, (this.sim.tick - 1 + alpha) * SIM_STEP);
     this.seen.clear();
     for (const eid of query(this.sim.world, [Transform, Visual])) {
       const entry = this.live.get(eid) ?? this.create(eid, Visual.kind[eid] ?? '');
@@ -72,6 +78,7 @@ export class RenderBridge {
       if ('obj' in entry) {
         entry.obj.position.set(x, y, z);
         entry.obj.rotation.y = rot;
+        entry.update?.(entry.obj, eid, time);
       } else entry.inst.visual.setTransform(entry.handle, x, y, z, rot);
     }
     for (const [eid, entry] of this.live) {
@@ -80,7 +87,6 @@ export class RenderBridge {
       else entry.inst.visual.remove(entry.handle);
       this.live.delete(eid);
     }
-    const time = Math.max(0, (this.sim.tick - 1 + alpha) * SIM_STEP);
     for (const v of this.instancedVisuals) v.flush(camera, time);
   }
 
@@ -92,7 +98,7 @@ export class RenderBridge {
       const obj = this.pool.acquire(kind);
       if (!obj) return undefined;
       this.scene.add(obj);
-      entry = { obj };
+      entry = { obj, update: this.updates.get(kind) };
     }
     this.live.set(eid, entry);
     return entry;

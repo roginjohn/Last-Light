@@ -1,0 +1,19 @@
+{
+  "walkSpeed": 3.8,
+  "sprintSpeed": 6.2,
+  "crouchSpeed": 1.8,
+  "acceleration": 28,
+  "deceleration": 36,
+  "radius": 0.32,
+  "staminaMax": 100,
+  "sprintDrain": 16,
+  "staminaRegen": 24,
+  "regenDelay": 0.8,
+  "sprintMinStamina": 15,
+  "dodgeSpeed": 9,
+  "dodgeDuration": 0.32,
+  "dodgeIframes": 0.22,
+  "dodgeCost": 22,
+  "dodgeCooldown": 0.18,
+  "inputBuffer": 0.12
+}

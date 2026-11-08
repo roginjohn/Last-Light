@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CONTENT } from '.';
+import PLAYER from './balance/player.json';
 import { buildContent, formatIssues } from './validate';
 
 /** The smallest valid content set; each test breaks one thing. */
@@ -28,6 +29,7 @@ function base(): Record<string, unknown> {
         name: 'Walker',
         visual: 'walker',
         health: 60,
+        radius: 0.3,
         speed: 1.2,
         damage: 8,
         attackInterval: 1.4,
@@ -39,7 +41,7 @@ function base(): Record<string, unknown> {
     ],
     'loot/a.json': [{ id: 'drops', rolls: 1, entries: [{ item: 'cloth', weight: 1, min: 1, max: 2 }] }],
     'spawns/a.json': [{ id: 'demo', leash: 2, members: [{ zombie: 'walker', x: 0, z: 0 }] }],
-    'balance/sandbox.json': { controlSpeed: 4, wanderSpeed: 1.5, leash: 8 },
+    'balance/player.json': structuredClone(PLAYER),
     'balance/zombies.json': { wanderSpeedScale: 0.35, wanderTurn: 0.3 },
   };
 }
@@ -58,7 +60,7 @@ describe('content validation', () => {
     expect(content?.items.get('cloth').stack).toBe(50);
     expect(content?.weapons.get('crowbar').damage).toBe(20);
     expect(content?.zombies.all.map((z) => z.id)).toEqual(['walker']);
-    expect(content?.balance.sandbox.controlSpeed).toBe(4);
+    expect(content?.balance.player.walkSpeed).toBe(PLAYER.walkSpeed);
   });
 
   it('adding an item is a data-only change', () => {

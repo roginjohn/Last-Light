@@ -2,7 +2,8 @@
  * Input actions (BUILD_PLAN.md §5.18): gameplay asks "is `pause` pressed?", never "is Escape pressed?".
  * Bindings are data, so rebinding (B56) and gamepad/touch (B55/B56) plug in without touching gameplay.
  */
-export type Action = 'moveUp' | 'moveDown' | 'moveLeft' | 'moveRight' | 'pause' | 'zoomIn' | 'zoomOut' | 'toggleCamera';
+export type Action =
+  'moveUp' | 'moveDown' | 'moveLeft' | 'moveRight' | 'sprint' | 'crouch' | 'dodge' | 'pause' | 'zoomIn' | 'zoomOut' | 'toggleCamera';
 
 export type Bindings = Readonly<Record<Action, readonly string[]>>;
 
@@ -11,6 +12,9 @@ const DEFAULT_BINDINGS: Bindings = {
   moveDown: ['KeyS', 'ArrowDown'],
   moveLeft: ['KeyA', 'ArrowLeft'],
   moveRight: ['KeyD', 'ArrowRight'],
+  sprint: ['ShiftLeft', 'ShiftRight'],
+  crouch: ['KeyC', 'ControlLeft'],
+  dodge: ['Space'],
   pause: ['Escape', 'KeyP'],
   zoomIn: ['Equal', 'NumpadAdd'],
   zoomOut: ['Minus', 'NumpadSubtract'],

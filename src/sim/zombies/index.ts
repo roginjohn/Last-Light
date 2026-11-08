@@ -28,7 +28,7 @@ export function registerZombies(
   content: Content,
   spawnGroups: readonly string[],
 ): { Zombie: ZombieStores; spawned: number[] } {
-  const { Transform, Velocity, Visual } = sim.c;
+  const { Transform, Velocity, Visual, Body } = sim.c;
   const types = content.zombies.all;
   const tuning = content.balance.zombies;
   const Zombie: ZombieStores = { type: u16(), health: f32(), heading: f32(), homeX: f32(), homeZ: f32(), leash: f32() };
@@ -39,7 +39,9 @@ export function registerZombies(
     const eid = sim.spawn(x, 0, z, sim.rng.range(-Math.PI, Math.PI));
     addComponent(sim.world, eid, Velocity);
     addComponent(sim.world, eid, Visual);
+    addComponent(sim.world, eid, Body);
     addComponent(sim.world, eid, Zombie);
+    Body.radius[eid] = def.radius;
     Visual.kind[eid] = zombieVisual(def.id);
     Zombie.type[eid] = types.indexOf(def);
     Zombie.health[eid] = def.health;

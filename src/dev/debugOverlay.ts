@@ -48,7 +48,8 @@ export function attachDebugOverlay(api: DebugApi): () => void {
       `tier       ${s.tier}${s.postProcessing ? ' + AO' : ''} · light ${s.light}`,
       `seed       ${s.seed}`,
       `features   ${s.features.join(', ') || '—'}`,
-      `keys       V camera · wheel/±  zoom · F4 shake`,
+      ...Object.entries(s.debug).map(([k, v]) => `${k.padEnd(10)} ${typeof v === 'number' ? v.toFixed(0) : String(v)}`),
+      `keys       Shift sprint · C crouch · Space dodge · V camera · wheel zoom · F4 shake`,
     ].join('\n');
   };
   render();

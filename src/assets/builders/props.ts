@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { at, box, rbox, type BuildKit } from '../kit';
+import { at, box, rbox, solid, type BuildKit } from '../kit';
 import { PALETTE } from '../palette';
 
 export function crate(k: BuildKit, x: number, z: number, y = 0, s = 0.8, ry = 0): THREE.Group {
@@ -9,7 +9,8 @@ export function crate(k: BuildKit, x: number, z: number, y = 0, s = 0.8, ry = 0)
     g.add(at(k.mesh(box(s + 0.02, 0.08, 0.08), PALETTE.woodD), 0, s * 0.4 + sd * s * 0.3, s / 2));
     g.add(at(k.mesh(box(0.08, 0.08, s + 0.02), PALETTE.woodD), s / 2, s * 0.4 + sd * s * 0.3, 0));
   }
-  return at(g, x, y, z, ry);
+  // Stacked crates sit on others: only ground crates block.
+  return y > 0.3 ? at(g, x, y, z, ry) : solid(at(g, x, y, z, ry), s / 2, s / 2);
 }
 
 export function barrel(k: BuildKit, x: number, z: number, color: string = PALETTE.rust, tipped = false): THREE.Group {
@@ -17,8 +18,8 @@ export function barrel(k: BuildKit, x: number, z: number, color: string = PALETT
   g.add(at(k.mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.9, 10), color, { roughness: 0.7, metalness: 0.3 }), 0, 0.45, 0));
   for (const h of [0.15, 0.75])
     g.add(at(k.mesh(new THREE.CylinderGeometry(0.335, 0.335, 0.05, 10), '#3D3A36', { metalness: 0.4, roughness: 0.6 }), 0, h, 0));
-  if (tipped) return at(g, x, 0.32, z, 0, 0, Math.PI / 2);
-  return at(g, x, 0, z);
+  if (tipped) return solid(at(g, x, 0.32, z, 0, 0, Math.PI / 2), 0.45, 0.33);
+  return solid(at(g, x, 0, z), 0.32, 0.32);
 }
 
 export function tire(k: BuildKit, x: number, z: number): THREE.Mesh {
@@ -31,7 +32,7 @@ export function sandbags(k: BuildKit, x: number, z: number, len = 2, ry = 0): TH
     for (let i = 0; i < len / 0.55; i++)
       g.add(at(k.mesh(rbox(0.55, 0.22, 0.35, 0.08, 2), '#A99A74'), -len / 2 + i * 0.55 + (row ? 0.27 : 0), 0.11 + row * 0.22, 0));
   }
-  return at(g, x, 0, z, ry);
+  return solid(at(g, x, 0, z, ry), len / 2 + 0.15, 0.18);
 }
 
 export function debris(k: BuildKit, x: number, z: number, n = 6, spread = 1.5): THREE.Group {
@@ -63,7 +64,7 @@ export function lampPost(k: BuildKit, x: number, z: number, ry = 0, h = 4.2): TH
   g.add(at(k.mesh(box(1.0, 0.07, 0.07), PALETTE.steel, { metalness: 0.5 }), 0.45, h - 0.05, 0));
   g.add(at(k.mesh(box(0.42, 0.14, 0.26), '#34383A'), 0.9, h - 0.12, 0));
   g.add(at(k.mesh(box(0.34, 0.03, 0.2), '#9A9A90'), 0.9, h - 0.2, 0));
-  return at(g, x, 0, z, ry);
+  return solid(at(g, x, 0, z, ry), 0.12, 0.12);
 }
 
 export interface PowerPole {
@@ -79,7 +80,7 @@ export function powerPole(k: BuildKit, x: number, z: number, ry = 0, h = 7.5): P
   for (const dx of [-0.85, 0, 0.85])
     g.add(at(k.mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.18, 6), '#A9B4AE', { roughness: 0.4 }), dx, h - 0.35, 0));
   g.add(at(k.mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.6, 8), '#7E8286', { metalness: 0.4 }), 0, h - 1.4, 0.25));
-  at(g, x, 0, z, ry);
+  solid(at(g, x, 0, z, ry), 0.16, 0.16);
   const tops = [-0.85, 0, 0.85].map((dx) => new THREE.Vector3(dx, h - 0.27, 0).applyEuler(g.rotation).add(g.position));
   return { group: g, tops };
 }
@@ -189,5 +190,5 @@ export function car(k: BuildKit, x: number, z: number, ry = 0, color = '#7C8B95'
         ),
       );
   if (o.trunkOpen) g.add(at(k.mesh(box(0.9, 0.05, W - 0.1), color, paint), -L / 2 + 0.2, 1.3, 0, 0, 0, -1.2));
-  return at(g, x, 0, z, ry);
+  return solid(at(g, x, 0, z, ry), L / 2, W / 2);
 }
