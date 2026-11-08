@@ -93,7 +93,7 @@ Each milestone ends with a **gate (G)** where you play the build and decide go /
 | B03 | World look: terrain tile, sun/shadow/fog presets, the procedural prop kit ported from the mockups, water v0 |
 | B04 | **Crowd spike:** 300 animated instanced zombies plus a perf scene in CI (answers "can the browser handle hordes?") |
 
-**G0:** open the link on your devices. Does it look like mockup 16? How smooth is it?
+**G0:** open the link on your devices. Does it match **mockup 16 (the chosen look)**? How smooth is it?
 
 ### M1 · Core fight
 | Batch | Delivers |

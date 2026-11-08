@@ -730,7 +730,9 @@ During development the team installs the *awesome-gamedev-agent-skills* **router
 
 **Style clarification (v5):** the game itself uses the **realistic + stylized v3 look in a continuous open world** (mockups 16 and 33). There are no floating islands or tile edges in play. The floating-island diorama look (mockups 02, 05 and 32) appears only on the **world map screen and in menus** as a stylized overview.
 
-**Realism upgrade (v5, mockup 34):** the High tier can go further toward realism with:
+**✅ Chosen look (decided): mockup 16** (`mockups/png/16-style-sample-v3.png`). It is realistic + stylized low-poly, with smooth-shaded characters, subtle surface grain, golden-hour light, blood on kills, the perspective camera and the dark HUD with a Light/Dark setting. This is the visual target for development (gate G0). Mockup 34 below was explored and is **not** the chosen direction; it's kept only as a reference for possible later polish.
+
+**Explored, not chosen. Realism upgrade (v5, mockup 34):** the High tier can go further toward realism with:
 - **CC0 PBR textures** (Poly Haven) with normal and roughness maps at real-world scale, delivered as KTX2
 - **HDRI sky lighting**, alpha-card grass and foliage, and smooth shading on rounded shapes
 - softer shadows with GTAO
@@ -759,7 +761,7 @@ Medium drops bloom, grain and AO and uses half-size textures. Low keeps the flat
 | 13 | Visual target | Hero render, palette roles, visual system, reference translation | **New** |
 | 14 | Night defense | Breach fight, floodlights, base status, next-wave telegraph, bell | **New** (successor to 03) |
 | 15 | Quality tiers | The same scene at Low, Medium and High, with budgets | **New** |
-| 16 | v3 style sample | More realistic look, blood on kill, perspective camera, Dark/Light HUD setting | **Sample for review** |
+| 16 | v3 style sample | More realistic look, blood on kill, perspective camera, Dark/Light HUD setting | **✅ Chosen look** |
 | 17 | Dog companion | Scout on guard at a night breach, the command wheel, his warnings | **New (v3)** |
 | 18 | Survivors and base upgrades | Survivors at their jobs, the roster, base-level visuals | **New (v3)** |
 | 19 | Radio and trader | Daily radio events, the trader's cart and trades | **New (v3)** |
@@ -777,7 +779,7 @@ Medium drops bloom, grain and AO and uses half-size textures. Low keeps the flat
 | 31 | Island option | Island outpost render, a to-scale size comparison, options | **New (v5)** |
 | 32 | Full base, original style | The same level-5 base as a floating diorama. **Map screen and menus only** | **New (v5)** |
 | 33 | Full base, game style | The same base in the chosen realistic v3 look, inside the continuous open world | **New (v5)** |
-| 34 | Realism sample | The mockup-16 scene with real PBR textures, HDRI sky light, alpha foliage and a camera-like post chain | **Sample for review** |
+| 34 | Realism sample | The mockup-16 scene with real PBR textures, HDRI sky light, alpha foliage and a camera-like post chain | Explored, not chosen |
 
 ### 11.4 UI engineering (v2: following game-ui-ux)
 Anchors and containers, never absolute pixels. A reference-resolution scaling policy. **Safe-area insets.** A **screen stack** (push/pop for pause, inventory and map). The HUD **subscribes to events** (`health_changed`, `wave_started`) and does not poll state. **Full gamepad and keyboard focus navigation.** Verified at 16:9, 21:9, 4:3 and phone landscape.
