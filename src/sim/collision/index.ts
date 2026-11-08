@@ -31,6 +31,7 @@ export class CollisionWorld {
   private nextId = 1;
   private readonly seen = new Set<number>();
   private readonly candidates: StoredBox[] = [];
+  private readonly seenSeg = new Set<number>();
 
   /** Adds a box; returns an id for `remove`. */
   addBox(b: BoxCollider): number {
@@ -148,6 +149,25 @@ export class CollisionWorld {
   }
 
   /**
+   * True if nothing static blocks the straight line between two points (line of sight, B09).
+   * Checks the boxes in cells along the segment with a slab test in each box's own frame.
+   */
+  segmentClear(x0: number, z0: number, x1: number, z1: number): boolean {
+    const len = Math.hypot(x1 - x0, z1 - z0);
+    const steps = Math.max(1, Math.ceil(len / CELL));
+    this.seenSeg.clear();
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      for (const b of this.query(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t, CELL * 0.75) as readonly StoredBox[]) {
+        if (this.seenSeg.has(b.id)) continue;
+        this.seenSeg.add(b.id);
+        if (segmentHitsBox(b, x0, z0, x1, z1)) return false;
+      }
+    }
+    return true;
+  }
+
+  /**
    * Moves a circle by (dx, dz), sliding along boxes. The move is split into steps no longer than
    * half the radius, so even a dodge at full speed can't skip through a thin wall.
    */
@@ -161,4 +181,29 @@ export class CollisionWorld {
     }
     return hit;
   }
+}
+
+/** Slab test: does the segment cross the box? (In the box's own frame, where it's axis-aligned.) No allocation. */
+function segmentHitsBox(b: StoredBox, x0: number, z0: number, x1: number, z1: number): boolean {
+  const ax = b.cos * (x0 - b.x) - b.sin * (z0 - b.z),
+    az = b.sin * (x0 - b.x) + b.cos * (z0 - b.z);
+  const dx = b.cos * (x1 - b.x) - b.sin * (z1 - b.z) - ax,
+    dz = b.sin * (x1 - b.x) + b.cos * (z1 - b.z) - az;
+  let t0 = 0,
+    t1 = 1;
+  if (Math.abs(dx) < 1e-9) {
+    if (Math.abs(ax) > b.hw) return false;
+  } else {
+    const ta = (-b.hw - ax) / dx,
+      tb = (b.hw - ax) / dx;
+    t0 = Math.max(t0, Math.min(ta, tb));
+    t1 = Math.min(t1, Math.max(ta, tb));
+    if (t0 > t1) return false;
+  }
+  if (Math.abs(dz) < 1e-9) return Math.abs(az) <= b.hd;
+  const ta = (-b.hd - az) / dz,
+    tb = (b.hd - az) / dz;
+  t0 = Math.max(t0, Math.min(ta, tb));
+  t1 = Math.min(t1, Math.max(ta, tb));
+  return t0 <= t1;
 }

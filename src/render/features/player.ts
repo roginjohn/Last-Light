@@ -53,6 +53,11 @@ const SWING_IMPACT = 0.5;
 export function rookAnimation(sim: Simulation, player: PlayerHandle, content: Content): VisualUpdate {
   const { Player, Attack } = player;
   const swingClip = ROOK_ACTIONS.find((c) => c.id === 'rook-swing');
+  // Hit flinches (B09: zombies hit back).
+  let hitPending = false;
+  sim.events.on('combat/hit', (e) => {
+    if (e.target === player.eid && !e.killed) hitPending = true;
+  });
   const windupOf = (e: number) =>
     (content.weapons.all[Attack.weapon[e] ?? -1]?.windup ?? content.balance.combat.unarmed.windup) * (Attack.scale[e] ?? 1);
   return (obj, eid, time) => {
@@ -63,7 +68,8 @@ export function rookAnimation(sim: Simulation, player: PlayerHandle, content: Co
     const { Velocity: V } = sim.c;
     const speed = Math.hypot(V.x[eid] ?? 0, V.z[eid] ?? 0);
     const state = Player.state[eid] ?? PlayerState.Idle;
-    if (state === PlayerState.Dodge && a.state !== PlayerState.Dodge) a.animator.play('rook-dodge', 0.05);
+    playStateClips(a, state, hitPending);
+    hitPending = false;
     const swingId = Attack.swingId[eid] ?? 0;
     if (swingId !== a.swingId && swingClip) {
       a.swingId = swingId;
@@ -81,4 +87,13 @@ export function rookAnimation(sim: Simulation, player: PlayerHandle, content: Co
     a.rot = obj.rotation.y;
     applyPose(a.rig, a.rest, a.animator.update(dt));
   };
+}
+
+/** One-shot clips on state changes: dodge roll, going down and getting up, hit flinch. */
+function playStateClips(a: RookAnim, state: number, hit: boolean): void {
+  const was = a.state;
+  if (state === PlayerState.Dodge && was !== PlayerState.Dodge) a.animator.play('rook-dodge', 0.05);
+  if (state === PlayerState.Down && was !== PlayerState.Down) a.animator.play('rook-death', 0.08);
+  if (state !== PlayerState.Down && was === PlayerState.Down) a.animator.stop(0.3); // back on his feet
+  if (hit && state !== PlayerState.Down) a.animator.play('rook-hit', 0.04);
 }

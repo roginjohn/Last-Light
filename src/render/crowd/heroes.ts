@@ -17,6 +17,8 @@ export interface HeroOptions {
   speedOf(eid: number): number;
   locomotion: LocomotionSet;
   actions: readonly Clip[];
+  /** Baked clip for a crowd instance moving at `speed` (idle / shamble / lurch), B09. */
+  gait?(speed: number): number;
 }
 
 interface Hero {
@@ -42,6 +44,10 @@ export class HeroCrowd implements InstancedVisual<CrowdParams> {
   /** Instances that must be heroes (dying), with the action to play on promotion. */
   private readonly forced = new Map<number, string>();
   private readonly handleOf = new Map<number, number>();
+  /** Crowd instances on a fixed clip (corpses): gait changes leave them alone. */
+  private readonly locked = new Set<number>();
+  private readonly gaitClip = new Map<number, number>();
+  private readonly gaitRate = new Map<number, number>();
   private lastTime = -1;
 
   constructor(
@@ -66,6 +72,9 @@ export class HeroCrowd implements InstancedVisual<CrowdParams> {
     const eid = this.eidOf.get(h);
     if (eid !== undefined && this.handleOf.get(eid) === h) this.handleOf.delete(eid);
     this.forced.delete(h);
+    this.locked.delete(h);
+    this.gaitClip.delete(h);
+    this.gaitRate.delete(h);
     this.eidOf.delete(h);
     this.pose.delete(h);
     this.batch.remove(h);
@@ -89,6 +98,12 @@ export class HeroCrowd implements InstancedVisual<CrowdParams> {
     return hero !== undefined;
   }
 
+  /** Fades out an entity's action (a claw that ended). */
+  stopOn(eid: number): void {
+    const h = this.handleOf.get(eid);
+    if (h !== undefined) this.heroes.get(h)?.animator.stop();
+  }
+
   /**
    * An entity died (B08): it becomes a hero ahead of everyone else, so its death animation plays,
    * and its crowd instance switches to `fallbackClip` (lying still) in case no slot is free.
@@ -97,6 +112,7 @@ export class HeroCrowd implements InstancedVisual<CrowdParams> {
     const h = this.handleOf.get(eid);
     if (h === undefined) return;
     this.batch.setClip(h, fallbackClip);
+    this.locked.add(h);
     const hero = this.heroes.get(h);
     if (hero) hero.animator.play(deathClip, 0.05);
     else this.forced.set(h, deathClip);
@@ -127,7 +143,26 @@ export class HeroCrowd implements InstancedVisual<CrowdParams> {
       writeJointMatrices(this.rig, this.rest, hero.animator.update(dt), this.matrices);
       this.batch.setHeroPose(h, hero.slot, this.matrices);
     }
+    this.updateGaits();
     this.batch.flush(camera, time);
+  }
+
+  /** Crowd instances follow their entity's speed: idle, shamble or lurch, at a matching rate. */
+  private updateGaits(): void {
+    const gait = this.o.gait;
+    if (!gait) return;
+    for (const [h, eid] of this.eidOf) {
+      if (this.heroes.has(h) || this.locked.has(h)) continue;
+      const speed = this.o.speedOf(eid);
+      const clip = gait(speed);
+      const clipSpeed = this.batch.clipSpeed(clip);
+      const rate = clipSpeed > 0 ? Math.max(0.2, speed / clipSpeed) : 1;
+      const oldRate = this.gaitRate.get(h) ?? -1;
+      if (this.gaitClip.get(h) === clip && Math.abs(rate - oldRate) < oldRate * 0.1) continue;
+      this.batch.retime(h, clip, rate);
+      this.gaitClip.set(h, clip);
+      this.gaitRate.set(h, rate);
+    }
   }
 
   /** Keeps the nearest instances inside the radius as heroes, with hysteresis so they don't flicker. */

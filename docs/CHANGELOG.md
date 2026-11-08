@@ -4,6 +4,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 
 ## [Unreleased]
 ### Added
+- B09: zombie AI: behavior trees and utility targeting, sight (crouch helps), hearing (noise from swings and sprinting), nav grid and flow fields, walkers that crowd and claw, runners that flank, stuck handling, simulation LOD. Rook can be hurt, goes down and gets back up (placeholder until B14).
 - B08: melee combat (click/F swings toward the cursor, weapon data, impact-frame arc sweeps, armor, crits, knockback, stagger, death, durability and breaking), feedback tiers (screen shake, hit-stop, particles, damage numbers), blood with an Off/Low/Full setting (sprays, splats, pools that fade), zombie hit and death animations, settings (`?gore=`, `?damagenumbers=`, `?shake=`), arena test group (`?spawns=arena`).
 - B07: animation system: Rook and zombie clip libraries (locomotion, dodge, swing, hit, pry, build, death, claw, bang), blending and crossfades, procedural lean, breathing and look-at, hero-posed zombies near Rook (they look at him), crowbar attachment socket, animation viewer (`?animdev=1`).
 - B06: Rook controller (walk, sprint, crouch, dodge with invulnerability frames, stamina, input buffering) and world collision (builder footprints, spatial hash, sliding, no tunnelling). The camera now follows the interpolated position (smoother on high-refresh screens).

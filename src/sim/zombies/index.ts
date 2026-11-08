@@ -1,13 +1,14 @@
-import { addComponent, query } from 'bitecs';
+import { addComponent } from 'bitecs';
 import type { Content } from '../../content';
+import { registerZombieAI } from '../ai/brain';
 import { getCombat } from '../combat';
 import { f32, u16 } from '../components';
-import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
+import type { Simulation } from '../simulation';
 
 /**
- * Zombies spawned from content (B04). Every number comes from `content/zombies/` and
- * `content/balance/zombies.json`. For now they only shamble around where they spawned; senses,
- * chasing and attacks arrive with the AI in B09, and B05 swaps the visuals for the instanced crowd.
+ * Zombies spawned from content (B04), hunting with the AI from B09 (`sim/ai`): they wander near
+ * where they spawned until they see or hear something. Every number comes from `content/zombies/`
+ * and `content/balance/`.
  */
 
 /** Visual kind for a zombie type, e.g. "zombie/walker". */
@@ -27,10 +28,9 @@ export function registerZombies(
   sim: Simulation,
   content: Content,
   spawnGroups: readonly string[],
-): { Zombie: ZombieStores; spawned: number[] } {
+): { Zombie: ZombieStores; spawned: number[]; brain: ReturnType<typeof registerZombieAI> } {
   const { Transform, Velocity, Visual, Body } = sim.c;
   const types = content.zombies.all;
-  const tuning = content.balance.zombies;
   const Zombie: ZombieStores = { type: u16(), heading: f32(), homeX: f32(), homeZ: f32(), leash: f32() };
   const combat = getCombat(sim, content);
 
@@ -62,23 +62,6 @@ export function registerZombies(
     }
   }
 
-  sim.addSystem(
-    'zombies/shamble',
-    (ctx: SimContext) => {
-      for (const e of query(ctx.world, [Zombie, Velocity, Transform])) {
-        if (combat.isDisabled(e)) continue; // knocked back, staggered or dead: combat drives it
-        const def = types[Zombie.type[e]!]!;
-        const dx = Zombie.homeX[e]! - Transform.x[e]!,
-          dz = Zombie.homeZ[e]! - Transform.z[e]!;
-        let heading = Zombie.heading[e]! + ctx.rng.range(-tuning.wanderTurn, tuning.wanderTurn);
-        if (Math.hypot(dx, dz) > Zombie.leash[e]!) heading = Math.atan2(dx, dz);
-        Zombie.heading[e] = heading;
-        const speed = def.speed * tuning.wanderSpeedScale;
-        Velocity.x[e] = Math.sin(heading) * speed;
-        Velocity.z[e] = Math.cos(heading) * speed;
-      }
-    },
-    MOVEMENT_ORDER - 10,
-  );
-  return { Zombie, spawned };
+  const brain = registerZombieAI(sim, content, Zombie);
+  return { Zombie, spawned, brain };
 }

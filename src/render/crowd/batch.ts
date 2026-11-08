@@ -67,6 +67,7 @@ export class CrowdBatch implements InstancedVisual<CrowdParams> {
     mesh.castShadow = shadows;
     mesh.receiveShadow = shadows;
     mesh.frustumCulled = false; // culled per instance in flush()
+    mesh.userData.noAO = true; // see post.ts: the AO pass can't skin
     mesh.count = 0;
     this.object = mesh;
     this.pose = new Float32Array(capacity * 4);
@@ -113,6 +114,26 @@ export class CrowdBatch implements InstancedVisual<CrowdParams> {
     const clip = this.bake.clips[clipIndex];
     if (!clip) throw new Error(`unknown clip index ${clipIndex}`);
     this.animState.set([clip.firstRow, clip.frames, 0, (clip.frames / clip.duration) * rateScale], h * 4);
+  }
+
+  /** Ground speed (m/s) a baked clip matches at rate 1 (0 for in-place clips). */
+  clipSpeed(clipIndex: number): number {
+    return this.bake.clips[clipIndex]?.speed ?? 0;
+  }
+
+  /**
+   * Switches an instance's clip and/or speed (B09: idle ↔ shamble ↔ lurch as zombies speed up),
+   * keeping its place in the cycle so the change doesn't pop.
+   */
+  retime(h: number, clipIndex: number, rateScale: number): void {
+    const clip = this.bake.clips[clipIndex];
+    if (!clip) throw new Error(`unknown clip index ${clipIndex}`);
+    const u = this.phaseOf(h, this.time);
+    const fps = (clip.frames / clip.duration) * rateScale;
+    this.animState.set(
+      [clip.firstRow, clip.frames, (((u * clip.frames - this.time * fps) % clip.frames) + clip.frames) % clip.frames, fps],
+      h * 4,
+    );
   }
 
   /** Where an instance is in its baked cycle at `time` (0..1). */

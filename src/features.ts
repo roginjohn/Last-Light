@@ -1,8 +1,10 @@
+import { hasComponent } from 'bitecs';
 import type { FeatureModule } from './app/featureModule';
 import { createCombatFx } from './render/features/combatFx';
 import { createRookVisual, rookAnimation } from './render/features/player';
 import { registerZombieCrowds } from './render/features/zombies';
 import { CROWD_CLIP } from './render/crowd';
+import { getCombat } from './sim/combat';
 import { PLAYER_VISUAL, registerPlayer } from './sim/player';
 import { registerZombies } from './sim/zombies';
 
@@ -19,7 +21,11 @@ export const FEATURES: readonly FeatureModule[] = [
       const player = registerPlayer(sim, content);
       setCameraFocus(player.eid);
       bridge.register(PLAYER_VISUAL, createRookVisual, rookAnimation(sim, player, content));
-      const names = ['idle', 'walk', 'sprint', 'crouch', 'crouch-walk', 'dodge', 'attack'];
+      const names = ['idle', 'walk', 'sprint', 'crouch', 'crouch-walk', 'dodge', 'attack', 'down'];
+      let downs = 0;
+      sim.events.on('combat/hit', (e) => void (e.killed && e.target === player.eid && downs++));
+      debugValue('player.health', () => Math.round(getCombat(sim, content).Health.hp[player.eid] ?? 0));
+      debugValue('player.downs', () => downs);
       debugValue('player.state', () => names[player.Player.state[player.eid] ?? 0] ?? '?');
       debugValue('player.stamina', () => Math.round(player.Player.stamina[player.eid] ?? 0));
       debugValue('player.invulnerable', () => player.isInvulnerable(player.eid));
@@ -37,7 +43,7 @@ export const FEATURES: readonly FeatureModule[] = [
     defaultEnabled: true,
     install({ sim, content, bridge, quality, spawnGroups, cameraFocus, debugValue }) {
       const visuals = registerZombieCrowds(bridge, sim, content, { shadows: quality.shadows, focus: cameraFocus });
-      registerZombies(sim, content, spawnGroups);
+      const { brain, spawned } = registerZombies(sim, content, spawnGroups);
       debugValue('zombies.heroes', () => [...visuals.values()].reduce((n, v) => n + v.heroCount, 0));
       // Hit reactions and deaths on the crowd visuals (B08).
       const byKind = new Map(content.zombies.all.map((z) => [`zombie/${z.id}`, visuals.get(z.visual)]));
@@ -47,6 +53,16 @@ export const FEATURES: readonly FeatureModule[] = [
         if (e.killed) visual.kill(e.target, 'zombie-death', CROWD_CLIP.dead);
         else visual.playOn(e.target, 'zombie-hit');
       });
+      // Claws (B09): hero zombies swipe while attacking.
+      sim.events.on('ai/attack', (e) => {
+        const visual = byKind.get(sim.c.Visual.kind[e.eid] ?? '');
+        if (e.start) visual?.playOn(e.eid, 'zombie-claw');
+        else visual?.stopOn(e.eid);
+      });
+      const { bb, stats } = brain;
+      debugValue('zombies.chasing', () => spawned.reduce((n, z) => n + (bb.state[z] === 2 || bb.state[z] === 3 ? 1 : 0), 0));
+      debugValue('ai.stuck', () => stats.stuck);
+      debugValue('ai.flowBuilds', () => stats.flowBuilds());
     },
   },
   {
@@ -63,7 +79,7 @@ export const FEATURES: readonly FeatureModule[] = [
         kills = 0;
       sim.events.on('combat/hit', (e) => {
         hits++;
-        if (e.killed) kills++;
+        if (e.killed && !hasComponent(sim.world, e.target, sim.c.Prey)) kills++; // zombies killed (not Rook going down)
         const tier = content.balance.combat.feedback[e.tier];
         feedback(tier.trauma, tier.hitStop);
         fx.onHit(e);

@@ -54,6 +54,7 @@ export class DecalPool {
     this.mesh = new THREE.InstancedMesh(geo, mat, capacity);
     this.mesh.setColorAt(0, this.c.set('#ffffff'));
     this.mesh.frustumCulled = false;
+    this.mesh.userData.noAO = true;
     this.mesh.count = 0;
     this.mesh.renderOrder = 1;
   }

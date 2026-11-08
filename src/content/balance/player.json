@@ -16,5 +16,8 @@
   "dodgeCost": 22,
   "dodgeCooldown": 0.18,
   "inputBuffer": 0.12,
-  "startWeapon": "crowbar"
+  "startWeapon": "crowbar",
+  "maxHealth": 100,
+  "respawnTime": 4,
+  "respawnGrace": 3
 }

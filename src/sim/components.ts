@@ -16,6 +16,8 @@ export function createCoreComponents() {
     Velocity: { x: f32(), z: f32() },
     /** Collides with the static world as a circle of this radius (metres), sliding along walls. */
     Body: { radius: f32() },
+    /** Something zombies hunt (Rook now, survivors later). `crouched` makes it harder to see (B09). */
+    Prey: { crouched: new Uint8Array(MAX_ENTITIES) },
     /** Which visual the renderer shows for this entity (e.g. "sandbox/probe"). Presentation decides how it looks. */
     Visual: { kind: [] as string[] },
   };

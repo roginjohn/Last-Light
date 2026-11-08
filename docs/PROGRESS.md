@@ -4,8 +4,8 @@
 
 ## Current state
 - **Milestone:** M1 · Core fight (B06–B11, ends with **G1: is the fight fun?**)
-- **Last completed batch:** B08 · Melee combat and gore
-- **Next batch:** **B09 · Zombie AI v1** (BUILD_PLAN.md §6)
+- **Last completed batch:** B09 · Zombie AI v1
+- **Next batch:** **B10 · Walls, breach, repair, first night** (BUILD_PLAN.md §6)
 - **Live build:** https://last-light-35i.pages.dev (Cloudflare Pages, production = `main`)
 - **Waiting on you:** G0 is still open whenever you have time (run `?bench=1` on your devices, tell me your lowest-end device: O3). Not blocking.
 - **Forecast:** 60 batches to 1.0. Re-forecast at the end of M1
@@ -14,11 +14,42 @@
 - The look-dev scene has no blood or HUD yet; those arrive in B08 (gore) and B11 (HUD). Figures are posed statically until animation lands in B07.
 - Rook can walk through buildings and props: collision arrives in B06.
 - Zombies only shamble around their spawn point and don't notice Rook yet (AI arrives in B09). They now collide with the world but still overlap each other; separation arrives in B09.
-- Zombies don't fight back yet (AI in B09), so Rook can't be hurt; his health and dodge invulnerability get real use then. Pry and build clips wait for B10.
+- Going down is a placeholder: Rook gets up at the spawn after 4 s with 3 s of invulnerability, and the crowd forgets him. Real death rules (backpack drop, wake at home) arrive with survival in B14. Pry and build clips wait for B10.
+- Zombies overlap a little at the front of a big crowd (soft separation); sidesteps (`ai.stuck` in the overlay) sort it out.
 - No HUD yet (B11): stamina, weapon and durability show in the debug overlay (`?debug=1`). Settings (gore, damage numbers, shake) have no screen yet: use `?gore=off|low|full`, `?damagenumbers=0`, `?shake=0.5`.
 - Every crowd zombie plays the same shamble clip (at its own phase and speed). Per-state clips and close-up hero posing arrive in B07.
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B09 · Zombie AI v1 (2026-11-08)
+**Done**
+- **Behavior trees** (reactive, shared per archetype, typed-array blackboards) and **utility targeting** (player seen or remembered vs. newest noise, with hysteresis) (ADR 0010).
+- **Senses:**
+  - Sight cones and ranges per zombie type; crouching shortens how far they see; an always-aware radius; walls block sight.
+  - Hearing from a noise board: swings that connect, sprint footsteps.
+  - Memory: they go to where they last saw or heard you.
+- **Nav grid** from the street's colliders, and **flow fields** inside the sim (deterministic; 1.1 ms per 72 m field on the street after a 5× optimization). Chasers seek directly when they can see you, otherwise they follow the field.
+- **Archetypes:** walkers crowd in and claw; runners flank and lurch; brutes hit hard.
+- **Attacks:** committed wind-ups (a timed dodge makes them miss), damage from data.
+- **Surrounding:** separation keeps zombies from stacking; stuck detection sidesteps.
+- **Simulation LOD:** full AI near, slower decisions out to 64 m, plain wandering beyond. Decisions are staggered.
+- Rook can be hurt: health, a hit flinch, going down and getting up (placeholder), and spawn grace. Crowd zombies switch idle, shamble or lurch by speed without popping, and hero zombies claw.
+- **Fixed (since B05):** on High, the AO pass rendered crowds without their skinning shader and left dark box-shaped "ghosts" on the ground. Crowds, particles and decals now sit out the AO input pass (`userData.noAO`); the crowd golden was re-approved without the ghosts.
+
+**Verified**
+- 201 unit and scenario tests, including:
+  - **BT unit tests**, senses, utility and hysteresis
+  - nav and flow-field routing, corners, unreachable cells, cost
+  - **100 agents reach the goal on the real street, none stuck, after 60 s**
+  - **300 aware zombies under 4 ms per tick**
+  - chase and claw, a **timed dodge makes the claw miss**, crouching avoids being seen, walls block sight, noise draws investigation, far LOD wanders, runners flank
+  - going down and getting up
+- 20 e2e tests, including zombies hunting and clawing Rook in the arena.
+- In the browser, the 300-zombie scene had 95 zombies chasing at 0.87 ms per tick of sim time.
+
+**Decisions:** ADR 0010 (zombie AI; flow fields in the sim, not a worker).
 
 ---
 

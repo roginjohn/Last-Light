@@ -72,3 +72,16 @@ describe('CollisionWorld', () => {
     expect(out.x).toBeCloseTo(1);
   });
 });
+
+describe('line of sight (B09)', () => {
+  it('is blocked by boxes, including rotated ones, and clear around them', () => {
+    const w = new CollisionWorld();
+    w.addBox({ x: 5, z: 0, hw: 0.2, hd: 2, rot: 0 });
+    w.addBox({ x: 0, z: 10, hw: 2, hd: 0.2, rot: Math.PI / 4 });
+    expect(w.segmentClear(0, 0, 10, 0)).toBe(false); // through the wall
+    expect(w.segmentClear(0, 3, 10, 3)).toBe(true); // passes beyond its end
+    expect(w.segmentClear(-3, 10, 3, 10)).toBe(false); // through the rotated wall
+    expect(w.segmentClear(0, 0, 4, 0)).toBe(true); // stops short
+    expect(w.segmentClear(1, 1, 1, 1)).toBe(true); // zero length
+  });
+});

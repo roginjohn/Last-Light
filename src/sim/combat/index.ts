@@ -46,8 +46,8 @@ export interface StrikeStats {
 
 export interface Combat {
   Health: { hp: Float32Array; max: Float32Array };
-  /** Damage reduction 0..1 and knockback resistance 0..1 per entity. */
-  Defense: { armor: Float32Array; knockbackResist: Float32Array };
+  /** Damage reduction 0..1, knockback resistance 0..1, and immune = 1 while hits can't land (dodge i-frames). */
+  Defense: { armor: Float32Array; knockbackResist: Float32Array; immune: Uint8Array };
   Knockback: { vx: Float32Array; vz: Float32Array; time: Float32Array };
   Stagger: { time: Float32Array };
   /** Present on dead entities; `time` counts up to the corpse being cleared. */
@@ -59,11 +59,15 @@ export interface Combat {
   /** True while knocked back, staggered or dead: AI and controls leave it alone. */
   isDisabled(eid: number): boolean;
   isDead(eid: number): boolean;
+  /** Brings a dead entity back with `hp` health (the player getting up, B09). */
+  revive(eid: number, hp: number): void;
   /**
    * Sweeps an arc in front of `attacker` and hits everything alive inside it. Returns how many
    * were hit. Emits one `combat/hit` per target.
    */
   strike(ctx: SimContext, attacker: number, dirX: number, dirZ: number, w: StrikeStats): number;
+  /** Hits one target if it's alive, in reach and not immune (zombie claws). Returns whether it landed. */
+  hitOne(ctx: SimContext, attacker: number, target: number, w: StrikeStats): boolean;
 }
 
 const combats = new WeakMap<Simulation, Combat>();
@@ -74,9 +78,9 @@ export function getCombat(sim: Simulation, content: Content): Combat {
   const existing = combats.get(sim);
   if (existing) return existing;
   const rules = content.balance.combat;
-  const { Transform, Velocity, Body } = sim.c;
+  const { Transform, Velocity, Body, Prey } = sim.c;
   const Health = { hp: f32(), max: f32() };
-  const Defense = { armor: f32(), knockbackResist: f32() };
+  const Defense = { armor: f32(), knockbackResist: f32(), immune: new Uint8Array(f32().length) };
   const Knockback = { vx: f32(), vz: f32(), time: f32() };
   const Stagger = { time: f32() };
   const Dead = { time: f32() };
@@ -111,14 +115,29 @@ export function getCombat(sim: Simulation, content: Content): Combat {
       Defense.knockbackResist[eid] = knockbackResist;
     },
     isDead,
+    revive(eid, hp) {
+      removeComponent(sim.world, eid, Dead);
+      addComponent(sim.world, eid, Body);
+      Health.hp[eid] = hp;
+      Knockback.time[eid] = Stagger.time[eid] = 0;
+    },
     isDisabled: (e) => isDead(e) || Knockback.time[e]! > 0 || Stagger.time[e]! > 0,
+    hitOne(ctx, attacker, t, w) {
+      if (!hasComponent(ctx.world, t, Health) || isDead(t) || Defense.immune[t]) return false;
+      const dx = Transform.x[t]! - Transform.x[attacker]!,
+        dz = Transform.z[t]! - Transform.z[attacker]!;
+      const dist = Math.hypot(dx, dz);
+      if (dist - Body.radius[t]! - Body.radius[attacker]! > w.range) return false;
+      applyHit(ctx, attacker, t, dist > 1e-6 ? dx / dist : 0, dist > 1e-6 ? dz / dist : 1, w);
+      return true;
+    },
     strike(ctx, attacker, dirX, dirZ, w) {
       const ax = Transform.x[attacker]!,
         az = Transform.z[attacker]!;
       const cosHalf = Math.cos(w.arc / 2);
       let hits = 0;
       for (const t of grid.query(ax, az, w.range + 1.5)) {
-        if (t === attacker || !hasComponent(ctx.world, t, Health) || isDead(t)) continue;
+        if (t === attacker || !hasComponent(ctx.world, t, Health) || isDead(t) || Defense.immune[t]) continue;
         const dx = Transform.x[t]! - ax,
           dz = Transform.z[t]! - az;
         const dist = Math.hypot(dx, dz);
@@ -176,7 +195,7 @@ export function getCombat(sim: Simulation, content: Content): Combat {
         if (isDead(e)) {
           Velocity.x[e] = Velocity.z[e] = 0;
           Dead.time[e] = Dead.time[e]! + ctx.dt;
-          if (Dead.time[e]! >= rules.corpseLinger) corpses.push(e);
+          if (Dead.time[e]! >= rules.corpseLinger && !hasComponent(ctx.world, e, Prey)) corpses.push(e); // the player gets up instead
           continue;
         }
         if (Knockback.time[e]! > 0) {

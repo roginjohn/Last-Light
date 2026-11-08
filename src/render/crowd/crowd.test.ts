@@ -243,3 +243,14 @@ describe('item attachment (B07)', () => {
     expect(armed.forearms[1].getObjectByName('crowbar')).toBeDefined(); // default build keeps it (look-dev golden)
   });
 });
+
+describe('ambient occlusion safety (B09 fix)', () => {
+  it('crowd, particle and decal meshes sit out the AO pass (it cannot run their shaders)', async () => {
+    const { ParticlePool } = await import('../vfx/particles');
+    const { DecalPool } = await import('../vfx/decals');
+    const rig = crowdRig();
+    expect(new CrowdBatch(crowdGeometry(rig, MARKER), bakeClips(rig, ZOMBIE_CLIPS), 4, false).object.userData.noAO).toBe(true);
+    expect(new ParticlePool(4, () => 0).mesh.userData.noAO).toBe(true);
+    expect(new DecalPool(4, () => 0).mesh.userData.noAO).toBe(true);
+  });
+});

@@ -53,3 +53,14 @@ test('gore Off: hits land but leave no blood decals', async ({ page }) => {
   expect(Number(d['combat.hits'])).toBeGreaterThanOrEqual(2);
   expect(Number(d['fx.decals'])).toBe(0);
 });
+
+test('zombies hunt: they notice Rook, chase, surround and claw him (B09)', async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.setViewportSize({ width: 640, height: 360 });
+  await page.goto('/?debug=1&seed=7&quality=low&spawns=arena');
+  await expect.poll(async () => Number((await debug(page))['zombies.chasing']), { timeout: 60_000 }).toBeGreaterThan(0);
+  await expect.poll(async () => Number((await debug(page))['player.health']), { timeout: 60_000 }).toBeLessThan(100);
+  expect(errors).toEqual([]);
+});

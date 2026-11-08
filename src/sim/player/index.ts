@@ -10,6 +10,12 @@ import { regen, spend } from './stamina';
  * with dodge invulnerability frames and ~120 ms input buffering; melee swings from B08 (`attack.ts`).
  * Every number comes from content. Collision and sliding happen in the core movement system.
  */
+declare module '../../core/events' {
+  interface GameEventMap {
+    'player/respawned': { eid: number };
+  }
+}
+
 declare module '../../core/commands' {
   interface GameCommandMap {
     /**
@@ -31,7 +37,7 @@ declare module '../../core/commands' {
 export const PLAYER_VISUAL = 'player/rook';
 
 /** What Rook is doing; the renderer and (later) noise, animation and the HUD read it. */
-export const PlayerState = { Idle: 0, Walk: 1, Sprint: 2, Crouch: 3, CrouchWalk: 4, Dodge: 5, Attack: 6 } as const;
+export const PlayerState = { Idle: 0, Walk: 1, Sprint: 2, Crouch: 3, CrouchWalk: 4, Dodge: 5, Attack: 6, Down: 7 } as const;
 type PlayerStateId = (typeof PlayerState)[keyof typeof PlayerState];
 
 interface PlayerStores {
@@ -76,7 +82,7 @@ export interface PlayerHandle {
 export function registerPlayer(sim: Simulation, content: Content, spawn = { x: 0, z: 0 }): PlayerHandle {
   const tuning = content.balance.player;
   const attack = new PlayerAttack(sim, content);
-  const { Velocity, Visual, Body } = sim.c;
+  const { Velocity, Visual, Body, Prey } = sim.c;
   const n = f32().length;
   const Player: PlayerStores = {
     state: new Uint8Array(n),
@@ -95,20 +101,50 @@ export function registerPlayer(sim: Simulation, content: Content, spawn = { x: 0
   addComponent(sim.world, eid, Visual);
   addComponent(sim.world, eid, Body);
   addComponent(sim.world, eid, Player);
+  addComponent(sim.world, eid, Prey); // zombies hunt Rook
   Visual.kind[eid] = PLAYER_VISUAL;
   Body.radius[eid] = tuning.radius;
   Player.stamina[eid] = tuning.staminaMax;
   attack.equip(eid, tuning.startWeapon);
   const combat = attack.combat;
-  combat.makeHittable(eid, 100);
+  combat.makeHittable(eid, tuning.maxHealth);
+  let downFor = 0,
+    grace = 0;
 
+  const P_down = (e: number) => {
+    Player.state[e] = PlayerState.Down;
+    Player.dodgeLeft[e] = 0;
+  };
   // Held input carries over ticks that get no command (e.g. several ticks in one slow frame).
   const held: Input = { mx: 0, mz: 0, sprint: false, crouchPresses: 0, dodge: false, attack: false, aimX: 0, aimZ: 0 };
   sim.addSystem(
     'player/control',
     (ctx) => {
       const input = readInput(ctx, held);
-      for (const e of query(ctx.world, [Player, Velocity])) stepPlayer(ctx, e, input, Player, tuning, attack);
+      for (const e of query(ctx.world, [Player, Velocity])) {
+        // Down (B09 placeholder until survival rules in B14): lie still, then get up at the spawn point.
+        if (combat.isDead(e)) {
+          P_down(e);
+          if ((downFor += ctx.dt) >= tuning.respawnTime) {
+            downFor = 0;
+            combat.revive(e, tuning.maxHealth);
+            const T = ctx.world.components.Transform;
+            T.x[e] = T.px[e] = spawn.x;
+            T.z[e] = T.pz[e] = spawn.z;
+            Player.stamina[e] = tuning.staminaMax;
+            grace = tuning.respawnGrace;
+            attack.cancel(e);
+            ctx.events.emit('player/respawned', { eid: e });
+          }
+          continue;
+        }
+        stepPlayer(ctx, e, input, Player, tuning, attack);
+        // Dodge invulnerability frames make hits miss; crouching makes Rook harder to see.
+        grace = Math.max(0, grace - ctx.dt);
+        const iframes = Player.dodgeLeft[e]! > 0 && tuning.dodgeDuration - Player.dodgeLeft[e]! < tuning.dodgeIframes - 1e-6;
+        combat.Defense.immune[e] = iframes || grace > 0 ? 1 : 0;
+        Prey.crouched[e] = Player.crouched[e]!;
+      }
     },
     MOVEMENT_ORDER - 10,
   );
