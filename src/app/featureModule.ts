@@ -24,6 +24,8 @@ export interface FrameInput {
   attack: boolean;
   /** Held: interact / repair (B10). */
   interact: boolean;
+  /** Quickbar key pressed this frame, 1–5, or 0 (B13). */
+  quick: number;
   /** World-space direction from the focus entity toward the cursor on the ground, or 0,0. */
   aim: { x: number; z: number };
 }

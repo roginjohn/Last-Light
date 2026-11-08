@@ -62,6 +62,16 @@ function base(): Record<string, unknown> {
     'balance/ai.json': structuredClone(AI),
     'balance/base.json': structuredClone(BASE),
     'balance/time.json': { day: 420, dusk: 90, night: 270, dawn: 30, buildSlowdown: 0.5 },
+    'balance/inventory.json': {
+      backpackSlots: 12,
+      stashSlots: 20,
+      stashReach: 4,
+      bagPickup: 1.2,
+      backpack: [{ item: 'cloth', count: 2 }],
+      worn: [],
+      stash: [],
+      quickbar: ['crowbar', ''],
+    },
     'bases/a.json': [
       {
         id: 'home',
@@ -162,6 +172,30 @@ describe('content validation', () => {
     ]);
     first(files, 'nights/a.json').base = 'castle';
     expect(messages(files)).toContain('nights/a.json [0].base: unknown base "castle"');
+  });
+
+  it('starting inventory: real items, stacks that fit, wearables in distinct slots (B13)', () => {
+    const files = base();
+    list(files, 'items/a.json').push(
+      { id: 'cap', name: 'Cap', category: 'clothing', stack: 1, weight: 0.2, description: '', equip: 'head' },
+      { id: 'hat', name: 'Hat', category: 'clothing', stack: 1, weight: 0.2, description: '', equip: 'head' },
+    );
+    Object.assign(files['balance/inventory.json'] as object, {
+      backpack: [{ item: 'cloth', count: 51 }],
+      stash: [{ item: 'gold', count: 1 }],
+      worn: ['cap', 'hat', 'cloth'],
+      quickbar: ['laser'],
+    });
+    first(files, 'items/a.json').equip = 'head'; // cloth claims to be a hat: fine for a material
+    (list(files, 'items/a.json')[1] as Record<string, unknown>).equip = 'tool'; // a weapon can't set equip
+    expect(messages(files)).toEqual([
+      'balance/inventory.json .backpack[0].count: more than one stack of "cloth" (50)',
+      'balance/inventory.json .stash[0].item: unknown item "gold"',
+      'balance/inventory.json .worn[1]: two items worn in the head slot',
+      'balance/inventory.json .worn[2]: two items worn in the head slot',
+      'balance/inventory.json .quickbar[0]: unknown item "laser"',
+      'items/a.json [1].equip: weapon "crowbar" is equipped by its class, not "equip"',
+    ]);
   });
 
   it('formats issues for humans', () => {

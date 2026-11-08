@@ -3,6 +3,7 @@ import { render, type JSX } from 'preact';
 import { Hud } from './hud/Hud';
 import { ContentWarning } from './menus/ContentWarning';
 import { QuickSettings } from './menus/QuickSettings';
+import { InventoryScreen } from './inventory/InventoryScreen';
 import type { HudStore, SettingsStore } from './store';
 import './theme.css';
 
@@ -21,7 +22,7 @@ function App(o: UiOptions): JSX.Element {
   const menu = o.hud.menu.value;
   return (
     <>
-      {menu !== 'warning' && <Hud hud={o.hud} />}
+      {menu !== 'warning' && menu !== 'inventory' && <Hud hud={o.hud} />}
       {menu === 'settings' && (
         <QuickSettings
           store={o.settings}
@@ -32,6 +33,7 @@ function App(o: UiOptions): JSX.Element {
         />
       )}
       {menu === 'warning' && <ContentWarning store={o.settings} onDone={o.closeMenu} />}
+      {menu === 'inventory' && <InventoryScreen hud={o.hud} onClose={o.closeMenu} />}
     </>
   );
 }

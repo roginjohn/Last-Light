@@ -13,7 +13,9 @@ const Positive = v.pipe(v.number(), v.gtValue(0));
 const Count = v.pipe(v.number(), v.integer(), v.minValue(1));
 const Chance = v.pipe(v.number(), v.minValue(0), v.maxValue(1));
 
-const ITEM_CATEGORIES = ['material', 'food', 'water', 'medical', 'tool', 'weapon', 'ammo', 'part'] as const;
+const ITEM_CATEGORIES = ['material', 'food', 'water', 'medical', 'tool', 'weapon', 'ammo', 'part', 'clothing'] as const;
+/** Equipment slots (GAME_PLAN §9). Weapons go to primary (melee) or ranged by their weapon class. */
+export const EQUIP_SLOTS = ['head', 'body', 'hands', 'feet', 'primary', 'ranged', 'tool', 'back'] as const;
 
 export const ItemSchema = v.strictObject({
   id: Id,
@@ -24,6 +26,8 @@ export const ItemSchema = v.strictObject({
   /** Kilograms per unit. */
   weight: NonNegative,
   description: v.pipe(v.string(), v.maxLength(160)),
+  /** Equipment slot this item is worn in (clothing, tools). Weapons don't set it: their class decides. */
+  equip: v.optional(v.picklist(['head', 'body', 'hands', 'feet', 'tool', 'back'])),
 });
 
 /** Combat stats for an item. `id` is the item's id, and that item must have category "weapon". */
@@ -229,6 +233,23 @@ export const BALANCE_SCHEMAS = {
     v.check((p) => p.dodgeIframes <= p.dodgeDuration, 'dodgeIframes must be ≤ dodgeDuration'),
     v.check((p) => p.dodgeCost <= p.staminaMax && p.sprintMinStamina <= p.staminaMax, 'costs must fit in staminaMax'),
   ),
+  /** Inventory (B13): backpack and stash sizes, and what Rook starts with. */
+  inventory: v.strictObject({
+    backpackSlots: v.pipe(Count, v.maxValue(48)),
+    stashSlots: v.pipe(Count, v.maxValue(240)),
+    /** The stash is reachable within this distance of home, metres. */
+    stashReach: Positive,
+    /** Walk this close to a dropped bag to pick it up, metres. */
+    bagPickup: Positive,
+    /** Starting backpack contents. */
+    backpack: v.array(v.strictObject({ item: Id, count: Count })),
+    /** Worn from the start (one item per slot; the start weapon is equipped separately). */
+    worn: v.array(Id),
+    /** Starting stash contents. */
+    stash: v.array(v.strictObject({ item: Id, count: Count })),
+    /** Items bound to quickbar keys 1–5 at the start ("" = empty). */
+    quickbar: v.pipe(v.array(v.string()), v.maxLength(5)),
+  }),
   /** Walls, repair and the backpack (B10). */
   base: v.strictObject({
     /** Wall HP restored per second while Rook holds the repair key. */
@@ -241,8 +262,6 @@ export const BALANCE_SCHEMAS = {
     wallThickness: Positive,
     /** How much further (metres) the horde would walk rather than break through a wall. */
     wallCost: NonNegative,
-    /** Walk this close to the dropped backpack to pick it up, metres. */
-    backpackPickup: Positive,
   }),
   /** Zombie AI tuning (B09). Distances in metres, times in seconds. */
   ai: v.strictObject({

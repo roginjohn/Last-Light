@@ -12,6 +12,12 @@ export type Action =
   | 'dodge'
   | 'attack'
   | 'interact'
+  | 'inventory'
+  | 'quick1'
+  | 'quick2'
+  | 'quick3'
+  | 'quick4'
+  | 'quick5'
   | 'pause'
   | 'zoomIn'
   | 'zoomOut'
@@ -29,6 +35,12 @@ const DEFAULT_BINDINGS: Bindings = {
   dodge: ['Space'],
   attack: ['Mouse0', 'KeyF'],
   interact: ['KeyE'],
+  inventory: ['Tab', 'KeyI'],
+  quick1: ['Digit1'],
+  quick2: ['Digit2'],
+  quick3: ['Digit3'],
+  quick4: ['Digit4'],
+  quick5: ['Digit5'],
   pause: ['Escape', 'KeyP'],
   zoomIn: ['Equal', 'NumpadAdd'],
   zoomOut: ['Minus', 'NumpadSubtract'],

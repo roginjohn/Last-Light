@@ -17,11 +17,13 @@ export class GameUi {
   readonly live: Settings;
   private readonly settingsScreen: Screen;
   private readonly warningScreen: Screen;
+  /** The inventory (B13): the game keeps running behind it (mockup 08). */
+  private readonly inventoryScreen: Screen;
   private readonly stop: (() => void)[] = [];
   /** True while the game is paused behind the open menu. */
   readonly paused = computed(() => {
     const menu = this.hud.menu.value;
-    if (menu === 'none') return false;
+    if (menu === 'none' || menu === 'inventory') return false;
     if (menu === 'warning') return true;
     // Night pause off: a menu doesn't stop the night (nightfall to dawn), so the horde keeps coming.
     return this.settings.settings.value.nightPause || this.hud.clock.value?.phase !== 'night';
@@ -51,6 +53,12 @@ export class GameUi {
       onEnter: () => (this.hud.menu.value = 'warning'),
       onExit: () => (this.hud.menu.value = 'none'),
     };
+    this.inventoryScreen = {
+      id: 'inventory',
+      pausesSim: false,
+      onEnter: () => (this.hud.menu.value = 'inventory'),
+      onExit: () => (this.hud.menu.value = 'none'),
+    };
     this.stop.push(
       effect(() => {
         const s = this.settings.settings.value;
@@ -75,18 +83,28 @@ export class GameUi {
     if (!this.settings.settings.peek().contentWarningSeen) this.screens.push(this.warningScreen);
   }
 
-  /** Esc / P: opens or closes quick settings (the content warning can't be skipped this way). */
+  /** Esc / P: closes the inventory if it's open, otherwise opens or closes quick settings (the content warning can't be skipped). */
   toggleSettings(): void {
     if (this.screens.has('warning')) return;
+    if (this.screens.has('inventory')) return this.screens.toggle(this.inventoryScreen);
     this.screens.toggle(this.settingsScreen);
   }
 
   openSettings(): void {
-    if (!this.screens.has('warning')) this.screens.push(this.settingsScreen);
+    if (this.screens.has('warning') || this.screens.has('settings')) return;
+    if (this.screens.has('inventory')) this.screens.toggle(this.inventoryScreen);
+    this.screens.push(this.settingsScreen);
+  }
+
+  /** Tab / I: opens or closes the inventory (not over another menu, and only with an inventory). */
+  toggleInventory(): void {
+    if (this.screens.has('warning') || this.screens.has('settings') || !this.hud.inventory.peek()) return;
+    this.screens.toggle(this.inventoryScreen);
   }
 
   private closeMenu(): void {
-    if (this.screens.top === this.settingsScreen || this.screens.top === this.warningScreen) this.screens.pop();
+    const top = this.screens.top;
+    if (top === this.settingsScreen || top === this.warningScreen || top === this.inventoryScreen) this.screens.pop();
   }
 
   /** A menu is open: game input is held back. */

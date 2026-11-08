@@ -4,6 +4,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 
 ## [Unreleased]
 ### Added
+- B13: items and inventory: a 12-slot backpack, equipment slots, a home stash, quickbar keys 1–5, weapons as items with their own wear, a bag dropped on going down (recovered by walking over it), and the inventory screen (Tab or I) with drag and drop and full keyboard control; a starting kit from content.
 - B12: the day/night cycle: a deterministic clock (day, dusk, night, dawn; ~13.5 min) with days counted, light that changes through the day, nights whose waves come at nightfall and stand down at dawn, a dusk slow-down hook for build mode, and the clock card in the HUD (`?time=day|dusk|night|dawn`).
 - B11: the HUD (vitals, night card, feed, weapon and quickbar, action hints, repair prompt, restyled damage numbers) in Preact with Dark/Light/Auto themes and opacity; quick settings on Esc (blood, damage numbers, camera mode, FOV, zoom, shake, graphics tier, night pause), all saved; a first-launch content warning with an optional parental PIN lock; full keyboard navigation in menus.
 - B10: the base and the first night (`?night=first-night`): barricade walls with HP that zombies batter down (brutes hardest), breaches open a path, hold E to repair or rebuild, a night director (dusk, two waves, gap, dawn) with a banner, going down drops a backpack with your weapon and you get up at home to fetch it. Claws and swings no longer pass through walls.
@@ -18,6 +19,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 - B01: project scaffold (Vite, TypeScript, Three.js r186), CI with all quality gates, Cloudflare Pages build config, and a "Hello, Last Light" test scene with a build label.
 
 ### Changed
+- B13: going down drops the whole backpack and weapon in a bag (was the weapon only); feature modules live in `src/features/`, one file each.
 - B12: the default page is now the day/night loop (Rook starts at home in the morning); `?spawns=…` pages are a sandbox with fixed lighting. Auto HUD theme and night pause follow the clock.
 - B11: Esc opens quick settings (replacing the plain pause overlay); the build label moved to the top-right.
 - B06: the sandbox test probe is gone; Rook is the player. CI actions moved to their Node 24 versions.

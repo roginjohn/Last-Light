@@ -1,0 +1,113 @@
+import type { FeatureModule } from '../app/featureModule';
+import type { Content } from '../content';
+import type { Weapon } from '../content/schemas';
+import { EQUIP_SLOTS } from '../content/schemas';
+import { createBagVisuals } from '../render/features/bags';
+import type { Container, Stack } from '../sim/inventory/containers';
+import { registerInventory, type Inventory } from '../sim/inventory';
+import { playerOf } from '../sim/player';
+import type { InventoryView, SlotView } from '../ui/inventory/types';
+import { EN } from '../ui/strings/en';
+
+const SLOT_LABELS: Record<(typeof EQUIP_SLOTS)[number], string> = {
+  head: 'Head',
+  body: 'Body',
+  hands: 'Hands',
+  feet: 'Feet',
+  primary: 'Primary',
+  ranged: 'Ranged',
+  tool: 'Tool',
+  back: 'Back',
+};
+
+/** One slot as the UI sees it (names, wear and weapon stats from content). */
+function slotView(content: Content, s: Stack | null, wear?: number): SlotView | null {
+  if (!s) return null;
+  const item = content.items.has(s.item) ? content.items.get(s.item) : null;
+  const weapon = content.weapons.has(s.item) ? content.weapons.get(s.item) : null;
+  const dur = wear ?? s.durability;
+  return {
+    item: s.item,
+    name: item?.name ?? s.item,
+    category: item?.category ?? 'material',
+    description: item?.description ?? '',
+    count: s.count,
+    stack: item?.stack ?? 1,
+    wear: weapon ? Math.max(0, Math.min(1, dur / weapon.durability)) : -1,
+    stats: weapon ? weaponStats(weapon, dur) : [],
+  };
+}
+
+function weaponStats(w: Weapon, durability: number): SlotView['stats'] {
+  return [
+    { label: 'Damage', value: String(w.damage) },
+    { label: 'Durability', value: `${Math.ceil(durability)}/${w.durability}` },
+    { label: 'Swing noise', value: w.noise >= 8 ? 'High' : w.noise >= 5 ? 'Medium' : 'Low' },
+    { label: 'Stamina', value: String(w.staminaCost) },
+  ];
+}
+
+function buildView(content: Content, inv: Inventory, primaryWear: number): InventoryView {
+  const slots = (c: Container) => c.slots.map((s) => slotView(content, s));
+  const primary = EQUIP_SLOTS.indexOf('primary');
+  const total = (id: string) => inv.backpack.count(id) + inv.equipment.count(id);
+  return {
+    backpack: slots(inv.backpack),
+    stash: inv.stash ? slots(inv.stash) : null,
+    stashReachable: inv.stashReachable(),
+    equipment: EQUIP_SLOTS.map((slot, i) => ({
+      slot,
+      label: SLOT_LABELS[slot],
+      item: slotView(content, inv.equipment.slots[i] ?? null, i === primary ? primaryWear : undefined),
+    })),
+    quickbar: inv.quickbar.map((id, i) => {
+      const where = inv.equipment.slots.find((s) => s?.item === id) ?? inv.backpack.slots.find((s) => s?.item === id) ?? null;
+      return {
+        key: i + 1,
+        item: id ? slotView(content, where ?? { item: id, count: 0, durability: 0 }) : null,
+        total: id ? total(id) : 0,
+        active: !!id && inv.equipment.slots.some((s) => s?.item === id),
+      };
+    }),
+  };
+}
+
+/**
+ * Items and inventory (B13): the backpack, equipment, quickbar keys 1–5, the home stash, dropped
+ * bags, and the inventory screen (Tab or I). The view is rebuilt only when something changed.
+ */
+export const inventory: FeatureModule = {
+  id: 'inventory',
+  description:
+    'Rook’s inventory (B13): a 12-slot backpack, equipment, quickbar keys 1–5, the home stash (near home), dropped bags on going down; Tab or I opens the inventory.',
+  defaultEnabled: true,
+  install({ sim, content, night, hud, scene, groundHeight, onFrame, debugValue }) {
+    const player = playerOf(sim);
+    if (!player) return;
+    const inv = registerInventory(sim, content, player, { stash: night !== null });
+    const bags = createBagVisuals(scene, () => inv.bags, groundHeight);
+    hud.actions.inventory = (a) => sim.commands.push('inventory/op', a);
+    const feed = (text: string) => hud.pushFeed(text, '', performance.now() / 1000);
+    sim.events.on('inventory/bagDropped', () => feed(EN.feed.bagDropped));
+    sim.events.on('inventory/bagRecovered', (e) => feed(e.complete ? EN.feed.backpack : EN.feed.bagPartial));
+    sim.events.on('inventory/use', () => feed(EN.feed.cantUse));
+    let seen = -1,
+      reach = false,
+      wear = -1;
+    onFrame((dt) => {
+      bags.update(dt);
+      const w = player.Attack.durability[player.eid] ?? 0;
+      if (inv.version() === seen && inv.stashReachable() === reach && Math.ceil(w) === wear) return;
+      seen = inv.version();
+      reach = inv.stashReachable();
+      wear = Math.ceil(w);
+      hud.inventory.value = buildView(content, inv, w);
+    });
+    debugValue('inventory.backpack', () => `${inv.backpack.used}/${inv.backpack.size}`);
+    debugValue('inventory.stash', () => (inv.stash ? `${inv.stash.used}/${inv.stash.size}` : 'none'));
+    debugValue('inventory.bags', () => inv.bags.length);
+  },
+  onInput(input, sim) {
+    if (input.quick) sim.commands.push('inventory/op', { kind: 'select', key: input.quick });
+  },
+};

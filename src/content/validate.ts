@@ -152,6 +152,55 @@ function checkBalanceReferences(balance: Partial<Record<string, unknown>>, c: Co
   const startWeapon = (balance.player as { startWeapon?: string } | undefined)?.startWeapon;
   if (startWeapon && !c.weapons.some((w) => w.entry.id === startWeapon))
     issues.push({ file: 'balance/player.json', where: '.startWeapon', message: `unknown weapon "${startWeapon}"` });
+  const inv = balance.inventory as Balance['inventory'] | undefined;
+  if (inv) checkInventoryStart(inv, c, issues);
+}
+
+/** Starting inventory (B13): items exist, stacks fit, worn items go in distinct slots, quickbar ids exist. */
+function checkInventoryStart(inv: Balance['inventory'], c: Collected, issues: ContentIssue[]): void {
+  const items = new Map(c.items.map((e) => [e.entry.id, e.entry]));
+  const file = 'balance/inventory.json';
+  const stacks = (list: { item: string; count: number }[], key: string) =>
+    list.forEach((s, i) => {
+      const item = items.get(s.item);
+      if (!item) issues.push({ file, where: `.${key}[${i}].item`, message: `unknown item "${s.item}"` });
+      else if (s.count > item.stack)
+        issues.push({ file, where: `.${key}[${i}].count`, message: `more than one stack of "${s.item}" (${item.stack})` });
+    });
+  stacks(inv.backpack, 'backpack');
+  stacks(inv.stash, 'stash');
+  const used = new Set<string>();
+  inv.worn.forEach((id, i) => {
+    const slot = items.get(id)?.equip;
+    if (!slot) issues.push({ file, where: `.worn[${i}]`, message: `"${id}" isn't a wearable item` });
+    else if (used.has(slot)) issues.push({ file, where: `.worn[${i}]`, message: `two items worn in the ${slot} slot` });
+    else used.add(slot);
+  });
+  inv.quickbar.forEach((id, i) => {
+    if (id && !items.has(id)) issues.push({ file, where: `.quickbar[${i}]`, message: `unknown item "${id}"` });
+  });
+}
+
+/** Weapons and weapon items must match both ways; weapons don't set `equip`. */
+function checkWeaponItems(
+  c: Collected,
+  items: Map<string, Item>,
+  weapons: Set<string>,
+  issues: ContentIssue[],
+  ref: (file: string, index: number, field: string, kind: string, id: string, known: { has(id: string): boolean }) => void,
+): void {
+  for (const { file, index, entry } of c.weapons) {
+    const item = items.get(entry.id);
+    if (!item) ref(file, index, 'id', 'item', entry.id, items);
+    else if (item.category !== 'weapon')
+      issues.push({ file, where: `[${index}].id`, message: `item "${entry.id}" has category "${item.category}", not "weapon"` });
+  }
+  for (const { file, index, entry } of c.items) {
+    if (entry.category !== 'weapon') continue;
+    if (entry.equip)
+      issues.push({ file, where: `[${index}].equip`, message: `weapon "${entry.id}" is equipped by its class, not "equip"` });
+    if (!weapons.has(entry.id)) issues.push({ file, where: `[${index}]`, message: `weapon item "${entry.id}" has no stats in weapons/` });
+  }
 }
 
 function checkReferences(c: Collected, issues: ContentIssue[]): void {
@@ -164,16 +213,7 @@ function checkReferences(c: Collected, issues: ContentIssue[]): void {
     if (!known.has(id)) issues.push({ file, where: `[${index}].${field}`, message: `unknown ${kind} "${id}"` });
   };
 
-  for (const { file, index, entry } of c.weapons) {
-    const item = items.get(entry.id);
-    if (!item) ref(file, index, 'id', 'item', entry.id, items);
-    else if (item.category !== 'weapon')
-      issues.push({ file, where: `[${index}].id`, message: `item "${entry.id}" has category "${item.category}", not "weapon"` });
-  }
-  for (const { file, index, entry } of c.items) {
-    if (entry.category === 'weapon' && !weapons.has(entry.id))
-      issues.push({ file, where: `[${index}]`, message: `weapon item "${entry.id}" has no stats in weapons/` });
-  }
+  checkWeaponItems(c, items, weapons, issues, ref);
   for (const { file, index, entry } of c.zombies) ref(file, index, 'loot', 'loot table', entry.loot, loot);
   for (const { file, index, entry } of c.loot)
     entry.entries.forEach((e, i) => ref(file, index, `entries[${i}].item`, 'item', e.item, items));

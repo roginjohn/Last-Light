@@ -1,0 +1,56 @@
+{
+  "backpackSlots": 12,
+  "stashSlots": 120,
+  "stashReach": 4,
+  "bagPickup": 1.2,
+  "backpack": [
+    {
+      "item": "bandage",
+      "count": 2
+    },
+    {
+      "item": "canned-food",
+      "count": 1
+    },
+    {
+      "item": "water-bottle",
+      "count": 2
+    },
+    {
+      "item": "cloth",
+      "count": 3
+    },
+    {
+      "item": "nails",
+      "count": 22
+    },
+    {
+      "item": "baseball-bat",
+      "count": 1
+    }
+  ],
+  "worn": ["lineman-cap", "field-jacket", "work-gloves", "old-boots", "flashlight"],
+  "stash": [
+    {
+      "item": "planks",
+      "count": 24
+    },
+    {
+      "item": "scrap-metal",
+      "count": 18
+    },
+    {
+      "item": "tape",
+      "count": 2
+    },
+    {
+      "item": "battery",
+      "count": 4
+    },
+    {
+      "item": "machete",
+      "count": 1
+    }
+  ],
+  "quickbar": ["crowbar", "baseball-bat", "bandage", "canned-food", "water-bottle"]
+}

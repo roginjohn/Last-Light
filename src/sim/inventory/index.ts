@@ -1,0 +1,257 @@
+import type { Content } from '../../content';
+import { EQUIP_SLOTS } from '../../content/schemas';
+import type { PlayerHandle } from '../player';
+import { MOVEMENT_ORDER, type Simulation } from '../simulation';
+import { Container, moveStack, quickMove, type ItemRules, type Stack } from './containers';
+
+export type ContainerId = 'backpack' | 'stash' | 'equipment';
+type EquipSlot = (typeof EQUIP_SLOTS)[number];
+
+/** Inventory operations, sent by the UI as commands so they run inside the deterministic sim. */
+export type InventoryOp =
+  | { kind: 'move'; from: ContainerId; fromSlot: number; to: ContainerId; toSlot: number; count?: number }
+  /** Shift-click: to the other side (backpack ⇄ stash), or worn ⇄ backpack. */
+  | { kind: 'quick'; from: ContainerId; slot: number }
+  /** Right-click / Enter on an item: wear or wield it, or take it off. */
+  | { kind: 'use'; from: ContainerId; slot: number }
+  /** Quickbar key 1–5. */
+  | { kind: 'select'; key: number }
+  /** Binds quickbar key 1–5 to an item ("" clears it). */
+  | { kind: 'bind'; key: number; item: string };
+
+declare module '../../core/commands' {
+  interface GameCommandMap {
+    'inventory/op': InventoryOp;
+  }
+}
+
+declare module '../../core/events' {
+  interface GameEventMap {
+    /** A quickbar item that isn't wielded was picked (eating, drinking and healing arrive with survival, B16). */
+    'inventory/use': { item: string };
+    /** Going down left a bag of Rook's things at (x, z). */
+    'inventory/bagDropped': { x: number; z: number };
+    'inventory/bagRecovered': { x: number; z: number; complete: boolean };
+  }
+}
+
+interface DroppedBag {
+  x: number;
+  z: number;
+  items: Container;
+}
+
+export interface Inventory {
+  backpack: Container;
+  /** The home stash, or null in the sandbox (no home). */
+  stash: Container | null;
+  /** One slot per `EQUIP_SLOTS` entry. */
+  equipment: Container;
+  /** Item ids bound to keys 1–5 ("" = empty). */
+  readonly quickbar: readonly string[];
+  /** Bags left where Rook went down, not yet recovered. */
+  readonly bags: readonly DroppedBag[];
+  /** Whether Rook is close enough to home to use the stash. */
+  stashReachable(): boolean;
+  /** Bumps on every change, so views can skip rebuilding when nothing changed. */
+  version(): number;
+  /** Runs an operation now (tests; the game sends `inventory/op` commands). Returns whether anything changed. */
+  apply(op: InventoryOp): boolean;
+  rules: ItemRules;
+}
+
+const inventories = new WeakMap<Simulation, Inventory>();
+
+/** The simulation's inventory, if one was registered. */
+export function getInventory(sim: Simulation): Inventory | undefined {
+  return inventories.get(sim);
+}
+
+/**
+ * Rook's inventory (B13, GAME_PLAN §9): a 12-slot backpack, equipment slots, a quickbar bound to
+ * items, and the home stash (usable only near home). The equipped primary weapon is what Rook
+ * swings: its wear is kept on the item, and a broken weapon is gone. Going down drops a bag with the
+ * backpack and the weapon where he fell (GAME_PLAN A5); walking over it gets them back.
+ */
+export function registerInventory(
+  sim: Simulation,
+  content: Content,
+  player: PlayerHandle,
+  opts: { stash: boolean } = { stash: true },
+): Inventory {
+  const cfg = content.balance.inventory;
+  const items = content.items;
+  const rules: ItemRules = { stackOf: (id) => (items.has(id) ? items.get(id).stack : 1) };
+  const slotOf = (id: string): EquipSlot | null => {
+    if (!items.has(id)) return null;
+    const item = items.get(id);
+    if (item.category === 'weapon') return content.weapons.has(id) && content.weapons.get(id).class === 'ranged' ? 'ranged' : 'primary';
+    return item.equip ?? null;
+  };
+  const PRIMARY = EQUIP_SLOTS.indexOf('primary');
+  const backpack = new Container('backpack', cfg.backpackSlots);
+  const stash = opts.stash ? new Container('stash', cfg.stashSlots) : null;
+  const equipment = new Container('equipment', EQUIP_SLOTS.length, (id, slot) => slotOf(id) === EQUIP_SLOTS[slot]);
+  const quickbar = [...cfg.quickbar, '', '', '', '', ''].slice(0, 5);
+  const bags: DroppedBag[] = [];
+  const { Transform: T } = sim.c;
+  const A = player.Attack;
+  const e = player.eid;
+  let version = 0;
+
+  // Starting kit. The start weapon is already in Rook's hands: it becomes the primary item.
+  for (const s of cfg.backpack) backpack.add(s.item, s.count, rules, durabilityOf(s.item));
+  for (const id of cfg.worn) equipment.add(id, 1, rules, durabilityOf(id));
+  if (stash) for (const s of cfg.stash) stash.add(s.item, s.count, rules, durabilityOf(s.item));
+  const start = player.attack.weaponId(e);
+  if (start) equipment.slots[PRIMARY] = { item: start, count: 1, durability: A.durability[e]! };
+
+  function durabilityOf(id: string): number {
+    return content.weapons.has(id) ? content.weapons.get(id).durability : 0;
+  }
+  const container = (id: ContainerId): Container | null => (id === 'backpack' ? backpack : id === 'equipment' ? equipment : stash);
+  const stashReachable = () => !!stash && Math.hypot(T.x[e]! - player.home.x, T.z[e]! - player.home.z) <= cfg.stashReach;
+  const usable = (c: Container | null) => !!c && (c !== stash || stashReachable());
+
+  /** The swing system keeps durability on Rook; write it back to the item before the item moves. */
+  const syncWear = () => {
+    const p = equipment.slots[PRIMARY];
+    if (p && A.weapon[e]! >= 0) p.durability = A.durability[e]!;
+  };
+  /** Puts whatever is now in the primary slot into Rook's hands. */
+  const wield = () => {
+    const p = equipment.slots[PRIMARY];
+    const index = p ? content.weapons.all.findIndex((w) => w.id === p.item) : -1;
+    if (index === A.weapon[e] && (!p || p.durability === A.durability[e])) return;
+    player.attack.cancel(e);
+    player.attack.restore(e, index, p?.durability ?? 0);
+  };
+
+  const run = (op: InventoryOp): boolean => {
+    syncWear();
+    const changed = dispatch(op);
+    if (changed) {
+      wield();
+      version++;
+    }
+    return changed;
+  };
+
+  const dispatch = (op: InventoryOp): boolean => {
+    if (op.kind === 'bind') {
+      if (op.key < 1 || op.key > 5 || (op.item && !items.has(op.item))) return false;
+      quickbar[op.key - 1] = op.item;
+      return true;
+    }
+    if (op.kind === 'select') return select(op.key);
+    const from = container(op.from);
+    if (!from || !usable(from)) return false;
+    if (op.kind === 'move') {
+      const to = container(op.to);
+      return !!to && usable(to) && moveStack(from, op.fromSlot, to, op.toSlot, rules, op.count) > 0;
+    }
+    return op.kind === 'quick' ? quick(from, op.slot) : use(from, op.slot);
+  };
+
+  /** Shift-click: worn or stashed things go to the backpack; backpack things to the stash at home, or onto Rook. */
+  const quick = (from: Container, slot: number): boolean => {
+    const to = from === equipment || from === stash ? backpack : usable(stash) ? stash : null;
+    return to ? quickMove(from, slot, to, rules) > 0 : use(from, slot);
+  };
+
+  /** Wear/wield an item from the backpack or stash (swapping out what was there), or take worn gear off. */
+  const use = (from: Container, slot: number): boolean => {
+    const s = from.slots[slot];
+    if (!s) return false;
+    if (from === equipment) return quickMove(equipment, slot, backpack, rules) > 0;
+    const target = slotOf(s.item);
+    if (!target) {
+      sim.events.emit('inventory/use', { item: s.item });
+      return false;
+    }
+    return moveStack(from, slot, equipment, EQUIP_SLOTS.indexOf(target), rules) > 0;
+  };
+
+  /** Quickbar key: wield the bound weapon (from the backpack), or use the bound item. */
+  const select = (key: number): boolean => {
+    const id = quickbar[key - 1];
+    if (!id) return false;
+    if (equipment.slots.some((s) => s?.item === id)) return false; // already in hand / worn
+    const slot = backpack.slots.findIndex((s) => s?.item === id);
+    if (slot < 0) return false;
+    return use(backpack, slot);
+  };
+
+  // A weapon that breaks is gone (the swing system already dropped it from Rook's hands).
+  sim.events.on('combat/weaponBroke', (b) => {
+    if (b.eid !== e) return;
+    if (equipment.slots[PRIMARY]?.item === b.weapon) equipment.slots[PRIMARY] = null;
+    version++;
+  });
+
+  // Going down: the backpack and the weapon stay where he fell, in a bag (worn clothes stay on).
+  sim.events.on('player/down', (d) => {
+    if (d.eid !== e) return;
+    syncWear();
+    const bag = new Container('bag', backpack.size + 1);
+    backpack.slots.forEach((s, i) => {
+      if (s) bag.slots[i] = s;
+      backpack.slots[i] = null;
+    });
+    const weapon = equipment.slots[PRIMARY];
+    if (weapon) bag.slots[backpack.size] = weapon;
+    equipment.slots[PRIMARY] = null;
+    wield();
+    version++;
+    if (bag.used === 0) return;
+    bags.push({ x: d.x, z: d.z, items: bag });
+    sim.events.emit('inventory/bagDropped', { x: d.x, z: d.z });
+  });
+
+  // Walking over a bag takes back what fits: a weapon back into empty hands first, then the backpack.
+  // Only when something actually moves: a full backpack doesn't re-announce the bag every tick.
+  const recover = (bag: DroppedBag) => {
+    let moved = 0;
+    // The weapon he was holding (the bag's last slot) goes back into his hands; the rest into the backpack.
+    const last = bag.items.size - 1;
+    const held = bag.items.slots[last];
+    if (held && !equipment.slots[PRIMARY]) moved += moveStack(bag.items, last, equipment, PRIMARY, rules);
+    bag.items.slots.forEach((s: Stack | null, i) => {
+      if (s) moved += quickMove(bag.items, i, backpack, rules);
+    });
+    if (moved === 0) return false;
+    wield();
+    version++;
+    const complete = bag.items.used === 0;
+    sim.events.emit('inventory/bagRecovered', { x: bag.x, z: bag.z, complete });
+    return complete;
+  };
+
+  sim.addSystem(
+    'inventory/player',
+    (ctx) => {
+      for (const c of ctx.commands) if (c.type === 'inventory/op') run(c.payload);
+      if (player.attack.combat.isDead(e)) return;
+      for (let i = bags.length - 1; i >= 0; i--) {
+        const bag = bags[i]!;
+        if (Math.hypot(T.x[e]! - bag.x, T.z[e]! - bag.z) > cfg.bagPickup) continue;
+        if (recover(bag)) bags.splice(i, 1);
+      }
+    },
+    MOVEMENT_ORDER - 6,
+  );
+
+  const inventory: Inventory = {
+    backpack,
+    stash,
+    equipment,
+    quickbar,
+    bags,
+    stashReachable,
+    version: () => version,
+    apply: run,
+    rules,
+  };
+  inventories.set(sim, inventory);
+  return inventory;
+}

@@ -447,3 +447,191 @@ kbd {
     animation: none;
   }
 }
+
+/* Quickbar counts and empty bindings (B13). */
+.ll-slot b {
+  position: absolute;
+  right: 7px;
+  bottom: 4px;
+  font-size: 12px;
+}
+.ll-slot.out svg {
+  opacity: 0.35;
+}
+
+/* Inventory (B13, mockup 08): the off-white "paper" menu style, over a dimmed game that keeps running. */
+.ll-inv-backdrop {
+  background: rgba(10, 14, 12, 0.35);
+}
+.ll-inv {
+  --ll-text: #262a27;
+  --ll-muted: #6a6f68;
+  --ll-raised: #ebe7dc;
+  --ll-line: rgba(0, 0, 0, 0.08);
+  color: var(--ll-text);
+  width: min(1180px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  padding: 18px 22px 22px;
+  border-radius: 22px;
+  background: #f3f0e8;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+}
+.ll-inv header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.ll-inv header h2 {
+  font-size: 26px;
+  margin: 0;
+}
+.ll-inv header .ll-note {
+  margin-left: auto;
+}
+.ll-tabs {
+  display: flex;
+  gap: 8px;
+}
+.ll-tabs span {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ll-muted);
+}
+.ll-tabs span.active {
+  background: #262a27;
+  color: #fff;
+}
+.ll-tabs span[aria-disabled='true'] {
+  opacity: 0.55;
+}
+.ll-inv-cols {
+  display: grid;
+  grid-template-columns: 300px 1fr 300px;
+  gap: 16px;
+}
+.ll-inv-card {
+  background: #fbf9f4;
+  border-radius: 18px;
+  padding: 14px 16px;
+}
+.ll-inv-card h3 {
+  margin: 4px 0 12px;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ll-muted);
+}
+.ll-inv-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.ll-inv-gear {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+#ui .ll-inv-slot {
+  position: relative;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: var(--ll-raised);
+  touch-action: none;
+}
+#ui .ll-inv-slot.gear {
+  aspect-ratio: auto;
+  grid-template-columns: 30px 1fr;
+  justify-items: start;
+  gap: 8px;
+  padding: 8px 10px;
+  text-align: left;
+}
+.ll-inv-slot.gear small {
+  display: block;
+  color: var(--ll-muted);
+  font-weight: 500;
+  font-size: 11px;
+}
+#ui .ll-inv-slot.empty {
+  background: transparent;
+  border: 2px dashed #d3cdbf;
+}
+.ll-inv-slot.selected {
+  border-color: var(--ll-accent);
+}
+.ll-inv-slot.held {
+  border-color: var(--ll-accent);
+  background: var(--ll-accent-soft);
+}
+.ll-inv-slot:disabled {
+  opacity: 0.45;
+}
+.ll-inv-slot b {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  font-size: 14px;
+}
+.ll-wear {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: 6px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+}
+.ll-wear i {
+  display: block;
+  height: 100%;
+  background: var(--ll-good);
+}
+.ll-inv-details h3 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ll-text);
+}
+.ll-tag {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--ll-raised);
+  font-size: 12px;
+  text-transform: capitalize;
+}
+.ll-inv-details dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+  margin: 10px 0;
+}
+.ll-inv-details dt {
+  color: var(--ll-muted);
+  font-weight: 500;
+  font-size: 12px;
+}
+.ll-inv-details dd {
+  margin: 0;
+}
+.ll-inv-ghost {
+  position: fixed;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  opacity: 0.85;
+}
+@media (max-width: 1000px) {
+  .ll-inv-cols {
+    grid-template-columns: 1fr;
+  }
+}

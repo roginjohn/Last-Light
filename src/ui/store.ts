@@ -1,6 +1,7 @@
 import { signal, type Signal } from '@preact/signals';
 import { hashPin, type Settings } from '../core/settings';
 import type { ClockStatus, NightStatus } from './hud/clockText';
+import type { InventoryAction, InventoryView } from './inventory/types';
 
 /**
  * UI state as signals (BUILD_PLAN.md §5.17). The game writes facts in (vitals each frame when they
@@ -17,6 +18,8 @@ interface Vitals {
 }
 
 interface WeaponInfo {
+  /** Item id (for the icon). */
+  item: string;
   name: string;
   durability: number;
   durabilityMax: number;
@@ -32,7 +35,7 @@ interface FeedItem {
 }
 
 /** Which menu is open over the game, if any. */
-type Menu = 'none' | 'settings' | 'warning';
+type Menu = 'none' | 'settings' | 'warning' | 'inventory';
 
 export interface HudStore {
   vitals: Signal<Vitals>;
@@ -44,6 +47,10 @@ export interface HudStore {
   /** Context prompt: key and text (e.g. E · Repair wall), or null. */
   prompt: Signal<{ key: string; text: string; detail: string } | null>;
   menu: Signal<Menu>;
+  /** Rook's inventory (B13), or null without one. */
+  inventory: Signal<InventoryView | null>;
+  /** Where inventory actions go (the game sends them to the sim). */
+  actions: { inventory: (a: InventoryAction) => void };
   /** Sets a signal only if a field changed (no re-render for identical frames). */
   set<T extends object>(s: Signal<T | null>, value: T | null): void;
   pushFeed(text: string, accent: string, now: number): void;
@@ -71,6 +78,8 @@ export function createHudStore(): HudStore {
     feed,
     prompt: signal(null),
     menu: signal<Menu>('none'),
+    inventory: signal<InventoryView | null>(null),
+    actions: { inventory: () => {} },
     set(s, value) {
       if (!shallowEqual(s.peek(), value)) s.value = value;
     },

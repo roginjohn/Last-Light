@@ -1,0 +1,38 @@
+[
+  {
+    "id": "lineman-cap",
+    "name": "Lineman cap",
+    "category": "clothing",
+    "stack": 1,
+    "weight": 0.2,
+    "description": "Faded utility-company cap. Keeps the sun out of your eyes.",
+    "equip": "head"
+  },
+  {
+    "id": "field-jacket",
+    "name": "Field jacket",
+    "category": "clothing",
+    "stack": 1,
+    "weight": 1.2,
+    "description": "Waxed canvas with deep pockets.",
+    "equip": "body"
+  },
+  {
+    "id": "work-gloves",
+    "name": "Work gloves",
+    "category": "clothing",
+    "stack": 1,
+    "weight": 0.2,
+    "description": "Leather palms, worn through at one thumb.",
+    "equip": "hands"
+  },
+  {
+    "id": "old-boots",
+    "name": "Old boots",
+    "category": "clothing",
+    "stack": 1,
+    "weight": 1.4,
+    "description": "Steel toes and new laces.",
+    "equip": "feet"
+  }
+]

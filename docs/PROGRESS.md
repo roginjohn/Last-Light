@@ -4,8 +4,8 @@
 
 ## Current state
 - **Milestone:** M2 · The loop (B12–). M1 is complete.
-- **Last completed batch:** B12 · Day/night cycle
-- **Next batch:** **B13 · Items and inventory** (BUILD_PLAN.md §6)
+- **Last completed batch:** B13 · Items and inventory
+- **Next batch:** **B14 · Scavenging** (BUILD_PLAN.md §6)
 - **Waiting on you:** **G1: is the fight fun?** Play the live build (the default page is now the full day/night loop; `?spawns=arena` for a close fight) and tell me what to fix. I'll fold it in as it comes.
 - **Live build:** https://last-light-35i.pages.dev (Cloudflare Pages, production = `main`)
 - **Also open:** G0 whenever you have time (run `?bench=1` on your devices, tell me your lowest-end device: O3). Not blocking.
@@ -19,6 +19,41 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B13 · Items and inventory (2026-11-08)
+**Done**
+- **Containers** with stacks and capacity (ADR 0014). Operations: move, split, merge up to the stack limit, swap and quick-move. **Every operation either applies completely or changes nothing, and none creates or destroys an item.**
+- **Rook's inventory:**
+  - a 12-slot backpack
+  - equipment: head, body, hands, feet, primary, ranged, tool, back
+  - the quickbar on keys 1–5
+  - a 120-slot home stash, usable only near home
+- **The starting kit is content:** bandages, food, water, cloth, nails and a spare baseball bat; cap, jacket, gloves, boots and flashlight worn; planks, scrap, tape, batteries and a machete in the stash.
+- **Weapons are items:** the primary slot is what Rook swings. Each weapon keeps its own wear, and swapping is instant (drag, right-click, or quickbar key). A broken weapon is gone.
+- **Going down drops a bag** with the backpack and the weapon in hand. Rook gets up at home and walks back for it: the weapon goes back into his hands and the rest into the backpack, as far as it fits. This replaces B10's weapon-only backpack.
+- **The inventory screen** (Tab or I; mockup 08, "paper" style): equipment, the backpack grid, the stash and item details with weapon stats. The game keeps running behind it.
+  - **Mouse:** drag to move or swap, Shift-click to send to the other side, right-click to wear or wield.
+  - **Keyboard:** arrows, Enter to pick up and put down, Shift+Enter to send across, U to wear or wield, 1–5 to bind.
+- **The HUD quickbar** shows the bound items with counts. The weapon panel shows the wielded weapon's icon.
+- **Repo:** feature modules moved from one `src/features.ts` file to `src/features/` (one file per feature).
+
+**Verified**
+- 253 unit and scenario tests, including:
+  - stacking and capacity, and every move rule
+  - **fuzz: 10,000 random container operations keep every total and rule**
+  - **fuzz: 4,000 random inventory commands with downs and recoveries never duplicate or lose an item**
+  - quickbar wielding with per-weapon wear, breaking, wear and take-off rules, stash reach, the death bag
+  - content checks for the starting kit
+  - the inventory screen's keyboard and mouse actions
+- 29 e2e tests, including:
+  - drag the bat onto Primary to wield it
+  - keyboard pick up and put down, and Shift+Enter to the stash
+  - quickbar keys in the game
+  - (inventory tests ran 4 times each, all green)
+
+**Decisions:** ADR 0014 (items and inventory).
 
 ---
 

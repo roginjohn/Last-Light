@@ -1,0 +1,46 @@
+import { query } from 'bitecs';
+import type { FeatureModule } from '../app/featureModule';
+import { registerZombieCrowds } from '../render/features/zombies';
+import { CROWD_CLIP } from '../render/crowd';
+import { AiState } from '../sim/ai/brain';
+import { registerZombies } from '../sim/zombies';
+import { EN } from '../ui/strings/en';
+
+export const zombies: FeatureModule = {
+  id: 'zombies',
+  description:
+    'Zombies spawned from content spawn groups, drawn as instanced animated crowds (B05) with hero posing (B07), hunting with the AI from B09 and battering walls (B10).',
+  defaultEnabled: true,
+  install({ sim, content, bridge, quality, spawnGroups, cameraFocus, debugValue, hud }) {
+    const visuals = registerZombieCrowds(bridge, sim, content, { shadows: quality.shadows, focus: cameraFocus });
+    const { brain, Zombie } = registerZombies(sim, content, spawnGroups);
+    debugValue('zombies.heroes', () => [...visuals.values()].reduce((n, v) => n + v.heroCount, 0));
+    // Hit reactions and deaths on the crowd visuals (B08).
+    const byKind = new Map(content.zombies.all.map((z) => [`zombie/${z.id}`, visuals.get(z.visual)]));
+    sim.events.on('combat/hit', (e) => {
+      const visual = byKind.get(sim.c.Visual.kind[e.target] ?? '');
+      if (!visual) return;
+      if (e.killed) {
+        visual.kill(e.target, 'zombie-death', CROWD_CLIP.dead);
+        const def = content.zombies.all[Zombie.type[e.target] ?? 0];
+        if (def) hud.pushFeed(EN.feed.zombieDown(def.name), '', performance.now() / 1000);
+      } else visual.playOn(e.target, 'zombie-hit');
+    });
+    // Claws (B09) and wall-banging (B10): hero zombies swipe or pound while attacking.
+    sim.events.on('ai/attack', (e) => {
+      const visual = byKind.get(sim.c.Visual.kind[e.eid] ?? '');
+      if (e.start) visual?.playOn(e.eid, e.kind === 'bang' ? 'zombie-bang' : 'zombie-claw');
+      else visual?.stopOn(e.eid);
+    });
+    const { bb, stats } = brain;
+    const count = (states: readonly number[]) => () => {
+      let n = 0;
+      for (const z of query(sim.world, [Zombie])) if (states.includes(bb.state[z] ?? 0)) n++;
+      return n;
+    };
+    debugValue('zombies.chasing', count([AiState.Chase, AiState.Attack, AiState.Breach]));
+    debugValue('zombies.breaching', count([AiState.Breach]));
+    debugValue('ai.stuck', () => stats.stuck);
+    debugValue('ai.flowBuilds', () => stats.flowBuilds());
+  },
+};
