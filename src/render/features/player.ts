@@ -1,70 +1,63 @@
 import type * as THREE from 'three';
-import { BuildKit, character, type CharacterRig } from '../../assets';
-import { damp } from '../../core/math';
+import { attachItem, BuildKit, character, crowbar, type CharacterRig } from '../../assets';
+import { ROOK_ACTIONS, ROOK_LOCOMOTION } from '../../assets/clips/rook';
 import { PlayerState, type PlayerStores } from '../../sim/player';
 import type { Simulation } from '../../sim/simulation';
+import { Animator } from '../anim/animator';
+import { applyPose, captureRest, type RestPose } from '../anim/pose';
+import type { VisualUpdate } from '../bridge';
 import { compactRig } from '../compactRig';
 
 const kit = new BuildKit('player-visuals');
 
-interface RookPose {
+interface RookAnim {
   rig: CharacterRig;
-  rest: { bodyY: number; torsoX: number };
-  phase: number;
+  rest: RestPose;
+  animator: Animator;
   time: number;
-  crouch: number;
-  lean: number;
+  state: number;
+  speed: number;
+  rot: number;
 }
 
-/** Rook, compacted per joint so the joints can still be posed. */
+/** Rook with the crowbar in the weapon-hand socket, compacted per joint so the joints stay posable. */
 export function createRookVisual(): THREE.Object3D {
-  const rig = character(kit, 'rook', { phase: 0, stride: 0 });
+  const rig = character(kit, 'rook', { phase: 0, stride: 0, weapon: false });
+  attachItem(rig, 'weaponHand', crowbar(kit));
   compactRig(rig.root);
-  const pose: RookPose = {
+  const anim: RookAnim = {
     rig,
-    rest: { bodyY: rig.body.position.y, torsoX: rig.torso.rotation.x },
-    phase: 0,
+    rest: captureRest(rig),
+    animator: new Animator(ROOK_LOCOMOTION, ROOK_ACTIONS),
     time: -1,
-    crouch: 0,
-    lean: 0,
+    state: PlayerState.Idle,
+    speed: 0,
+    rot: 0,
   };
-  rig.root.userData.pose = pose;
+  rig.root.userData.anim = anim;
   return rig.root;
 }
 
-/**
- * Placeholder procedural pose until the animation system (B07): a stride that follows distance
- * travelled (so feet don't skate), crouch height, and forward lean for sprinting and dodging.
- */
-export function rookPoser(sim: Simulation, Player: PlayerStores): (obj: THREE.Object3D, eid: number, time: number) => void {
+/** Drives Rook's animator from the simulation each frame (B07): locomotion, crouch, dodge, lean. */
+export function rookAnimation(sim: Simulation, Player: PlayerStores): VisualUpdate {
   return (obj, eid, time) => {
-    const p = obj.userData.pose as RookPose | undefined;
-    if (!p) return;
-    const dt = p.time < 0 ? 0 : Math.min(0.1, Math.max(0, time - p.time));
-    p.time = time;
+    const a = obj.userData.anim as RookAnim | undefined;
+    if (!a) return;
+    const dt = a.time < 0 ? 0 : Math.min(0.1, Math.max(0, time - a.time));
+    a.time = time;
     const { Velocity: V } = sim.c;
     const speed = Math.hypot(V.x[eid] ?? 0, V.z[eid] ?? 0);
     const state = Player.state[eid] ?? PlayerState.Idle;
-    const crouching = state === PlayerState.Crouch || state === PlayerState.CrouchWalk;
-    const lean = state === PlayerState.Dodge ? 0.45 : state === PlayerState.Sprint ? 0.2 : crouching ? 0.3 : 0;
-    p.crouch += ((crouching ? 1 : state === PlayerState.Dodge ? 0.5 : 0) - p.crouch) * damp(0.05, dt);
-    p.lean += (lean - p.lean) * damp(0.06, dt);
-
-    const strideLength = state === PlayerState.Sprint ? 1.9 : 1.3; // metres per full cycle
-    p.phase = (p.phase + (speed * dt * Math.PI * 2) / strideLength) % (Math.PI * 2);
-    const amp = Math.min(0.6, speed * 0.11) * (1 - 0.4 * p.crouch);
-    const s = Math.sin(p.phase);
-    const { rig } = p;
-    rig.body.position.y = p.rest.bodyY - 0.28 * p.crouch;
-    rig.torso.rotation.x = p.rest.torsoX + p.lean;
-    rig.legs.forEach((leg, i) => {
-      const side = i === 0 ? s : -s;
-      leg.rotation.x = side * amp - 0.9 * p.crouch;
-      const shin = rig.shins[i];
-      if (shin) shin.rotation.x = Math.max(0, -side) * amp * 1.4 + 1.15 * p.crouch;
-    });
-    rig.arms.forEach((arm, i) => {
-      arm.rotation.x = (i === 0 ? -s : s) * amp * 0.8 - 0.2 * p.crouch;
-    });
+    if (state === PlayerState.Dodge && a.state !== PlayerState.Dodge) a.animator.play('rook-dodge', 0.05);
+    a.state = state;
+    a.animator.setLocomotion(speed, state === PlayerState.Crouch || state === PlayerState.CrouchWalk);
+    if (dt > 0) {
+      let turn = obj.rotation.y - a.rot;
+      turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+      a.animator.lean((speed - a.speed) / dt, turn / dt);
+    }
+    a.speed = speed;
+    a.rot = obj.rotation.y;
+    applyPose(a.rig, a.rest, a.animator.update(dt));
   };
 }

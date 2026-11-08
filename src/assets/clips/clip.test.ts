@@ -52,3 +52,46 @@ describe('animation clips', () => {
     }
   });
 });
+
+describe('clip library (B07)', () => {
+  it('every Rook and zombie clip is valid, with unique ids', async () => {
+    const { ROOK_ACTIONS, ROOK_LOCOMOTION } = await import('./rook');
+    const { ZOMBIE_ACTIONS, ZOMBIE_CLIPS } = await import('./zombie');
+    const all = [...Object.values(ROOK_LOCOMOTION), ...ROOK_ACTIONS, ...ZOMBIE_CLIPS, ...ZOMBIE_ACTIONS];
+    const unique = [...new Map(all.map((c) => [c.id, c])).values()];
+    for (const c of unique) expect(validateClip(c), c.id).toEqual([]);
+    // The plan's list: locomotion, swing, hit, dodge, pry, build, death, and a zombie set.
+    const ids = unique.map((c) => c.id);
+    for (const id of [
+      'rook-idle',
+      'rook-walk',
+      'rook-run',
+      'rook-crouch-walk',
+      'rook-dodge',
+      'rook-swing',
+      'rook-hit',
+      'rook-pry',
+      'rook-build',
+      'rook-death',
+    ])
+      expect(ids).toContain(id);
+    for (const id of ['zombie-shamble', 'zombie-lurch', 'zombie-idle', 'zombie-claw', 'zombie-bang', 'zombie-hit', 'zombie-death'])
+      expect(ids).toContain(id);
+  });
+
+  it('crowd clips all loop (a crowd instance can only loop)', async () => {
+    const { ZOMBIE_CLIPS } = await import('./zombie');
+    for (const c of ZOMBIE_CLIPS) expect(c.loop, c.id).not.toBe(false);
+  });
+
+  it('one-shots clamp instead of wrapping, and the rules for masks and hold are enforced', () => {
+    const shot: Clip = { id: 's', duration: 1, speed: 0, loop: false, keys: [0, 1], tracks: { torso: { x: [0, 1] } } };
+    expect(sampleJoint(shot, 'torso', 1.5, out()).x).toBe(1);
+    expect(sampleJoint(shot, 'torso', -1, out()).x).toBe(0);
+    expect(validateClip(shot)).toEqual([]); // a one-shot need not end where it starts
+    expect(validateClip({ ...shot, loop: true, hold: true })).toContain('s: only one-shot clips can hold');
+    expect(validateClip({ ...shot, mask: 'upper', tracks: { legR: { x: [0, 1] } } })).toContain(
+      "s.legR: an upper-body clip can't move legR",
+    );
+  });
+});

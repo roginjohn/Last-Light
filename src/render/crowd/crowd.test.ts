@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { BuildKit, character, JOINT_NAMES, rigJoints } from '../../assets';
-import { ZOMBIE_CLIPS, ZOMBIE_IDLE } from '../../assets/clips/zombie';
+import { attachItem, BuildKit, character, crowbar, JOINT_NAMES, rigJoints } from '../../assets';
+import { ZOMBIE_ACTIONS, ZOMBIE_CLIPS, ZOMBIE_IDLE, ZOMBIE_LOCOMOTION } from '../../assets/clips/zombie';
+import { applyPose, captureRest, createPose, sampleClip } from '../anim/pose';
+import { HeroCrowd } from './heroes';
 import { countTriangles } from '../staticBatch';
 import { bakeClips, crowdGeometry } from './bake';
 import { CrowdBatch } from './batch';
@@ -47,7 +49,7 @@ describe('animation bake', () => {
     const bake = bakeClips(crowdRig(), ZOMBIE_CLIPS, 30);
     expect(bake.width).toBe(JOINT_NAMES.length * 3);
     expect(bake.height).toBe(ZOMBIE_CLIPS.reduce((n, c) => n + Math.round(c.duration * 30), 0));
-    expect(bake.clips.map((c) => c.firstRow)).toEqual([0, 48, 69]);
+    expect(bake.clips.map((c) => c.firstRow)).toEqual([0, 48, 69, 165, 192]); // appended clips never move existing rows
     expect(bake.data.every(Number.isFinite)).toBe(true);
   });
 
@@ -139,5 +141,105 @@ describe('CrowdBatch', () => {
     expect(anim.getW(0)).toBeCloseTo(48 / 1.6); // clip speed 0.81 m/s → rate 1 → 30 fps
     const tint = b.object.geometry.getAttribute('aTint');
     expect([tint.getX(0), tint.getY(0)].sort()).toEqual([0, 1]);
+  });
+});
+
+describe('bake stays in sync with the clips (B07)', () => {
+  it('every baked frame equals the clip evaluated through the scene graph', () => {
+    const rig = crowdRig();
+    const rest = captureRest(rig);
+    const bake = bakeClips(rig, ZOMBIE_CLIPS);
+    const pose = createPose();
+    bake.clips.forEach((layout, ci) => {
+      for (const f of [0, Math.floor(layout.frames / 3), layout.frames - 1]) {
+        applyPose(rig, rest, sampleClip(ZOMBIE_CLIPS[ci]!, f / layout.frames, pose));
+        rig.root.updateMatrixWorld(true);
+        rigJoints(rig).forEach((joint, ji) => {
+          const e = joint.matrixWorld.elements;
+          const base = ((layout.firstRow + f) * bake.width + ji * 3) * 4;
+          for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) expect(bake.data[base + r * 4 + c]).toBeCloseTo(e[c * 4 + r]!, 5);
+        });
+      }
+    });
+  });
+});
+
+describe('HeroCrowd: CPU-posed zombies near the player (B07)', () => {
+  const cam = () => {
+    const c = new THREE.PerspectiveCamera(60, 1, 0.1, 200);
+    c.position.set(0, 30, 30);
+    c.lookAt(0, 0, 0);
+    c.updateMatrixWorld();
+    return c;
+  };
+  const make = (maxHeroes = 2) => {
+    const rig = crowdRig();
+    const batch = new CrowdBatch(crowdGeometry(rig, MARKER), bakeClips(rig, ZOMBIE_CLIPS), 16, false, maxHeroes);
+    const focus = { x: 0, z: 0 };
+    const crowd = new HeroCrowd(batch, rig, {
+      maxHeroes,
+      radius: 10,
+      focus: () => focus,
+      speedOf: () => 0.42,
+      locomotion: ZOMBIE_LOCOMOTION,
+      actions: ZOMBIE_ACTIONS,
+    });
+    return { batch, crowd, focus };
+  };
+  const params = { clip: 0, speed: 0.42, tints: [] };
+
+  it('promotes the nearest instances inside the radius, up to the limit', () => {
+    const { crowd, batch } = make(2);
+    const near = [1, 2, 3].map((eid, i) => {
+      const h = crowd.add(eid, params);
+      crowd.setTransform(h, i + 1, 0, 0, 0); // 1, 2 and 3 m away
+      return h;
+    });
+    const far = crowd.add(9, params);
+    crowd.setTransform(far, 40, 0, 0, 0);
+    crowd.flush(cam(), 1);
+    expect(crowd.heroCount).toBe(2);
+    const anim = batch.object.geometry.getAttribute('aAnim');
+    const rows = Array.from({ length: batch.object.count }, (_, i) => anim.getX(i));
+    // Two instances read hero rows (fixed single frame), the rest read baked clip rows.
+    expect(rows.filter((_, i) => anim.getY(i) === 1)).toHaveLength(2);
+    expect(near).toHaveLength(3);
+  });
+
+  it('hands the walk phase over on demotion, so going back to the crowd does not pop', () => {
+    const { crowd, batch, focus } = make(1);
+    const h = crowd.add(1, params);
+    crowd.setTransform(h, 2, 0, 0, 0);
+    for (let t = 1; t < 2; t += 0.05) crowd.flush(cam(), t);
+    expect(crowd.heroCount).toBe(1);
+    focus.x = 100; // player walks away
+    crowd.flush(cam(), 2);
+    expect(crowd.heroCount).toBe(0);
+    // The baked loop continues from where the hero animator was.
+    const u = batch.phaseOf(h, 2);
+    crowd.flush(cam(), 2.5);
+    const expected = (u + (0.5 * (0.42 / 0.81)) / 1.6) % 1; // rate × time / duration
+    expect(batch.phaseOf(h, 2.5)).toBeCloseTo(expected, 3);
+  });
+
+  it('plays actions on heroes only', () => {
+    const { crowd } = make(1);
+    const h = crowd.add(7, params);
+    crowd.setTransform(h, 1, 0, 0, 0);
+    crowd.flush(cam(), 1);
+    expect(crowd.playOn(7, 'zombie-claw')).toBe(true);
+    expect(crowd.playOn(8, 'zombie-claw')).toBe(false);
+  });
+});
+
+describe('item attachment (B07)', () => {
+  it('attaches held items to the weapon-hand socket', () => {
+    const k = new BuildKit('items');
+    const bare = character(k, 'rook', { weapon: false });
+    expect(bare.forearms[1].getObjectByName('crowbar')).toBeUndefined();
+    const bar = attachItem(bare, 'weaponHand', crowbar(k));
+    expect(bar.parent).toBe(bare.forearms[1]);
+    const armed = character(new BuildKit('items'), 'rook');
+    expect(armed.forearms[1].getObjectByName('crowbar')).toBeDefined(); // default build keeps it (look-dev golden)
   });
 });

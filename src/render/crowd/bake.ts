@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { JOINT_NAMES, rigJoints, type CharacterRig } from '../../assets';
-import { sampleJoint, type Clip, type JointOffsets } from '../../assets/clips/clip';
+import { rigJoints, type CharacterRig } from '../../assets';
+import type { Clip } from '../../assets/clips/clip';
+import { applyPose, captureRest, createPose, JOINT_COUNT, sampleClip, writeJointMatrices } from '../anim/pose';
 
 export interface CrowdBake {
   /** RGBA float texels: width = joints × 3 (a 3×4 matrix as three texels, one per row), one row per frame. */
@@ -19,9 +20,7 @@ export interface CrowdBake {
  * Leaves the rig back in its rest pose.
  */
 export function bakeClips(rig: CharacterRig, clips: readonly Clip[], fps = 30): CrowdBake {
-  const joints = rigJoints(rig);
-  const rest = joints.map((j) => ({ rot: j.rotation.clone(), y: j.position.y }));
-  const width = joints.length * 3;
+  const width = JOINT_COUNT * 3;
   const layout = clips.map((c) => ({
     id: c.id,
     frames: Math.max(2, Math.round(c.duration * fps)),
@@ -35,37 +34,13 @@ export function bakeClips(rig: CharacterRig, clips: readonly Clip[], fps = 30): 
     row += l.frames;
   }
   const data = new Float32Array(width * row * 4);
-  const o: JointOffsets = { x: 0, y: 0, z: 0, py: 0 };
-  const savedRoot = rig.root.matrix.clone();
-  rig.root.position.set(0, 0, 0);
-  rig.root.rotation.set(0, 0, 0);
-  rig.root.scale.setScalar(1);
-
+  const rest = captureRest(rig);
+  const pose = createPose();
   clips.forEach((clip, ci) => {
     const { firstRow, frames } = layout[ci]!;
-    for (let f = 0; f < frames; f++) {
-      joints.forEach((j, ji) => {
-        sampleJoint(clip, JOINT_NAMES[ji]!, f / frames, o);
-        const r = rest[ji]!;
-        j.rotation.set(r.rot.x + o.x, r.rot.y + o.y, r.rot.z + o.z);
-        j.position.y = r.y + o.py;
-      });
-      rig.root.updateMatrixWorld(true);
-      joints.forEach((j, ji) => {
-        const e = j.matrixWorld.elements;
-        const base = ((firstRow + f) * width + ji * 3) * 4;
-        // Row-major 3×4: texel 0 = row 0, texel 1 = row 1, texel 2 = row 2.
-        for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) data[base + r * 4 + c] = e[c * 4 + r]!;
-      });
-    }
+    for (let f = 0; f < frames; f++) writeJointMatrices(rig, rest, sampleClip(clip, f / frames, pose), data, (firstRow + f) * width * 4);
   });
-
-  joints.forEach((j, ji) => {
-    j.rotation.copy(rest[ji]!.rot);
-    j.position.y = rest[ji]!.y;
-  });
-  savedRoot.decompose(rig.root.position, rig.root.quaternion, rig.root.scale);
-  rig.root.updateMatrixWorld(true);
+  applyPose(rig, rest, createPose());
   return { data, width, height: row, fps, clips: layout };
 }
 

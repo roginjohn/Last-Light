@@ -62,5 +62,79 @@ export const ZOMBIE_IDLE: Clip = {
   },
 };
 
-/** Clips baked into every zombie crowd, in texture order. */
-export const ZOMBIE_CLIPS: readonly Clip[] = [ZOMBIE_SHAMBLE, ZOMBIE_LURCH, ZOMBIE_IDLE];
+/** Claw swipes at whatever is in front: alternating arms from the reaching rest pose. Upper body. */
+const ZOMBIE_CLAW: Clip = {
+  id: 'zombie-claw',
+  duration: 0.9,
+  speed: 0,
+  mask: 'upper',
+  keys: K5,
+  tracks: {
+    torso: { x: [0, 0.15, 0, 0.15, 0], y: [0, 0.25, 0, -0.25, 0] },
+    armR: { x: [0, -0.7, 0.3, 0, 0] },
+    armL: { x: [0, 0, 0, -0.7, 0] },
+    foreR: { x: [0, -0.4, 0, 0, 0] },
+    foreL: { x: [0, 0, 0, -0.4, 0] },
+  },
+};
+
+/** Banging on a wall or gate with both fists. Upper body. */
+const ZOMBIE_BANG: Clip = {
+  id: 'zombie-bang',
+  duration: 0.7,
+  speed: 0,
+  mask: 'upper',
+  keys: K5,
+  tracks: {
+    torso: { x: [0, -0.15, 0.25, 0.1, 0] },
+    head: { x: [0, -0.1, 0.15, 0.05, 0] },
+    armR: { x: [0, -0.8, 0.4, 0.1, 0] },
+    armL: { x: [0, -0.8, 0.4, 0.1, 0] },
+    foreR: { x: [0, -0.6, 0, 0, 0] },
+    foreL: { x: [0, -0.6, 0, 0, 0] },
+  },
+};
+
+/** Hit reaction (stagger proper arrives with combat in B08). */
+const ZOMBIE_HIT: Clip = {
+  id: 'zombie-hit',
+  duration: 0.35,
+  speed: 0,
+  loop: false,
+  mask: 'upper',
+  keys: [0, 0.25, 0.6, 1],
+  tracks: {
+    torso: { x: [0, -0.4, -0.15, 0] },
+    head: { x: [0, -0.5, -0.1, 0] },
+    armR: { x: [0, 0.4, 0.15, 0] },
+    armL: { x: [0, 0.4, 0.15, 0] },
+  },
+};
+
+/** Pitches forward onto the ground and stays there. */
+const ZOMBIE_DEATH: Clip = {
+  id: 'zombie-death',
+  duration: 1.0,
+  speed: 0,
+  loop: false,
+  hold: true,
+  keys: [0, 0.25, 0.5, 0.75, 1],
+  tracks: {
+    body: { py: [0, -0.2, -0.55, -0.82, -0.86] },
+    torso: { x: [0, 0.35, 0.8, 1.2, 1.35] },
+    head: { x: [0, 0.2, 0.3, 0.1, 0] },
+    legR: { x: [0, 0.2, 0.6, 1.0, 1.15] },
+    shinR: { x: [0, 0.4, 0.9, 0.5, 0.2] },
+    legL: { x: [0, 0.15, 0.55, 0.95, 1.1] },
+    shinL: { x: [0, 0.5, 1.0, 0.6, 0.25] },
+    armR: { x: [0, 0.4, 0.9, 1.1, 1.15] },
+    armL: { x: [0, 0.3, 0.8, 1.05, 1.1] },
+  },
+};
+
+/** Looping clips baked into every zombie crowd, in texture order (crowd instances can only loop). */
+export const ZOMBIE_CLIPS: readonly Clip[] = [ZOMBIE_SHAMBLE, ZOMBIE_LURCH, ZOMBIE_IDLE, ZOMBIE_CLAW, ZOMBIE_BANG];
+/** Actions hero zombies (CPU-posed, nearest to the player) can also play. */
+export const ZOMBIE_ACTIONS: readonly Clip[] = [ZOMBIE_CLAW, ZOMBIE_BANG, ZOMBIE_HIT, ZOMBIE_DEATH];
+/** Wandering zombies (≤ ~1.5 m/s) stay on the shamble, matching their crowd instances; chasers (B09) lurch. */
+export const ZOMBIE_LOCOMOTION = { idle: ZOMBIE_IDLE, walk: ZOMBIE_SHAMBLE, run: ZOMBIE_LURCH, runFrom: 2.4, runFull: 3.4 };
