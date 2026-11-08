@@ -38,13 +38,25 @@ export class CrowdBatch implements InstancedVisual<CrowdParams> {
   private readonly color = new THREE.Color();
   private _visible = 0;
 
+  /** Animation texture data: the baked clips, then one row per hero slot (posed on the CPU). */
+  private readonly texData: Float32Array;
+  private readonly texture: THREE.DataTexture;
+  private readonly heroRow: Int32Array;
+  private time = 0;
+
   constructor(
     geometry: THREE.BufferGeometry,
     private readonly bake: CrowdBake,
     readonly capacity: number,
     shadows: boolean,
+    /** Instances that can be posed on the CPU at once (hero characters, B07). */
+    readonly heroCapacity = 0,
   ) {
-    this.mats = createCrowdMaterials(animTexture(bake));
+    this.texData = new Float32Array(bake.width * 4 * (bake.height + heroCapacity));
+    this.texData.set(bake.data);
+    this.texture = animTexture(this.texData, bake.width, bake.height + heroCapacity);
+    this.mats = createCrowdMaterials(this.texture);
+    this.heroRow = new Int32Array(capacity).fill(-1);
     this.anim = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4).setUsage(THREE.DynamicDrawUsage);
     this.tint = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3).setUsage(THREE.DynamicDrawUsage);
     geometry.setAttribute('aAnim', this.anim);
@@ -82,6 +94,7 @@ export class CrowdBatch implements InstancedVisual<CrowdParams> {
   remove(h: number): void {
     const slot = this.slotOf[h] ?? -1;
     if (slot < 0) return;
+    this.heroRow[h] = -1;
     const last = this.live.pop();
     if (last !== undefined && last !== h) {
       this.live[slot] = last;
@@ -95,8 +108,39 @@ export class CrowdBatch implements InstancedVisual<CrowdParams> {
     this.pose.set([x, y, z, rot], h * 4);
   }
 
+  /** Where an instance is in its baked cycle at `time` (0..1). */
+  phaseOf(h: number, time: number): number {
+    const [, frames, phase, fps] = this.animState.subarray(h * 4, h * 4 + 4);
+    const f = (time * fps! + phase!) % frames!;
+    return (f < 0 ? f + frames! : f) / frames!;
+  }
+
+  /**
+   * Shows instance `h` in a CPU-computed pose: `matrices` holds one row of joint matrices
+   * (`writeJointMatrices` layout) written to hero slot `slot`. Only that row is uploaded.
+   */
+  setHeroPose(h: number, slot: number, matrices: Float32Array): void {
+    if (slot < 0 || slot >= this.heroCapacity) throw new Error(`hero slot ${slot} out of range`);
+    const row = this.bake.height + slot;
+    const start = row * this.bake.width * 4;
+    this.texData.set(matrices.subarray(0, this.bake.width * 4), start);
+    this.texture.addUpdateRange(start, this.bake.width * 4);
+    this.texture.needsUpdate = true;
+    this.heroRow[h] = row;
+  }
+
+  /** Back to the baked loop, continuing from cycle phase `u` (0..1) so the hand-over doesn't pop. */
+  clearHero(h: number, u?: number): void {
+    this.heroRow[h] = -1;
+    if (u === undefined) return;
+    const frames = this.animState[h * 4 + 1]!,
+      fps = this.animState[h * 4 + 3]!;
+    this.animState[h * 4 + 2] = (((u * frames - this.time * fps) % frames) + frames) % frames;
+  }
+
   /** Culls against the camera and uploads the visible instances. `time` is animation time in seconds. */
   flush(camera: THREE.Camera, time: number): void {
+    this.time = time;
     this.mats.time.value = time;
     this.viewProj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     this.frustum.setFromProjectionMatrix(this.viewProj);
@@ -115,7 +159,10 @@ export class CrowdBatch implements InstancedVisual<CrowdParams> {
       const c = Math.cos(r),
         s = Math.sin(r);
       m.set([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, x, y, z, 1], n * 16);
-      a.set(this.animState.subarray(h * 4, h * 4 + 4), n * 4);
+      const heroRow = this.heroRow[h]!;
+      if (heroRow >= 0)
+        a.set([heroRow, 1, 0, 0], n * 4); // a single fixed row: the CPU pose
+      else a.set(this.animState.subarray(h * 4, h * 4 + 4), n * 4);
       t.set(this.tintState.subarray(h * 3, h * 3 + 3), n * 3);
       n++;
     }

@@ -4,6 +4,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 
 ## [Unreleased]
 ### Added
+- B07: animation system: Rook and zombie clip libraries (locomotion, dodge, swing, hit, pry, build, death, claw, bang), blending and crossfades, procedural lean, breathing and look-at, hero-posed zombies near Rook (they look at him), crowbar attachment socket, animation viewer (`?animdev=1`).
 - B06: Rook controller (walk, sprint, crouch, dodge with invulnerability frames, stamina, input buffering) and world collision (builder footprints, spatial hash, sliding, no tunnelling). The camera now follows the interpolated position (smoother on high-refresh screens).
 - B05: instanced, animated zombie crowds (rigid-part skinning from a baked animation texture, one draw call per archetype, per-instance culling), knee joints and a crowd level of detail, an animation clip format, a 300-zombie perf scene (`?spawns=crowd-300`), a device benchmark (`?bench=1`) and a crowd look-dev golden (`?lookdev=crowd`).
 - B04: content and data layer: JSON content with valibot schemas and cross-reference checks (`npm run content`), item/weapon/zombie/loot/balance data, zombies spawned from data on the street, and pooled visuals.

@@ -4,8 +4,8 @@
 
 ## Current state
 - **Milestone:** M1 · Core fight (B06–B11, ends with **G1: is the fight fun?**)
-- **Last completed batch:** B06 · Rook controller
-- **Next batch:** **B07 · Animation system** (BUILD_PLAN.md §6)
+- **Last completed batch:** B07 · Animation system
+- **Next batch:** **B08 · Melee combat and gore** (BUILD_PLAN.md §6)
 - **Live build:** https://last-light-35i.pages.dev (Cloudflare Pages, production = `main`)
 - **Waiting on you:** G0 is still open whenever you have time (run `?bench=1` on your devices, tell me your lowest-end device: O3). Not blocking.
 - **Forecast:** 60 batches to 1.0. Re-forecast at the end of M1
@@ -14,10 +14,44 @@
 - The look-dev scene has no blood or HUD yet; those arrive in B08 (gore) and B11 (HUD). Figures are posed statically until animation lands in B07.
 - Rook can walk through buildings and props: collision arrives in B06.
 - Zombies only shamble around their spawn point and don't notice Rook yet (AI arrives in B09). They now collide with the world but still overlap each other; separation arrives in B09.
-- Rook's walk, crouch and lean are a placeholder procedural pose; real clips and blending arrive in B07. There's no stamina bar yet (HUD in B11); the debug overlay shows stamina.
+- Swing, hit, pry, build and death clips exist but nothing in gameplay triggers them yet (combat in B08, building in B10); see them in `?animdev=1`. There's no stamina bar yet (HUD in B11); the debug overlay shows stamina.
+- Crowd zombies far from Rook only loop; their deaths will need a hero promotion or a baked death pose (B08/B09).
 - Every crowd zombie plays the same shamble clip (at its own phase and speed). Per-state clips and close-up hero posing arrive in B07.
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B07 · Animation system (2026-11-08)
+**Done**
+- **Clip library:**
+  - Rook: idle, walk, run, crouch-idle, crouch-walk, dodge, swing, hit, pry, build, death.
+  - Zombies: shamble, lurch, idle, claw, bang, hit, death.
+  - The format gains one-shots, `hold` and upper-body masks (ADR 0008).
+- **Animator:**
+  - Locomotion is phase-synced to distance travelled (no foot sliding).
+  - Actions crossfade; upper-body actions play over walking legs.
+  - Procedural lean, breathing and head look-at, with all inputs smoothed.
+- **Rook is fully animated in game** and holds the crowbar through the new `weaponHand` socket (item attachment).
+- **Hero zombies:** the ~16 nearest zombies are posed on the CPU with blending and **turn their heads to look at Rook**, in the same draw call as the crowd (reserved animation-texture rows). The hand-over to and from the baked crowd keeps the walk phase.
+- One pose-to-matrix path shared by the crowd bake and hero posing.
+- **Animation viewer** `?animdev=1`: Rook and a walker cycle through every clip with blends (← → step, Space pause).
+
+**Verified**
+- 154 unit and scenario tests, including:
+  - every clip valid, and the plan's whole list present
+  - **no popping**, by convergence: across 13 transitions, halving the time step halves every per-step change; a deliberate pop fails the same check
+  - every action plays; one-shots finish and death holds
+  - one stride equals one walk cycle
+  - an upper-body action leaves the legs alone; look-at is clamped
+  - wandering zombies stay on the shamble, matching the crowd
+  - **the bake equals the clips** evaluated through the scene graph, frame by frame
+  - hero promotion limits and the phase hand-over on demotion
+  - item attachment
+- 17 e2e tests, including the viewer playing all 11 steps with no NaN poses, and hero zombies active in game. Both visual goldens are unchanged, and all budgets are unchanged.
+- Hero posing cost: 48 heroes measured 0.63 ms/frame in Node, so it's capped at ~16 (≈0.2 ms).
+
+**Decisions:** ADR 0008 (animation system).
 
 ---
 

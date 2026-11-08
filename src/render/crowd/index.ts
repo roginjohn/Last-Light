@@ -1,9 +1,10 @@
-import { BuildKit, character } from '../../assets';
+import { BuildKit, character, type CharacterRig } from '../../assets';
 import { ZOMBIE_CLIPS } from '../../assets/clips/zombie';
 import { bakeClips, crowdGeometry } from './bake';
 import { CrowdBatch } from './batch';
 
 export { CrowdBatch } from './batch';
+export { HeroCrowd } from './heroes';
 
 export type CrowdArchetype = 'walker' | 'runner' | 'brute';
 
@@ -18,15 +19,21 @@ export const CROWD_TINTS: Readonly<Record<CrowdArchetype, readonly string[]>> = 
 };
 
 /** Clip indices in every zombie crowd bake. */
-export const CROWD_CLIP = { shamble: 0, lurch: 1, idle: 2 } as const;
+export const CROWD_CLIP = { shamble: 0, lurch: 1, idle: 2, claw: 3, bang: 4 } as const;
 
 /**
  * Builds one instanced crowd batch for a zombie archetype: the crowd-LOD character, its geometry
  * and the baked zombie clips. Baking runs at load (about 4 ms per archetype on a desktop CPU; ADR 0006).
  */
-export function createZombieCrowd(archetype: CrowdArchetype, capacity: number, shadows: boolean, seed = 'zombie-crowd'): CrowdBatch {
+export function createZombieCrowd(
+  archetype: CrowdArchetype,
+  capacity: number,
+  shadows: boolean,
+  heroCapacity = 0,
+  seed = 'zombie-crowd',
+): { batch: CrowdBatch; rig: CharacterRig } {
   const kit = new BuildKit(`${seed}-${archetype}`);
   const rig = character(kit, archetype, { lod: 'crowd', shirt: TINT_MARKER, phase: 0, stride: 0 });
   const bake = bakeClips(rig, ZOMBIE_CLIPS);
-  return new CrowdBatch(crowdGeometry(rig, TINT_MARKER), bake, capacity, shadows);
+  return { batch: new CrowdBatch(crowdGeometry(rig, TINT_MARKER), bake, capacity, shadows, heroCapacity), rig };
 }

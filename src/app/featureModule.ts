@@ -25,6 +25,8 @@ interface FeatureContext {
   spawnGroups: readonly string[];
   /** Makes the camera follow this entity. */
   setCameraFocus(eid: number): void;
+  /** World position of the camera's focus entity (the player), or null if none. */
+  cameraFocus(): { x: number; z: number } | null;
   /** Adds a live value to the debug overlay and `__lastLight.stats().debug` (read when stats are read). */
   debugValue(key: string, read: () => number | string | boolean): void;
 }

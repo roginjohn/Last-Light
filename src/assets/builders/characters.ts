@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { at, box, rbox, type BuildKit, type MeshOptions } from '../kit';
 import { PALETTE } from '../palette';
+import { crowbar } from './items';
 
 export type CharacterKind = 'rook' | 'survivor' | 'walker' | 'runner' | 'brute';
 
@@ -11,6 +12,8 @@ export interface CharacterOptions {
   /** Rook holding the crowbar raised. */
   swing?: boolean;
   shirt?: string;
+  /** Rook only: build with the crowbar in the weapon hand (default true). Set false to attach items yourself. */
+  weapon?: boolean;
   /**
    * "hero" (default): rounded parts and face details, about 2k triangles.
    * "crowd": plain boxes, no face details, about 200 triangles, for the instanced crowd (B05).
@@ -35,6 +38,15 @@ export interface CharacterRig {
   shins: Pair;
   arms: Pair;
   forearms: Pair;
+}
+
+/** Named attachment points for held items (B07). The weapon hand is the +x (L) forearm. */
+export type Socket = 'weaponHand' | 'offHand';
+
+/** Attaches an item (built with its grip offset, e.g. `crowbar()`) to a socket; returns it. */
+export function attachItem<T extends THREE.Object3D>(rig: CharacterRig, socket: Socket, item: T): T {
+  (socket === 'weaponHand' ? rig.forearms[1] : rig.forearms[0]).add(item);
+  return item;
 }
 
 /** Joint order shared by clips, the crowd bake and the crowd shader. */
@@ -197,7 +209,7 @@ function buildArms(k: BuildKit, L: Look, torso: THREE.Group): Pick<CharacterRig,
     fore.add(at(k.mesh(rb(0.12 * s, 0.3 * s, 0.13 * s, 0.03), zombie ? skin : shirt, ch), 0, -0.14 * s, 0));
     fore.add(at(k.mesh(rb(0.1 * s, 0.11 * s, 0.11 * s, 0.03), skin, ch), 0, -0.33 * s, 0));
     armPose(k, L, arm, fore, sd, i);
-    if (kind === 'rook' && i === 1) fore.add(crowbar(k, o.swing === true));
+    if (kind === 'rook' && i === 1 && o.weapon !== false) fore.add(crowbar(k, o.swing === true));
     torso.add(arm);
     arms.push(arm);
     forearms.push(fore);
@@ -212,12 +224,4 @@ function addRookGear(k: BuildKit, torso: THREE.Group, ch: MeshOptions): void {
   torso.add(at(k.mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.4, 8).rotateZ(Math.PI / 2), '#6B6B4E', ch), 0, 0.66, -0.24)); // bedroll
   torso.add(at(k.mesh(box(0.47, 0.06, 0.27), '#3B3127', ch), 0, 0.08, 0)); // belt
   for (const sd of [-1, 1]) torso.add(at(k.mesh(box(0.12, 0.12, 0.03), PALETTE.jacketD, ch), 0.12 * sd, 0.22, 0.14));
-}
-
-function crowbar(k: BuildKit, raised: boolean): THREE.Group {
-  const g = new THREE.Group();
-  const steel = { role: 'char' as const, metalness: 0.7, roughness: 0.4 };
-  g.add(at(k.mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.9, 6), '#6E767C', steel), 0, -0.3, 0));
-  g.add(at(k.mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.16, 6), '#6E767C', steel), 0, 0.17, 0.05, 0, 0.7));
-  return at(g, 0, -0.36, 0.05, 0, Math.PI / 2 + (raised ? 0.3 : 0.9));
 }

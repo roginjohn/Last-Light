@@ -104,6 +104,7 @@ export class Game {
         quality: preset,
         spawnGroups: opts.spawnGroups ?? ['street-demo'],
         setCameraFocus: (eid) => (this.focusEntity = eid),
+        cameraFocus: () => this.focusPosition(),
         debugValue: (key, read) => this.debugReaders.set(key, read),
       });
 
@@ -195,6 +196,15 @@ export class Game {
     this.view.render();
     this.input.endFrame();
     this.updateStats(dt, ticks, simMs, performance.now() - t0);
+  }
+
+  private readonly focusPos = { x: 0, z: 0 };
+  private focusPosition(): { x: number; z: number } | null {
+    const e = this.focusEntity;
+    if (e < 0) return null;
+    this.focusPos.x = this.sim.c.Transform.x[e] ?? 0;
+    this.focusPos.z = this.sim.c.Transform.z[e] ?? 0;
+    return this.focusPos;
   }
 
   private followFocus(dt: number): void {

@@ -2,7 +2,7 @@
 
 > How the code fits together **today**. The target design is in [BUILD_PLAN.md §3–§5](BUILD_PLAN.md). This file is updated whenever the structure changes.
 
-## Current state (after B06)
+## Current state (after B07)
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
@@ -35,7 +35,8 @@ src/
 │  ├─ kit.ts             BuildKit: seeded Rng + material cache ("world" flat + grain, "char" smooth), box/rbox/at helpers
 │  ├─ palette.ts         mockup-16 colors
 │  ├─ builders/          ground (terrain, road, slab, grass), vegetation, props, buildings, characters (11 joints, hero/crowd LOD)
-│  └─ clips/             animation clips as data (clip.ts: format, validateClip, sampleJoint; zombie.ts: shamble, lurch, idle)
+│  ├─ builders/items.ts  held items built with their grip offset (crowbar); attachItem(rig, socket, item)
+│  └─ clips/             clips as data: clip.ts (format: loop/hold/mask, validator, sampler), rook.ts, zombie.ts
 ├─ sim/                  (never imports three/ui/audio/render)
 │  ├─ simulation.ts      Simulation: bitECS world, per-sim component stores, ordered systems, step()
 │  ├─ simulation.ts      also: despawn(), collision world, and the core movement system (bodies slide) at MOVEMENT_ORDER
@@ -57,15 +58,19 @@ src/
 │  ├─ scenes/street.ts   the mockup-16 street (play scene and look-dev)
 │  ├─ bridge.ts          RenderBridge: entity → pooled object or instance slot, interpolated transforms
 │  ├─ visualPool.ts      VisualPool: per-kind factories, acquire/release/prewarm, stats
+│  ├─ anim/              animation (ADR 0008): pose.ts (offset poses → joint matrices), animator.ts (locomotion,
+│  │                     actions, crossfades, procedural lean/breathing/look-at)
 │  ├─ crowd/             instanced animated crowds (ADR 0006): bake.ts (clips → texture, joint-space geometry),
-│  │                     material.ts (skinning shader patch + depth), batch.ts (CrowdBatch: instancing + culling)
+│  │                     material.ts (skinning shader patch + depth), batch.ts (CrowdBatch: instancing, culling,
+│  │                     hero rows), heroes.ts (HeroCrowd: CPU-posed nearest zombies, phase hand-over)
 │  ├─ colliders.ts       extractColliders(): builder footprints → world boxes for the sim
-│  └─ features/          player.ts (Rook visual + placeholder pose), zombies.ts (zombie types → crowd batches)
+│  └─ features/          player.ts (Rook + crowbar, driven by an Animator), zombies.ts (types → hero crowds)
 ├─ ui/pauseScreen.ts     minimal pause overlay (Preact UI arrives in B11)
 └─ dev/
    ├─ debugOverlay.ts    fps, frame/sim ms, draws, triangles, entities, tier, camera, light, AO (?debug=1, F3, F4 shake)
    ├─ lookdev.ts         static scenes for the visual goldens (?lookdev=1, ?lookdev=crowd)
-   └─ benchmark.ts       device benchmark on the 300-zombie scene (?bench=1)
+   ├─ benchmark.ts       device benchmark on the 300-zombie scene (?bench=1)
+   └─ animViewer.ts      every clip with blends, Rook + walker (?animdev=1)
 ```
 
 ## How a frame runs
@@ -99,6 +104,8 @@ src/
 ## Characters and crowds
 - One builder makes every character, at two levels of detail: **hero** (rounded, about 2k triangles) and **crowd** (boxes, about 190). Joints follow `JOINT_NAMES`.
 - Clips are joint offsets on the rest pose. The crowd bakes them into a texture at load; the shader skins each part rigidly by its joint, so a whole archetype is one draw call. Animation time is simulation time.
+- **Heroes:** the ~16 zombies nearest the player are posed by an `Animator` on the CPU and written into reserved rows of the same texture (same draw call). Rook is posed by his own Animator.
+- **New clips:** add to `assets/clips` (validated by tests); zombie loops go in `ZOMBIE_CLIPS` (baked), one-shots in `ZOMBIE_ACTIONS` (heroes). Check them in `?animdev=1`.
 - To add a zombie look: add an archetype to `ZOMBIE_VISUALS` (content schema) and `CROWD_TINTS`. New clips go in `assets/clips` and are baked automatically.
 
 ## Build and run

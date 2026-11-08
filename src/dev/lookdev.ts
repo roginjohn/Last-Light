@@ -53,7 +53,7 @@ function horde(scene: THREE.Scene, camera: THREE.Camera, shadows: boolean): void
   ];
   let eid = 0;
   for (const [archetype, n] of counts) {
-    const batch = createZombieCrowd(archetype, n, shadows);
+    const { batch } = createZombieCrowd(archetype, n, shadows);
     scene.add(batch.object);
     for (let i = 0; i < n; i++) {
       const h = batch.add(eid++, { clip: CROWD_CLIP.shamble, speed: 0.6, tints: CROWD_TINTS[archetype] });

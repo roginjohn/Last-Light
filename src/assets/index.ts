@@ -5,4 +5,5 @@ export { terrain, slab, road, grassField } from './builders/ground';
 export { pine, broadleaf, deadTree, bush, rock } from './builders/vegetation';
 export { crate, barrel, tire, sandbags, debris, trash, lampPost, powerPole, wires, car } from './builders/props';
 export { house, shop, woodFence } from './builders/buildings';
-export { character, JOINT_NAMES, rigJoints, type CharacterRig } from './builders/characters';
+export { attachItem, character, JOINT_NAMES, rigJoints, type CharacterRig } from './builders/characters';
+export { crowbar } from './builders/items';

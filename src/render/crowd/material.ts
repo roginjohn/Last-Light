@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import type { CrowdBake } from './bake';
 
 /**
  * Crowd shader (BUILD_PLAN.md §5.3, rigid-part skinning): the standard lit material, with the
@@ -46,8 +45,8 @@ function patch(shader: THREE.WebGLProgramParametersWithUniforms, uniforms: Recor
   shader.vertexShader = v;
 }
 
-export function animTexture(bake: CrowdBake): THREE.DataTexture {
-  const t = new THREE.DataTexture(bake.data, bake.width, bake.height, THREE.RGBAFormat, THREE.FloatType);
+export function animTexture(data: Float32Array, width: number, height: number): THREE.DataTexture {
+  const t = new THREE.DataTexture(data, width, height, THREE.RGBAFormat, THREE.FloatType);
   t.minFilter = t.magFilter = THREE.NearestFilter;
   t.generateMipmaps = false;
   t.needsUpdate = true;
