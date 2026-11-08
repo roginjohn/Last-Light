@@ -5,6 +5,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import * as RL from './real.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const ALPHA = /^(biome|portrait|boatp|base_dio)/;
@@ -236,6 +237,28 @@ const SHOTS = {
     K.lighting(scene, 'golden', { target: V(0, 0, 0), shadow: 26, smap: 4096, fn: 34, ff: 95 });
     const cam = K.isoCamera(w, h, V(0.4, 0.5, 0.9), 16.5, 38, 42, 45);
     return { cam, anchors: { hit: V(-0.8, 2.2, 0.85), rook: V(-2.4, 2.4, 0.6), corpse: V(3.8, 0.6, -1.0) } };
+  },
+
+  // ---- 34: realism sample — same scene as 16 with real PBR textures, HDRI light, alpha foliage, post ----
+  async real_sample(scene, w, h, T) {
+    street(scene, T, { fight: true });
+    // the kill: Rook mid-swing, a walker falling back, blood spray + pools
+    K.human(scene, -2.4, 0.6, 'rook', { ry: Math.PI / 2 - 0.15, swing: true });
+    const dying = K.human(scene, -0.9, 0.85, 'walker', { ry: -Math.PI / 2, shirt: '#5D6E80' });
+    dying.rotation.z = 0; dying.rotation.x = 0; dying.children[0].rotation.x = -0.75; dying.children[0].position.set(0.25, -0.05, 0); dying.rotation.y = -Math.PI / 2;
+    K.bloodPool(scene, -0.3, 0.9, 1.5, 4); K.bloodPool(scene, 0.5, 1.4, 0.9, 9); K.bloodPool(scene, -1.2, 0.2, 0.5, 12);
+    K.bloodSpray(scene, V(-1.0, 1.75, 0.85), V(1, 0.6, 0.15), 26);
+    // an earlier kill on the road
+    const corpse = K.human(scene, 3.8, -1.8, 'walker', { ry: 0.4, shirt: '#7A6A55' }); corpse.rotation.x = -Math.PI / 2 + 0.08; corpse.position.y = 0.22; corpse.position.z += 0.9;
+    K.bloodPool(scene, 3.8, -1.2, 1.7, 21); K.bloodPool(scene, 4.6, -0.6, 0.6, 33);
+    // the rest of the group closing in
+    K.human(scene, 1.6, 2.9, 'walker', { ry: -Math.PI / 2 - 0.5 }); K.human(scene, 2.9, 0.1, 'walker', { ry: -Math.PI / 2 + 0.2 });
+    K.human(scene, 5.4, 2.3, 'walker', { ry: -Math.PI / 2 - 0.2 }); K.human(scene, 7.8, -2.6, 'runner', { ry: -Math.PI / 2 + 0.3 });
+    K.lighting(scene, 'golden', { target: V(0, 0, 0), shadow: 26, smap: 4096, fn: 34, ff: 95 });
+    scene.traverse(o => { if (o.isHemisphereLight) o.intensity = 0.35; if (o.isDirectionalLight) { o.intensity = 3.4; o.shadow.radius = 3; o.shadow.bias = -0.0003; } });
+    await RL.realify(scene, T.renderer, { terrainSize: 160, env: 0.6 });
+    const cam = K.isoCamera(w, h, V(0.4, 0.5, 0.9), 16.5, 38, 42, 45);
+    return { cam, post: 'real', anchors: { hit: V(-0.8, 2.2, 0.85), rook: V(-2.4, 2.4, 0.6), corpse: V(3.8, 0.6, -1.0) } };
   },
 
   // ---- 17: dog companion at night ----
@@ -535,15 +558,14 @@ const SHOTS = {
 };
 
 export async function renderShot(name, canvas, w, h, tier = 'high') {
-  const T = TIERS[tier];
-  const renderer = K.makeRenderer(canvas, w, h, tier, ALPHA.test(name)); renderer.setPixelRatio(T.pr); renderer.setSize(w, h, true);
+  const renderer = K.makeRenderer(canvas, w, h, tier, ALPHA.test(name)); const T = { ...TIERS[tier], renderer }; renderer.setPixelRatio(T.pr); renderer.setSize(w, h, true);
   renderer.shadowMap.enabled = T.shadows;
   const scene = new THREE.Scene();
-  const [nm, arg] = name.split(':'); const { cam, anchors = {} } = SHOTS[nm](scene, w, h, T, arg);
+  const [nm, arg] = name.split(':'); const { cam, anchors = {}, post } = await SHOTS[nm](scene, w, h, T, arg);
   scene.traverse(o => { if (o.isLight && o.shadow && !T.shadows) o.castShadow = false; });
   if (!T.shadows) { const chars = []; scene.traverse(o => o.userData.char && chars.push(o)); chars.forEach(c => K.blob(scene, c.position.x, c.position.z, c.userData.char === 'brute' ? 0.7 : 0.45, 0.32)); }
   if (ALPHA.test(name)) { scene.background = null; renderer.setClearColor(0x000000, 0); }
-  finish(renderer, scene, cam, w, h, T);
+  if (post === 'real') RL.realPost(renderer, scene, cam, w, h); else finish(renderer, scene, cam, w, h, T);
   const out = {}; for (const [k, v] of Object.entries(anchors)) out[k] = K.toScreen(v, cam, w, h).map(n => Math.round(n));
   return out;
 }

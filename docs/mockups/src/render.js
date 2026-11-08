@@ -12,7 +12,7 @@ const OUT = path.join(ROOT, 'png');
 const REN = path.join(OUT, 'renders');
 const SHOTS = require('./three/shotlist.json');    // [{shot, w, h, tier, out}]
 
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.hdr': 'application/octet-stream' };
 function serve() {
   return new Promise(res => {
     const srv = http.createServer((req, rsp) => {

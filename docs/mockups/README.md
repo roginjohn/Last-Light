@@ -1,4 +1,4 @@
-# Last Light: mockups 05–33
+# Last Light: mockups 05–34
 
 These pre-production UI and gameplay mockups continue the original deck (01–04).
 
@@ -35,6 +35,7 @@ These pre-production UI and gameplay mockups continue the original deck (01–04
 | `png/31-island-option.png` | Island outpost option, to scale | Menu + Three.js |
 | `png/32-full-base-diorama.png` | The whole base in the original deck style (floating diorama). Map screen and menus only | Three.js |
 | `png/33-full-base-open-world.png` | The whole base in the game's realistic v3 style, in the open world | Three.js + HUD |
+| `png/34-realism-sample.png` | Realism sample: PBR textures, HDRI, foliage cards, post chain | Three.js |
 | `png/renders/*` | Raw render shots (`.jpg`, or `.png` when transparent) + `.json` screen anchors for overlays | Three.js |
 
 ## Re-rendering
@@ -53,3 +54,7 @@ node src/render.js 1 07     # one board (and any shots whose name contains "07")
 ```
 
 You need Node and Playwright with Chromium. WebGL runs headless through SwiftShader. The Outfit font is bundled under `src/fonts/` (SIL Open Font License).
+
+## Texture credits
+
+Mockup 34 uses CC0 textures and an HDRI from [Poly Haven](https://polyhaven.com): grass_ground, asphalt_02, brushed_concrete, chipped_concrete, brown_planks_05, weathered_plank_siding, grey_roof_tiles, bark_brown_02, rusty_metal, and kloofendal_48d_partly_cloudy_puresky. They aren't committed; run `node src/fetch-textures.js` to download them before rendering that shot.

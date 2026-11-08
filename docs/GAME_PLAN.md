@@ -730,6 +730,14 @@ During development the team installs the *awesome-gamedev-agent-skills* **router
 
 **Style clarification (v5):** the game itself uses the **realistic + stylized v3 look in a continuous open world** (mockups 16 and 33). There are no floating islands or tile edges in play. The floating-island diorama look (mockups 02, 05 and 32) appears only on the **world map screen and in menus** as a stylized overview.
 
+**Realism upgrade (v5, mockup 34):** the High tier can go further toward realism with:
+- **CC0 PBR textures** (Poly Haven) with normal and roughness maps at real-world scale, delivered as KTX2
+- **HDRI sky lighting**, alpha-card grass and foliage, and smooth shading on rounded shapes
+- softer shadows with GTAO
+- a post chain of bloom, color grade, vignette, grain and SMAA
+
+Medium drops bloom, grain and AO and uses half-size textures. Low keeps the flat-color look. **The biggest remaining step is modeled, rigged characters and props** (glTF, one shared humanoid rig), which replace the procedural placeholders during M3–M4.
+
 ### 11.2 HUD (v2)
 - In-game HUD panels switch from white to **dark translucent glass pills** (`rgba(24,30,27,.78)`). The shapes, Outfit font and orange accent are the same. This keeps them readable over bright day scenes and dark nights alike (mockups 06, 07, 14, 12).
 - **HUD theme setting (v3):** Dark is the default and **Light** is optional. There's also an opacity slider and an optional automatic mode (light by day, dark at night), all in Quick settings (mockup 16).
@@ -769,6 +777,7 @@ During development the team installs the *awesome-gamedev-agent-skills* **router
 | 31 | Island option | Island outpost render, a to-scale size comparison, options | **New (v5)** |
 | 32 | Full base, original style | The same level-5 base as a floating diorama. **Map screen and menus only** | **New (v5)** |
 | 33 | Full base, game style | The same base in the chosen realistic v3 look, inside the continuous open world | **New (v5)** |
+| 34 | Realism sample | The mockup-16 scene with real PBR textures, HDRI sky light, alpha foliage and a camera-like post chain | **Sample for review** |
 
 ### 11.4 UI engineering (v2: following game-ui-ux)
 Anchors and containers, never absolute pixels. A reference-resolution scaling policy. **Safe-area insets.** A **screen stack** (push/pop for pause, inventory and map). The HUD **subscribes to events** (`health_changed`, `wave_started`) and does not poll state. **Full gamepad and keyboard focus navigation.** Verified at 16:9, 21:9, 4:3 and phone landscape.
