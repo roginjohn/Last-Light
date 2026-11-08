@@ -42,6 +42,7 @@ export function attachDebugOverlay(api: DebugApi): () => void {
       `triangles  ${s.triangles}`,
       `entities   ${s.entities}`,
       `visuals    ${s.visuals.live} live · ${s.visuals.created} built · ${s.visuals.free} pooled`,
+      `instances  ${s.visuals.instancesVisible} drawn of ${s.visuals.instances}`,
       `focus      ${s.focus.x.toFixed(2)}, ${s.focus.z.toFixed(2)}`,
       `camera     ${s.camera.mode} · ${s.camera.distance.toFixed(1)} m`,
       `tier       ${s.tier}${s.postProcessing ? ' + AO' : ''} · light ${s.light}`,

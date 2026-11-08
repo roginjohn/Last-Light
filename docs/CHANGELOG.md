@@ -4,6 +4,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 
 ## [Unreleased]
 ### Added
+- B05: instanced, animated zombie crowds (rigid-part skinning from a baked animation texture, one draw call per archetype, per-instance culling), knee joints and a crowd level of detail, an animation clip format, a 300-zombie perf scene (`?spawns=crowd-300`), a device benchmark (`?bench=1`) and a crowd look-dev golden (`?lookdev=crowd`).
 - B04: content and data layer: JSON content with valibot schemas and cross-reference checks (`npm run content`), item/weapon/zombie/loot/balance data, zombies spawned from data on the street, and pooled visuals.
 - B03: the mockup-16 look in the engine: procedural asset builders (terrain, buildings, props, vegetation, characters), lighting presets with fitted shadows, GTAO on High, a perspective/orthographic camera rig with zoom and shake, static batching, and the mockup-16 street as the play scene (`?lookdev=1`, `?light=`).
 - B02: engine core: fixed 20 Hz simulation with smooth interpolation, ECS world, seeded RNG, events, commands, feature flags and modules, input actions, pause screen, auto quality tiers, render bridge, follow camera, debug overlay (`?debug=1`). Test probe moves with WASD.

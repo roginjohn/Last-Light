@@ -34,22 +34,28 @@ export function registerZombies(
   const Zombie: ZombieStores = { type: u16(), health: f32(), heading: f32(), homeX: f32(), homeZ: f32(), leash: f32() };
 
   const spawned: number[] = [];
+  const spawnOne = (zombieId: string, x: number, z: number, leash: number): void => {
+    const def = content.zombies.get(zombieId);
+    const eid = sim.spawn(x, 0, z, sim.rng.range(-Math.PI, Math.PI));
+    addComponent(sim.world, eid, Velocity);
+    addComponent(sim.world, eid, Visual);
+    addComponent(sim.world, eid, Zombie);
+    Visual.kind[eid] = zombieVisual(def.id);
+    Zombie.type[eid] = types.indexOf(def);
+    Zombie.health[eid] = def.health;
+    Zombie.heading[eid] = Transform.rot[eid]!;
+    Zombie.homeX[eid] = x;
+    Zombie.homeZ[eid] = z;
+    Zombie.leash[eid] = leash;
+    spawned.push(eid);
+  };
   for (const groupId of spawnGroups) {
     const group = content.spawns.get(groupId);
-    for (const m of group.members) {
-      const def = content.zombies.get(m.zombie);
-      const eid = sim.spawn(m.x, 0, m.z, sim.rng.range(-Math.PI, Math.PI));
-      addComponent(sim.world, eid, Velocity);
-      addComponent(sim.world, eid, Visual);
-      addComponent(sim.world, eid, Zombie);
-      Visual.kind[eid] = zombieVisual(def.id);
-      Zombie.type[eid] = types.indexOf(def);
-      Zombie.health[eid] = def.health;
-      Zombie.heading[eid] = Transform.rot[eid]!;
-      Zombie.homeX[eid] = m.x;
-      Zombie.homeZ[eid] = m.z;
-      Zombie.leash[eid] = group.leash;
-      spawned.push(eid);
+    for (const m of group.members) spawnOne(m.zombie, m.x, m.z, group.leash);
+    for (const s of group.scatter) {
+      for (let i = 0; i < s.count; i++) {
+        spawnOne(s.zombie, s.x + sim.rng.range(-s.width / 2, s.width / 2), s.z + sim.rng.range(-s.depth / 2, s.depth / 2), group.leash);
+      }
     }
   }
 

@@ -16,9 +16,9 @@ export default tseslint.config(
     },
   },
   {
-    // ECS stores are typed arrays sized to MAX_ENTITIES, so an entity id is always in range.
+    // ECS stores and crowd instance buffers are typed arrays indexed in range (ADR 0003, ADR 0006).
     // `noUncheckedIndexedAccess` still types reads as `number | undefined`; `!` is allowed here only. See ADR 0003.
-    files: ['src/sim/**/*.ts', 'src/render/bridge.ts', 'tests/scenarios/**/*.ts'],
+    files: ['src/sim/**/*.ts', 'src/render/bridge.ts', 'src/render/crowd/**/*.ts', 'tests/scenarios/**/*.ts'],
     rules: { '@typescript-eslint/no-non-null-assertion': 'off' },
   },
 );

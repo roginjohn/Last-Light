@@ -77,13 +77,33 @@ export const LootTableSchema = v.strictObject({
   ),
 });
 
-/** A fixed group of zombies placed in the world (test scenes now; map spawn rules from B31). */
-export const SpawnGroupSchema = v.strictObject({
-  id: Id,
-  /** How far (metres) members wander from where they spawned. */
-  leash: Positive,
-  members: v.pipe(v.array(v.strictObject({ zombie: Id, x: v.number(), z: v.number() })), v.minLength(1)),
-});
+/**
+ * A group of zombies placed in the world (test scenes now; map spawn rules from B31): fixed
+ * `members`, and/or `scatter` blocks that place `count` zombies at random in a rectangle.
+ */
+export const SpawnGroupSchema = v.pipe(
+  v.strictObject({
+    id: Id,
+    /** How far (metres) members wander from where they spawned. */
+    leash: Positive,
+    members: v.optional(v.array(v.strictObject({ zombie: Id, x: v.number(), z: v.number() })), []),
+    scatter: v.optional(
+      v.array(
+        v.strictObject({
+          zombie: Id,
+          count: v.pipe(Count, v.maxValue(2000)),
+          /** Centre and size of the rectangle, metres. */
+          x: v.number(),
+          z: v.number(),
+          width: Positive,
+          depth: Positive,
+        }),
+      ),
+      [],
+    ),
+  }),
+  v.check((g) => g.members.length + g.scatter.length > 0, 'a spawn group needs members or scatter'),
+);
 
 /** One schema per file in `balance/` (file name = section name). */
 export const BALANCE_SCHEMAS = {

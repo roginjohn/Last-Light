@@ -1,6 +1,6 @@
 import type { FeatureModule } from './app/featureModule';
 import { createProbeVisual } from './render/features/sandbox';
-import { zombieVisualFactories } from './render/features/zombies';
+import { registerZombieCrowds } from './render/features/zombies';
 import { PROBE_VISUAL, registerSandbox } from './sim/sandbox';
 import { registerZombies } from './sim/zombies';
 
@@ -23,11 +23,12 @@ export const FEATURES: readonly FeatureModule[] = [
   },
   {
     id: 'zombies',
-    description: 'B04: zombies spawned from content (street-demo group). They shamble near home until the AI arrives in B09.',
+    description:
+      'Zombies spawned from content spawn groups, drawn as instanced animated crowds (B05). They shamble near home until the AI arrives in B09.',
     defaultEnabled: true,
-    install({ sim, content, bridge }) {
-      for (const [kind, make] of zombieVisualFactories(content)) bridge.register(kind, make);
-      registerZombies(sim, content, ['street-demo']);
+    install({ sim, content, bridge, quality, spawnGroups }) {
+      registerZombieCrowds(bridge, content, quality.shadows);
+      registerZombies(sim, content, spawnGroups);
     },
   },
 ];

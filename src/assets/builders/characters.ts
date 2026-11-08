@@ -11,16 +11,39 @@ export interface CharacterOptions {
   /** Rook holding the crowbar raised. */
   swing?: boolean;
   shirt?: string;
+  /**
+   * "hero" (default): rounded parts and face details, about 2k triangles.
+   * "crowd": plain boxes, no face details, about 200 triangles, for the instanced crowd (B05).
+   */
+  lod?: 'hero' | 'crowd';
 }
 
-/** Named joints so the animation system (B07) can pose the rig without searching the hierarchy. */
+type Pair = [THREE.Group, THREE.Group];
+
+/**
+ * Named joints so animation can pose the rig without searching the hierarchy.
+ * Index 0 of each pair is the character's right side (−x when facing +z).
+ */
 export interface CharacterRig {
   root: THREE.Group;
+  /** Hips: everything hangs from here (bob and sway). */
+  body: THREE.Group;
   torso: THREE.Group;
   head: THREE.Group;
-  legs: [THREE.Group, THREE.Group];
-  arms: [THREE.Group, THREE.Group];
-  forearms: [THREE.Group, THREE.Group];
+  legs: Pair;
+  /** Knees. */
+  shins: Pair;
+  arms: Pair;
+  forearms: Pair;
+}
+
+/** Joint order shared by clips, the crowd bake and the crowd shader. */
+export const JOINT_NAMES = ['body', 'torso', 'head', 'legR', 'shinR', 'legL', 'shinL', 'armR', 'foreR', 'armL', 'foreL'] as const;
+export type JointName = (typeof JOINT_NAMES)[number];
+
+/** The rig's joints in JOINT_NAMES order. */
+export function rigJoints(r: CharacterRig): THREE.Group[] {
+  return [r.body, r.torso, r.head, r.legs[0], r.shins[0], r.legs[1], r.shins[1], r.arms[0], r.forearms[0], r.arms[1], r.forearms[1]];
 }
 
 const ZOMBIE_LEAN: Partial<Record<CharacterKind, number>> = { walker: 0.22, runner: 0.38, brute: 0.12 };
@@ -38,6 +61,9 @@ interface Look {
   stride: number;
   ch: MeshOptions;
   o: CharacterOptions;
+  crowd: boolean;
+  /** Rounded box for heroes, plain box for crowds. */
+  rb: (w: number, h: number, d: number, r: number, segments?: number) => THREE.BufferGeometry;
 }
 
 /** Colors and pose. The Rng call order is fixed: changing it changes every seeded scene. */
@@ -68,6 +94,8 @@ function resolveLook(k: BuildKit, kind: CharacterKind, o: CharacterOptions): Loo
     stride,
     ch: { role: 'char' },
     o,
+    crowd: o.lod === 'crowd',
+    rb: o.lod === 'crowd' ? (w, h, d) => box(w, h, d) : rbox,
   };
 }
 
@@ -80,7 +108,7 @@ export function character(k: BuildKit, kind: CharacterKind, o: CharacterOptions 
   const root = new THREE.Group(),
     body = new THREE.Group();
   root.add(body);
-  const legs = buildLegs(k, L, body);
+  const { legs, shins } = buildLegs(k, L, body);
   const torso = buildTorso(k, L, body);
   const head = buildHead(k, L, torso);
   const { arms, forearms } = buildArms(k, L, torso);
@@ -89,48 +117,63 @@ export function character(k: BuildKit, kind: CharacterKind, o: CharacterOptions 
   root.traverse((m) => {
     if (m instanceof THREE.Mesh) m.castShadow = m.receiveShadow = true;
   });
-  return { root, torso, head, legs, arms, forearms };
+  return { root, body, torso, head, legs, shins, arms, forearms };
 }
 
-function buildLegs(k: BuildKit, { s, pants, phase, stride, ch }: Look, body: THREE.Group): [THREE.Group, THREE.Group] {
-  return [-1, 1].map((sd, i) => {
+const KNEE = 0.45;
+
+function buildLegs(k: BuildKit, { s, pants, phase, stride, ch, rb }: Look, body: THREE.Group): Pick<CharacterRig, 'legs' | 'shins'> {
+  const legs: THREE.Group[] = [],
+    shins: THREE.Group[] = [];
+  [-1, 1].forEach((sd, i) => {
     const leg = at(new THREE.Group(), 0.11 * sd * s, 0.95 * s, 0);
-    leg.add(at(k.mesh(rbox(0.17 * s, 0.48 * s, 0.19 * s, 0.03), pants, ch), 0, -0.24 * s, 0));
-    leg.add(at(k.mesh(rbox(0.15 * s, 0.45 * s, 0.17 * s, 0.03), pants, ch), 0, -0.66 * s, 0.01));
-    leg.add(at(k.mesh(rbox(0.17 * s, 0.12 * s, 0.28 * s, 0.03), PALETTE.boots, ch), 0, -0.9 * s, 0.05 * s));
+    leg.add(at(k.mesh(rb(0.17 * s, 0.48 * s, 0.19 * s, 0.03), pants, ch), 0, -0.24 * s, 0));
+    const shin = at(new THREE.Group(), 0, -KNEE * s, 0);
+    leg.add(shin);
+    shin.add(at(k.mesh(rb(0.15 * s, 0.45 * s, 0.17 * s, 0.03), pants, ch), 0, (KNEE - 0.66) * s, 0.01));
+    shin.add(at(k.mesh(rb(0.17 * s, 0.12 * s, 0.28 * s, 0.03), PALETTE.boots, ch), 0, (KNEE - 0.9) * s, 0.05 * s));
     leg.rotation.x = Math.sin(phase + i * Math.PI) * stride;
     body.add(leg);
-    return leg;
-  }) as [THREE.Group, THREE.Group];
+    legs.push(leg);
+    shins.push(shin);
+  });
+  return { legs: legs as Pair, shins: shins as Pair };
 }
 
-function buildTorso(k: BuildKit, { kind, zombie, s, shirt, pants, lean, ch }: Look, body: THREE.Group): THREE.Group {
+function buildTorso(k: BuildKit, { kind, zombie, s, shirt, pants, lean, ch, rb, crowd }: Look, body: THREE.Group): THREE.Group {
   const torso = at(new THREE.Group(), 0, 0.98 * s, 0, 0, lean);
   body.add(torso);
-  torso.add(at(k.mesh(rbox(0.46 * s, 0.6 * s, 0.26 * s, 0.05), shirt, ch), 0, 0.33 * s, 0));
-  torso.add(at(k.mesh(rbox(0.44 * s, 0.12 * s, 0.24 * s, 0.03), pants, ch), 0, 0.02 * s, 0));
+  torso.add(at(k.mesh(rb(0.46 * s, 0.6 * s, 0.26 * s, 0.05), shirt, ch), 0, 0.33 * s, 0));
+  torso.add(at(k.mesh(rb(0.44 * s, 0.12 * s, 0.24 * s, 0.03), pants, ch), 0, 0.02 * s, 0));
   if (kind === 'rook') addRookGear(k, torso, ch);
-  if (zombie && k.rr(0, 1) > 0.4) torso.add(at(k.mesh(box(0.2, 0.18, 0.02), '#4A3B32', ch), k.rr(-0.1, 0.1), k.rr(0.2, 0.5), 0.135));
+  if (zombie && !crowd && k.rr(0, 1) > 0.4)
+    torso.add(at(k.mesh(box(0.2, 0.18, 0.02), '#4A3B32', ch), k.rr(-0.1, 0.1), k.rr(0.2, 0.5), 0.135));
   return torso;
 }
 
-function buildHead(k: BuildKit, { kind, zombie, s, skin, ch }: Look, torso: THREE.Group): THREE.Group {
+function buildHead(k: BuildKit, L: Look, torso: THREE.Group): THREE.Group {
+  const { kind, zombie, s, skin, ch, rb } = L;
   const head = at(new THREE.Group(), 0, 0.68 * s, zombie ? 0.06 : 0, 0, zombie ? -0.15 : 0, zombie ? k.rr(-0.25, 0.25) : 0);
   torso.add(head);
-  head.add(at(k.mesh(rbox(0.08, 0.1, 0.08, 0.02), skin, ch), 0, 0.03, 0));
-  head.add(at(k.mesh(rbox(0.24 * s, 0.28 * s, 0.26 * s, 0.05, 2), skin, ch), 0, 0.2 * s, 0));
-  const eye = zombie ? '#D9DCC4' : '#2B2622';
-  for (const sd of [-1, 1]) head.add(at(k.mesh(box(0.04, zombie ? 0.03 : 0.04, 0.02), eye, ch), 0.055 * sd * s, 0.24 * s, 0.13 * s));
-  head.add(at(k.mesh(box(0.04, 0.06, 0.04), zombie ? PALETTE.zskinD : '#D49F7A', ch), 0, 0.19 * s, 0.14 * s));
-  if (zombie) head.add(at(k.mesh(box(0.08, 0.03, 0.02), '#2E2422', ch), 0, 0.11 * s, 0.13 * s));
+  if (!L.crowd) head.add(at(k.mesh(rb(0.08, 0.1, 0.08, 0.02), skin, ch), 0, 0.03, 0)); // neck: hidden at crowd distance
+  head.add(at(k.mesh(rb(0.24 * s, 0.28 * s, 0.26 * s, 0.05, 2), skin, ch), 0, 0.2 * s, 0));
+  if (!L.crowd) addFace(k, L, head);
   if (kind === 'rook') {
     head.add(at(k.mesh(new THREE.CylinderGeometry(0.135, 0.14, 0.12, 10, 1), PALETTE.cap, ch), 0, 0.37, 0));
     head.add(at(k.mesh(box(0.22, 0.03, 0.14), '#4C6A3A', ch), 0, 0.32, 0.17));
   } else
     head.add(
-      at(k.mesh(rbox(0.25 * s, 0.08 * s, 0.27 * s, 0.03), k.pick(['#3B2F27', '#5A4636', '#2D2826', '#6E6A60']), ch), 0, 0.33 * s, -0.01),
+      at(k.mesh(rb(0.25 * s, 0.08 * s, 0.27 * s, 0.03), k.pick(['#3B2F27', '#5A4636', '#2D2826', '#6E6A60']), ch), 0, 0.33 * s, -0.01),
     );
   return head;
+}
+
+/** Eyes, nose and mouth: too small to read at crowd distance, so crowds skip them. */
+function addFace(k: BuildKit, { zombie, s, ch }: Look, head: THREE.Group): void {
+  const eye = zombie ? '#D9DCC4' : '#2B2622';
+  for (const sd of [-1, 1]) head.add(at(k.mesh(box(0.04, zombie ? 0.03 : 0.04, 0.02), eye, ch), 0.055 * sd * s, 0.24 * s, 0.13 * s));
+  head.add(at(k.mesh(box(0.04, 0.06, 0.04), zombie ? PALETTE.zskinD : '#D49F7A', ch), 0, 0.19 * s, 0.14 * s));
+  if (zombie) head.add(at(k.mesh(box(0.08, 0.03, 0.02), '#2E2422', ch), 0, 0.11 * s, 0.13 * s));
 }
 
 function armPose(k: BuildKit, { zombie, lean, phase, stride, o }: Look, arm: THREE.Group, fore: THREE.Group, sd: number, i: number): void {
@@ -142,24 +185,24 @@ function armPose(k: BuildKit, { zombie, lean, phase, stride, o }: Look, arm: THR
 }
 
 function buildArms(k: BuildKit, L: Look, torso: THREE.Group): Pick<CharacterRig, 'arms' | 'forearms'> {
-  const { kind, zombie, s, skin, shirt, ch, o } = L;
+  const { kind, zombie, s, skin, shirt, ch, o, rb } = L;
   const arms: THREE.Group[] = [],
     forearms: THREE.Group[] = [];
   [-1, 1].forEach((sd, i) => {
     const arm = at(new THREE.Group(), 0.28 * sd * s, 0.58 * s, 0);
     const bare = zombie && k.rr(0, 1) > 0.6;
-    arm.add(at(k.mesh(rbox(0.13 * s, 0.32 * s, 0.14 * s, 0.03), bare ? skin : shirt, ch), 0, -0.15 * s, 0));
+    arm.add(at(k.mesh(rb(0.13 * s, 0.32 * s, 0.14 * s, 0.03), bare ? skin : shirt, ch), 0, -0.15 * s, 0));
     const fore = at(new THREE.Group(), 0, -0.3 * s, 0);
     arm.add(fore);
-    fore.add(at(k.mesh(rbox(0.12 * s, 0.3 * s, 0.13 * s, 0.03), zombie ? skin : shirt, ch), 0, -0.14 * s, 0));
-    fore.add(at(k.mesh(rbox(0.1 * s, 0.11 * s, 0.11 * s, 0.03), skin, ch), 0, -0.33 * s, 0));
+    fore.add(at(k.mesh(rb(0.12 * s, 0.3 * s, 0.13 * s, 0.03), zombie ? skin : shirt, ch), 0, -0.14 * s, 0));
+    fore.add(at(k.mesh(rb(0.1 * s, 0.11 * s, 0.11 * s, 0.03), skin, ch), 0, -0.33 * s, 0));
     armPose(k, L, arm, fore, sd, i);
     if (kind === 'rook' && i === 1) fore.add(crowbar(k, o.swing === true));
     torso.add(arm);
     arms.push(arm);
     forearms.push(fore);
   });
-  return { arms: arms as [THREE.Group, THREE.Group], forearms: forearms as [THREE.Group, THREE.Group] };
+  return { arms: arms as Pair, forearms: forearms as Pair };
 }
 
 function addRookGear(k: BuildKit, torso: THREE.Group, ch: MeshOptions): void {

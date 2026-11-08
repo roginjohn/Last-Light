@@ -18,11 +18,16 @@ export const QUALITY_PRESETS: Readonly<Record<QualityTier, QualityPreset>> = {
   high: { pixelRatioCap: 1.5, antialias: true, shadows: true, shadowMapSize: 2048, grassDensity: 1, ambientOcclusion: true },
 };
 
-/** Countable per-frame budgets CI enforces (BUILD_PLAN.md §7.4). Real fps is measured on devices. */
-export const PERF_BUDGETS: Readonly<Record<QualityTier, { drawCalls: number; triangles: number }>> = {
-  low: { drawCalls: 80, triangles: 100_000 },
-  medium: { drawCalls: 150, triangles: 250_000 },
-  high: { drawCalls: 250, triangles: 500_000 },
+/**
+ * Countable budgets CI enforces (BUILD_PLAN.md §7.4, placeholders until G0). Real fps is measured
+ * on devices with the benchmark (`?bench=1`); `targetFps` is what it compares against.
+ */
+export const PERF_BUDGETS: Readonly<
+  Record<QualityTier, { drawCalls: number; triangles: number; simMsPerTick: number; heapMB: number; targetFps: number }>
+> = {
+  low: { drawCalls: 80, triangles: 100_000, simMsPerTick: 4, heapMB: 200, targetFps: 30 },
+  medium: { drawCalls: 150, triangles: 250_000, simMsPerTick: 4, heapMB: 300, targetFps: 60 },
+  high: { drawCalls: 250, triangles: 500_000, simMsPerTick: 4, heapMB: 400, targetFps: 60 },
 };
 
 export interface DeviceHints {

@@ -24,6 +24,8 @@ export interface GameOptions {
   tier: QualityTier;
   light: LightPresetName;
   flagOverrides?: string | null;
+  /** Content spawn groups to place; default ["street-demo"]. */
+  spawnGroups?: readonly string[];
 }
 
 /** Live numbers for the debug overlay and the perf scenes. */
@@ -37,7 +39,7 @@ export interface GameStats {
   triangles: number;
   entities: number;
   /** Visuals on screen, and pooled visuals built so far (BUILD_PLAN.md §3.5). */
-  visuals: { live: number; created: number; free: number };
+  visuals: { live: number; created: number; free: number; instances: number; instancesVisible: number };
   tier: QualityTier;
   light: LightPresetName;
   camera: { mode: CameraMode; distance: number };
@@ -85,7 +87,14 @@ export class Game {
     this.flags.applyOverrides(opts.flagOverrides);
     this.features = modules.filter((m) => this.flags.isEnabled(m.id));
     for (const m of this.features)
-      m.install({ sim: this.sim, content: CONTENT, bridge: this.bridge, setCameraFocus: (eid) => (this.focusEntity = eid) });
+      m.install({
+        sim: this.sim,
+        content: CONTENT,
+        bridge: this.bridge,
+        quality: preset,
+        spawnGroups: opts.spawnGroups ?? ['street-demo'],
+        setCameraFocus: (eid) => (this.focusEntity = eid),
+      });
 
     const overlay = createPauseOverlay();
     this.pauseScreen = { id: 'pause', pausesSim: true, onEnter: overlay.show, onExit: overlay.hide };
@@ -101,7 +110,7 @@ export class Game {
       drawCalls: 0,
       triangles: 0,
       entities: 0,
-      visuals: { live: 0, created: 0, free: 0 },
+      visuals: { live: 0, created: 0, free: 0, instances: 0, instancesVisible: 0 },
       tier: opts.tier,
       light: opts.light,
       camera: { mode: this.view.rig.mode, distance: this.view.rig.distance },
@@ -161,8 +170,9 @@ export class Game {
       simMs = performance.now() - s0;
     }
 
-    this.bridge.sync(this.clock.alpha);
     this.followFocus(dt);
+    this.view.rig.camera.updateMatrixWorld();
+    this.bridge.sync(this.clock.alpha, this.view.rig.camera);
     this.view.render();
     this.input.endFrame();
     this.updateStats(dt, ticks, simMs, performance.now() - t0);
@@ -190,6 +200,9 @@ export class Game {
     s.visuals.live = this.bridge.visualCount;
     s.visuals.created = pool.created;
     s.visuals.free = pool.free;
+    const inst = this.bridge.instanceStats;
+    s.visuals.instances = inst.instances;
+    s.visuals.instancesVisible = inst.visible;
     s.paused = this.screens.simPaused;
     s.camera.mode = this.view.rig.mode;
     s.camera.distance = this.view.rig.distance;

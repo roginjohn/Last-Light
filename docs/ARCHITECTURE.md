@@ -2,7 +2,7 @@
 
 > How the code fits together **today**. The target design is in [BUILD_PLAN.md §3–§5](BUILD_PLAN.md). This file is updated whenever the structure changes.
 
-## Current state (after B04)
+## Current state (after B05)
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
@@ -34,7 +34,8 @@ src/
 ├─ assets/               procedural models (imports three + core only; import from assets/index.ts)
 │  ├─ kit.ts             BuildKit: seeded Rng + material cache ("world" flat + grain, "char" smooth), box/rbox/at helpers
 │  ├─ palette.ts         mockup-16 colors
-│  └─ builders/          ground (terrain, road, slab, grass), vegetation, props, buildings, characters (named joints)
+│  ├─ builders/          ground (terrain, road, slab, grass), vegetation, props, buildings, characters (11 joints, hero/crowd LOD)
+│  └─ clips/             animation clips as data (clip.ts: format, validateClip, sampleJoint; zombie.ts: shamble, lurch, idle)
 ├─ sim/                  (never imports three/ui/audio/render)
 │  ├─ simulation.ts      Simulation: bitECS world, per-sim component stores, ordered systems, step()
 │  ├─ simulation.ts      also: despawn(), and the core movement system (Velocity → Transform) at MOVEMENT_ORDER
@@ -53,13 +54,16 @@ src/
 │  ├─ compactRig.ts      merges a character's meshes per joint and material
 │  ├─ dispose.ts         disposeObject
 │  ├─ scenes/street.ts   the mockup-16 street (play scene and look-dev)
-│  ├─ bridge.ts          RenderBridge: entity → pooled visual, interpolated transforms
+│  ├─ bridge.ts          RenderBridge: entity → pooled object or instance slot, interpolated transforms
 │  ├─ visualPool.ts      VisualPool: per-kind factories, acquire/release/prewarm, stats
-│  └─ features/          sandbox.ts (Rook visual), zombies.ts (one baked build per zombie type)
+│  ├─ crowd/             instanced animated crowds (ADR 0006): bake.ts (clips → texture, joint-space geometry),
+│  │                     material.ts (skinning shader patch + depth), batch.ts (CrowdBatch: instancing + culling)
+│  └─ features/          sandbox.ts (Rook visual), zombies.ts (zombie types → crowd batches)
 ├─ ui/pauseScreen.ts     minimal pause overlay (Preact UI arrives in B11)
 └─ dev/
    ├─ debugOverlay.ts    fps, frame/sim ms, draws, triangles, entities, tier, camera, light, AO (?debug=1, F3, F4 shake)
-   └─ lookdev.ts         static mockup-16 composition for the visual golden test (?lookdev=1)
+   ├─ lookdev.ts         static scenes for the visual goldens (?lookdev=1, ?lookdev=crowd)
+   └─ benchmark.ts       device benchmark on the 300-zombie scene (?bench=1)
 ```
 
 ## How a frame runs
@@ -83,12 +87,17 @@ src/
 `core` ← everything. `sim` never imports Three.js, UI, audio or render. `ui` never imports Three.js or sim internals. `dev/` is only loaded by `main.ts`. No circular imports. Non-null `!` is allowed only in ECS code (ADR 0003). Full table: BUILD_PLAN.md §4.3, and `.dependency-cruiser.cjs`.
 
 ## URL options (for testing)
-`?debug=1` overlay (F3 toggles, F4 shake) · `?quality=low|medium|high` · `?light=day|golden|dusk|night|overcast` · `?seed=123` · `?flags=-sandbox,-zombies` · `?lookdev=1`
+`?debug=1` overlay (F3 toggles, F4 shake) · `?quality=low|medium|high` · `?light=day|golden|dusk|night|overcast` · `?seed=123` · `?flags=-sandbox,-zombies` · `?spawns=crowd-300` · `?bench=1` · `?lookdev=1`
 
 ## Assets and performance
 - Every model is built in code from a seeded `BuildKit`, so the same seed gives the same model. New builders go in `src/assets/builders/` with a unit test (determinism, triangle budget, scale).
 - Static scenery goes through `bakeStatic()` before it's added to the scene. Instanced, transparent and multi-material meshes are left as they are.
 - Per-tier budgets live in `PERF_BUDGETS` (`render/quality.ts`) and are enforced by `tests/perf/budgets.spec.ts`. The look is guarded by `tests/visual/lookdev.spec.ts`; after an intended visual change, refresh the baseline with `npx playwright test tests/visual --update-snapshots` and review the image in the PR.
+
+## Characters and crowds
+- One builder makes every character, at two levels of detail: **hero** (rounded, about 2k triangles) and **crowd** (boxes, about 190). Joints follow `JOINT_NAMES`.
+- Clips are joint offsets on the rest pose. The crowd bakes them into a texture at load; the shader skins each part rigidly by its joint, so a whole archetype is one draw call. Animation time is simulation time.
+- To add a zombie look: add an archetype to `ZOMBIE_VISUALS` (content schema) and `CROWD_TINTS`. New clips go in `assets/clips` and are baked automatically.
 
 ## Build and run
 | Command | What it does |

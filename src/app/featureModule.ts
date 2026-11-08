@@ -1,5 +1,6 @@
 import type { Content } from '../content';
 import type { RenderBridge } from '../render/bridge';
+import type { QualityPreset } from '../render/quality';
 import type { Simulation } from '../sim/simulation';
 
 /** Per-frame input as the game sees it (already mapped to world space). */
@@ -13,6 +14,10 @@ interface FeatureContext {
   /** Validated game content (items, zombies, balance…). Features read numbers from here, never hard-code them. */
   content: Content;
   bridge: RenderBridge;
+  /** Render quality, e.g. whether crowds cast shadows. Never changes gameplay. */
+  quality: QualityPreset;
+  /** Spawn groups to place (from `?spawns=`, default "street-demo"). */
+  spawnGroups: readonly string[];
   /** Makes the camera follow this entity. */
   setCameraFocus(eid: number): void;
 }

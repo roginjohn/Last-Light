@@ -4,17 +4,57 @@
 
 ## Current state
 - **Milestone:** M0 · Foundations
-- **Last completed batch:** B04 · Content and data layer
-- **Next batch:** **B05 · Crowd rendering** (BUILD_PLAN.md §6). This ends M0 with **gate G0**: you open the 300-zombie scene on your devices
+- **Last completed batch:** B05 · Crowd rendering (end of M0)
+- **Gate G0 is open: waiting on you** (see below). After G0: **B06 · Rook controller** (M1 · Core fight)
 - **Live build:** https://last-light-35i.pages.dev (Cloudflare Pages, production = `main`, verified 2026-11-08)
-- **Waiting on you:** nothing. B05 is next. At G0 (after B05) I'll need to know which laptop or phone you test on (O3)
+- **Waiting on you, G0 (about 15 minutes):**
+  1. On each laptop or phone you'll play on, open https://last-light-35i.pages.dev/?bench=1 and wait 18 s. Press **Copy result** and paste it to me.
+  2. Look around https://last-light-35i.pages.dev/?spawns=crowd-300 (WASD, mouse wheel, V). Does the horde read well in the mockup-16 style, and does it feel smooth?
+  3. Tell me the **lowest-end device** you want supported (decision O3). That sets the Low tier and confirms the §7.4 budgets
 - **Forecast:** 60 batches to 1.0. Re-forecast at the end of M0
 
 ## Known issues
 - The look-dev scene has no blood or HUD yet; those arrive in B08 (gore) and B11 (HUD). Figures are posed statically until animation lands in B07.
 - Rook can walk through buildings and props: collision arrives in B06.
-- The demo zombies only shamble around their spawn point; they don't notice Rook yet (AI arrives in B09). Their visuals are one baked mesh each; B05 replaces them with the instanced crowd.
+- Zombies only shamble around their spawn point and don't notice Rook yet (AI arrives in B09). They walk through cars and each other; collision and separation arrive in B06 and B09.
+- Every crowd zombie plays the same shamble clip (at its own phase and speed). Per-state clips and close-up hero posing arrive in B07.
+- The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B05 · Crowd rendering (2026-11-08)
+**Done**
+- **Rig:** knee joints and a fixed 11-joint list (`JOINT_NAMES`). There's a crowd level of detail (boxes, no face details, about 190 triangles vs. 2k for heroes); hero renders are unchanged.
+- **Clip data format** (`assets/clips`): keyframed joint offsets, a validator and a sampler. Zombie clips: shamble, lurch (runner run) and idle.
+- **Animation-texture bake** at load (about 12 ms for all three archetypes, measured in Node on the dev machine; ADR 0006 explains why there's no build-time `tools/bake`).
+- **Instanced crowd shader:** the standard lit material with rigid-part skinning from the texture, a matching shadow material, per-instance phase, speed-matched rate and shirt tint. **One draw call per archetype** (walker, runner, brute), with per-instance frustum culling on the CPU.
+- **Bridge** gains instanced visuals next to pooled objects. Zombies (street demo and any spawn group) now draw through the crowd.
+- **300-zombie perf scene:** the `crowd-300` spawn group (data: scatter blocks). Spawn groups are selectable with `?spawns=`.
+- **Benchmark** `?bench=1`: a 3 s warm-up, then 15 s measuring real frames on the 300-zombie scene. It reports avg fps, 1% low and median frame time against the tier target, with a copy button.
+- **Look-dev** `?lookdev=crowd`: a frozen horde for the visual golden.
+
+**Verified**
+- 103 unit and scenario tests, including:
+  - clip validation and no NaN anywhere in a cycle
+  - bake layout, and the rig restored after baking
+  - **baked joints × joint-space geometry reproduce the built model exactly**
+  - the walk cycle moves the legs with feet near the ground
+  - batch culling, handle reuse and speed-matched rate
+  - 300 zombies simulate well under 4 ms/tick
+- 14 e2e tests, including **per-tier crowd budgets at the worst case (fully zoomed out, about 250 of 300 on screen)**:
+
+| Tier | Draws (budget) | Triangles (budget) | Sim | Heap |
+|---|---|---|---|---|
+| Low | 44 (80) | 92k (100k) | 0.09–0.16 ms/tick | 33 MB |
+| Medium | 88 (150) | 189k (250k) | 0.12–0.23 ms/tick | 17 MB |
+| High | 181 (250) | 463k (500k) | 0.12–0.24 ms/tick | 15 MB |
+
+- Also in e2e: the two visual goldens (mockup-16 unchanged, the new crowd), and the benchmark producing a result.
+- Bundle 157 kB brotli (budget 220 kB). `verify` and `maint` are clean.
+- Two flaky-test causes fixed along the way: e2e stats now wait for the debug hook, and the visual tests allow 30 s to get ready while perf scenes run alongside.
+
+**Decisions:** ADR 0006 (crowd rendering).
 
 ---
 

@@ -1,0 +1,32 @@
+import { BuildKit, character } from '../../assets';
+import { ZOMBIE_CLIPS } from '../../assets/clips/zombie';
+import { bakeClips, crowdGeometry } from './bake';
+import { CrowdBatch } from './batch';
+
+export { CrowdBatch } from './batch';
+
+export type CrowdArchetype = 'walker' | 'runner' | 'brute';
+
+/** Shirt colour in crowd builds; those parts take each instance's tint instead. */
+const TINT_MARKER = '#ffffff';
+
+/** Shirt tints per archetype (the hero builder's palette), so a crowd doesn't look cloned. */
+export const CROWD_TINTS: Readonly<Record<CrowdArchetype, readonly string[]>> = {
+  walker: ['#6E5F78', '#5D6E80', '#7A6A55', '#6A5A4E', '#5E6A52'],
+  runner: ['#4F6478', '#5E6A52', '#6A5A4E'],
+  brute: ['#7E3D35', '#6B3A33', '#5D4A3A'],
+};
+
+/** Clip indices in every zombie crowd bake. */
+export const CROWD_CLIP = { shamble: 0, lurch: 1, idle: 2 } as const;
+
+/**
+ * Builds one instanced crowd batch for a zombie archetype: the crowd-LOD character, its geometry
+ * and the baked zombie clips. Baking runs at load (about 4 ms per archetype on a desktop CPU; ADR 0006).
+ */
+export function createZombieCrowd(archetype: CrowdArchetype, capacity: number, shadows: boolean, seed = 'zombie-crowd'): CrowdBatch {
+  const kit = new BuildKit(`${seed}-${archetype}`);
+  const rig = character(kit, archetype, { lod: 'crowd', shirt: TINT_MARKER, phase: 0, stride: 0 });
+  const bake = bakeClips(rig, ZOMBIE_CLIPS);
+  return new CrowdBatch(crowdGeometry(rig, TINT_MARKER), bake, capacity, shadows);
+}
