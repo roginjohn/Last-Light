@@ -1,0 +1,41 @@
+[
+  {
+    "id": "walker",
+    "name": "Walker",
+    "visual": "walker",
+    "health": 60,
+    "speed": 1.2,
+    "damage": 8,
+    "attackInterval": 1.4,
+    "sightRange": 14,
+    "hearingRange": 22,
+    "xp": 15,
+    "loot": "walker-drops"
+  },
+  {
+    "id": "runner",
+    "name": "Runner",
+    "visual": "runner",
+    "health": 45,
+    "speed": 4.2,
+    "damage": 7,
+    "attackInterval": 0.9,
+    "sightRange": 20,
+    "hearingRange": 28,
+    "xp": 25,
+    "loot": "runner-drops"
+  },
+  {
+    "id": "brute",
+    "name": "Brute",
+    "visual": "brute",
+    "health": 320,
+    "speed": 1.6,
+    "damage": 26,
+    "attackInterval": 2.2,
+    "sightRange": 16,
+    "hearingRange": 24,
+    "xp": 120,
+    "loot": "brute-drops"
+  }
+]

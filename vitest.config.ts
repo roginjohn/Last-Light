@@ -7,7 +7,7 @@ export default defineConfig({
     __APP_BUILT_AT__: JSON.stringify('2026-01-01T00:00:00.000Z'),
   },
   test: {
-    include: ['src/**/*.test.ts', 'tests/scenarios/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'tests/scenarios/**/*.test.ts', 'tools/**/*.test.ts'],
     environment: 'node',
   },
 });

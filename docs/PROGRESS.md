@@ -4,17 +4,37 @@
 
 ## Current state
 - **Milestone:** M0 · Foundations
-- **Last completed batch:** B03 · Look, camera and asset builders
-- **Next batch:** **B04 · Content and data layer** (BUILD_PLAN.md §6)
+- **Last completed batch:** B04 · Content and data layer
+- **Next batch:** **B05 · Crowd rendering** (BUILD_PLAN.md §6). This ends M0 with **gate G0**: you open the 300-zombie scene on your devices
 - **Live build:** https://last-light-35i.pages.dev (Cloudflare Pages, production = `main`, verified 2026-11-08)
-- **Waiting on you:** nothing. Say "go" for B04. Optional: compare https://last-light-35i.pages.dev/?lookdev=1 with mockup 16, and walk Rook around the street (WASD, V, mouse wheel)
+- **Waiting on you:** nothing. B05 is next. At G0 (after B05) I'll need to know which laptop or phone you test on (O3)
 - **Forecast:** 60 batches to 1.0. Re-forecast at the end of M0
 
 ## Known issues
 - The look-dev scene has no blood or HUD yet; those arrive in B08 (gore) and B11 (HUD). Figures are posed statically until animation lands in B07.
 - Rook can walk through buildings and props: collision arrives in B06.
-- Sandbox speeds (4 m/s controlled, 1.5 m/s wander) are hard-coded in `src/sim/sandbox`. It's a throwaway test feature; balance data moves to `content/` from B04.
+- The demo zombies only shamble around their spawn point; they don't notice Rook yet (AI arrives in B09). Their visuals are one baked mesh each; B05 replaces them with the instanced crowd.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B04 · Content and data layer (2026-11-08)
+**Done**
+- **Content is data:** `src/content/<folder>/*.json` (items, weapons, zombies, loot, spawns, balance), each checked by a **valibot** schema (`src/content/schemas`). Strict objects, so a typo'd field name is an error, not a silent default.
+- **Cross-reference checks:** weapon stats ↔ weapon items (both ways), zombie → loot table, loot → items, spawn group → zombies, duplicate ids, unknown folders and balance sections, missing balance files. All problems are reported at once, with file and field path.
+- **`npm run content`** (`tools/content-check`): validates every file straight from disk (also catches stray non-JSON files and invalid JSON). Runs in `verify`, `maint` and CI.
+- **Registries:** `CONTENT.items.get('crowbar')` etc., loaded at build time through Vite and validated at startup.
+- **Initial data:** 14 items, 4 melee weapons, Walker/Runner/Brute, 3 loot tables, a street demo spawn group, and balance tables. The sandbox speeds moved from code into `balance/sandbox.json` (closes a known issue).
+- **Zombies from data:** a `zombies` feature (flag) spawns the street-demo group; health and speed come from content. Movement integration became a core sim system shared by all features, and the sim gained `despawn()`.
+- **Visual pools:** the render bridge now takes visuals from per-kind pools and returns them on despawn, so respawning reuses meshes. The debug overlay shows live / built / pooled counts.
+
+**Verified**
+- 85 unit and scenario tests (content validation incl. a broken-reference case, pool reuse, bridge despawn → reuse, zombies spawn with data stats, stay within their leash, deterministic).
+- A real broken reference (`"loot": "brute-dropz"`) failed `npm run content` with `content/zombies/common.json [2].loot: unknown loot table "brute-dropz"`, then passed again once restored.
+- 9 e2e tests, incl. zombies spawned from data and drawn through pooled visuals, and both feature flags off. Visual golden unchanged.
+- Budgets with the zombies in: low 41 draws / 52k triangles, medium 85 / 112k, high 175 / 311k. Bundle 152 kB brotli (budget 220 kB).
+
+**Decisions:** ADR 0005 (content as JSON + valibot, validated in CI and at startup).
 
 ---
 

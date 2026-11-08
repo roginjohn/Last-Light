@@ -1,4 +1,4 @@
-import { addComponent, addEntity, createWorld, query } from 'bitecs';
+import { addComponent, addEntity, createWorld, entityExists, query, removeEntity } from 'bitecs';
 import { CommandQueue, type Command } from '../core/commands';
 import { EventBus } from '../core/events';
 import { SIM_STEP } from '../core/fixedStep';
@@ -24,6 +24,23 @@ function createSimWorld() {
   return createWorld({ components: createCoreComponents() });
 }
 
+/** Features steer (write Velocity) before this order; anything that reads final positions runs after it. */
+export const MOVEMENT_ORDER = 20;
+const MOVEMENT_SYSTEM = 'core/movement';
+
+/** Moves every entity with a Velocity and faces it along its motion. */
+function integrateMovement(ctx: SimContext): void {
+  const { Transform, Velocity } = ctx.world.components;
+  for (const e of query(ctx.world, [Velocity, Transform])) {
+    const vx = Velocity.x[e]!,
+      vz = Velocity.z[e]!;
+    if (vx === 0 && vz === 0) continue;
+    Transform.x[e] = Transform.x[e]! + vx * ctx.dt;
+    Transform.z[e] = Transform.z[e]! + vz * ctx.dt;
+    Transform.rot[e] = Math.atan2(vx, vz);
+  }
+}
+
 interface RegisteredSystem {
   name: string;
   order: number;
@@ -46,6 +63,7 @@ export class Simulation {
 
   constructor(readonly seed: number | string) {
     this.rng = new Rng(seed);
+    this.addSystem(MOVEMENT_SYSTEM, integrateMovement, MOVEMENT_ORDER);
   }
 
   get tick(): number {
@@ -73,6 +91,11 @@ export class Simulation {
     Transform.z[eid] = Transform.pz[eid] = z;
     Transform.rot[eid] = Transform.prot[eid] = rot;
     return eid;
+  }
+
+  /** Removes an entity and all its components. The render bridge returns its visual to the pool. */
+  despawn(eid: number): void {
+    if (entityExists(this.world, eid)) removeEntity(this.world, eid);
   }
 
   /** Advances the world by exactly one fixed step. */

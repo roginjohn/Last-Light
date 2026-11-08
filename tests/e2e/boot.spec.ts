@@ -1,4 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+
+const readContent = <T>(file: string): T => JSON.parse(readFileSync(new URL(`../../src/content/${file}`, import.meta.url), 'utf8')) as T;
+/** Size of the "street-demo" spawn group, read from the content data the game ships. */
+const DEMO_ZOMBIES =
+  readContent<{ id: string; members: unknown[] }[]>('spawns/test-scenes.json').find((g) => g.id === 'street-demo')?.members.length ?? 0;
+const CONTROL_SPEED = readContent<{ controlSpeed: number }>('balance/sandbox.json').controlSpeed;
 
 type Stats = {
   tick: number;
@@ -7,6 +14,7 @@ type Stats = {
   focus: { x: number; z: number };
   features: string[];
   camera: { mode: string; distance: number };
+  visuals: { live: number; created: number; free: number };
 };
 const stats = (page: Page) => page.evaluate(() => (window as unknown as { __lastLight: { stats: () => Stats } }).__lastLight.stats());
 
@@ -21,7 +29,7 @@ test('boots, renders the scene and shows the build label', async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto('/');
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
-  await expect(page.locator('#build')).toContainText('Last Light · B03');
+  await expect(page.locator('#build')).toContainText('Last Light · B04');
 
   await page.waitForTimeout(500);
   // Decode a real screenshot (the renderer doesn't keep its drawing buffer, which is faster).
@@ -52,7 +60,7 @@ test('debug overlay, pause and movement work', async ({ page }) => {
   await expect.poll(async () => (await stats(page)).tick).toBeGreaterThan(5);
   const s0 = await stats(page);
   expect(s0.features).toContain('sandbox');
-  expect(s0.entities).toBe(1);
+  expect(s0.entities).toBe(1 + DEMO_ZOMBIES);
 
   // Pause stops the simulation; resume restarts it.
   await page.keyboard.press('Escape');
@@ -65,13 +73,16 @@ test('debug overlay, pause and movement work', async ({ page }) => {
   await expect.poll(async () => (await stats(page)).tick).toBeGreaterThan(pausedAt);
 
   // Holding D moves the probe toward screen-right: world direction (+x, -z) for the 45° camera.
-  const before = (await stats(page)).focus;
+  // Measured in sim ticks, not wall time: a slow CI GPU runs fewer ticks per second (stalls are capped).
+  const s1 = await stats(page);
   await page.keyboard.down('KeyD');
-  await page.waitForTimeout(1200);
+  await expect.poll(async () => (await stats(page)).tick, { timeout: 20_000 }).toBeGreaterThan(s1.tick + 30);
   await page.keyboard.up('KeyD');
-  const after = (await stats(page)).focus;
-  const alongRight = (after.x - before.x - (after.z - before.z)) / Math.SQRT2;
-  expect(alongRight).toBeGreaterThan(2.5);
+  const s2 = await stats(page);
+  const alongRight = (s2.focus.x - s1.focus.x - (s2.focus.z - s1.focus.z)) / Math.SQRT2;
+  const expected = CONTROL_SPEED * (s2.tick - s1.tick) * 0.05; // 20 Hz ticks
+  expect(alongRight).toBeGreaterThan(expected * 0.6); // allows for the frame or two before input lands
+  expect(alongRight).toBeLessThan(expected * 1.1);
   expect(errors).toEqual([]);
 });
 
@@ -94,9 +105,22 @@ test('camera: V toggles orthographic, wheel zooms, F4 shake is safe', async ({ p
 });
 
 test('feature flags can switch a feature off from the URL', async ({ page }) => {
-  await page.goto('/?debug=1&flags=-sandbox');
+  await page.goto('/?debug=1&flags=-sandbox,-zombies');
   await expect(page.locator('#debug-overlay')).toContainText('features');
   const s = await stats(page);
   expect(s.features).not.toContain('sandbox');
+  expect(s.features).not.toContain('zombies');
   expect(s.entities).toBe(0);
+});
+
+test('zombies are spawned from content data and drawn through pooled visuals', async ({ page }) => {
+  await page.goto('/?debug=1&flags=-sandbox');
+  await page.waitForFunction(
+    () => ((window as unknown as { __lastLight?: { stats: () => { tick: number } } }).__lastLight?.stats().tick ?? 0) > 5,
+  );
+  const s = await stats(page);
+  expect(s.features).toContain('zombies');
+  expect(s.entities).toBe(DEMO_ZOMBIES);
+  expect(s.visuals.live).toBe(DEMO_ZOMBIES);
+  expect(s.visuals.created).toBe(DEMO_ZOMBIES);
 });

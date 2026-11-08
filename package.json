@@ -17,18 +17,20 @@
     "format:check": "prettier --check .",
     "filesize": "node tools/repo/check-file-size.mjs",
     "depcruise": "depcruise src --config .dependency-cruiser.cjs",
+    "content": "vitest run tools/content-check",
     "knip": "knip",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "size": "size-limit",
     "ledger": "node tools/ledger/update-readme.mjs",
-    "verify": "npm run typecheck && npm run lint && npm run format:check && npm run filesize && npm run depcruise && npm run knip && npm run test && npm run build && npm run size && npm run test:e2e",
-    "maint": "npm run knip && npm run depcruise && npm run filesize && node tools/repo/check-unused-assets.mjs && npm audit --omit=dev --audit-level=high && npm run build && npm run size && npm run ledger"
+    "verify": "npm run typecheck && npm run lint && npm run format:check && npm run filesize && npm run depcruise && npm run knip && npm run content && npm run test && npm run build && npm run size && npm run test:e2e",
+    "maint": "npm run knip && npm run content && npm run depcruise && npm run filesize && node tools/repo/check-unused-assets.mjs && npm audit --omit=dev --audit-level=high && npm run build && npm run size && npm run ledger"
   },
   "dependencies": {
     "bitecs": "0.4.0",
-    "three": "0.186.1"
+    "three": "0.186.1",
+    "valibot": "1.5.0"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

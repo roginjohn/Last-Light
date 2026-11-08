@@ -2,7 +2,7 @@
 
 > How the code fits together **today**. The target design is in [BUILD_PLAN.md §3–§5](BUILD_PLAN.md). This file is updated whenever the structure changes.
 
-## Current state (after B03)
+## Current state (after B04)
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
@@ -21,6 +21,12 @@ src/
 │  ├─ noise.ts           hash2, valueNoise2, fbm2 (deterministic, for terrain and builders)
 │  ├─ time.ts            clampDelta
 │  └─ buildInfo.ts       build label
+├─ content/              DATA ONLY: JSON + valibot schemas (imports nothing but core and valibot)
+│  ├─ items/ weapons/ zombies/ loot/ spawns/ balance/   *.json data files
+│  ├─ schemas/           one schema per collection + one per balance section
+│  ├─ validate.ts        buildContent(): schemas, unique ids, cross-references → registries + issues
+│  ├─ registry.ts        Registry<T>: get(id) / has / all (sorted)
+│  └─ index.ts           CONTENT: every JSON file, bundled by Vite, validated at startup
 ├─ platform/
 │  ├─ capabilities.ts    WebGL 2 + IndexedDB check
 │  ├─ device.ts          device hints (cores, memory, mobile, GPU string)
@@ -31,8 +37,10 @@ src/
 │  └─ builders/          ground (terrain, road, slab, grass), vegetation, props, buildings, characters (named joints)
 ├─ sim/                  (never imports three/ui/audio/render)
 │  ├─ simulation.ts      Simulation: bitECS world, per-sim component stores, ordered systems, step()
+│  ├─ simulation.ts      also: despawn(), and the core movement system (Velocity → Transform) at MOVEMENT_ORDER
 │  ├─ components.ts      core stores: Transform (+prev for interpolation), Velocity, Visual
-│  └─ sandbox/           B02 test probe (wander / WASD) — replaced by Rook in B06
+│  ├─ sandbox/           test controller (now drawn as Rook), speeds from balance/sandbox.json — replaced in B06
+│  └─ zombies/           zombies spawned from content spawn groups; wander near home (AI in B09)
 ├─ render/
 │  ├─ renderer.ts        WebGLRenderer per quality preset
 │  ├─ quality.ts         Low/Medium/High presets + chooseTier()
@@ -45,8 +53,9 @@ src/
 │  ├─ compactRig.ts      merges a character's meshes per joint and material
 │  ├─ dispose.ts         disposeObject
 │  ├─ scenes/street.ts   the mockup-16 street (play scene and look-dev)
-│  ├─ bridge.ts          RenderBridge: entity → visual, interpolated transforms
-│  └─ features/sandbox.ts Rook visual for the test controller
+│  ├─ bridge.ts          RenderBridge: entity → pooled visual, interpolated transforms
+│  ├─ visualPool.ts      VisualPool: per-kind factories, acquire/release/prewarm, stats
+│  └─ features/          sandbox.ts (Rook visual), zombies.ts (one baked build per zombie type)
 ├─ ui/pauseScreen.ts     minimal pause overlay (Preact UI arrives in B11)
 └─ dev/
    ├─ debugOverlay.ts    fps, frame/sim ms, draws, triangles, entities, tier, camera, light, AO (?debug=1, F3, F4 shake)
@@ -60,16 +69,21 @@ src/
 4. `RenderBridge.sync(alpha)` interpolates visuals between the previous and current tick.
 5. The camera rig follows the focus entity (deadzone + velocity look-ahead), lighting refits the shadow box to the view, then render (through GTAO on High). `renderer.info` is reset once per frame so the stats count every pass. Input edges are cleared. Stats are updated.
 
+## How to add content
+1. Add or edit a JSON file in the right `src/content/<folder>/` (any file name; each file is an array of entries). Balance values go in `balance/<section>.json`.
+2. Run `npm run content`. It lists every schema or reference problem with file and field.
+3. A new *kind* of content (a new folder or balance section) also needs a schema in `content/schemas` and an entry in `validate.ts`.
+
 ## How to add a feature
 1. `src/sim/<feature>/index.ts`: `register<Feature>(sim)` creates its component stores and adds systems. Commands and events are declared by augmenting `GameCommandMap` / `GameEventMap`.
-2. `src/render/features/<feature>.ts`: visual factories.
+2. `src/render/features/<feature>.ts`: visual factories (registered with the bridge, which pools them). Numbers come from `content` (passed to `install`), never constants in code.
 3. Add a `FeatureModule` entry in `src/features.ts` (id = flag). Add tests next to the code and a scenario in `tests/scenarios/`.
 
 ## Layer rules (enforced by dependency-cruiser)
 `core` ← everything. `sim` never imports Three.js, UI, audio or render. `ui` never imports Three.js or sim internals. `dev/` is only loaded by `main.ts`. No circular imports. Non-null `!` is allowed only in ECS code (ADR 0003). Full table: BUILD_PLAN.md §4.3, and `.dependency-cruiser.cjs`.
 
 ## URL options (for testing)
-`?debug=1` overlay (F3 toggles, F4 shake) · `?quality=low|medium|high` · `?light=day|golden|dusk|night|overcast` · `?seed=123` · `?flags=-sandbox` · `?lookdev=1`
+`?debug=1` overlay (F3 toggles, F4 shake) · `?quality=low|medium|high` · `?light=day|golden|dusk|night|overcast` · `?seed=123` · `?flags=-sandbox,-zombies` · `?lookdev=1`
 
 ## Assets and performance
 - Every model is built in code from a seeded `BuildKit`, so the same seed gives the same model. New builders go in `src/assets/builders/` with a unit test (determinism, triangle budget, scale).

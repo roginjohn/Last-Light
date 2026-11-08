@@ -1,3 +1,4 @@
+import type { Content } from '../content';
 import type { RenderBridge } from '../render/bridge';
 import type { Simulation } from '../sim/simulation';
 
@@ -9,6 +10,8 @@ export interface FrameInput {
 
 interface FeatureContext {
   sim: Simulation;
+  /** Validated game content (items, zombies, balance…). Features read numbers from here, never hard-code them. */
+  content: Content;
   bridge: RenderBridge;
   /** Makes the camera follow this entity. */
   setCameraFocus(eid: number): void;

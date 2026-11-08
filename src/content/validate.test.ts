@@ -1,0 +1,130 @@
+import { describe, expect, it } from 'vitest';
+import { CONTENT } from '.';
+import { buildContent, formatIssues } from './validate';
+
+/** The smallest valid content set; each test breaks one thing. */
+function base(): Record<string, unknown> {
+  return {
+    'items/a.json': [
+      { id: 'cloth', name: 'Cloth', category: 'material', stack: 50, weight: 0.1, description: '' },
+      { id: 'crowbar', name: 'Crowbar', category: 'weapon', stack: 1, weight: 1.5, description: '' },
+    ],
+    'weapons/a.json': [
+      {
+        id: 'crowbar',
+        class: 'melee',
+        damage: 20,
+        range: 1.6,
+        cooldown: 0.7,
+        staminaCost: 10,
+        durability: 100,
+        knockback: 1,
+        critChance: 0.1,
+      },
+    ],
+    'zombies/a.json': [
+      {
+        id: 'walker',
+        name: 'Walker',
+        visual: 'walker',
+        health: 60,
+        speed: 1.2,
+        damage: 8,
+        attackInterval: 1.4,
+        sightRange: 14,
+        hearingRange: 22,
+        xp: 15,
+        loot: 'drops',
+      },
+    ],
+    'loot/a.json': [{ id: 'drops', rolls: 1, entries: [{ item: 'cloth', weight: 1, min: 1, max: 2 }] }],
+    'spawns/a.json': [{ id: 'demo', leash: 2, members: [{ zombie: 'walker', x: 0, z: 0 }] }],
+    'balance/sandbox.json': { controlSpeed: 4, wanderSpeed: 1.5, leash: 8 },
+    'balance/zombies.json': { wanderSpeedScale: 0.35, wanderTurn: 0.3 },
+  };
+}
+const messages = (files: Record<string, unknown>) => buildContent(files).issues.map((i) => `${i.file} ${i.where}: ${i.message}`);
+const list = (files: Record<string, unknown>, key: string) => files[key] as Record<string, unknown>[];
+const first = (files: Record<string, unknown>, key: string): Record<string, unknown> => {
+  const e = list(files, key)[0];
+  if (!e) throw new Error(`fixture ${key} is empty`);
+  return e;
+};
+
+describe('content validation', () => {
+  it('accepts a valid set and indexes it by id', () => {
+    const { content, issues } = buildContent(base());
+    expect(issues).toEqual([]);
+    expect(content?.items.get('cloth').stack).toBe(50);
+    expect(content?.weapons.get('crowbar').damage).toBe(20);
+    expect(content?.zombies.all.map((z) => z.id)).toEqual(['walker']);
+    expect(content?.balance.sandbox.controlSpeed).toBe(4);
+  });
+
+  it('adding an item is a data-only change', () => {
+    const files = base();
+    files['items/new.json'] = [{ id: 'nails', name: 'Nails', category: 'material', stack: 200, weight: 0.01, description: '' }];
+    first(files, 'loot/a.json').entries = [{ item: 'nails', weight: 1, min: 1, max: 3 }];
+    const { content, issues } = buildContent(files);
+    expect(issues).toEqual([]);
+    expect(content?.items.get('nails').name).toBe('Nails');
+  });
+
+  it('a broken reference fails', () => {
+    const files = base();
+    first(files, 'zombies/a.json').loot = 'missing-table';
+    first(files, 'spawns/a.json').members = [{ zombie: 'ghoul', x: 0, z: 0 }];
+    first(files, 'loot/a.json').entries = [{ item: 'unobtainium', weight: 1, min: 1, max: 1 }];
+    const { content } = buildContent(files);
+    expect(content).toBeNull();
+    expect(messages(files)).toEqual([
+      'loot/a.json [0].entries[0].item: unknown item "unobtainium"',
+      'spawns/a.json [0].members[0].zombie: unknown zombie "ghoul"',
+      'zombies/a.json [0].loot: unknown loot table "missing-table"',
+    ]);
+  });
+
+  it('weapons and weapon items must match both ways', () => {
+    const files = base();
+    first(files, 'items/a.json').category = 'weapon'; // cloth claims to be a weapon, with no stats
+    list(files, 'weapons/a.json').push({ ...list(files, 'weapons/a.json')[0], id: 'machete' }); // stats for a missing item
+    expect(messages(files)).toEqual([
+      'items/a.json [0]: weapon item "cloth" has no stats in weapons/',
+      'weapons/a.json [1].id: unknown item "machete"',
+    ]);
+  });
+
+  it('reports schema errors with their path', () => {
+    const files = base();
+    Object.assign(first(files, 'items/a.json'), { stack: 0, id: 'Bad Id' });
+    first(files, 'loot/a.json').entries = [{ item: 'cloth', weight: 1, min: 3, max: 1 }];
+    const m = messages(files);
+    expect(m).toContain('items/a.json [0].id: ids are lowercase-kebab, e.g. "scrap-metal"');
+    expect(m.some((x) => x.startsWith('items/a.json [0].stack:'))).toBe(true);
+    expect(m.some((x) => x.includes('min must be ≤ max'))).toBe(true);
+  });
+
+  it('rejects unknown fields, duplicate ids, unknown folders and missing balance files', () => {
+    const files = base();
+    Object.assign(first(files, 'items/a.json'), { colour: 'red' });
+    files['items/b.json'] = [{ id: 'crowbar', name: 'Crowbar 2', category: 'tool', stack: 1, weight: 1, description: '' }];
+    files['recipes/a.json'] = [];
+    files['balance/mystery.json'] = {};
+    delete files['balance/zombies.json'];
+    const m = messages(files);
+    expect(m.some((x) => x.startsWith('items/a.json [0].colour:'))).toBe(true);
+    expect(m).toContain('items/b.json [0].id: duplicate items id "crowbar" (first defined in items/a.json)');
+    expect(m).toContain('recipes/a.json : unknown content folder "recipes"');
+    expect(m).toContain('balance/mystery.json : unknown balance section "mystery" (add it to BALANCE_SCHEMAS)');
+    expect(m).toContain('balance/zombies.json : missing balance file');
+  });
+
+  it('formats issues for humans', () => {
+    expect(formatIssues([{ file: 'items/a.json', where: '[0].id', message: 'bad' }])).toBe('  content/items/a.json [0].id: bad');
+  });
+
+  it('the shipped content loads', () => {
+    expect(CONTENT.items.size).toBeGreaterThan(0);
+    expect(CONTENT.spawns.has('street-demo')).toBe(true);
+  });
+});
