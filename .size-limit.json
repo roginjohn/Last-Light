@@ -1,0 +1,1 @@
+[{ "name": "Game bundle (JS, brotli)", "path": "dist/assets/*.js", "limit": "220 kB" }]

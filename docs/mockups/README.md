@@ -42,13 +42,14 @@ These pre-production UI and gameplay mockups continue the original deck (01–04
 ## Re-rendering
 
 This is **mockup tooling only, not game code**. The pieces:
-- `src/three/kit.js`: procedural low-poly props, characters, terrain and lighting presets.
-- `src/three/shots.js`: the scene compositions.
-- `src/three/shotlist.json`: the list of shots to render.
-- `src/*.html`: the boards.
+The renderer lives in [`tools/mockups/`](../../tools/mockups/) (moved there in batch B01). It writes its images into this folder:
+- `tools/mockups/src/three/kit.js`: procedural low-poly props, characters, terrain and lighting presets.
+- `tools/mockups/src/three/shots.js`: the scene compositions.
+- `tools/mockups/src/three/shotlist.json`: the list of shots to render.
+- `tools/mockups/src/*.html`: the boards.
 
 ```bash
-cd docs/mockups
+cd tools/mockups
 npm install                 # installs three@0.186.1 (pinned)
 node src/render.js          # all render shots at 2x, then all boards at 2x → png/
 node src/render.js 1 07     # one board (and any shots whose name contains "07") at 1x
@@ -58,4 +59,4 @@ You need Node and Playwright with Chromium. WebGL runs headless through SwiftSha
 
 ## Texture credits
 
-Mockup 34 uses CC0 textures and an HDRI from [Poly Haven](https://polyhaven.com): grass_ground, asphalt_02, brushed_concrete, chipped_concrete, brown_planks_05, weathered_plank_siding, grey_roof_tiles, bark_brown_02, rusty_metal, and kloofendal_48d_partly_cloudy_puresky. They aren't committed; run `node src/fetch-textures.js` to download them before rendering that shot.
+Mockup 34 uses CC0 textures and an HDRI from [Poly Haven](https://polyhaven.com): grass_ground, asphalt_02, brushed_concrete, chipped_concrete, brown_planks_05, weathered_plank_siding, grey_roof_tiles, bark_brown_02, rusty_metal, and kloofendal_48d_partly_cloudy_puresky. They aren't committed; run `npm run textures` in `tools/mockups/` to download them before rendering that shot.

@@ -7,8 +7,8 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.join(__dirname, '..');           // docs/mockups
-const OUT = path.join(ROOT, 'png');
+const ROOT = path.join(__dirname, '..');           // tools/mockups (served: /src, /node_modules)
+const OUT = path.join(ROOT, '..', '..', 'docs', 'mockups', 'png'); // images live with the docs (served as /png)
 const REN = path.join(OUT, 'renders');
 const SHOTS = require('./three/shotlist.json');    // [{shot, w, h, tier, out}]
 
@@ -16,8 +16,10 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 function serve() {
   return new Promise(res => {
     const srv = http.createServer((req, rsp) => {
-      const p = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
-      if (!p.startsWith(ROOT) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { rsp.writeHead(404); return rsp.end(); }
+      const u = decodeURIComponent(req.url.split('?')[0]);
+      const base = u.startsWith('/png/') ? path.dirname(OUT) : ROOT;
+      const p = path.join(base, u);
+      if (!p.startsWith(base) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { rsp.writeHead(404); return rsp.end(); }
       rsp.writeHead(200, { 'Content-Type': TYPES[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(rsp);
     }).listen(0, () => res(srv));
   });
