@@ -730,7 +730,7 @@ During development the team installs the *awesome-gamedev-agent-skills* **router
 
 **Style clarification (v5):** the game itself uses the **realistic + stylized v3 look in a continuous open world** (mockups 16 and 33). There are no floating islands or tile edges in play. The floating-island diorama look (mockups 02, 05 and 32) appears only on the **world map screen and in menus** as a stylized overview.
 
-**✅ Chosen look (decided): mockup 16** (`mockups/png/16-style-sample-v3.png`). It is realistic + stylized low-poly, with smooth-shaded characters, subtle surface grain, golden-hour light, blood on kills, the perspective camera and the dark HUD with a Light/Dark setting. This is the visual target for development (gate G0). Mockup 34 below was explored and is **not** the chosen direction; it's kept only as a reference for possible later polish.
+**✅ Chosen look (decided): mockup 16** (`mockups/png/16-style-sample-v3.png`). It is realistic + stylized low-poly, with smooth-shaded characters, subtle surface grain, golden-hour light, blood on kills, the perspective camera and the dark HUD with a Light/Dark setting. This is the visual target for development (gate G0). Mockups 34 (more realistic textures) and 35 (detailed Rook model) were explored and are **not** the chosen direction. **Characters keep the mockup-16 design.** Both mockups are kept only as references for possible later polish.
 
 **Explored, not chosen. Realism upgrade (v5, mockup 34):** the High tier can go further toward realism with:
 - **CC0 PBR textures** (Poly Haven) with normal and roughness maps at real-world scale, delivered as KTX2
@@ -780,7 +780,7 @@ Medium drops bloom, grain and AO and uses half-size textures. Low keeps the flat
 | 32 | Full base, original style | The same level-5 base as a floating diorama. **Map screen and menus only** | **New (v5)** |
 | 33 | Full base, game style | The same base in the chosen realistic v3 look, inside the continuous open world | **New (v5)** |
 | 34 | Realism sample | The mockup-16 scene with real PBR textures, HDRI sky light, alpha foliage and a camera-like post chain | Explored, not chosen |
-| 35 | Rook character model | A detailed, rounded Rook (no boxy parts) in the mockup-16 look: hero shot, turnaround, before/after, gameplay zoom | **Sample for review** |
+| 35 | Rook character model | A detailed, rounded Rook (no boxy parts) in the mockup-16 look: hero shot, turnaround, before/after, gameplay zoom | Explored, not chosen. Characters stay as in mockup 16 |
 
 ### 11.4 UI engineering (v2: following game-ui-ux)
 Anchors and containers, never absolute pixels. A reference-resolution scaling policy. **Safe-area insets.** A **screen stack** (push/pop for pause, inventory and map). The HUD **subscribes to events** (`health_changed`, `wave_started`) and does not poll state. **Full gamepad and keyboard focus navigation.** Verified at 16:9, 21:9, 4:3 and phone landscape.
