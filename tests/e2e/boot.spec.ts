@@ -34,7 +34,7 @@ test('boots, renders the scene and shows the build label', async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto('/');
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
-  await expect(page.locator('#build')).toContainText('Last Light · B10');
+  await expect(page.locator('#build')).toContainText('Last Light · B11');
 
   await page.waitForTimeout(500);
   // Decode a real screenshot (the renderer doesn't keep its drawing buffer, which is faster).
@@ -69,12 +69,12 @@ test('debug overlay, pause and movement work', async ({ page }) => {
 
   // Pause stops the simulation; resume restarts it.
   await page.keyboard.press('Escape');
-  await expect(page.locator('#pause')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Quick settings' })).toBeVisible();
   const pausedAt = (await stats(page)).tick;
   await page.waitForTimeout(600);
   expect((await stats(page)).tick).toBe(pausedAt);
   await page.keyboard.press('Escape');
-  await expect(page.locator('#pause')).toBeHidden();
+  await expect(page.getByRole('dialog', { name: 'Quick settings' })).toBeHidden();
   await expect.poll(async () => (await stats(page)).tick).toBeGreaterThan(pausedAt);
 
   // Holding D moves Rook toward screen-right: world direction (+x, -z) for the 45° camera.

@@ -1,0 +1,60 @@
+import { effect, type ReadonlySignal } from '@preact/signals';
+import { render, type JSX } from 'preact';
+import { Hud } from './hud/Hud';
+import { ContentWarning } from './menus/ContentWarning';
+import { QuickSettings } from './menus/QuickSettings';
+import type { HudStore, SettingsStore } from './store';
+import './theme.css';
+
+export interface UiOptions {
+  hud: HudStore;
+  settings: SettingsStore;
+  /** True while the game is paused behind the open menu. */
+  paused: ReadonlySignal<boolean>;
+  /** The graphics tier in use now. */
+  activeGraphics: string;
+  closeMenu(): void;
+  reload(): void;
+}
+
+function App(o: UiOptions): JSX.Element {
+  const menu = o.hud.menu.value;
+  return (
+    <>
+      {menu !== 'warning' && <Hud hud={o.hud} />}
+      {menu === 'settings' && (
+        <QuickSettings
+          store={o.settings}
+          paused={o.paused.value}
+          activeGraphics={o.activeGraphics}
+          onClose={o.closeMenu}
+          onReload={o.reload}
+        />
+      )}
+      {menu === 'warning' && <ContentWarning store={o.settings} onDone={o.closeMenu} />}
+    </>
+  );
+}
+
+/**
+ * Mounts the Preact UI over the game (B11). The theme follows the settings: Dark/Light, or Auto
+ * (light by day, dark during a night), with the HUD opacity as a CSS variable. Returns an unmount.
+ */
+export function mountUi(parent: HTMLElement, o: UiOptions): () => void {
+  const root = document.createElement('div');
+  root.id = 'ui';
+  parent.appendChild(root);
+  const stopTheme = effect(() => {
+    const s = o.settings.settings.value;
+    const night = o.hud.night.value;
+    const dark = s.hudAuto ? night !== null && night.phase !== 'dawn' : s.hudTheme === 'dark';
+    root.dataset.theme = dark ? 'dark' : 'light';
+    root.style.setProperty('--ll-alpha', String(s.hudOpacity));
+  });
+  render(<App {...o} />, root);
+  return () => {
+    stopTheme();
+    render(null, root);
+    root.remove();
+  };
+}

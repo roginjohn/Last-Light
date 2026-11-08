@@ -56,7 +56,7 @@ module.exports = {
       from: { pathNot: ['^src/dev/', '^src/main\\.ts$'] },
       to: { path: layer('dev') },
     },
-    { name: 'no-test-imports-in-src', severity: 'error', from: { path: '^src/', pathNot: '\\.test\\.ts$' }, to: { path: '\\.test\\.ts$' } },
+    { name: 'no-test-imports-in-src', severity: 'error', from: { path: '^src/', pathNot: '\\.test\\.tsx?$' }, to: { path: '\\.test\\.tsx?$' } },
   ],
   options: {
     doNotFollow: { path: 'node_modules' },

@@ -4,6 +4,7 @@ import type { Settings } from '../core/settings';
 import type { RenderBridge } from '../render/bridge';
 import type { QualityPreset } from '../render/quality';
 import type { Simulation } from '../sim/simulation';
+import type { HudStore } from '../ui/store';
 
 /** Per-frame input as the game sees it (already mapped to world space). */
 export interface FrameInput {
@@ -36,8 +37,10 @@ interface FeatureContext {
   setCameraFocus(eid: number): void;
   /** World position of the camera's focus entity (the player), or null if none. */
   cameraFocus(): { x: number; z: number } | null;
-  /** Player settings (gore level, damage numbers, shake). */
+  /** Player settings (gore level, damage numbers, shake), live: read them when used, don't copy. */
   settings: Readonly<Settings>;
+  /** The HUD's state (B11): features write vitals, the night card, feed entries and prompts here. */
+  hud: HudStore;
   /** The world scene, for feature visuals that aren't per-entity (particles, decals). */
   scene: THREE.Scene;
   /** Ground height at a point (decals sit on it). */

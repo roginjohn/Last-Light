@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nightText, type NightStatus } from './nightBanner';
+import { nightText, type NightStatus } from './nightText';
 
 const s = (o: Partial<NightStatus>): NightStatus => ({
   phase: 'dusk',

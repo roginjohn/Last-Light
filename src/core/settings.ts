@@ -1,8 +1,12 @@
 /**
- * Player settings (B08; the settings screen arrives with the HUD in B11). Saved in localStorage;
- * URL options override them for testing (`?gore=off|low|full`, `?damagenumbers=0`, `?shake=0.5`).
+ * Player settings (B08, the quick-settings screen in B11). Saved in localStorage; URL options
+ * override them for testing (`?gore=off|low|full`, `?damagenumbers=0`, `?shake=0.5`).
+ * Anything malformed in storage falls back to its default, field by field.
  */
 export type GoreLevel = 'off' | 'low' | 'full';
+export type HudTheme = 'dark' | 'light';
+export type CameraModeSetting = 'perspective' | 'orthographic';
+export type GraphicsSetting = 'auto' | 'low' | 'medium' | 'high';
 
 export interface Settings {
   /** Blood on hits and kills (GAME_PLAN D3): Off = dust puffs, Low = small splats, Full = sprays and pools. */
@@ -10,36 +14,109 @@ export interface Settings {
   damageNumbers: boolean;
   /** Screen shake scale 0..1 (accessibility: reduce screen shake). */
   screenShake: number;
+  /** HUD theme (GAME_PLAN D4): dark by default. */
+  hudTheme: HudTheme;
+  /** Auto: light by day, dark at night (follows the night once the day/night cycle exists, B12). */
+  hudAuto: boolean;
+  /** HUD panel opacity 0.4..1. */
+  hudOpacity: number;
+  cameraMode: CameraModeSetting;
+  /** Vertical field of view, degrees (perspective). */
+  fov: number;
+  /** Camera distance, metres. */
+  zoom: number;
+  /** Applies on the next load. */
+  graphics: GraphicsSetting;
+  /** Menus pause the game during a night too. Off: the night keeps going behind them. */
+  nightPause: boolean;
+  /** The first-launch content warning was answered. */
+  contentWarningSeen: boolean;
+  /** Parental lock (GAME_PLAN D3): a PIN hash that locks the blood setting, or "" when unlocked. */
+  parentalPin: string;
 }
 
-export const DEFAULT_SETTINGS: Readonly<Settings> = { gore: 'full', damageNumbers: true, screenShake: 1 };
+export const DEFAULT_SETTINGS: Readonly<Settings> = {
+  gore: 'full',
+  damageNumbers: true,
+  screenShake: 1,
+  hudTheme: 'dark',
+  hudAuto: false,
+  hudOpacity: 0.85,
+  cameraMode: 'perspective',
+  fov: 38,
+  zoom: 16.5,
+  graphics: 'auto',
+  nightPause: true,
+  contentWarningSeen: false,
+  parentalPin: '',
+};
+
+/** Slider ranges, shared by validation and the settings screen. */
+export const SETTING_RANGES = {
+  screenShake: [0, 1],
+  hudOpacity: [0.4, 1],
+  fov: [26, 50],
+  zoom: [10, 34],
+} as const satisfies Partial<Record<keyof Settings, readonly [number, number]>>;
+
 const KEY = 'last-light.settings';
-const GORE: readonly GoreLevel[] = ['off', 'low', 'full'];
+const CHOICES = {
+  gore: ['off', 'low', 'full'],
+  hudTheme: ['dark', 'light'],
+  cameraMode: ['perspective', 'orthographic'],
+  graphics: ['auto', 'low', 'medium', 'high'],
+} as const satisfies Partial<Record<keyof Settings, readonly string[]>>;
 
 interface KeyValueStore {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
 }
 
+/** True if `value` is a valid value for setting `key`. */
+function valid<K extends keyof Settings>(key: K, value: unknown): value is Settings[K] {
+  const def = DEFAULT_SETTINGS[key];
+  if (key in CHOICES) return (CHOICES[key as keyof typeof CHOICES] as readonly unknown[]).includes(value);
+  if (key in SETTING_RANGES) {
+    const [lo, hi] = SETTING_RANGES[key as keyof typeof SETTING_RANGES];
+    return typeof value === 'number' && value >= lo && value <= hi;
+  }
+  return typeof value === typeof def;
+}
+
 /** Saved settings (ignoring anything malformed), then URL overrides. */
 export function loadSettings(storage: KeyValueStore | null, params: URLSearchParams): Settings {
   const s: Settings = { ...DEFAULT_SETTINGS };
   try {
-    const saved = JSON.parse(storage?.getItem(KEY) ?? '{}') as Partial<Record<keyof Settings, unknown>>;
-    if (GORE.includes(saved.gore as GoreLevel)) s.gore = saved.gore as GoreLevel;
-    if (typeof saved.damageNumbers === 'boolean') s.damageNumbers = saved.damageNumbers;
-    if (typeof saved.screenShake === 'number' && saved.screenShake >= 0 && saved.screenShake <= 1) s.screenShake = saved.screenShake;
+    const saved = JSON.parse(storage?.getItem(KEY) ?? '{}') as Record<string, unknown>;
+    for (const key of Object.keys(s) as (keyof Settings)[]) if (valid(key, saved[key])) Object.assign(s, { [key]: saved[key] });
   } catch {
     // Corrupt saved settings: keep the defaults.
   }
   const gore = params.get('gore');
-  if (GORE.includes(gore as GoreLevel)) s.gore = gore as GoreLevel;
+  if (valid('gore', gore) && !s.parentalPin) s.gore = gore;
   if (params.has('damagenumbers')) s.damageNumbers = params.get('damagenumbers') !== '0';
   const shake = Number(params.get('shake'));
-  if (params.has('shake') && shake >= 0 && shake <= 1) s.screenShake = shake;
+  if (params.has('shake') && valid('screenShake', shake)) s.screenShake = shake;
   return s;
 }
 
 export function saveSettings(storage: KeyValueStore | null, s: Settings): void {
-  storage?.setItem(KEY, JSON.stringify(s));
+  try {
+    storage?.setItem(KEY, JSON.stringify(s));
+  } catch {
+    // Storage full or blocked (private mode): settings last for this session only.
+  }
+}
+
+/**
+ * Hash for the parental-lock PIN (FNV-1a, salted). It keeps the PIN out of plain sight; it is a
+ * deterrent for younger players, not security: clearing site data removes the lock.
+ */
+export function hashPin(pin: string): string {
+  let h = 0x811c9dc5;
+  for (const ch of `last-light:${pin}`) {
+    h ^= ch.charCodeAt(0);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16).padStart(8, '0');
 }

@@ -4,6 +4,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 
 ## [Unreleased]
 ### Added
+- B11: the HUD (vitals, night card, feed, weapon and quickbar, action hints, repair prompt, restyled damage numbers) in Preact with Dark/Light/Auto themes and opacity; quick settings on Esc (blood, damage numbers, camera mode, FOV, zoom, shake, graphics tier, night pause), all saved; a first-launch content warning with an optional parental PIN lock; full keyboard navigation in menus.
 - B10: the base and the first night (`?night=first-night`): barricade walls with HP that zombies batter down (brutes hardest), breaches open a path, hold E to repair or rebuild, a night director (dusk, two waves, gap, dawn) with a banner, going down drops a backpack with your weapon and you get up at home to fetch it. Claws and swings no longer pass through walls.
 - B09: zombie AI: behavior trees and utility targeting, sight (crouch helps), hearing (noise from swings and sprinting), nav grid and flow fields, walkers that crowd and claw, runners that flank, stuck handling, simulation LOD. Rook can be hurt, goes down and gets back up (placeholder until B14).
 - B08: melee combat (click/F swings toward the cursor, weapon data, impact-frame arc sweeps, armor, crits, knockback, stagger, death, durability and breaking), feedback tiers (screen shake, hit-stop, particles, damage numbers), blood with an Off/Low/Full setting (sprays, splats, pools that fade), zombie hit and death animations, settings (`?gore=`, `?damagenumbers=`, `?shake=`), arena test group (`?spawns=arena`).
@@ -16,6 +17,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 - B01: project scaffold (Vite, TypeScript, Three.js r186), CI with all quality gates, Cloudflare Pages build config, and a "Hello, Last Light" test scene with a build label.
 
 ### Changed
+- B11: Esc opens quick settings (replacing the plain pause overlay); the build label moved to the top-right.
 - B06: the sandbox test probe is gone; Rook is the player. CI actions moved to their Node 24 versions.
 - B03: Rook replaces the orange test probe. Keyboard: V camera mode, mouse wheel or +/− zoom.
 - Mockup renderer moved from `docs/mockups/` to `tools/mockups/`.

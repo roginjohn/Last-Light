@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import type { GoreLevel } from '../../core/settings';
+import { DEFAULT_SETTINGS, type GoreLevel } from '../../core/settings';
 import { CONTENT } from '../../content';
 import type { HitEvent } from '../../sim/combat';
 import { createCombatFx } from './combatFx';
@@ -18,7 +18,7 @@ const hit = (killed = false): HitEvent => ({
   tier: 'medium',
   weapon: 'crowbar',
 });
-const fxFor = (gore: GoreLevel) => createCombatFx(new THREE.Scene(), CONTENT, { gore, damageNumbers: true, screenShake: 1 }, () => 0, null);
+const fxFor = (gore: GoreLevel) => createCombatFx(new THREE.Scene(), CONTENT, { ...DEFAULT_SETTINGS, gore }, () => 0, null);
 const cam = new THREE.PerspectiveCamera();
 
 /** Runs a hit (or kill) and lets the particles fall, returning live particle colours and the decal count. */

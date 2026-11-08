@@ -16,11 +16,11 @@ import { buildStreet, streetHeight } from '../render/scenes/street';
 import { bakeStatic } from '../render/staticBatch';
 import { WorldView } from '../render/worldView';
 import { Simulation } from '../sim/simulation';
-import { createPauseOverlay } from '../ui/pauseScreen';
 import type { FeatureModule, FrameInput } from './featureModule';
 import { DEFAULT_SETTINGS, type Settings } from '../core/settings';
+import { GameUi } from './gameUi';
 import { SimDriver } from './simDriver';
-import { ScreenStack, type Screen } from './screens';
+import { ScreenStack } from './screens';
 
 export interface GameOptions {
   seed: number | string;
@@ -32,6 +32,8 @@ export interface GameOptions {
   /** Night to play (content id) from the base; null = free roam on the street. */
   night?: string | null;
   settings?: Readonly<Settings>;
+  /** Persists settings changes (B11); omitted in tests. */
+  saveSettings?: (s: Settings) => void;
 }
 
 /** Live numbers for the debug overlay and the perf scenes. */
@@ -74,12 +76,12 @@ export class Game {
   private readonly bridge: RenderBridge;
   private readonly driver: SimDriver;
   private readonly frameHooks: ((dt: number, camera: THREE.Camera) => void)[] = [];
-  private readonly settings: Readonly<Settings>;
+  /** The UI: HUD, quick settings, content warning (B11). */
+  readonly ui: GameUi;
   private readonly timer = new THREE.Timer();
   private readonly input = new InputState();
   private readonly features: FeatureModule[];
   private readonly detach: (() => void)[] = [];
-  private readonly pauseScreen: Screen;
   private focusEntity = -1;
   private readonly debugReaders = new Map<string, () => number | string | boolean>();
   private readonly stats: GameStats;
@@ -95,7 +97,10 @@ export class Game {
     const street = buildStreet(new BuildKit('pinewood-street'), preset.grassDensity);
     this.sim = new Simulation(opts.seed);
     this.driver = new SimDriver(this.sim);
-    this.settings = opts.settings ?? DEFAULT_SETTINGS;
+    this.screens = new ScreenStack(() => this.driver.clock.reset());
+    this.screens.push({ id: 'game', pausesSim: false });
+    this.ui = new GameUi(opts.settings ?? DEFAULT_SETTINGS, opts.saveSettings ?? (() => {}), this.screens, this.view, opts.tier);
+    const settings = this.ui.live;
     this.sim.collision.addBoxes(extractColliders(street));
     this.debugReaders.set('world.colliders', () => this.sim.collision.size);
     this.view.scene.add(bakeStatic(street));
@@ -115,20 +120,16 @@ export class Game {
         setCameraFocus: (eid) => (this.focusEntity = eid),
         cameraFocus: () => this.focusPosition(),
         debugValue: (key, read) => this.debugReaders.set(key, read),
-        settings: this.settings,
+        settings,
+        hud: this.ui.hud,
         scene: this.view.scene,
         groundHeight: streetHeight,
         onFrame: (update) => this.frameHooks.push(update),
         feedback: (trauma, hitStop) => {
-          this.view.rig.addTrauma(trauma * this.settings.screenShake);
+          this.view.rig.addTrauma(trauma * settings.screenShake);
           this.driver.hitStop(hitStop);
         },
       });
-
-    const overlay = createPauseOverlay();
-    this.pauseScreen = { id: 'pause', pausesSim: true, onEnter: overlay.show, onExit: overlay.hide };
-    this.screens = new ScreenStack(() => this.driver.clock.reset());
-    this.screens.push({ id: 'game', pausesSim: false });
 
     this.stats = {
       fps: 0,
@@ -158,11 +159,12 @@ export class Game {
     window.addEventListener('resize', onResize);
     this.detach.push(() => window.removeEventListener('resize', onResize), attachInput(this.input));
     const onHidden = (): void => {
-      if (document.visibilityState === 'hidden' && !this.screens.has('pause')) this.screens.push(this.pauseScreen);
+      if (document.visibilityState === 'hidden') this.ui.openSettings();
     };
     document.addEventListener('visibilitychange', onHidden);
     this.detach.push(() => document.removeEventListener('visibilitychange', onHidden));
     this.timer.connect(document);
+    this.ui.start(document.body);
     this.resize();
     const T = this.sim.c.Transform;
     if (this.focusEntity >= 0) this.view.rig.snapTo(T.x[this.focusEntity] ?? 0, T.z[this.focusEntity] ?? 0);
@@ -185,24 +187,16 @@ export class Game {
     this.timer.update();
     const dt = clampDelta(this.timer.getDelta());
 
-    if (this.input.wasPressed('pause')) this.screens.toggle(this.pauseScreen);
-    if (this.input.wasPressed('toggleCamera')) this.view.toggleCameraMode();
+    if (this.input.wasPressed('pause')) this.ui.toggleSettings();
+    const menu = this.ui.menuOpen;
+    if (!menu && this.input.wasPressed('toggleCamera')) this.ui.toggleCamera();
     const zoom = this.input.zoomSteps();
-    if (zoom) this.view.rig.zoom(zoom);
+    if (zoom && !menu) this.ui.zoom(zoom);
 
     let ticks = 0;
     let simMs = 0;
     if (!this.screens.simPaused) {
-      const axis = this.input.moveAxis();
-      const frameInput: FrameInput = {
-        move: screenToWorldMove(axis.x, axis.y, this.view.rig.settings.yaw),
-        sprint: this.input.isHeld('sprint'),
-        crouch: this.input.wasPressed('crouch'),
-        dodge: this.input.wasPressed('dodge'),
-        attack: this.input.wasPressed('attack'),
-        interact: this.input.isHeld('interact'),
-        aim: this.aimDirection(),
-      };
+      const frameInput = this.readInput(menu);
       for (const m of this.features) m.onInput?.(frameInput, this.sim);
       const s0 = performance.now();
       ticks = this.driver.advance(dt);
@@ -216,9 +210,25 @@ export class Game {
     // Effects freeze with the world during hit-stop and pause.
     const fxDt = this.screens.simPaused || this.driver.frozen ? 0 : dt;
     for (const update of this.frameHooks) update(fxDt, camera);
+    this.ui.frame(t0 / 1000);
     this.view.render();
     this.input.endFrame();
     this.updateStats(dt, ticks, simMs, performance.now() - t0);
+  }
+
+  /** This frame's game input. With a menu open (a night that doesn't pause), Rook stands still. */
+  private readInput(menu: boolean): FrameInput {
+    const i = this.input;
+    const axis = menu ? { x: 0, y: 0 } : i.moveAxis();
+    return {
+      move: screenToWorldMove(axis.x, axis.y, this.view.rig.settings.yaw),
+      sprint: !menu && i.isHeld('sprint'),
+      crouch: !menu && i.wasPressed('crouch'),
+      dodge: !menu && i.wasPressed('dodge'),
+      attack: !menu && i.wasPressed('attack'),
+      interact: !menu && i.isHeld('interact'),
+      aim: this.aimDirection(),
+    };
   }
 
   private readonly aim = { x: 0, z: 0 };
@@ -297,6 +307,7 @@ export class Game {
   }
 
   dispose(): void {
+    this.ui.dispose();
     this.renderer.setAnimationLoop(null);
     for (const d of this.detach.splice(0)) d();
     this.timer.dispose();

@@ -10,8 +10,8 @@ import { registerNight } from './sim/base/night';
 import { AiState } from './sim/ai/brain';
 import { getCombat } from './sim/combat';
 import { PLAYER_VISUAL, playerOf, registerPlayer } from './sim/player';
-import { createNightBanner } from './ui/nightBanner';
 import { registerZombies } from './sim/zombies';
+import { EN } from './ui/strings/en';
 
 /**
  * Every feature module in the game, in install order (BUILD_PLAN.md §3.4).
@@ -23,8 +23,32 @@ export const FEATURES: readonly FeatureModule[] = [
     description:
       'Rook: walk, sprint (Shift), crouch (C), dodge (Space), swing (click or F) on stamina; sliding along walls (B06, B08); hold E to repair (B10).',
     defaultEnabled: true,
-    install({ sim, content, bridge, setCameraFocus, debugValue }) {
+    install({ sim, content, bridge, setCameraFocus, debugValue, hud, onFrame }) {
       const player = registerPlayer(sim, content);
+      const combat = getCombat(sim, content);
+      const tuning = content.balance.player;
+      // HUD (B11): vitals and the weapon, written only when a shown value changes.
+      onFrame(() => {
+        const e = player.eid;
+        hud.set(hud.vitals, {
+          health: Math.ceil(combat.Health.hp[e] ?? 0),
+          healthMax: tuning.maxHealth,
+          stamina: Math.round(player.Player.stamina[e] ?? 0),
+          staminaMax: tuning.staminaMax,
+          down: combat.isDead(e),
+        });
+        const id = player.attack.weaponId(e);
+        hud.set(
+          hud.weapon,
+          id
+            ? {
+                name: content.items.has(id) ? content.items.get(id).name : id,
+                durability: Math.ceil(player.Attack.durability[e] ?? 0),
+                durabilityMax: content.weapons.get(id).durability,
+              }
+            : null,
+        );
+      });
       setCameraFocus(player.eid);
       bridge.register(PLAYER_VISUAL, createRookVisual, rookAnimation(sim, player, content));
       const names = ['idle', 'walk', 'sprint', 'crouch', 'crouch-walk', 'dodge', 'attack', 'down', 'repair'];
@@ -47,7 +71,7 @@ export const FEATURES: readonly FeatureModule[] = [
     description:
       'Zombies spawned from content spawn groups, drawn as instanced animated crowds (B05) with hero posing (B07), hunting with the AI from B09 and battering walls (B10).',
     defaultEnabled: true,
-    install({ sim, content, bridge, quality, spawnGroups, cameraFocus, debugValue }) {
+    install({ sim, content, bridge, quality, spawnGroups, cameraFocus, debugValue, hud }) {
       const visuals = registerZombieCrowds(bridge, sim, content, { shadows: quality.shadows, focus: cameraFocus });
       const { brain, Zombie } = registerZombies(sim, content, spawnGroups);
       debugValue('zombies.heroes', () => [...visuals.values()].reduce((n, v) => n + v.heroCount, 0));
@@ -56,8 +80,11 @@ export const FEATURES: readonly FeatureModule[] = [
       sim.events.on('combat/hit', (e) => {
         const visual = byKind.get(sim.c.Visual.kind[e.target] ?? '');
         if (!visual) return;
-        if (e.killed) visual.kill(e.target, 'zombie-death', CROWD_CLIP.dead);
-        else visual.playOn(e.target, 'zombie-hit');
+        if (e.killed) {
+          visual.kill(e.target, 'zombie-death', CROWD_CLIP.dead);
+          const def = content.zombies.all[Zombie.type[e.target] ?? 0];
+          if (def) hud.pushFeed(EN.feed.zombieDown(def.name), '', performance.now() / 1000);
+        } else visual.playOn(e.target, 'zombie-hit');
       });
       // Claws (B09) and wall-banging (B10): hero zombies swipe or pound while attacking.
       sim.events.on('ai/attack', (e) => {
@@ -108,33 +135,42 @@ export const FEATURES: readonly FeatureModule[] = [
     description:
       'A night at the base (B10, `?night=first-night`): barricade walls with HP, zombie waves that batter them down, repair (hold E), backpack drop and recovery, getting up at home.',
     defaultEnabled: true,
-    install({ sim, content, scene, night, groundHeight, onFrame, feedback, cameraFocus, debugValue }) {
+    install({ sim, content, scene, night, groundHeight, onFrame, feedback, cameraFocus, debugValue, hud }) {
       const player = playerOf(sim);
       if (!night || !player) return; // free roam (or no Rook): nothing to defend
       const nightDef = content.nights.get(night);
       const base = registerBase(sim, content, nightDef.base, player);
       const director = registerNight(sim, content, night);
       const visuals = createBaseVisuals(scene, sim, base, groundHeight);
-      const banner = createNightBanner();
+      const feed = (text: string) => hud.pushFeed(text, '', performance.now() / 1000);
       sim.events.on('base/wallBroken', (e) => {
         const f = cameraFocus();
         if (f && Math.hypot(f.x - e.x, f.z - e.z) < 12) feedback(0.35, 0);
+        feed(EN.feed.wallBreached);
       });
+      sim.events.on('base/wallRebuilt', () => feed(EN.feed.wallRebuilt));
+      sim.events.on('base/backpackRecovered', () => feed(EN.feed.backpack));
       onFrame((dt) => {
         visuals.update(dt);
         const f = cameraFocus();
-        banner.update({
+        const canRepair = f !== null && base.repairable(f.x, f.z) >= 0,
+          repairing = base.repairing() >= 0;
+        hud.set(hud.night, {
           phase: director.phase(),
           wave: director.wave(),
           waves: director.waves,
-          timeLeft: director.timeLeft(),
+          timeLeft: Math.ceil(director.timeLeft()), // whole seconds: the card re-renders once a second
           alive: director.alive(),
           wallsStanding: base.standing(),
           wallsTotal: base.walls.box.length,
-          canRepair: f !== null && base.repairable(f.x, f.z) >= 0,
-          repairing: base.repairing() >= 0,
+          canRepair,
+          repairing,
           backpack: base.backpack() !== null,
         });
+        hud.set(
+          hud.prompt,
+          canRepair || repairing ? { key: EN.repair.key, text: EN.repair.text, detail: repairing ? EN.repair.busy : EN.repair.hold } : null,
+        );
       });
       debugValue('night.phase', () => director.phase());
       debugValue('night.wave', () => director.wave());

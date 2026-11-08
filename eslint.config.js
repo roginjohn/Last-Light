@@ -25,6 +25,8 @@ export default tseslint.config(
       'src/render/anim/**/*.ts',
       'src/render/vfx/**/*.ts',
       'tests/scenarios/**/*.ts',
+      // UI component tests query the DOM they just rendered.
+      'src/ui/**/*.test.tsx',
     ],
     rules: { '@typescript-eslint/no-non-null-assertion': 'off' },
   },
