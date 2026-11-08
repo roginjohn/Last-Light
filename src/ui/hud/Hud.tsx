@@ -1,0 +1,147 @@
+import type { JSX } from 'preact';
+import { EN } from '../strings/en';
+import type { HudStore } from '../store';
+import { nightText } from './nightText';
+
+const pct = (v: number, max: number) => `${Math.max(0, Math.min(100, (v / Math.max(max, 1e-6)) * 100)).toFixed(1)}%`;
+
+function Bar(props: { value: number; max: number; color: string; label: string }): JSX.Element {
+  return (
+    <div
+      class="ll-bar"
+      role="meter"
+      aria-label={props.label}
+      aria-valuemin={0}
+      aria-valuemax={props.max}
+      aria-valuenow={Math.round(props.value)}
+    >
+      <i style={{ width: pct(props.value, props.max), background: props.color }} />
+    </div>
+  );
+}
+
+/** A crowbar glyph (the only weapon until B13 brings more). */
+const CrowbarIcon = ({ size = 34 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+    <path d="M7 26 L22 8 Q24 5 27 7" fill="none" stroke="#8a949a" stroke-width="3.2" stroke-linecap="round" />
+  </svg>
+);
+
+function Vitals({ hud }: { hud: HudStore }): JSX.Element {
+  const v = hud.vitals.value;
+  return (
+    <section class="ll-panel ll-vitals" aria-label="Vitals">
+      <div class="ll-avatar" aria-hidden="true">
+        R
+      </div>
+      <div class="ll-name">{EN.rook}</div>
+      <Bar label="Health" value={v.health} max={v.healthMax} color="var(--ll-health)" />
+      <Bar label="Stamina" value={v.stamina} max={v.staminaMax} color="var(--ll-stamina)" />
+    </section>
+  );
+}
+
+function NightCard({ hud }: { hud: HudStore }): JSX.Element | null {
+  const n = hud.night.value;
+  if (!n) return null;
+  const t = nightText(n);
+  return (
+    <section class="ll-panel ll-night" aria-label="Night" aria-live="polite">
+      <strong>{t.title}</strong>
+      <span>{t.detail}</span>
+      {n.backpack && !n.repairing && !n.canRepair && <span>{` · ${t.hint}`}</span>}
+    </section>
+  );
+}
+
+function Feed({ hud }: { hud: HudStore }): JSX.Element {
+  return (
+    <div class="ll-feed" aria-live="polite">
+      {hud.feed.value.map((f) => (
+        <div class="ll-panel" key={f.id}>
+          {f.text}
+          {f.accent && <em>{` · ${f.accent}`}</em>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function WeaponAndQuickbar({ hud }: { hud: HudStore }): JSX.Element {
+  const w = hud.weapon.value;
+  return (
+    <div class="ll-bottom-left">
+      <section class="ll-panel ll-weapon" aria-label="Weapon">
+        {w ? <CrowbarIcon /> : <span aria-hidden="true" />}
+        <div>{w?.name ?? EN.fists}</div>
+        {w ? <Bar label="Durability" value={w.durability} max={w.durabilityMax} color="var(--ll-good)" /> : <div />}
+      </section>
+      <ol class="ll-quickbar" aria-label="Quickbar">
+        {[1, 2, 3, 4, 5].map((n) => (
+          <li class={`ll-panel ll-slot${n === 1 ? ' active' : ''}`} key={n}>
+            <small>{n}</small>
+            {n === 1 && w && <CrowbarIcon size={30} />}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function Actions(): JSX.Element {
+  return (
+    <div class="ll-actions" aria-hidden="true">
+      <div class="ll-panel ll-action">
+        {EN.sprint}
+        <small>Shift</small>
+      </div>
+      <div class="ll-panel ll-action">
+        {EN.dodge}
+        <small>Space</small>
+      </div>
+      <div class="ll-action primary">
+        {EN.attack}
+        <small>{EN.click}</small>
+      </div>
+    </div>
+  );
+}
+
+function Prompt({ hud }: { hud: HudStore }): JSX.Element | null {
+  const p = hud.prompt.value;
+  if (!p || hud.vitals.value.down) return null;
+  return (
+    <div class="ll-panel ll-prompt" role="status">
+      <span class="ll-key">{p.key}</span>
+      <div>
+        {p.text}
+        <span>{p.detail}</span>
+      </div>
+    </div>
+  );
+}
+
+function Down({ hud }: { hud: HudStore }): JSX.Element | null {
+  if (!hud.vitals.value.down) return null;
+  return (
+    <div class="ll-panel ll-down" role="status">
+      <strong>{EN.down}</strong>
+      <div class="ll-note">{EN.downDetail}</div>
+    </div>
+  );
+}
+
+/** The in-game HUD (mockups 06 and 16). Hidden while a menu covers the game. */
+export function Hud({ hud }: { hud: HudStore }): JSX.Element {
+  return (
+    <div class="ll-hud">
+      <Vitals hud={hud} />
+      <NightCard hud={hud} />
+      <Feed hud={hud} />
+      <Prompt hud={hud} />
+      <Down hud={hud} />
+      <WeaponAndQuickbar hud={hud} />
+      <Actions />
+    </div>
+  );
+}

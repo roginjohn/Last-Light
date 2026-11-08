@@ -11,7 +11,15 @@ export default defineConfig({
   timeout: 60_000,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL: 'http://localhost:4173', trace: 'off' },
+  use: {
+    baseURL: 'http://localhost:4173',
+    trace: 'off',
+    // Tests start past the first-launch content warning; tests/e2e/ui.spec.ts clears this to test it.
+    storageState: {
+      cookies: [],
+      origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'last-light.settings', value: '{"contentWarningSeen":true}' }] }],
+    },
+  },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], launchOptions: { args: webglArgs } } }],
   webServer: { command: 'npm run preview', url: 'http://localhost:4173', reuseExistingServer: !process.env.CI, timeout: 60_000 },
 });

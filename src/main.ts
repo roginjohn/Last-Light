@@ -1,14 +1,14 @@
 import { Game } from './app/game';
-import { loadSettings } from './core/settings';
+import { loadSettings, saveSettings } from './core/settings';
 import { buildInfo, formatBuildLabel } from './core/buildInfo';
 import { CONTENT } from './content';
 import { FEATURES } from './features';
 import { evaluateCapabilities, probeBrowser } from './platform/capabilities';
 import { probeDevice } from './platform/device';
-import { isLightPreset } from './render/lighting';
-import { resolveTier } from './render/quality';
+import { isLightPreset, type LightPresetName } from './render/lighting';
+import { resolveTier, type QualityTier } from './render/quality';
 
-const CURRENT_BATCH = 'B10';
+const CURRENT_BATCH = 'B11';
 
 /**
  * Entry point. URL options (handy for testing):
@@ -29,29 +29,16 @@ function boot(): void {
   if (label) label.textContent = formatBuildLabel(buildInfo, CURRENT_BATCH);
 
   const caps = evaluateCapabilities(probeBrowser());
-  if (!caps.ok) {
-    const box = document.getElementById('unsupported');
-    if (box) {
-      box.textContent = caps.reason;
-      box.style.display = 'grid';
-    }
-    return;
-  }
+  if (!caps.ok) return showUnsupported(caps.reason);
   const canvas = document.getElementById('game');
   if (!(canvas instanceof HTMLCanvasElement)) throw new Error('Missing #game canvas');
   const device = probeDevice();
-  const tier = resolveTier(params.get('quality'), device);
+  const settings = loadSettings(safeStorage(), params);
+  const tier = resolveTier(params.get('quality') ?? (settings.graphics === 'auto' ? null : settings.graphics), device);
   const lightParam = params.get('light');
   const light = isLightPreset(lightParam) ? lightParam : 'golden';
 
-  if (params.has('animdev')) {
-    void import('./dev/animViewer').then((m) => m.startAnimViewer(canvas, tier, light));
-    return;
-  }
-  if (params.has('lookdev')) {
-    void import('./dev/lookdev').then((m) => m.startLookdev(canvas, tier, light, params.get('lookdev') ?? '1'));
-    return;
-  }
+  if (startDevScene(params, canvas, tier, light)) return;
 
   const seed = params.get('seed') ?? String(Math.floor(Math.random() * 1e9));
   const bench = params.has('bench');
@@ -61,7 +48,8 @@ function boot(): void {
     tier,
     light,
     flagOverrides: params.get('flags'),
-    settings: loadSettings(safeStorage(), params),
+    settings,
+    saveSettings: (s) => saveSettings(safeStorage(), s),
     night: readNight(params.get('night')),
     ...(spawnGroups.length ? { spawnGroups } : {}),
   });
@@ -88,6 +76,26 @@ function safeStorage(): Storage | null {
   } catch {
     return null;
   }
+}
+
+/** The static dev scenes (`?animdev`, `?lookdev`) instead of the game. Returns whether one started. */
+function startDevScene(params: URLSearchParams, canvas: HTMLCanvasElement, tier: QualityTier, light: LightPresetName): boolean {
+  if (params.has('animdev')) {
+    void import('./dev/animViewer').then((m) => m.startAnimViewer(canvas, tier, light));
+    return true;
+  }
+  if (params.has('lookdev')) {
+    void import('./dev/lookdev').then((m) => m.startLookdev(canvas, tier, light, params.get('lookdev') ?? '1'));
+    return true;
+  }
+  return false;
+}
+
+function showUnsupported(reason: string): void {
+  const box = document.getElementById('unsupported');
+  if (!box) return;
+  box.textContent = reason;
+  box.style.display = 'grid';
 }
 
 /** Spawn groups from `?spawns=a,b`; unknown ids are skipped with a warning. */

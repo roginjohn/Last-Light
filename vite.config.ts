@@ -26,5 +26,7 @@ export default defineConfig({
     sourcemap: true,
     chunkSizeWarningLimit: 900,
   },
+  // Preact JSX (the UI, B11).
+  oxc: { jsx: { runtime: 'automatic', importSource: 'preact' } },
   server: { port: 5173 },
 });

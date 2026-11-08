@@ -40,9 +40,11 @@ export class WorldView {
     return this.post !== null;
   }
 
-  toggleCameraMode(): void {
-    this.rig.toggleMode();
-    if (this.post) void this.initPost(); // the AO pass is bound to a camera
+  /** Applies camera settings; switching mode rebinds the AO pass (it's bound to a camera). */
+  setCamera(o: { mode: 'perspective' | 'orthographic'; fov: number; distance: number }): void {
+    const modeChanged = o.mode !== this.rig.mode;
+    this.rig.configure(o);
+    if (modeChanged && this.post) void this.initPost();
   }
 
   resize(width: number, height: number): void {

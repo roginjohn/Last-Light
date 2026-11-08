@@ -1,0 +1,115 @@
+import { computed, effect } from '@preact/signals';
+import type { Settings } from '../core/settings';
+import type { WorldView } from '../render/worldView';
+import { mountUi } from '../ui/mount';
+import { createHudStore, createSettingsStore, type HudStore, type SettingsStore } from '../ui/store';
+import type { Screen, ScreenStack } from './screens';
+
+/**
+ * The game's side of the UI (B11): the HUD and settings stores, the menus as screens on the stack
+ * (quick settings, the first-launch content warning), and settings applied live: the camera here,
+ * gore/shake/damage numbers through the shared `live` settings object features read at use time.
+ */
+export class GameUi {
+  readonly hud: HudStore = createHudStore();
+  readonly settings: SettingsStore;
+  /** One mutable settings object shared with features, kept in step with the store. */
+  readonly live: Settings;
+  private readonly settingsScreen: Screen;
+  private readonly warningScreen: Screen;
+  private readonly stop: (() => void)[] = [];
+  /** True while the game is paused behind the open menu. */
+  readonly paused = computed(() => {
+    const menu = this.hud.menu.value;
+    if (menu === 'none') return false;
+    if (menu === 'warning') return true;
+    const night = this.hud.night.value;
+    return this.settings.settings.value.nightPause || night === null || night.phase === 'dawn';
+  });
+
+  constructor(
+    initial: Settings,
+    save: (s: Settings) => void,
+    private readonly screens: ScreenStack,
+    private readonly view: WorldView,
+    private readonly activeGraphics: string,
+  ) {
+    this.live = { ...initial };
+    this.settings = createSettingsStore(initial, save);
+    const paused = this.paused;
+    this.settingsScreen = {
+      id: 'settings',
+      get pausesSim() {
+        return paused.value;
+      },
+      onEnter: () => (this.hud.menu.value = 'settings'),
+      onExit: () => (this.hud.menu.value = 'none'),
+    };
+    this.warningScreen = {
+      id: 'warning',
+      pausesSim: true,
+      onEnter: () => (this.hud.menu.value = 'warning'),
+      onExit: () => (this.hud.menu.value = 'none'),
+    };
+    this.stop.push(
+      effect(() => {
+        const s = this.settings.settings.value;
+        Object.assign(this.live, s);
+        this.view.setCamera({ mode: s.cameraMode, fov: s.fov, distance: s.zoom });
+      }),
+    );
+  }
+
+  /** Mounts the UI and, on first launch, shows the content warning before play. */
+  start(parent: HTMLElement): void {
+    this.stop.push(
+      mountUi(parent, {
+        hud: this.hud,
+        settings: this.settings,
+        paused: this.paused,
+        activeGraphics: this.activeGraphics,
+        closeMenu: () => this.closeMenu(),
+        reload: () => location.reload(),
+      }),
+    );
+    if (!this.settings.settings.peek().contentWarningSeen) this.screens.push(this.warningScreen);
+  }
+
+  /** Esc / P: opens or closes quick settings (the content warning can't be skipped this way). */
+  toggleSettings(): void {
+    if (this.screens.has('warning')) return;
+    this.screens.toggle(this.settingsScreen);
+  }
+
+  openSettings(): void {
+    if (!this.screens.has('warning')) this.screens.push(this.settingsScreen);
+  }
+
+  private closeMenu(): void {
+    if (this.screens.top === this.settingsScreen || this.screens.top === this.warningScreen) this.screens.pop();
+  }
+
+  /** A menu is open: game input is held back. */
+  get menuOpen(): boolean {
+    return this.hud.menu.peek() !== 'none';
+  }
+
+  toggleCamera(): void {
+    const s = this.settings.settings.peek();
+    this.settings.update({ cameraMode: s.cameraMode === 'perspective' ? 'orthographic' : 'perspective' });
+  }
+
+  /** Mouse-wheel zoom: the camera moves and the new distance is remembered. */
+  zoom(steps: number): void {
+    this.view.rig.zoom(steps);
+    this.settings.update({ zoom: Math.round(this.view.rig.zoomTarget * 10) / 10 });
+  }
+
+  frame(now: number): void {
+    this.hud.expireFeed(now);
+  }
+
+  dispose(): void {
+    for (const s of this.stop.splice(0)) s();
+  }
+}

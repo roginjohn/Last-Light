@@ -28,7 +28,9 @@
     "maint": "npm run knip && npm run content && npm run depcruise && npm run filesize && node tools/repo/check-unused-assets.mjs && npm audit --omit=dev --audit-level=high && npm run build && npm run size && npm run ledger"
   },
   "dependencies": {
+    "@preact/signals": "2.11.4",
     "bitecs": "0.4.0",
+    "preact": "11.2.0",
     "three": "0.186.1",
     "valibot": "1.5.0"
   },
@@ -41,6 +43,7 @@
     "dependency-cruiser": "18.7.2",
     "eslint": "10.14.0",
     "globals": "17.14.0",
+    "happy-dom": "21.0.4",
     "knip": "6.44.2",
     "prettier": "3.9.10",
     "size-limit": "14.3.0",

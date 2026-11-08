@@ -15,8 +15,8 @@ test('a night at the base: dusk countdown, walls up, then the first wave arrives
   const s = await stats(page);
   expect(s.debug['night.phase']).toBe('dusk');
   expect(s.debug['base.standing']).toBe(18);
-  await expect(page.locator('#night-banner')).toContainText('Dusk — they come in');
-  await expect(page.locator('#night-banner')).toContainText('Walls 18/18');
+  await expect(page.getByRole('region', { name: 'Night' })).toContainText('Dusk — they come in');
+  await expect(page.getByRole('region', { name: 'Night' })).toContainText('Walls 18/18');
   // Nothing to repair yet: holding E leaves Rook as he is.
   await page.keyboard.down('KeyE');
   await page.waitForFunction(
@@ -33,6 +33,6 @@ test('a night at the base: dusk countdown, walls up, then the first wave arrives
   );
   const w = await stats(page);
   expect(w.debug['night.spawned']).toBe(12);
-  await expect(page.locator('#night-banner')).toContainText('Wave 1 of 2');
+  await expect(page.getByRole('region', { name: 'Night' })).toContainText('Wave 1 of 2');
   expect(errors).toEqual([]);
 });

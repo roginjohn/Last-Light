@@ -1,0 +1,127 @@
+import { signal, type Signal } from '@preact/signals';
+import { hashPin, type Settings } from '../core/settings';
+import type { NightStatus } from './hud/nightText';
+
+/**
+ * UI state as signals (BUILD_PLAN.md §5.17). The game writes facts in (vitals each frame when they
+ * change, feed entries on events); components only read, so a change re-renders only what shows it.
+ * The UI never touches the simulation.
+ */
+interface Vitals {
+  health: number;
+  healthMax: number;
+  stamina: number;
+  staminaMax: number;
+  /** Rook is down (getting up shortly). */
+  down: boolean;
+}
+
+interface WeaponInfo {
+  name: string;
+  durability: number;
+  durabilityMax: number;
+}
+
+interface FeedItem {
+  id: number;
+  text: string;
+  /** Highlighted suffix, e.g. "+15 XP". */
+  accent: string;
+  /** Seconds (UI clock) when it was added. */
+  at: number;
+}
+
+/** Which menu is open over the game, if any. */
+type Menu = 'none' | 'settings' | 'warning';
+
+export interface HudStore {
+  vitals: Signal<Vitals>;
+  weapon: Signal<WeaponInfo | null>;
+  night: Signal<NightStatus | null>;
+  feed: Signal<FeedItem[]>;
+  /** Context prompt: key and text (e.g. E · Repair wall), or null. */
+  prompt: Signal<{ key: string; text: string; detail: string } | null>;
+  menu: Signal<Menu>;
+  /** Sets a signal only if a field changed (no re-render for identical frames). */
+  set<T extends object>(s: Signal<T | null>, value: T | null): void;
+  pushFeed(text: string, accent: string, now: number): void;
+  /** Drops feed entries older than `ttl` seconds. */
+  expireFeed(now: number, ttl?: number): void;
+}
+
+const FEED_MAX = 4;
+
+function shallowEqual<T extends object>(a: T | null, b: T | null): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  const ka = Object.keys(a) as (keyof T)[];
+  return ka.length === Object.keys(b).length && ka.every((k) => a[k] === b[k]);
+}
+
+export function createHudStore(): HudStore {
+  let nextId = 1;
+  const feed = signal<FeedItem[]>([]);
+  return {
+    vitals: signal<Vitals>({ health: 0, healthMax: 1, stamina: 0, staminaMax: 1, down: false }),
+    weapon: signal<WeaponInfo | null>(null),
+    night: signal<NightStatus | null>(null),
+    feed,
+    prompt: signal(null),
+    menu: signal<Menu>('none'),
+    set(s, value) {
+      if (!shallowEqual(s.peek(), value)) s.value = value;
+    },
+    pushFeed(text, accent, now) {
+      feed.value = [...feed.peek(), { id: nextId++, text, accent, at: now }].slice(-FEED_MAX);
+    },
+    expireFeed(now, ttl = 4) {
+      const items = feed.peek();
+      if (items.length && now - (items[0]?.at ?? now) > ttl) feed.value = items.filter((i) => now - i.at <= ttl);
+    },
+  };
+}
+
+export interface SettingsStore {
+  settings: Signal<Settings>;
+  /** Applies a change and saves it. Blood can't change while the parental lock is on. */
+  update(patch: Partial<Settings>): void;
+  readonly locked: boolean;
+  /** Locks the blood setting behind a 4-digit PIN. */
+  lock(pin: string): boolean;
+  /** Unlocks with the right PIN. */
+  unlock(pin: string): boolean;
+}
+
+export const validPin = (pin: string): boolean => /^\d{4}$/.test(pin);
+
+export function createSettingsStore(initial: Settings, save: (s: Settings) => void): SettingsStore {
+  const settings = signal<Settings>({ ...initial });
+  const commit = (next: Settings) => {
+    settings.value = next;
+    save(next);
+  };
+  return {
+    settings,
+    get locked() {
+      return settings.peek().parentalPin !== '';
+    },
+    update(patch) {
+      const cur = settings.peek();
+      const { gore, parentalPin, ...rest } = patch;
+      void parentalPin; // only lock()/unlock() change the PIN
+      const next = { ...cur, ...rest };
+      if (gore && !cur.parentalPin) next.gore = gore;
+      commit(next);
+    },
+    lock(pin) {
+      if (!validPin(pin)) return false;
+      commit({ ...settings.peek(), parentalPin: hashPin(pin) });
+      return true;
+    },
+    unlock(pin) {
+      if (hashPin(pin) !== settings.peek().parentalPin) return false;
+      commit({ ...settings.peek(), parentalPin: '' });
+      return true;
+    },
+  };
+}

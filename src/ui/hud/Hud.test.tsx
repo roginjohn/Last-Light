@@ -1,0 +1,48 @@
+// @vitest-environment happy-dom
+import { render } from 'preact';
+import { act } from 'preact/test-utils';
+import { describe, expect, it } from 'vitest';
+import { createHudStore } from '../store';
+import { Hud } from './Hud';
+
+describe('HUD', () => {
+  it('shows vitals, weapon, the night card, the feed and prompts, and follows the store', () => {
+    const hud = createHudStore();
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    act(() => render(<Hud hud={hud} />, host));
+    const meter = (label: string) => host.querySelector(`[role=meter][aria-label=${label}]`);
+    act(() => hud.set(hud.vitals, { health: 64, healthMax: 100, stamina: 30, staminaMax: 100, down: false }));
+    expect(meter('Health')?.getAttribute('aria-valuenow')).toBe('64');
+    expect((meter('Stamina')?.firstElementChild as HTMLElement).style.width).toBe('30.0%');
+    expect(host.textContent).toContain('Bare hands');
+    act(() => hud.set(hud.weapon, { name: 'Crowbar', durability: 60, durabilityMax: 120 }));
+    expect(host.querySelector('[aria-label=Weapon]')?.textContent).toContain('Crowbar');
+    expect(meter('Durability')?.getAttribute('aria-valuenow')).toBe('60');
+    expect(host.querySelector('[aria-label=Night]')).toBeNull(); // free roam: no night card
+    act(() =>
+      hud.set(hud.night, {
+        phase: 'wave',
+        wave: 1,
+        waves: 2,
+        timeLeft: 90,
+        alive: 5,
+        wallsStanding: 16,
+        wallsTotal: 18,
+        canRepair: true,
+        repairing: false,
+        backpack: false,
+      }),
+    );
+    expect(host.querySelector('[aria-label=Night]')?.textContent).toBe('Wave 2 of 25 left · Walls 16/18');
+    act(() => hud.set(hud.prompt, { key: 'E', text: 'Repair wall', detail: 'Hold to repair' }));
+    expect(host.querySelector('.ll-prompt')?.textContent).toBe('ERepair wallHold to repair');
+    act(() => hud.pushFeed('Walker down', '', 0));
+    expect(host.querySelector('.ll-feed')?.textContent).toBe('Walker down');
+    act(() => hud.set(hud.vitals, { health: 0, healthMax: 100, stamina: 0, staminaMax: 100, down: true }));
+    expect(host.querySelector('.ll-down')?.textContent).toContain('You’re down');
+    expect(host.querySelector('.ll-prompt')).toBeNull(); // no prompts while down
+    act(() => render(null, host));
+    host.remove();
+  });
+});

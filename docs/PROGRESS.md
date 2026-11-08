@@ -4,22 +4,61 @@
 
 ## Current state
 - **Milestone:** M1 · Core fight (B06–B11, ends with **G1: is the fight fun?**)
-- **Last completed batch:** B10 · Walls, breach, repair, first night
-- **Next batch:** **B11 · HUD v1 and settings** (BUILD_PLAN.md §6), which ends M1 with **G1: is the fight fun?**
+- **Last completed batch:** B11 · HUD v1 and settings (M1 complete)
+- **Next:** **G1: is the fight fun?** Your turn: play it (free roam, `?spawns=arena`, `?night=first-night`) and tell me what to fix before M2 (B12 · Day/night cycle).
 - **Live build:** https://last-light-35i.pages.dev (Cloudflare Pages, production = `main`)
 - **Waiting on you:** G0 is still open whenever you have time (run `?bench=1` on your devices, tell me your lowest-end device: O3). Not blocking.
 - **Forecast:** 60 batches to 1.0. Re-forecast at the end of M1
 
 ## Known issues
-- The look-dev scene has no blood or HUD yet; those arrive in B08 (gore) and B11 (HUD). Figures are posed statically until animation lands in B07.
-- Rook can walk through buildings and props: collision arrives in B06.
 - Going down is still simple: Rook gets up (at the base's home on a night) after 4 s with 3 s of invulnerability, and drops a backpack with his weapon. Full death rules arrive with survival in B14.
 - The night is opt-in (`?night=first-night`) until the day/night cycle in B12. Balance is untuned: a Rook who just stands and swings loses walls in both waves. That's for G1.
 - Zombies overlap a little at the front of a big crowd (soft separation); sidesteps (`ai.stuck` in the overlay) sort it out.
-- No HUD yet (B11): stamina, weapon and durability show in the debug overlay (`?debug=1`). Settings (gore, damage numbers, shake) have no screen yet: use `?gore=off|low|full`, `?damagenumbers=0`, `?shake=0.5`.
-- Every crowd zombie plays the same shamble clip (at its own phase and speed). Per-state clips and close-up hero posing arrive in B07.
+- The HUD's quickbar has one slot filled (the crowbar) until items and inventory in B13; Food/Water arrive with survival (B15), the clock with B12. Kills show in the feed without XP until progression exists.
+- Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B11 · HUD v1 and settings (2026-11-08)
+**Done**
+- **Preact UI** over the game, with theme tokens (ADR 0012).
+- **The HUD** (mockups 06/16):
+  - Rook's health and stamina, top-left.
+  - The night card (countdown, wave, walls, zombies left), top-centre.
+  - A feed for kills, breaches, rebuilds and the recovered backpack.
+  - Weapon with durability, and a 5-slot quickbar, bottom-left.
+  - Sprint, Dodge and Attack hints, bottom-right.
+  - A "Hold E · Repair wall" prompt, and a "You're down" card.
+- **Damage numbers** restyled ("−38", with CRITICAL on crits).
+- **Quick settings** (Esc):
+  - HUD theme Dark/Light, opacity, and Auto (light by day, dark at night)
+  - blood Off/Low/Full, damage numbers
+  - camera Perspective/Isometric, FOV, zoom, screen shake
+  - graphics Low/Medium/High/Auto (applies on reload)
+  - night pause
+  - Every change applies at once and is saved. V and the mouse wheel update the saved camera too.
+- **First-launch content warning:** pick a blood level before playing, optionally locked with a 4-digit PIN (the parental lock). Locked blood can't be changed, even with `?gore=`, until the PIN is entered.
+- **Pause:** the game pauses behind menus. With night pause off, a night keeps going while the menu is open.
+- **Keyboard:**
+  - Menus are fully keyboard-driven: focus starts inside and Tab wraps.
+  - Arrow keys move through choices; switches and sliders work with the keyboard.
+  - Esc closes. Keys typed into a menu never reach the game.
+
+**Verified**
+- 226 unit and scenario tests, including:
+  - UI components (HUD, quick settings, the focus trap, radio keys, the parental lock, the content warning)
+  - stores
+  - settings validation
+  - the night-pause rule
+- 25 e2e tests, including:
+  - first launch → warning → choice persists across reload
+  - settings persist across reload and apply live
+  - keyboard-only navigation
+  - the parental lock surviving a reload and a URL override
+
+**Decisions:** ADR 0012 (UI layer, theme tokens and settings).
 
 ---
 

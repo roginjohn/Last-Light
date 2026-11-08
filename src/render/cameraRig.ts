@@ -61,9 +61,17 @@ export class CameraRig {
     return this.settings.mode;
   }
 
-  toggleMode(): void {
-    this.settings.mode = this.settings.mode === 'perspective' ? 'orthographic' : 'perspective';
+  /** Applies player camera settings (B11). Distance is clamped to the zoom range; the change eases in. */
+  configure(o: { mode: CameraMode; fov: number; distance: number }): void {
+    this.settings.mode = o.mode;
+    this.settings.fov = o.fov;
+    this.targetDistance = clamp(o.distance, this.settings.minDistance, this.settings.maxDistance);
     this.updateProjection();
+  }
+
+  /** The distance the camera is easing toward (what zoom steps change). */
+  get zoomTarget(): number {
+    return this.targetDistance;
   }
 
   /** Positive steps zoom out. */

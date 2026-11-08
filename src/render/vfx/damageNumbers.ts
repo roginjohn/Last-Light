@@ -2,6 +2,8 @@ import * as THREE from 'three';
 
 interface Num {
   el: HTMLElement;
+  value: HTMLElement;
+  tag: HTMLElement;
   x: number;
   y: number;
   z: number;
@@ -12,7 +14,7 @@ interface Num {
 const LIFE = 0.8;
 /** Number → string, cached so repeated values don't allocate. */
 const TEXT: string[] = [];
-const textOf = (n: number): string => (TEXT[n] ??= String(n));
+const textOf = (n: number): string => (TEXT[n] ??= `\u2212${n}`);
 
 /**
  * Floating damage numbers (B08): a fixed pool of DOM labels projected from world positions. The
@@ -28,10 +30,14 @@ export class DamageNumbers {
       const el = document.createElement('div');
       el.className = 'damage-number';
       el.style.cssText =
-        'position:absolute;left:0;top:0;pointer-events:none;font:700 15px/1 Outfit,system-ui,sans-serif;color:#fff;' +
-        'text-shadow:0 1px 2px #000,0 0 4px rgba(0,0,0,.6);opacity:0;will-change:transform,opacity';
+        'position:absolute;left:0;top:0;pointer-events:none;text-align:center;font:800 16px/1 Outfit,system-ui,sans-serif;' +
+        'color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.75),0 0 6px rgba(0,0,0,.45);opacity:0;will-change:transform,opacity';
+      const value = el.appendChild(document.createElement('span'));
+      const tag = el.appendChild(document.createElement('small'));
+      tag.textContent = 'CRITICAL';
+      tag.style.cssText = 'display:none;font:800 11px/1.3 Outfit,system-ui,sans-serif;letter-spacing:2px;color:#ffcf4a';
       root.appendChild(el);
-      this.nums.push({ el, x: 0, y: 0, z: 0, age: LIFE, life: LIFE });
+      this.nums.push({ el, value, tag, x: 0, y: 0, z: 0, age: LIFE, life: LIFE });
     }
   }
 
@@ -43,9 +49,10 @@ export class DamageNumbers {
     n.z = z;
     n.age = 0;
     n.life = crit ? LIFE * 1.3 : LIFE;
-    n.el.textContent = textOf(Math.max(1, Math.round(value)));
-    n.el.style.color = crit ? '#ffcf4a' : '#ffffff';
-    n.el.style.fontSize = crit ? '20px' : '15px';
+    // Mockup 16: "−38" with CRITICAL under it for crits.
+    n.value.textContent = textOf(Math.max(1, Math.round(value)));
+    n.el.style.fontSize = crit ? '34px' : '18px';
+    n.tag.style.display = crit ? 'block' : 'none';
   }
 
   update(dt: number, camera: THREE.Camera, width: number, height: number): void {

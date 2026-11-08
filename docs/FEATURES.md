@@ -10,10 +10,10 @@
 | F03 | Rook controller (move, sprint, crouch, dodge, stamina) | 1.0 | B06 | Done |
 | F04 | Segmented character animation (Rook, zombies, survivors, Scout) | 1.0 | B07, B24 | In progress |
 | F05 | Melee combat, durability, feedback tiers | 1.0 | B08 | Done |
-| F06 | Blood/gore setting, warning, parental lock | 1.0 | B08, B11 | In progress |
+| F06 | Blood/gore setting, warning, parental lock | 1.0 | B08, B11 | Done |
 | F07 | Zombie AI (BT + utility + flow fields), Walker and Runner | 1.0 | B09 | Done |
 | F08 | Walls, breach, repair, first wave; death and backpack drop | 1.0 | B10 | Done |
-| F09 | HUD (dark/light/auto/opacity), quick settings, pause | 1.0 | B11 | Planned |
+| F09 | HUD (dark/light/auto/opacity), quick settings, pause | 1.0 | B11 | Done |
 | F10 | Day/night phases | 1.0 | B12 | Planned |
 | F11 | Items, inventory, equipment, quickbar, stash | 1.0 | B13 | Planned |
 | F12 | Scavenging, tool tiers, drop tables, regrowth | 1.0 | B14 | Planned |

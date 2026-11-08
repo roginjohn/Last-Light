@@ -102,16 +102,26 @@ export class InputState {
   }
 }
 
+/** True when an event comes from inside a UI dialog (elements marked `data-ui-dialog`). */
+function inDialog(e: Event): boolean {
+  const t = e.target;
+  return typeof Element !== 'undefined' && t instanceof Element && t.closest('[data-ui-dialog]') !== null;
+}
+
 /** Wires browser keyboard and wheel events into an InputState. Returns a function that removes the listeners. */
 export function attachInput(state: InputState, target: Window = window): () => void {
-  const wheel = (e: WheelEvent): void => state.addWheel(e.deltaY);
+  const wheel = (e: WheelEvent): void => {
+    if (!inDialog(e)) state.addWheel(e.deltaY);
+  };
   const down = (e: KeyboardEvent): void => {
+    // Keys typed into a menu belong to it (Tab, arrows, Space, digits); only Esc still reaches the game.
+    if (inDialog(e) && e.code !== 'Escape') return;
     if (state.keyDown(e.code, e.repeat)) e.preventDefault();
   };
   const up = (e: KeyboardEvent): void => state.keyUp(e.code);
   // Mouse buttons are bound like keys ("Mouse0" = left button).
   const pdown = (e: PointerEvent): void => {
-    if (e.pointerType === 'mouse') state.keyDown(`Mouse${e.button}`);
+    if (e.pointerType === 'mouse' && !inDialog(e)) state.keyDown(`Mouse${e.button}`);
   };
   const pup = (e: PointerEvent): void => {
     if (e.pointerType === 'mouse') state.keyUp(`Mouse${e.button}`);

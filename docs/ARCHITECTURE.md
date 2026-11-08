@@ -2,7 +2,7 @@
 
 > How the code fits together **today**. The target design is in [BUILD_PLAN.md §3–§5](BUILD_PLAN.md). This file is updated whenever the structure changes.
 
-## Current state (after B10)
+## Current state (after B11)
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
@@ -11,7 +11,8 @@ src/
 │  ├─ game.ts            composes sim + renderer + input + screens + features; runs the loop; aim from the cursor
 │  ├─ simDriver.ts       fixed-step driver with hit-stop (sim freezes, input keeps queueing)
 │  ├─ featureModule.ts   FeatureModule interface (install, optional onInput)
-│  └─ screens.ts         ScreenStack (game, pause…); screens can pause the sim
+│  ├─ gameUi.ts          GameUi: HUD/settings stores, menus as screens, night pause, live camera settings
+│  └─ screens.ts         ScreenStack (game, settings, warning…); screens can pause the sim
 ├─ core/                 (depends on nothing else in src)
 │  ├─ fixedStep.ts       FixedStepClock: 20 Hz ticks + render alpha, capped catch-up
 │  ├─ rng.ts             seeded Rng (sfc32) with fork()
@@ -19,7 +20,8 @@ src/
 │  ├─ commands.ts        CommandQueue + GameCommandMap (augmented by features)
 │  ├─ flags.ts           FeatureFlags with URL overrides
 │  ├─ math.ts            lerp, lerpAngle, damp
-│  ├─ settings.ts        player settings: gore / damage numbers / shake (localStorage + URL overrides)
+│  ├─ settings.ts        player settings (blood, HUD theme/opacity, camera, graphics, night pause, parental PIN):
+│  │                     validated per field, localStorage + URL overrides
 │  ├─ noise.ts           hash2, valueNoise2, fbm2 (deterministic, for terrain and builders)
 │  ├─ time.ts            clampDelta
 │  └─ buildInfo.ts       build label
@@ -33,6 +35,7 @@ src/
 │  ├─ capabilities.ts    WebGL 2 + IndexedDB check
 │  ├─ device.ts          device hints (cores, memory, mobile, GPU string)
 │  └─ input.ts           InputState: actions, bindings, held/pressed edges, move axis, zoom steps; keyboard + wheel wiring
+│                        (events from inside UI dialogs are left to the UI)
 ├─ assets/               procedural models (imports three + core only; import from assets/index.ts)
 │  ├─ kit.ts             BuildKit: seeded Rng + material cache ("world" flat + grain, "char" smooth), box/rbox/at helpers
 │  ├─ palette.ts         mockup-16 colors
@@ -76,7 +79,14 @@ src/
 │  ├─ vfx/               pooled effects: particles.ts, decals.ts (shader fade), damageNumbers.ts (DOM pool)
 │  └─ features/          player.ts (Rook + crowbar, Animator), zombies.ts (hero crowds), combatFx.ts (gore tiers),
 │                        base.ts (instanced barricades and rubble, splinters, backpack)
-├─ ui/                  pauseScreen.ts (minimal pause overlay), nightBanner.ts (night phase/walls/hints); Preact UI in B11
+├─ ui/                  Preact + signals (ADR 0012; never imports sim/render/three)
+│  ├─ mount.tsx          mountUi(): HUD + menus over the game, theme from settings
+│  ├─ store.ts           HudStore (vitals, weapon, night, feed, prompt, menu) and SettingsStore (save, parental lock)
+│  ├─ theme.css          theme tokens (Dark/Light, --ll-alpha) and component styles
+│  ├─ controls.tsx       Choice (radio group), Switch, Slider, useFocusTrap
+│  ├─ hud/               Hud.tsx (vitals, night card, feed, weapon + quickbar, actions, prompt), nightText.ts
+│  ├─ menus/             QuickSettings.tsx, ParentalLock.tsx, ContentWarning.tsx
+│  └─ strings/en.ts      every UI string
 └─ dev/
    ├─ debugOverlay.ts    fps, frame/sim ms, draws, triangles, entities, tier, camera, light, AO (?debug=1, F3, F4 shake)
    ├─ lookdev.ts         static scenes for the visual goldens (?lookdev=1, ?lookdev=crowd)
