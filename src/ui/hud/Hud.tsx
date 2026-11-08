@@ -113,10 +113,18 @@ function WeaponAndQuickbar({ hud }: { hud: HudStore }): JSX.Element {
       </section>
       <ol class="ll-quickbar" aria-label="Quickbar">
         {quick.map((q) => (
-          <li class={`ll-panel ll-slot${q.active ? ' active' : ''}${q.item && q.total === 0 ? ' out' : ''}`} key={q.key}>
-            <small>{q.key}</small>
-            {q.item && <ItemIcon item={q.item.item} category={q.item.category} size={30} />}
-            {q.item && q.total > 1 && <b>{q.total}</b>}
+          <li key={q.key}>
+            <button
+              type="button"
+              class={`ll-panel ll-slot${q.active ? ' active' : ''}${q.item && q.total === 0 ? ' out' : ''}`}
+              data-touch-action={`quick${q.key}`}
+              aria-label={`${q.key}: ${q.item?.name ?? EN.inventory.empty}`}
+              aria-pressed={q.active}
+            >
+              <small>{q.key}</small>
+              {q.item && <ItemIcon item={q.item.item} category={q.item.category} size={30} />}
+              {q.item && q.total > 1 && <b>{q.total}</b>}
+            </button>
           </li>
         ))}
       </ol>
@@ -124,21 +132,59 @@ function WeaponAndQuickbar({ hud }: { hud: HudStore }): JSX.Element {
   );
 }
 
-function Actions(): JSX.Element {
+/** Desktop action buttons (M1: real buttons, so a mouse can click them). On touch the touch arc replaces them. */
+function Actions({ hud }: { hud: HudStore }): JSX.Element | null {
+  if (hud.inputMode.value === 'touch') return null;
   return (
-    <div class="ll-actions" aria-hidden="true">
-      <div class="ll-panel ll-action">
+    <div class="ll-actions">
+      <button type="button" class="ll-panel ll-action" data-touch-action="sprint">
         {EN.sprint}
         <small>Shift</small>
-      </div>
-      <div class="ll-panel ll-action">
+      </button>
+      <button type="button" class="ll-panel ll-action" data-touch-action="dodge">
         {EN.dodge}
         <small>Space</small>
-      </div>
-      <div class="ll-action primary">
+      </button>
+      <button type="button" class="ll-action primary" data-touch-action="attack">
         {EN.attack}
         <small>{EN.click}</small>
-      </div>
+      </button>
+    </div>
+  );
+}
+
+const BagIcon = (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="5" y="7" width="14" height="13" rx="3" fill="#B97B47" />
+    <path d="M9 7V5.5a3 3 0 0 1 6 0V7" fill="none" stroke="#7a4f2b" stroke-width="2" />
+    <rect x="8" y="11" width="8" height="4" rx="1" fill="#8a5a33" />
+  </svg>
+);
+const PauseIcon = (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="6.5" y="5" width="4" height="14" rx="1" fill="currentColor" />
+    <rect x="13.5" y="5" width="4" height="14" rx="1" fill="currentColor" />
+  </svg>
+);
+
+/** Top-right buttons (M1, mockups 36/37): the Tab and Esc keys as buttons, on every device. */
+function TopButtons({ hud }: { hud: HudStore }): JSX.Element {
+  return (
+    <div class="ll-top">
+      {hud.inventory.value && (
+        <button
+          type="button"
+          class="ll-panel ll-ib"
+          data-ui-control
+          aria-label={EN.top.inventory}
+          onClick={() => hud.actions.open('inventory')}
+        >
+          {BagIcon}
+        </button>
+      )}
+      <button type="button" class="ll-panel ll-ib" data-ui-control aria-label={EN.top.pause} onClick={() => hud.actions.open('settings')}>
+        {PauseIcon}
+      </button>
     </div>
   );
 }
@@ -177,7 +223,8 @@ export function Hud({ hud }: { hud: HudStore }): JSX.Element {
       <Prompt hud={hud} />
       <Down hud={hud} />
       <WeaponAndQuickbar hud={hud} />
-      <Actions />
+      <Actions hud={hud} />
+      <TopButtons hud={hud} />
     </div>
   );
 }

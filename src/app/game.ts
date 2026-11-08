@@ -221,19 +221,10 @@ export class Game {
     this.timer.update();
     const dt = clampDelta(this.timer.getDelta());
 
-    const input = this.controls.input;
     // Battery saver: at most 30 rendered frames a second (the sim still runs on its fixed clock).
     if (this.ui.live.batterySaver && t0 - this.lastRender < 1000 / 30 - 4) return;
     this.lastRender = t0;
-    if (input.wasPressed('pause')) this.ui.toggleSettings();
-    if (input.wasPressed('inventory')) this.ui.toggleInventory();
-    const menu = this.ui.menuOpen;
-    if (menu) this.controls.touch.reset(); // fingers on the game lift when a menu opens
-    this.ui.hud.inputMode.value = input.mode;
-    if (!menu && input.wasPressed('toggleCamera')) this.ui.toggleCamera();
-    const zoom = input.zoomSteps();
-    if (zoom && !menu) this.ui.zoom(zoom);
-    this.controls.updateCamera(menu);
+    const menu = this.uiInput();
 
     let ticks = 0;
     let simMs = 0;
@@ -258,6 +249,21 @@ export class Game {
     const frameMs = performance.now() - t0;
     if (this.governor?.update(frameMs, dt)) this.resize();
     this.updateStats(dt, ticks, simMs, frameMs);
+  }
+
+  /** Menu keys, camera mode, zoom and turning; returns whether a menu is open (game input held back). */
+  private uiInput(): boolean {
+    const input = this.controls.input;
+    if (input.wasPressed('pause')) this.ui.toggleSettings();
+    if (input.wasPressed('inventory')) this.ui.toggleInventory();
+    const menu = this.ui.menuOpen;
+    if (menu) this.controls.touch.reset(); // fingers on the game lift when a menu opens
+    this.ui.hud.inputMode.value = input.mode;
+    if (!menu && input.wasPressed('toggleCamera')) this.ui.toggleCamera();
+    const zoom = input.zoomSteps();
+    if (zoom && !menu) this.ui.zoom(zoom);
+    this.controls.updateCamera(menu);
+    return menu;
   }
 
   private readonly focusPos = { x: 0, z: 0 };

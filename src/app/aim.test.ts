@@ -14,10 +14,11 @@ function scene(zs: [number, number][]) {
   const ids = zs.map(([x, z]) => zombies.spawn('walker', x, z, 0.1));
   sim.c.Transform.rot[p.eid] = 0; // facing +z
   sim.step(); // the agent grid is built after movement
-  for (const [i, id] of ids.entries()) {
-    sim.c.Transform.x[id] = zs[i]![0];
-    sim.c.Transform.z[id] = zs[i]![1];
-  }
+  ids.forEach((id, i) => {
+    const [x, z] = zs[i] ?? [0, 0];
+    sim.c.Transform.x[id] = x;
+    sim.c.Transform.z[id] = z;
+  });
   sim.step();
   return { sim, p, combat, ids };
 }
@@ -31,8 +32,7 @@ describe('aim assist (M1)', () => {
       [5, 0.5], // out of the cone
     ]);
     const d = aimAssist(sim, combat, p.eid, 3);
-    expect(d).not.toBeNull();
-    expect(d!.z).toBeGreaterThan(0.95); // the one straight ahead at 1.6 m
+    expect(d?.z).toBeGreaterThan(0.95); // the one straight ahead at 1.6 m
   });
 
   it('returns null when nothing is in front or in reach (the swing goes where Rook faces)', () => {
