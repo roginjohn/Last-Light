@@ -1,0 +1,8 @@
+/** Procedural asset builders (BUILD_PLAN.md §5.3). Import from here, not from individual files. */
+export { BuildKit } from './kit';
+export { PALETTE } from './palette';
+export { terrain, slab, road, grassField } from './builders/ground';
+export { pine, broadleaf, deadTree, bush, rock } from './builders/vegetation';
+export { crate, barrel, tire, sandbags, debris, trash, lampPost, powerPole, wires, car } from './builders/props';
+export { house, shop, woodFence } from './builders/buildings';
+export { character } from './builders/characters';

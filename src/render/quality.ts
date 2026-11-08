@@ -6,12 +6,23 @@ export interface QualityPreset {
   antialias: boolean;
   shadows: boolean;
   shadowMapSize: number;
+  /** 0..1 share of the full grass density. */
+  grassDensity: number;
+  /** Ambient occlusion post-processing (lazy-loaded). */
+  ambientOcclusion: boolean;
 }
 
 export const QUALITY_PRESETS: Readonly<Record<QualityTier, QualityPreset>> = {
-  low: { pixelRatioCap: 0.75, antialias: false, shadows: false, shadowMapSize: 512 },
-  medium: { pixelRatioCap: 1.25, antialias: true, shadows: true, shadowMapSize: 1024 },
-  high: { pixelRatioCap: 1.5, antialias: true, shadows: true, shadowMapSize: 2048 },
+  low: { pixelRatioCap: 0.75, antialias: false, shadows: false, shadowMapSize: 512, grassDensity: 0, ambientOcclusion: false },
+  medium: { pixelRatioCap: 1.25, antialias: true, shadows: true, shadowMapSize: 1024, grassDensity: 0.45, ambientOcclusion: false },
+  high: { pixelRatioCap: 1.5, antialias: true, shadows: true, shadowMapSize: 2048, grassDensity: 1, ambientOcclusion: true },
+};
+
+/** Countable per-frame budgets CI enforces (BUILD_PLAN.md §7.4). Real fps is measured on devices. */
+export const PERF_BUDGETS: Readonly<Record<QualityTier, { drawCalls: number; triangles: number }>> = {
+  low: { drawCalls: 80, triangles: 100_000 },
+  medium: { drawCalls: 150, triangles: 250_000 },
+  high: { drawCalls: 250, triangles: 500_000 },
 };
 
 export interface DeviceHints {

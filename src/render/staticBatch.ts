@@ -1,0 +1,112 @@
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+/**
+ * Merges every static mesh under `root` into as few draw calls as possible — the "merged static
+ * geometry" step of BUILD_PLAN.md §5.1. Each material's colour is baked into vertex colours, so
+ * meshes merge by *surface type* (roughness, metalness, emissive, texture, shading, shadow flags)
+ * rather than by colour: a street of ~600 meshes and ~70 colours becomes about a dozen draws.
+ * Instanced meshes are kept as they are. `root` is consumed (its geometries are disposed).
+ */
+export function bakeStatic(root: THREE.Object3D): THREE.Group {
+  root.updateMatrixWorld(true);
+  const buckets = new Map<
+    string,
+    { material: THREE.MeshStandardMaterial; cast: boolean; receive: boolean; geos: THREE.BufferGeometry[] }
+  >();
+  const keep: THREE.Object3D[] = [];
+  root.traverse((o) => {
+    if (o instanceof THREE.InstancedMesh) {
+      keep.push(o);
+      return;
+    }
+    if (!(o instanceof THREE.Mesh)) return;
+    const material = o.material as THREE.Material | THREE.Material[];
+    if (Array.isArray(material) || !(material instanceof THREE.MeshStandardMaterial) || material.transparent) {
+      keep.push(o);
+      return;
+    }
+    const key = surfaceKey(material, o.castShadow, o.receiveShadow);
+    let b = buckets.get(key);
+    if (!b) {
+      const merged = material.clone();
+      merged.color.set(1, 1, 1);
+      merged.vertexColors = true;
+      buckets.set(key, (b = { material: merged, cast: o.castShadow, receive: o.receiveShadow, geos: [] }));
+    }
+    b.geos.push(normalise((o.geometry as THREE.BufferGeometry).clone().applyMatrix4(o.matrixWorld), material));
+  });
+
+  const out = new THREE.Group();
+  out.name = 'static-batch';
+  for (const b of buckets.values()) {
+    const merged = mergeGeometries(b.geos, false);
+    for (const g of b.geos) g.dispose();
+    if (!merged) continue;
+    merged.computeBoundingSphere();
+    const m = new THREE.Mesh(merged, b.material);
+    m.castShadow = b.cast;
+    m.receiveShadow = b.receive;
+    m.matrixAutoUpdate = false;
+    out.add(m);
+  }
+  const kept = new Set(keep);
+  for (const k of keep) {
+    const world = k.matrixWorld.clone();
+    k.removeFromParent();
+    world.decompose(k.position, k.quaternion, k.scale);
+    out.add(k);
+  }
+  root.traverse((o) => {
+    if (o instanceof THREE.Mesh && !kept.has(o)) o.geometry.dispose();
+  });
+  return out;
+}
+
+function surfaceKey(m: THREE.MeshStandardMaterial, cast: boolean, receive: boolean): string {
+  return [
+    m.roughness,
+    m.metalness,
+    m.emissive.getHexString(),
+    m.emissiveIntensity,
+    m.side,
+    m.flatShading ? 1 : 0,
+    m.map?.uuid ?? '',
+    m.vertexColors ? 1 : 0,
+    cast ? 1 : 0,
+    receive ? 1 : 0,
+  ].join('|');
+}
+
+/** Non-indexed position/normal/uv/color, so any two geometries can merge. */
+function normalise(geo: THREE.BufferGeometry, material: THREE.MeshStandardMaterial): THREE.BufferGeometry {
+  const g = geo.index ? geo.toNonIndexed() : geo;
+  if (g !== geo) geo.dispose();
+  const count = g.getAttribute('position').count;
+  for (const name of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(name)) g.deleteAttribute(name);
+  if (!g.attributes.normal) g.computeVertexNormals();
+  if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(count * 2), 2));
+  const colors = new Float32Array(count * 3);
+  const c = material.color;
+  const existing = material.vertexColors ? (g.attributes.color as THREE.BufferAttribute | undefined) : undefined;
+  for (let i = 0; i < count; i++) {
+    colors[i * 3] = c.r * (existing ? existing.getX(i) : 1);
+    colors[i * 3 + 1] = c.g * (existing ? existing.getY(i) : 1);
+    colors[i * 3 + 2] = c.b * (existing ? existing.getZ(i) : 1);
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  g.clearGroups();
+  return g;
+}
+
+/** Counts triangles under an object (for budgets and tests). */
+export function countTriangles(root: THREE.Object3D): number {
+  let tris = 0;
+  root.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    const g = o.geometry as THREE.BufferGeometry;
+    const n = g.index ? g.index.count / 3 : (g.attributes.position?.count ?? 0) / 3;
+    tris += o instanceof THREE.InstancedMesh ? n * o.count : n;
+  });
+  return Math.round(tris);
+}

@@ -1,6 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 
-type Stats = { tick: number; paused: boolean; entities: number; focus: { x: number; z: number }; features: string[] };
+type Stats = {
+  tick: number;
+  paused: boolean;
+  entities: number;
+  focus: { x: number; z: number };
+  features: string[];
+  camera: { mode: string; distance: number };
+};
 const stats = (page: Page) => page.evaluate(() => (window as unknown as { __lastLight: { stats: () => Stats } }).__lastLight.stats());
 
 function collectErrors(page: Page): string[] {
@@ -14,7 +21,7 @@ test('boots, renders the scene and shows the build label', async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto('/');
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
-  await expect(page.locator('#build')).toContainText('Last Light · B02');
+  await expect(page.locator('#build')).toContainText('Last Light · B03');
 
   await page.waitForTimeout(500);
   // Decode a real screenshot (the renderer doesn't keep its drawing buffer, which is faster).
@@ -65,6 +72,24 @@ test('debug overlay, pause and movement work', async ({ page }) => {
   const after = (await stats(page)).focus;
   const alongRight = (after.x - before.x - (after.z - before.z)) / Math.SQRT2;
   expect(alongRight).toBeGreaterThan(2.5);
+  expect(errors).toEqual([]);
+});
+
+test('camera: V toggles orthographic, wheel zooms, F4 shake is safe', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('/?debug=1&seed=3');
+  await expect.poll(async () => (await stats(page)).tick).toBeGreaterThan(3);
+  expect((await stats(page)).camera.mode).toBe('perspective');
+  await page.keyboard.press('KeyV');
+  await expect.poll(async () => (await stats(page)).camera.mode).toBe('orthographic');
+  await page.keyboard.press('KeyV');
+  await expect.poll(async () => (await stats(page)).camera.mode).toBe('perspective');
+  const d0 = (await stats(page)).camera.distance;
+  await page.mouse.move(640, 360);
+  for (let i = 0; i < 4; i++) await page.mouse.wheel(0, 120);
+  await expect.poll(async () => (await stats(page)).camera.distance).toBeGreaterThan(d0 + 3);
+  await page.keyboard.press('F4');
+  await page.waitForTimeout(300);
   expect(errors).toEqual([]);
 });
 

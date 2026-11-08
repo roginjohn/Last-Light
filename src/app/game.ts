@@ -1,13 +1,18 @@
 import * as THREE from 'three';
+import { BuildKit } from '../assets';
 import { FeatureFlags } from '../core/flags';
 import { FixedStepClock } from '../core/fixedStep';
 import { clampDelta } from '../core/time';
-import { attachKeyboard, InputState } from '../platform/input';
+import { attachInput, InputState } from '../platform/input';
 import { RenderBridge } from '../render/bridge';
-import { FollowCamera, screenToWorldMove } from '../render/followCamera';
+import type { CameraMode } from '../render/cameraRig';
+import { screenToWorldMove } from '../render/cameraMath';
+import type { LightPresetName } from '../render/lighting';
 import { QUALITY_PRESETS, type QualityTier } from '../render/quality';
 import { createRenderer } from '../render/renderer';
-import { createStage, disposeScene } from '../render/stage';
+import { buildStreet } from '../render/scenes/street';
+import { bakeStatic } from '../render/staticBatch';
+import { WorldView } from '../render/worldView';
 import { Simulation } from '../sim/simulation';
 import { createPauseOverlay } from '../ui/pauseScreen';
 import type { FeatureModule, FrameInput } from './featureModule';
@@ -16,6 +21,7 @@ import { ScreenStack, type Screen } from './screens';
 export interface GameOptions {
   seed: number | string;
   tier: QualityTier;
+  light: LightPresetName;
   flagOverrides?: string | null;
 }
 
@@ -30,6 +36,9 @@ export interface GameStats {
   triangles: number;
   entities: number;
   tier: QualityTier;
+  light: LightPresetName;
+  camera: { mode: CameraMode; distance: number };
+  postProcessing: boolean;
   seed: string;
   paused: boolean;
   features: string[];
@@ -38,7 +47,7 @@ export interface GameStats {
 }
 
 /**
- * Composes the game: simulation, renderer, input, screens and feature modules, and runs the
+ * Composes the game: simulation, world view, input, screens and feature modules, and runs the
  * fixed-step loop (BUILD_PLAN.md §3.2): input → sim ticks → bridge sync → camera → render.
  */
 export class Game {
@@ -46,9 +55,8 @@ export class Game {
   readonly flags: FeatureFlags;
   readonly screens: ScreenStack;
   private readonly renderer: THREE.WebGLRenderer;
-  private readonly scene: THREE.Scene;
+  private readonly view: WorldView;
   private readonly bridge: RenderBridge;
-  private readonly cam = new FollowCamera();
   private readonly clock = new FixedStepClock();
   private readonly timer = new THREE.Timer();
   private readonly input = new InputState();
@@ -65,9 +73,10 @@ export class Game {
   ) {
     const preset = QUALITY_PRESETS[opts.tier];
     this.renderer = createRenderer(canvas, preset);
-    this.scene = createStage(preset).scene;
+    this.view = new WorldView(this.renderer, preset, opts.light);
+    this.view.scene.add(bakeStatic(buildStreet(new BuildKit('pinewood-street'), preset.grassDensity)));
     this.sim = new Simulation(opts.seed);
-    this.bridge = new RenderBridge(this.scene, this.sim);
+    this.bridge = new RenderBridge(this.view.scene, this.sim);
 
     this.flags = new FeatureFlags(Object.fromEntries(modules.map((m) => [m.id, m.defaultEnabled])));
     this.flags.applyOverrides(opts.flagOverrides);
@@ -89,6 +98,9 @@ export class Game {
       triangles: 0,
       entities: 0,
       tier: opts.tier,
+      light: opts.light,
+      camera: { mode: this.view.rig.mode, distance: this.view.rig.distance },
+      postProcessing: false,
       seed: String(opts.seed),
       paused: false,
       features: this.features.map((m) => m.id),
@@ -99,7 +111,7 @@ export class Game {
   start(): void {
     const onResize = (): void => this.resize();
     window.addEventListener('resize', onResize);
-    this.detach.push(() => window.removeEventListener('resize', onResize), attachKeyboard(this.input));
+    this.detach.push(() => window.removeEventListener('resize', onResize), attachInput(this.input));
     const onHidden = (): void => {
       if (document.visibilityState === 'hidden' && !this.screens.has('pause')) this.screens.push(this.pauseScreen);
     };
@@ -107,11 +119,19 @@ export class Game {
     this.detach.push(() => document.removeEventListener('visibilitychange', onHidden));
     this.timer.connect(document);
     this.resize();
+    const T = this.sim.c.Transform;
+    if (this.focusEntity >= 0) this.view.rig.snapTo(T.x[this.focusEntity] ?? 0, T.z[this.focusEntity] ?? 0);
+    void this.view.initPost();
     this.renderer.setAnimationLoop(() => this.frame());
   }
 
   getStats(): Readonly<GameStats> {
     return this.stats;
+  }
+
+  /** Adds camera shake (0..1). Combat uses this from B08; the debug overlay exposes it for testing. */
+  addCameraTrauma(amount: number): void {
+    this.view.rig.addTrauma(amount);
   }
 
   private frame(): void {
@@ -120,12 +140,15 @@ export class Game {
     const dt = clampDelta(this.timer.getDelta());
 
     if (this.input.wasPressed('pause')) this.screens.toggle(this.pauseScreen);
+    if (this.input.wasPressed('toggleCamera')) this.view.toggleCameraMode();
+    const zoom = this.input.zoomSteps();
+    if (zoom) this.view.rig.zoom(zoom);
 
     let ticks = 0;
     let simMs = 0;
     if (!this.screens.simPaused) {
       const axis = this.input.moveAxis();
-      const frameInput: FrameInput = { move: screenToWorldMove(axis.x, axis.y) };
+      const frameInput: FrameInput = { move: screenToWorldMove(axis.x, axis.y, this.view.rig.settings.yaw) };
       for (const m of this.features) m.onInput?.(frameInput, this.sim);
       ticks = this.clock.advance(dt);
       const s0 = performance.now();
@@ -134,13 +157,18 @@ export class Game {
     }
 
     this.bridge.sync(this.clock.alpha);
-    if (this.focusEntity >= 0) {
-      const T = this.sim.c.Transform;
-      this.cam.follow(T.x[this.focusEntity] ?? 0, T.z[this.focusEntity] ?? 0, dt);
-    }
-    this.renderer.render(this.scene, this.cam.camera);
+    this.followFocus(dt);
+    this.view.render();
     this.input.endFrame();
     this.updateStats(dt, ticks, simMs, performance.now() - t0);
+  }
+
+  private followFocus(dt: number): void {
+    const e = this.focusEntity;
+    if (e < 0) return this.view.rig.update(0, 0, 0, 0, dt);
+    const { Transform: T, Velocity: V } = this.sim.c;
+    const paused = this.screens.simPaused;
+    this.view.rig.update(T.x[e] ?? 0, T.z[e] ?? 0, paused ? 0 : (V.x[e] ?? 0), paused ? 0 : (V.z[e] ?? 0), dt);
   }
 
   private updateStats(dt: number, ticks: number, simMs: number, frameMs: number): void {
@@ -154,6 +182,9 @@ export class Game {
     s.triangles = this.renderer.info.render.triangles;
     s.entities = this.sim.entityCount();
     s.paused = this.screens.simPaused;
+    s.camera.mode = this.view.rig.mode;
+    s.camera.distance = this.view.rig.distance;
+    s.postProcessing = this.view.hasPost;
     if (this.focusEntity >= 0) {
       s.focus.x = this.sim.c.Transform.x[this.focusEntity] ?? 0;
       s.focus.z = this.sim.c.Transform.z[this.focusEntity] ?? 0;
@@ -161,17 +192,14 @@ export class Game {
   }
 
   private resize(): void {
-    const w = this.canvas.clientWidth,
-      h = this.canvas.clientHeight;
-    this.renderer.setSize(w, h, false);
-    this.cam.resize(w, h);
+    this.view.resize(this.canvas.clientWidth, this.canvas.clientHeight);
   }
 
   dispose(): void {
     this.renderer.setAnimationLoop(null);
     for (const d of this.detach.splice(0)) d();
     this.timer.dispose();
-    disposeScene(this.scene);
+    this.view.dispose();
     this.renderer.dispose();
   }
 }

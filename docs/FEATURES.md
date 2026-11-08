@@ -6,7 +6,7 @@
 | ID | Feature | Release | Batch | Status |
 |---|---|---|---|---|
 | F01 | Three.js engine core, loop, tiers, mockup-16 look | 1.0 | B01–B05 | In progress |
-| F02 | Perspective/ortho camera, follow, zoom | 1.0 | B03 | Planned |
+| F02 | Perspective/ortho camera, follow, zoom | 1.0 | B03 | Done |
 | F03 | Rook controller (move, sprint, crouch, dodge, stamina) | 1.0 | B06 | Planned |
 | F04 | Segmented character animation (Rook, zombies, survivors, Scout) | 1.0 | B07, B24 | Planned |
 | F05 | Melee combat, durability, feedback tiers | 1.0 | B08 | Planned |

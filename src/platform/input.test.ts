@@ -33,6 +33,15 @@ describe('InputState', () => {
     expect(s.moveAxis()).toEqual({ x: 0, y: 0 });
     expect(s.keyDown('KeyQ')).toBe(false);
   });
+  it('combines wheel and zoom keys into zoom steps, cleared each frame', () => {
+    const s = new InputState();
+    s.addWheel(100);
+    s.addWheel(100);
+    s.keyDown('Equal');
+    expect(s.zoomSteps()).toBe(1);
+    s.endFrame();
+    expect(s.zoomSteps()).toBe(0);
+  });
   it('releaseAll clears stuck keys (focus lost)', () => {
     const s = new InputState();
     s.keyDown('ArrowLeft');

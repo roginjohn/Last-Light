@@ -1,0 +1,141 @@
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { hash2, valueNoise2 } from '../core/noise';
+import { Rng } from '../core/rng';
+
+/** "world" = flat-shaded + surface grain; "char" = smooth-shaded characters (mockup-16 look, GAME_PLAN §18). */
+type MaterialRole = 'world' | 'char';
+
+export interface MatOptions {
+  role?: MaterialRole;
+  roughness?: number;
+  metalness?: number;
+  emissive?: string;
+  emissiveIntensity?: number;
+  doubleSide?: boolean;
+}
+
+export interface MeshOptions extends MatOptions {
+  castShadow?: boolean;
+  receiveShadow?: boolean;
+}
+
+/** Fills in material defaults. Characters are capped at roughness 0.8 so they read smoother than the world. */
+function resolveMat(o: MatOptions): Required<MatOptions> {
+  const role = o.role ?? 'world';
+  const roughness = o.roughness ?? 0.9;
+  return {
+    role,
+    roughness: role === 'char' ? Math.min(roughness, 0.8) : roughness,
+    metalness: o.metalness ?? 0,
+    emissive: o.emissive ?? '',
+    emissiveIntensity: o.emissiveIntensity ?? 1,
+    doubleSide: o.doubleSide ?? false,
+  };
+}
+
+/**
+ * Shared state for procedural builders (BUILD_PLAN.md §5.1): one seeded Rng and one material cache,
+ * so a seed always produces the same models and materials are shared (fewer draw calls once batched).
+ */
+export class BuildKit {
+  readonly rng: Rng;
+  private readonly materials = new Map<string, THREE.MeshStandardMaterial>();
+  private grain: THREE.Texture | null | undefined;
+
+  constructor(seed: number | string) {
+    this.rng = new Rng(seed);
+  }
+
+  rr(min: number, max: number): number {
+    return this.rng.range(min, max);
+  }
+
+  pick<T>(items: readonly T[]): T {
+    return this.rng.pick(items);
+  }
+
+  mat(color: string, o: MatOptions = {}): THREE.MeshStandardMaterial {
+    const r = resolveMat(o);
+    const key = [color, r.role, r.roughness, r.metalness, r.emissive, r.emissiveIntensity, r.doubleSide ? 1 : 0].join('|');
+    let m = this.materials.get(key);
+    if (!m) {
+      m = new THREE.MeshStandardMaterial({
+        color,
+        roughness: r.roughness,
+        metalness: r.metalness,
+        flatShading: r.role === 'world',
+        emissive: r.emissive || '#000000',
+        emissiveIntensity: r.emissiveIntensity,
+        side: r.doubleSide ? THREE.DoubleSide : THREE.FrontSide,
+      });
+      if (r.role === 'world') {
+        const g = this.grainTexture();
+        if (g) m.map = g;
+      }
+      m.name = key;
+      this.materials.set(key, m);
+    }
+    return m;
+  }
+
+  mesh(geo: THREE.BufferGeometry, color: string, o: MeshOptions = {}): THREE.Mesh {
+    const m = new THREE.Mesh(geo, this.mat(color, o));
+    m.castShadow = o.castShadow ?? true;
+    m.receiveShadow = o.receiveShadow ?? true;
+    return m;
+  }
+
+  /** Displaces each distinct vertex by a seeded random offset (keeps faces closed). */
+  jitter<G extends THREE.BufferGeometry>(geo: G, amount: number): G {
+    const p = geo.attributes.position as THREE.BufferAttribute;
+    const seen = new Map<string, [number, number, number]>();
+    for (let i = 0; i < p.count; i++) {
+      const key = `${p.getX(i).toFixed(3)},${p.getY(i).toFixed(3)},${p.getZ(i).toFixed(3)}`;
+      let j = seen.get(key);
+      if (!j) seen.set(key, (j = [this.rr(-amount, amount), this.rr(-amount, amount), this.rr(-amount, amount)]));
+      p.setXYZ(i, p.getX(i) + j[0], p.getY(i) + j[1], p.getZ(i) + j[2]);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  get materialCount(): number {
+    return this.materials.size;
+  }
+
+  /** Subtle grain texture for the mockup-16 surface look. Absent outside the browser (unit tests). */
+  private grainTexture(): THREE.Texture | null {
+    if (this.grain !== undefined) return this.grain;
+    if (typeof document === 'undefined') return (this.grain = null);
+    const size = 128;
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = size;
+    const ctx = cv.getContext('2d');
+    if (!ctx) return (this.grain = null);
+    const img = ctx.createImageData(size, size);
+    for (let i = 0; i < size * size; i++) {
+      const x = i % size,
+        y = Math.floor(i / size);
+      const v = 205 + Math.floor((hash2(x, y) * 0.6 + valueNoise2(x / 9, y / 9) * 0.4) * 50);
+      img.data.set([v, v, v, 255], i * 4);
+    }
+    ctx.putImageData(img, 0, 0);
+    const t = new THREE.CanvasTexture(cv);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.colorSpace = THREE.SRGBColorSpace;
+    return (this.grain = t);
+  }
+}
+
+export const box = (w: number, h: number, d: number): THREE.BoxGeometry => new THREE.BoxGeometry(w, h, d);
+export const rbox = (w: number, h: number, d: number, r = 0.04, seg = 1): RoundedBoxGeometry => new RoundedBoxGeometry(w, h, d, seg, r);
+
+/** Positions and rotates an object, returning it (for fluent composition). */
+export function at<T extends THREE.Object3D>(o: T, x: number, y: number, z: number, ry = 0, rx = 0, rz = 0): T {
+  o.position.set(x, y, z);
+  o.rotation.set(rx, ry, rz);
+  return o;
+}
+
+export const shade = (hex: string, dl: number): string => new THREE.Color(hex).offsetHSL(0, 0, dl).getStyle();
