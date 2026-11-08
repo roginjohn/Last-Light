@@ -11,7 +11,7 @@
 | F04 | Segmented character animation (Rook, zombies, survivors, Scout) | 1.0 | B07, B24 | In progress |
 | F05 | Melee combat, durability, feedback tiers | 1.0 | B08 | Done |
 | F06 | Blood/gore setting, warning, parental lock | 1.0 | B08, B11 | In progress |
-| F07 | Zombie AI (BT + utility + flow fields), Walker and Runner | 1.0 | B09 | Planned |
+| F07 | Zombie AI (BT + utility + flow fields), Walker and Runner | 1.0 | B09 | Done |
 | F08 | Walls, breach, repair, first wave; death and backpack drop | 1.0 | B10 | Planned |
 | F09 | HUD (dark/light/auto/opacity), quick settings, pause | 1.0 | B11 | Planned |
 | F10 | Day/night phases | 1.0 | B12 | Planned |

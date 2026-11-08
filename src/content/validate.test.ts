@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CONTENT } from '.';
+import AI from './balance/ai.json';
 import COMBAT from './balance/combat.json';
 import PLAYER from './balance/player.json';
 import { buildContent, formatIssues } from './validate';
@@ -35,6 +36,10 @@ function base(): Record<string, unknown> {
         id: 'walker',
         name: 'Walker',
         visual: 'walker',
+        behavior: 'walker',
+        sightAngle: 140,
+        attackRange: 0.7,
+        attackWindup: 0.45,
         health: 60,
         radius: 0.3,
         armor: 0,
@@ -52,6 +57,7 @@ function base(): Record<string, unknown> {
     'spawns/a.json': [{ id: 'demo', leash: 2, members: [{ zombie: 'walker', x: 0, z: 0 }] }],
     'balance/player.json': structuredClone(PLAYER),
     'balance/combat.json': structuredClone(COMBAT),
+    'balance/ai.json': structuredClone(AI),
     'balance/zombies.json': { wanderSpeedScale: 0.35, wanderTurn: 0.3 },
   };
 }

@@ -12,4 +12,4 @@ if (!result.content) throw new Error(`Invalid game content:\n${formatIssues(resu
 
 export const CONTENT: Content = result.content;
 export type { Content } from './validate';
-export type { Balance } from './schemas';
+export type { Balance, Zombie } from './schemas';

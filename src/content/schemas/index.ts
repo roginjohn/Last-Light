@@ -64,6 +64,8 @@ export const ZombieSchema = v.strictObject({
   name: Name,
   /** Which character build the renderer uses. */
   visual: v.picklist(ZOMBIE_VISUALS),
+  /** Behavior tree archetype (B09): walkers crowd in, runners rush and flank, brutes push through. */
+  behavior: v.picklist(['walker', 'runner', 'brute']),
   health: Positive,
   /** Collision radius, metres. */
   radius: v.pipe(v.number(), v.gtValue(0), v.maxValue(1.5)),
@@ -76,7 +78,13 @@ export const ZombieSchema = v.strictObject({
   damage: NonNegative,
   attackInterval: Positive,
   sightRange: Positive,
+  /** Width of the sight cone, degrees. Inside `ai.awareRadius` they notice you from any side. */
+  sightAngle: v.pipe(v.number(), v.gtValue(0), v.maxValue(360)),
   hearingRange: Positive,
+  /** Reach of its attack (beyond both bodies' radii), metres. */
+  attackRange: Positive,
+  /** Seconds between starting an attack and the hit: the window to dodge. */
+  attackWindup: Positive,
   xp: v.pipe(v.number(), v.integer(), v.minValue(0)),
   /** Loot table id rolled on death. */
   loot: Id,
@@ -155,11 +163,46 @@ export const BALANCE_SCHEMAS = {
       inputBuffer: NonNegative,
       /** Weapon (item id) Rook starts with. */
       startWeapon: Id,
+      maxHealth: Positive,
+      /** Seconds after going down before Rook is back on his feet (placeholder until survival rules, B14). */
+      respawnTime: Positive,
+      /** Seconds of invulnerability after getting up, so a waiting crowd can't pin him down. */
+      respawnGrace: NonNegative,
     }),
     v.check((p) => p.walkSpeed < p.sprintSpeed && p.crouchSpeed < p.walkSpeed, 'speeds must be crouch < walk < sprint'),
     v.check((p) => p.dodgeIframes <= p.dodgeDuration, 'dodgeIframes must be ≤ dodgeDuration'),
     v.check((p) => p.dodgeCost <= p.staminaMax && p.sprintMinStamina <= p.staminaMax, 'costs must fit in staminaMax'),
   ),
+  /** Zombie AI tuning (B09). Distances in metres, times in seconds. */
+  ai: v.strictObject({
+    /** Decisions per second for zombies near the player (staggered across zombies). */
+    decisionHz: Positive,
+    /** Full AI inside this distance from the player… */
+    lodNear: Positive,
+    /** …slower decisions (`farDecisionHz`) up to this distance; beyond it, just the idle wander. */
+    lodFar: Positive,
+    farDecisionHz: Positive,
+    /** Zombies this close notice the player whatever way they face. */
+    awareRadius: NonNegative,
+    /** Sight range scale while the player is crouched (stealth). */
+    crouchSightScale: v.pipe(v.number(), v.gtValue(0), v.maxValue(1)),
+    /** Seconds a zombie keeps chasing the last place it saw or heard you. */
+    memory: Positive,
+    /** Score bonus that keeps the current target (hysteresis). */
+    hysteresis: NonNegative,
+    /** No progress toward the target for this long counts as stuck. */
+    stuckTime: Positive,
+    /** How long a stuck zombie sidesteps before trying again. */
+    unstickTime: Positive,
+    /** Keep-apart push between zombies (m/s at full overlap). */
+    separation: NonNegative,
+    /** Runners approach from the side at this offset (flanking), metres. */
+    flankOffset: NonNegative,
+    /** Noise radius of footsteps while sprinting, metres. */
+    sprintNoise: NonNegative,
+    /** Flow fields cover this square around their goal (side, metres). */
+    flowFieldSize: v.pipe(v.number(), v.integer(), v.minValue(16), v.maxValue(256)),
+  }),
   /** Combat rules and feel (B08). */
   combat: v.strictObject({
     critMultiplier: v.pipe(v.number(), v.minValue(1)),

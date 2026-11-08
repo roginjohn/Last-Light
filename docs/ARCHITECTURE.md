@@ -2,7 +2,7 @@
 
 > How the code fits together **today**. The target design is in [BUILD_PLAN.md §3–§5](BUILD_PLAN.md). This file is updated whenever the structure changes.
 
-## Current state (after B08)
+## Current state (after B09)
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
@@ -46,6 +46,8 @@ src/
 │  ├─ collision/         CollisionWorld (static boxes, ADR 0007); AgentGrid (moving bodies, rebuilt per tick)
 │  ├─ combat/            getCombat(sim): Health/Defense/Knockback/Stagger/Dead, strike() arc sweeps, damage pipeline (ADR 0009)
 │  ├─ player/            Rook controller: walk/sprint/crouch/dodge, stamina, i-frames, input buffering; attack.ts (swings, durability)
+│  ├─ ai/                zombie AI (ADR 0010): bt.ts (behavior trees), senses.ts (sight, noise board, utility),
+│  │                     nav.ts (NavGrid, FlowField), brain.ts (blackboard, archetype trees, steering, attacks, LOD)
 │  └─ zombies/           zombies spawned from content spawn groups; wander near home (AI in B09)
 ├─ render/
 │  ├─ renderer.ts        WebGLRenderer per quality preset

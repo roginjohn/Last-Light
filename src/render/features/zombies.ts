@@ -47,6 +47,8 @@ export function registerZombieCrowds(
         speedOf: (eid) => Math.hypot(V.x[eid] ?? 0, V.z[eid] ?? 0),
         locomotion: ZOMBIE_LOCOMOTION,
         actions: ZOMBIE_ACTIONS,
+        gait: (speed) =>
+          speed < 0.15 ? CROWD_CLIP.idle : speed > (ZOMBIE_LOCOMOTION.runFrom ?? 2.4) ? CROWD_CLIP.lurch : CROWD_CLIP.shamble,
       });
       visuals.set(def.visual, visual);
     }

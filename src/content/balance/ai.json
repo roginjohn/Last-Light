@@ -1,0 +1,16 @@
+{
+  "decisionHz": 8,
+  "lodNear": 32,
+  "lodFar": 64,
+  "farDecisionHz": 2,
+  "awareRadius": 2.5,
+  "crouchSightScale": 0.55,
+  "memory": 6,
+  "hysteresis": 0.15,
+  "stuckTime": 1.2,
+  "unstickTime": 0.6,
+  "separation": 1.6,
+  "flankOffset": 2.5,
+  "sprintNoise": 7,
+  "flowFieldSize": 72
+}
