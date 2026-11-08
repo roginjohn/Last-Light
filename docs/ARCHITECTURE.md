@@ -2,7 +2,7 @@
 
 > How the code fits together **today**. The target design is in [BUILD_PLAN.md §3–§5](BUILD_PLAN.md). This file is updated whenever the structure changes.
 
-## Current state (after B09)
+## Current state (after B10)
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
@@ -24,7 +24,7 @@ src/
 │  ├─ time.ts            clampDelta
 │  └─ buildInfo.ts       build label
 ├─ content/              DATA ONLY: JSON + valibot schemas (imports nothing but core and valibot)
-│  ├─ items/ weapons/ zombies/ loot/ spawns/ balance/   *.json data files
+│  ├─ items/ weapons/ zombies/ loot/ spawns/ bases/ nights/ balance/   *.json data files
 │  ├─ schemas/           one schema per collection + one per balance section
 │  ├─ validate.ts        buildContent(): schemas, unique ids, cross-references → registries + issues
 │  ├─ registry.ts        Registry<T>: get(id) / has / all (sorted)
@@ -38,17 +38,21 @@ src/
 │  ├─ palette.ts         mockup-16 colors
 │  ├─ builders/          ground (terrain, road, slab, grass), vegetation, props, buildings, characters (11 joints, hero/crowd LOD)
 │  ├─ builders/items.ts  held items built with their grip offset (crowbar); attachItem(rig, socket, item)
+│  ├─ builders/structures.ts  barricade, barricade rubble, backpack (B10)
 │  └─ clips/             clips as data: clip.ts (format: loop/hold/mask, validator, sampler), rook.ts, zombie.ts
 ├─ sim/                  (never imports three/ui/audio/render)
 │  ├─ simulation.ts      Simulation: bitECS world, per-sim component stores, ordered systems, step()
 │  ├─ simulation.ts      also: despawn(), collision world, and the core movement system (bodies slide) at MOVEMENT_ORDER
 │  ├─ components.ts      core stores: Transform (+prev for interpolation), Velocity, Body (radius), Visual
-│  ├─ collision/         CollisionWorld (static boxes, ADR 0007); AgentGrid (moving bodies, rebuilt per tick)
+│  ├─ collision/         CollisionWorld (static boxes + tagged wall boxes, ADR 0007/0011); AgentGrid (moving bodies, rebuilt per tick)
 │  ├─ combat/            getCombat(sim): Health/Defense/Knockback/Stagger/Dead, strike() arc sweeps, damage pipeline (ADR 0009)
-│  ├─ player/            Rook controller: walk/sprint/crouch/dodge, stamina, i-frames, input buffering; attack.ts (swings, durability)
+│  ├─ player/            Rook controller: walk/sprint/crouch/dodge, stamina, i-frames, input buffering, down/get up at home;
+│  │                     attack.ts (swings, durability); playerOf(sim)
 │  ├─ ai/                zombie AI (ADR 0010): bt.ts (behavior trees), senses.ts (sight, noise board, utility),
-│  │                     nav.ts (NavGrid, FlowField), brain.ts (blackboard, archetype trees, steering, attacks, LOD)
-│  └─ zombies/           zombies spawned from content spawn groups; wander near home (AI in B09)
+│  │                     nav.ts (NavGrid, FlowField, getNav: breakable wall cells), blackboard.ts, brain.ts (trees, steering,
+│  │                     attacks, breaching, hunters, LOD)
+│  ├─ base/              index.ts: walls with HP, breach, repair, backpack (ADR 0011); night.ts: the night director (waves)
+│  └─ zombies/           getZombies(sim): stores, AI and spawn(); registerZombies places content spawn groups
 ├─ render/
 │  ├─ renderer.ts        WebGLRenderer per quality preset
 │  ├─ quality.ts         Low/Medium/High presets + chooseTier()
@@ -70,8 +74,9 @@ src/
 │  │                     hero rows), heroes.ts (HeroCrowd: CPU-posed nearest zombies, phase hand-over)
 │  ├─ colliders.ts       extractColliders(): builder footprints → world boxes for the sim
 │  ├─ vfx/               pooled effects: particles.ts, decals.ts (shader fade), damageNumbers.ts (DOM pool)
-│  └─ features/          player.ts (Rook + crowbar, Animator), zombies.ts (hero crowds), combatFx.ts (gore tiers)
-├─ ui/pauseScreen.ts     minimal pause overlay (Preact UI arrives in B11)
+│  └─ features/          player.ts (Rook + crowbar, Animator), zombies.ts (hero crowds), combatFx.ts (gore tiers),
+│                        base.ts (instanced barricades and rubble, splinters, backpack)
+├─ ui/                  pauseScreen.ts (minimal pause overlay), nightBanner.ts (night phase/walls/hints); Preact UI in B11
 └─ dev/
    ├─ debugOverlay.ts    fps, frame/sim ms, draws, triangles, entities, tier, camera, light, AO (?debug=1, F3, F4 shake)
    ├─ lookdev.ts         static scenes for the visual goldens (?lookdev=1, ?lookdev=crowd)

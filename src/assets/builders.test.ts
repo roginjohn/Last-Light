@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { BuildKit, car, character, house, pine, road, terrain } from './index';
+import { backpack, barricade, barricadeRubble, BuildKit, car, character, house, pine, road, terrain } from './index';
 
 const tris = (o: THREE.Object3D): number => {
   let n = 0;
@@ -37,6 +37,17 @@ describe('procedural builders', () => {
     expect(tris(car(k, 0, 0))).toBeLessThan(1200);
     expect(tris(character(k, 'rook').root)).toBeLessThan(2500);
     expect(tris(pine(k, 0, 0))).toBeLessThan(200);
+    expect(tris(barricade(k))).toBeLessThan(200);
+    expect(tris(barricadeRubble(k))).toBeLessThan(100);
+    expect(tris(backpack(k))).toBeLessThan(400);
+  });
+
+  it('a barricade spans its length along x, centred on the origin (walls instance it per segment)', () => {
+    const s = size(barricade(new BuildKit(3), 2, 1.5));
+    expect(s.x).toBeGreaterThan(1.9);
+    expect(s.x).toBeLessThan(2.15);
+    expect(s.y).toBeCloseTo(1.6, 1);
+    expect(s.z).toBeLessThan(0.3);
   });
 
   it('build to real-world scale', () => {

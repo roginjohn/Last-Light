@@ -128,6 +128,7 @@ export function getCombat(sim: Simulation, content: Content): Combat {
         dz = Transform.z[t]! - Transform.z[attacker]!;
       const dist = Math.hypot(dx, dz);
       if (dist - Body.radius[t]! - Body.radius[attacker]! > w.range) return false;
+      if (!sim.collision.segmentClear(Transform.x[attacker]!, Transform.z[attacker]!, Transform.x[t]!, Transform.z[t]!)) return false; // not through walls (B10)
       applyHit(ctx, attacker, t, dist > 1e-6 ? dx / dist : 0, dist > 1e-6 ? dz / dist : 1, w);
       return true;
     },
@@ -144,6 +145,7 @@ export function getCombat(sim: Simulation, content: Content): Combat {
         if (dist - Body.radius[t]! > w.range) continue;
         // Inside the arc, or so close the body overlaps the swing's origin.
         if (dist > Body.radius[t]! && (dx * dirX + dz * dirZ) / dist < cosHalf) continue;
+        if (!sim.collision.segmentClear(ax, az, Transform.x[t]!, Transform.z[t]!)) continue; // not through walls
         hits++;
         applyHit(ctx, attacker, t, dist > 1e-6 ? dx / dist : dirX, dist > 1e-6 ? dz / dist : dirZ, w);
       }

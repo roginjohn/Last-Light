@@ -4,8 +4,8 @@
 
 ## Current state
 - **Milestone:** M1 · Core fight (B06–B11, ends with **G1: is the fight fun?**)
-- **Last completed batch:** B09 · Zombie AI v1
-- **Next batch:** **B10 · Walls, breach, repair, first night** (BUILD_PLAN.md §6)
+- **Last completed batch:** B10 · Walls, breach, repair, first night
+- **Next batch:** **B11 · HUD v1 and settings** (BUILD_PLAN.md §6), which ends M1 with **G1: is the fight fun?**
 - **Live build:** https://last-light-35i.pages.dev (Cloudflare Pages, production = `main`)
 - **Waiting on you:** G0 is still open whenever you have time (run `?bench=1` on your devices, tell me your lowest-end device: O3). Not blocking.
 - **Forecast:** 60 batches to 1.0. Re-forecast at the end of M1
@@ -13,13 +13,41 @@
 ## Known issues
 - The look-dev scene has no blood or HUD yet; those arrive in B08 (gore) and B11 (HUD). Figures are posed statically until animation lands in B07.
 - Rook can walk through buildings and props: collision arrives in B06.
-- Zombies only shamble around their spawn point and don't notice Rook yet (AI arrives in B09). They now collide with the world but still overlap each other; separation arrives in B09.
-- Going down is a placeholder: Rook gets up at the spawn after 4 s with 3 s of invulnerability, and the crowd forgets him. Real death rules (backpack drop, wake at home) arrive with survival in B14. Pry and build clips wait for B10.
+- Going down is still simple: Rook gets up (at the base's home on a night) after 4 s with 3 s of invulnerability, and drops a backpack with his weapon. Full death rules arrive with survival in B14.
+- The night is opt-in (`?night=first-night`) until the day/night cycle in B12. Balance is untuned: a Rook who just stands and swings loses walls in both waves. That's for G1.
 - Zombies overlap a little at the front of a big crowd (soft separation); sidesteps (`ai.stuck` in the overlay) sort it out.
 - No HUD yet (B11): stamina, weapon and durability show in the debug overlay (`?debug=1`). Settings (gore, damage numbers, shake) have no screen yet: use `?gore=off|low|full`, `?damagenumbers=0`, `?shake=0.5`.
 - Every crowd zombie plays the same shamble clip (at its own phase and speed). Per-state clips and close-up hero posing arrive in B07.
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B10 · Walls, breach, repair, first night (2026-11-08)
+**Done**
+- **The base** (`content/bases/pinewood.json`): 18 barricade segments with HP around a stretch of road, a home point and four spawn points.
+- **Zombies attack walls:**
+  - When there's no clear path to Rook, the flow field leads them into the wall and they batter it (brutes hit 5× harder than walkers).
+  - A broken segment opens a gap and the horde re-routes through it.
+  - Claws, swings and sight no longer pass through walls.
+- **Repair:** hold E next to a damaged wall (Rook hammers away). A breached segment stands again at 30% HP once nobody is in the way.
+- **The night director** (`content/nights/first-night.json`): 15 s of dusk, wave 1 (12 walkers), a gap, wave 2 (walkers, runners and a brute), then dawn. Leftovers wander off. A banner shows the countdown, walls standing, zombies left and hints.
+- **Going down:** Rook drops a backpack with his weapon, gets up at home bare-handed, and walks over to get it back.
+- **Visuals:** instanced barricades (darken with damage, shudder when hit), rubble and splinters when they break, the backpack where he fell, zombies pounding walls, Rook hammering.
+- Play it: **`?night=first-night`**.
+
+**Verified**
+- 211 unit and scenario tests, including:
+  - **a breach scenario** (a zombie that can't reach Rook batters a wall down, comes through and attacks)
+  - walls stop claws
+  - repair and rebuild
+  - **backpack recovery**
+  - **one night start to finish** (dusk, two waves, dawn)
+  - night content references, banner text, the new models' budgets
+- 21 e2e tests, including the night starting in the browser.
+- In the browser, the first wave broke through two segments and reached Rook.
+
+**Decisions:** ADR 0011 (walls, breaching and the night director).
 
 ---
 

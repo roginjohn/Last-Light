@@ -1,0 +1,173 @@
+import * as THREE from 'three';
+import { backpack, barricade, barricadeRubble, BuildKit } from '../../assets';
+import { Rng } from '../../core/rng';
+import type { BaseHandle } from '../../sim/base';
+import type { BoxCollider } from '../../sim/collision';
+import type { Simulation } from '../../sim/simulation';
+import { disposeObject } from '../dispose';
+import { bakeStatic } from '../staticBatch';
+import { ParticlePool } from '../vfx/particles';
+
+const SPLINTER = [0.66, 0.48, 0.32] as const;
+const DAMAGED = new THREE.Color('#5A4636');
+const WHITE = new THREE.Color('#ffffff');
+const SHAKE_TIME = 0.18;
+
+/** One baked model drawn once per wall segment (a few instanced draws for every wall). */
+class SegmentBatch {
+  readonly group = new THREE.Group();
+  private readonly meshes: THREE.InstancedMesh[] = [];
+
+  constructor(model: THREE.Object3D, count: number) {
+    bakeStatic(model).traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      const m = new THREE.InstancedMesh(o.geometry, o.material, count);
+      m.castShadow = o.castShadow;
+      m.receiveShadow = o.receiveShadow;
+      m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      m.setColorAt(0, WHITE);
+      this.meshes.push(m);
+      this.group.add(m);
+    });
+  }
+
+  set(i: number, matrix: THREE.Matrix4, color: THREE.Color): void {
+    for (const m of this.meshes) {
+      m.setMatrixAt(i, matrix);
+      m.setColorAt(i, color);
+    }
+  }
+
+  flush(): void {
+    for (const m of this.meshes) {
+      m.instanceMatrix.needsUpdate = true;
+      if (m.instanceColor) m.instanceColor.needsUpdate = true;
+      m.computeBoundingSphere();
+    }
+  }
+}
+
+export interface BaseVisuals {
+  update(dt: number): void;
+  dispose(): void;
+}
+
+/**
+ * Draws the base (B10): barricades darken as they take damage and shudder when hit, break into
+ * rubble with a burst of splinters, and stand again when rebuilt. The dropped backpack bobs where
+ * Rook went down. Walls are two instanced batches (standing and broken), so 18 segments cost a
+ * handful of draws.
+ */
+export function createBaseVisuals(
+  scene: THREE.Scene,
+  sim: Simulation,
+  base: BaseHandle,
+  groundHeight: (x: number, z: number) => number,
+): BaseVisuals {
+  const kit = new BuildKit('base-visuals');
+  const { walls } = base;
+  const n = walls.box.length;
+  const standing = new SegmentBatch(barricade(kit, 2), n);
+  const rubble = new SegmentBatch(barricadeRubble(kit, 2), n);
+  const pack = backpack(kit);
+  pack.visible = false;
+  const splinters = new ParticlePool(160, groundHeight);
+  const root = new THREE.Group();
+  root.name = 'base';
+  root.add(standing.group, rubble.group, pack, splinters.mesh);
+  scene.add(root);
+
+  const rng = new Rng('base-fx');
+  const shake = new Float32Array(n);
+  const m = new THREE.Matrix4(),
+    q = new THREE.Quaternion(),
+    p = new THREE.Vector3(),
+    s = new THREE.Vector3(),
+    zero = new THREE.Matrix4().makeScale(0, 0, 0),
+    up = new THREE.Vector3(0, 1, 0),
+    side = new THREE.Vector3(1, 0, 0),
+    tilt = new THREE.Quaternion(),
+    c = new THREE.Color();
+  let dirty = true,
+    time = 0;
+
+  const burst = (x: number, z: number, count: number, speed: number) => {
+    for (let i = 0; i < count; i++) {
+      const a = rng.range(-Math.PI, Math.PI),
+        v = rng.range(0.4, speed);
+      const shadeK = rng.range(0.8, 1.15);
+      splinters.spawn(
+        x,
+        rng.range(0.4, 1.3),
+        z,
+        Math.sin(a) * v,
+        rng.range(0.8, 2.6),
+        Math.cos(a) * v,
+        rng.range(0.6, 1.1),
+        rng.range(0.04, 0.09),
+        SPLINTER[0] * shadeK,
+        SPLINTER[1] * shadeK,
+        SPLINTER[2] * shadeK,
+      );
+    }
+  };
+  sim.events.on('base/wallHit', (e) => {
+    shake[e.wall] = SHAKE_TIME;
+    const b = walls.box[e.wall];
+    if (b) burst((b.x * 2 + e.x) / 3, (b.z * 2 + e.z) / 3, 5, 1.6);
+    dirty = true;
+  });
+  sim.events.on('base/wallBroken', (e) => {
+    burst(e.x, e.z, 28, 3);
+    dirty = true;
+  });
+  sim.events.on('base/wallRebuilt', () => (dirty = true));
+
+  const place = (i: number, b: BoxCollider) => {
+    const t = shake[i] ?? 0;
+    const k = t > 0 ? Math.sin(t * 70) * t * 0.35 : 0;
+    p.set(b.x - Math.sin(b.rot) * k * 0.3, groundHeight(b.x, b.z), b.z - Math.cos(b.rot) * k * 0.3);
+    q.setFromAxisAngle(up, b.rot).multiply(tilt.setFromAxisAngle(side, k * 0.25));
+    m.compose(p, q, s.set(b.hw, 1, 1));
+    const health = (walls.hp[i] ?? 0) / (walls.max[i] ?? 1);
+    c.copy(DAMAGED).lerp(WHITE, 0.35 + 0.65 * health);
+    if (walls.active[i]) {
+      standing.set(i, m, c);
+      rubble.set(i, zero, WHITE);
+    } else {
+      standing.set(i, zero, WHITE);
+      rubble.set(i, m, WHITE);
+    }
+  };
+
+  return {
+    update(dt) {
+      time += dt;
+      for (let i = 0; i < n; i++) {
+        const t = shake[i] ?? 0;
+        if (t <= 0) continue;
+        shake[i] = Math.max(0, t - dt);
+        dirty = true;
+      }
+      // Repair raises HP every tick: cheap enough to re-place all 18 segments while it happens.
+      if (dirty || base.repairing() >= 0) {
+        walls.box.forEach((b, i) => place(i, b));
+        standing.flush();
+        rubble.flush();
+        dirty = false;
+      }
+      const b = base.backpack();
+      pack.visible = b !== null;
+      if (b) {
+        pack.position.set(b.x, groundHeight(b.x, b.z) + 0.04 * (1 + Math.sin(time * 3)), b.z);
+        pack.rotation.y = time * 0.6;
+      }
+      splinters.update(dt);
+    },
+    dispose() {
+      scene.remove(root);
+      disposeObject(root);
+      splinters.dispose();
+    },
+  };
+}

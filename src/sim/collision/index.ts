@@ -15,6 +15,8 @@ export interface BoxCollider {
 }
 
 interface StoredBox extends BoxCollider {
+  /** 0 = static world; other values mark breakable structures (walls), which nav treats separately. */
+  tag: number;
   id: number;
   cos: number;
   sin: number;
@@ -34,14 +36,14 @@ export class CollisionWorld {
   private readonly seenSeg = new Set<number>();
 
   /** Adds a box; returns an id for `remove`. */
-  addBox(b: BoxCollider): number {
+  addBox(b: BoxCollider, tag = 0): number {
     const id = this.nextId++;
     const cos = Math.cos(b.rot),
       sin = Math.sin(b.rot);
     // World-space half-size of the rotated box's bounds.
     const ex = Math.abs(cos) * b.hw + Math.abs(sin) * b.hd,
       ez = Math.abs(sin) * b.hw + Math.abs(cos) * b.hd;
-    const stored: StoredBox = { ...b, id, cos, sin, cells: [] };
+    const stored: StoredBox = { x: b.x, z: b.z, hw: b.hw, hd: b.hd, rot: b.rot, tag, id, cos, sin, cells: [] };
     for (let cz = Math.floor((b.z - ez) / CELL); cz <= Math.floor((b.z + ez) / CELL); cz++) {
       for (let cx = Math.floor((b.x - ex) / CELL); cx <= Math.floor((b.x + ex) / CELL); cx++) {
         const key = cellKey(cx, cz);
@@ -100,11 +102,12 @@ export class CollisionWorld {
    * Pushes a circle out of every overlapping box (a few relaxation passes for corners).
    * Writes the result into `out` and returns whether anything was hit.
    */
-  resolve(x: number, z: number, r: number, out: { x: number; z: number }): boolean {
+  resolve(x: number, z: number, r: number, out: { x: number; z: number }, staticOnly = false): boolean {
     let hit = false;
     for (let pass = 0; pass < 4; pass++) {
       let moved = false;
       for (const b of this.query(x, z, r) as readonly StoredBox[]) {
+        if (staticOnly && b.tag !== 0) continue;
         // Circle centre in box space.
         const dx = x - b.x,
           dz = z - b.z;

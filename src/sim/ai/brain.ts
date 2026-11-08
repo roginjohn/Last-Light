@@ -2,49 +2,29 @@ import { query } from 'bitecs';
 import type { Content, Zombie as ZombieDef } from '../../content';
 import { SIM_STEP } from '../../core/fixedStep';
 import { getCombat, type StrikeStats } from '../combat';
-import { f32 } from '../components';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
+import { createBlackboard, resetBlackboard, type Blackboard } from './blackboard';
 import { action, condition, selector, sequence, Status, type Node } from './bt';
-import { FlowField, NavGrid } from './nav';
+import { getNav } from './nav';
 import { canSee, chooseTarget, NoiseBoard, type SensedPoint } from './senses';
 
 declare module '../../core/events' {
   interface GameEventMap {
     /** A zombie starts (`start`) or finishes an attack: visuals play the claw. Reused object. */
-    'ai/attack': { eid: number; start: boolean };
+    'ai/attack': { eid: number; start: boolean; kind: 'claw' | 'bang' };
+    /** A zombie's blow lands on a breakable wall (B10). Reused object. */
+    'ai/wallHit': { eid: number; wall: number; damage: number };
   }
 }
 
 /** What each zombie is doing (the renderer and debug overlay read it). */
-export const AiState = { Wander: 0, Investigate: 1, Chase: 2, Attack: 3, Unstick: 4 } as const;
+export const AiState = { Wander: 0, Investigate: 1, Chase: 2, Attack: 3, Unstick: 4, Breach: 5 } as const;
 /** Simulation level of detail by distance to the player. */
 const AiLod = { Near: 0, Mid: 1, Far: 2 } as const;
 
 const TARGET_NONE = 0,
   TARGET_PLAYER = 1,
   TARGET_NOISE = 2;
-
-/** Per-zombie blackboard (typed arrays, indexed by entity). */
-export interface Blackboard {
-  state: Uint8Array;
-  lod: Uint8Array;
-  target: Uint8Array;
-  tx: Float32Array;
-  tz: Float32Array;
-  seenAt: Float32Array;
-  seeing: Uint8Array;
-  los: Uint8Array;
-  nextDecision: Int32Array;
-  attackT: Float32Array;
-  attackCd: Float32Array;
-  struck: Uint8Array;
-  stuckT: Float32Array;
-  bestDist: Float32Array;
-  unstickT: Float32Array;
-  ux: Float32Array;
-  uz: Float32Array;
-  side: Int8Array;
-}
 
 /** Hooks into the zombie module's own stores (wander needs them). */
 export interface ZombieBody {
@@ -63,10 +43,6 @@ interface Agent {
   preyDist: number;
 }
 
-/** Nav grid area for the test street (one map tile set from B31). */
-const NAV_MIN = -96,
-  NAV_SIZE = 192;
-
 /**
  * Zombie AI v1 (B09, BUILD_PLAN.md §5.8). Senses and target choice run on a staggered decision
  * schedule (`decisionHz`, slower further out); the behavior tree runs every tick for steering and
@@ -77,37 +53,27 @@ export function registerZombieAI(
   sim: Simulation,
   content: Content,
   Z: ZombieBody,
-): { bb: Blackboard; noise: NoiseBoard; stats: { stuck: number; flowBuilds: () => number } } {
+): {
+  bb: Blackboard;
+  noise: NoiseBoard;
+  stats: { stuck: number; flowBuilds: () => number };
+  /** Makes a zombie hunt the prey from now on (night waves). */
+  alert(e: number): void;
+  /** Clears a (possibly recycled) entity's blackboard; call on spawn. */
+  reset(e: number): void;
+} {
   const ai = content.balance.ai;
   const types = content.zombies.all;
   const wander = content.balance.zombies;
   const combat = getCombat(sim, content);
   const { Transform: T, Velocity: V, Body, Prey } = sim.c;
-  const n = f32().length;
-  const bb: Blackboard = {
-    state: new Uint8Array(n),
-    lod: new Uint8Array(n),
-    target: new Uint8Array(n),
-    tx: f32(),
-    tz: f32(),
-    seenAt: f32().fill(-1e9),
-    seeing: new Uint8Array(n),
-    los: new Uint8Array(n),
-    nextDecision: new Int32Array(n),
-    attackT: f32().fill(-1),
-    attackCd: f32(),
-    struck: new Uint8Array(n),
-    stuckT: f32(),
-    bestDist: f32().fill(Infinity),
-    unstickT: f32(),
-    ux: f32(),
-    uz: f32(),
-    side: new Int8Array(n),
-  };
+  const bb = createBlackboard();
+
   const noise = new NoiseBoard();
   const heard: SensedPoint = { x: 0, z: 0, time: 0, dist: 0, range: 0 };
   const dir = { x: 0, z: 0 };
-  const attackEvent = { eid: 0, start: false };
+  const attackEvent: { eid: number; start: boolean; kind: 'claw' | 'bang' } = { eid: 0, start: false, kind: 'claw' };
+  const wallEvent = { eid: 0, wall: 0, damage: 0 };
   const claws: StrikeStats[] = types.map((d) => ({
     id: `claw:${d.id}`,
     damage: d.damage,
@@ -123,9 +89,9 @@ export function registerZombieAI(
   const farPeriod = Math.max(1, Math.round(1 / (ai.farDecisionHz * SIM_STEP)));
   const sprintSpeed = content.balance.player.walkSpeed * 1.15;
   let lastFootstep = -Infinity;
-  let nav: NavGrid | null = null;
-  let field: FlowField | null = null;
-  const stats = { stuck: 0, flowBuilds: () => field?.builds ?? 0 };
+  const nav = getNav(sim, { fieldSize: ai.flowFieldSize, wallCost: content.balance.base.wallCost });
+  let fieldReady = false;
+  const stats = { stuck: 0, flowBuilds: () => (fieldReady ? nav.field().builds : 0) };
   const agent: Agent = { ctx: null as unknown as SimContext, e: 0, def: types[0]!, prey: -1, preyDist: Infinity };
 
   // The player got back up: the crowd loses track of him (no spawn-camping).
@@ -163,33 +129,65 @@ export function registerZombieAI(
 
   const inReach = (a: Agent) => a.prey >= 0 && a.preyDist - Body.radius[a.e]! - Body.radius[a.prey]! <= a.def.attackRange;
 
-  const doAttack = (a: Agent): Status => {
+  /** One swing: wind-up, the blow lands (`land`), recovery, cooldown. Shared by clawing and wall-banging. */
+  const swingAt = (a: Agent, kind: 'claw' | 'bang', land: (a: Agent) => void): Status => {
     const e = a.e;
-    bb.state[e] = AiState.Attack;
     V.x[e] = V.z[e] = 0;
-    T.rot[e] = Math.atan2(T.x[a.prey]! - T.x[e]!, T.z[a.prey]! - T.z[e]!);
     if (bb.attackT[e]! < 0) {
       if (bb.attackCd[e]! > 0) return Status.Running;
       bb.attackT[e] = 0;
       bb.struck[e] = 0;
-      attackEvent.eid = e;
-      attackEvent.start = true;
-      a.ctx.events.emit('ai/attack', attackEvent);
+      emitAttack(a.ctx, e, true, kind);
     }
     bb.attackT[e] = bb.attackT[e]! + a.ctx.dt;
     if (!bb.struck[e] && bb.attackT[e]! >= a.def.attackWindup) {
       bb.struck[e] = 1;
-      combat.hitOne(a.ctx, e, a.prey, claws[Z.type[e]!]!);
+      land(a);
     }
     if (bb.attackT[e]! >= a.def.attackWindup + 0.25) {
       bb.attackT[e] = -1;
       bb.attackCd[e] = a.def.attackInterval;
-      attackEvent.eid = e;
-      attackEvent.start = false;
-      a.ctx.events.emit('ai/attack', attackEvent);
+      emitAttack(a.ctx, e, false, kind);
       return Status.Success;
     }
     return Status.Running;
+  };
+  const emitAttack = (ctx: SimContext, e: number, start: boolean, kind: 'claw' | 'bang') => {
+    attackEvent.eid = e;
+    attackEvent.start = start;
+    attackEvent.kind = kind;
+    ctx.events.emit('ai/attack', attackEvent);
+  };
+  const claw = (a: Agent) => combat.hitOne(a.ctx, a.e, a.prey, claws[Z.type[a.e]!]!);
+  const bang = (a: Agent) => {
+    wallEvent.eid = a.e;
+    wallEvent.wall = bb.wall[a.e]!;
+    wallEvent.damage = a.def.structureDamage;
+    a.ctx.events.emit('ai/wallHit', wallEvent);
+  };
+
+  const doAttack = (a: Agent): Status => {
+    bb.state[a.e] = AiState.Attack;
+    if (a.prey >= 0) T.rot[a.e] = Math.atan2(T.x[a.prey]! - T.x[a.e]!, T.z[a.prey]! - T.z[a.e]!);
+    return swingAt(a, 'claw', claw);
+  };
+
+  /** Batters the wall in the way (B10) until it breaks; the swing finishes even if it breaks mid-way. */
+  const doBreach = (a: Agent): Status => {
+    bb.state[a.e] = AiState.Breach;
+    const r = swingAt(a, 'bang', bang);
+    if (r === Status.Success) bb.wall[a.e] = -1; // look again before the next swing (it may be down)
+    return r;
+  };
+
+  /** The breakable wall just ahead along the flow field, or −1. */
+  const wallAhead = (e: number): number => {
+    if (!fieldReady || !nav.field().direction(T.x[e]!, T.z[e]!, dir)) return -1;
+    const reach = Body.radius[e]! + 0.45;
+    let w = nav.wallAt(T.x[e]! + dir.x * reach, T.z[e]! + dir.z * reach);
+    if (w < 0) w = nav.wallAt(T.x[e]! + dir.x * (reach + 0.5), T.z[e]! + dir.z * (reach + 0.5));
+    if (w >= 0) T.rot[e] = Math.atan2(dir.x, dir.z);
+    return w;
   };
 
   const doChase = (a: Agent): Status => {
@@ -221,7 +219,7 @@ export function registerZombieAI(
       speedTo(e, bb.ux[e]!, bb.uz[e]!, speed);
       return Status.Running;
     }
-    if (bb.los[e] || !toPlayer || !field?.direction(x, z, dir)) speedTo(e, gx - x, gz - z, speed);
+    if (bb.los[e] || !toPlayer || !fieldReady || !nav.field().direction(x, z, dir)) speedTo(e, gx - x, gz - z, speed);
     else speedTo(e, dir.x, dir.z, speed);
     trackProgress(ctx, e, gx - x, gz - z, dist);
     return Status.Running;
@@ -246,8 +244,20 @@ export function registerZombieAI(
   };
 
   const tree: Node<Agent> = selector('zombie', [
+    sequence('breach', [
+      condition(
+        'mid-bang, or a wall between us and the prey',
+        (a) =>
+          (bb.attackT[a.e]! >= 0 && bb.wall[a.e]! >= 0) ||
+          (bb.attackT[a.e]! < 0 && bb.target[a.e] === TARGET_PLAYER && !bb.los[a.e] && (bb.wall[a.e] = wallAhead(a.e)) >= 0),
+      ),
+      action('bang', doBreach),
+    ]),
     sequence('attack', [
-      condition('prey in reach or mid-swing', (a) => bb.attackT[a.e]! >= 0 || (bb.target[a.e] === TARGET_PLAYER && inReach(a))),
+      condition(
+        'prey in reach or mid-swing',
+        (a) => bb.attackT[a.e]! >= 0 || (bb.target[a.e] === TARGET_PLAYER && bb.los[a.e] === 1 && inReach(a)),
+      ),
       action('claw', doAttack),
     ]),
     sequence('chase', [condition('has target', (a) => bb.target[a.e] !== TARGET_NONE), action('move to target', doChase)]),
@@ -278,8 +288,19 @@ export function registerZombieAI(
       } else bb.los[e] = sim.collision.segmentClear(T.x[e]!, T.z[e]!, T.x[a.prey]!, T.z[a.prey]!) ? 1 : 0;
     }
     bb.seeing[e] = seen ? 1 : 0;
+    const hunting = bb.hunter[e] === 1 && a.prey >= 0;
+    if (hunting) bb.seenAt[e] = now;
     const gotNoise = noise.heard(T.x[e]!, T.z[e]!, a.def.hearingRange, now, ai.memory, heard);
-    const pick = chooseTarget(ai, now, seen, bb.seenAt[e]!, a.preyDist, a.def.sightRange, gotNoise ? heard : null, bb.target[e]!);
+    const pick = chooseTarget(
+      ai,
+      now,
+      seen || hunting,
+      bb.seenAt[e]!,
+      a.preyDist,
+      a.def.sightRange,
+      gotNoise ? heard : null,
+      bb.target[e]!,
+    );
     if (pick !== bb.target[e]) {
       bb.bestDist[e] = Infinity;
       bb.stuckT[e] = 0;
@@ -303,9 +324,8 @@ export function registerZombieAI(
       let prey = -1;
       for (const p of query(ctx.world, [Prey])) if (!combat.isDead(p)) prey = p;
       if (prey >= 0) {
-        nav ??= NavGrid.fromCollision(sim.collision, NAV_MIN, NAV_MIN, NAV_SIZE, 0.35);
-        field ??= new FlowField(nav, ai.flowFieldSize);
-        field.build(T.x[prey]!, T.z[prey]!);
+        nav.field().build(T.x[prey]!, T.z[prey]!);
+        fieldReady = true;
         // Sprinting is loud (crouching is silent).
         const fast = Math.hypot(V.x[prey]!, V.z[prey]!) > sprintSpeed;
         if (fast && !Prey.crouched[prey] && now - lastFootstep > 0.5) {
@@ -330,7 +350,7 @@ export function registerZombieAI(
     agent.preyDist = prey >= 0 ? Math.hypot(T.x[prey]! - T.x[e]!, T.z[prey]! - T.z[e]!) : Infinity;
     const lod = agent.preyDist <= ai.lodNear ? AiLod.Near : agent.preyDist <= ai.lodFar ? AiLod.Mid : AiLod.Far;
     bb.lod[e] = lod;
-    if (lod === AiLod.Far) {
+    if (lod === AiLod.Far && !bb.hunter[e]) {
       bb.target[e] = TARGET_NONE;
       doWander(agent);
       return;
@@ -364,5 +384,10 @@ export function registerZombieAI(
     }
   };
 
-  return { bb, noise, stats };
+  const alert = (e: number): void => {
+    bb.hunter[e] = 1;
+    bb.nextDecision[e] = 0;
+  };
+
+  return { bb, noise, stats, alert, reset: (e) => resetBlackboard(bb, e) };
 }

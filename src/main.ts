@@ -8,7 +8,7 @@ import { probeDevice } from './platform/device';
 import { isLightPreset } from './render/lighting';
 import { resolveTier } from './render/quality';
 
-const CURRENT_BATCH = 'B09';
+const CURRENT_BATCH = 'B10';
 
 /**
  * Entry point. URL options (handy for testing):
@@ -18,6 +18,7 @@ const CURRENT_BATCH = 'B09';
  *   ?seed=123                   fixed world seed
  *   ?flags=-zombies             turn feature flags on/off
  *   ?spawns=crowd-300           content spawn groups to place (default: street-demo)
+ *   ?night=first-night          play a night defending the base (B10)
  *   ?bench=1                    device benchmark on the 300-zombie scene (for the gates)
  *   ?lookdev=1 | ?lookdev=crowd the visual-target scenes (static)
  *   ?animdev=1                  animation viewer: every clip with blends (← → step, Space pause)
@@ -61,6 +62,7 @@ function boot(): void {
     light,
     flagOverrides: params.get('flags'),
     settings: loadSettings(safeStorage(), params),
+    night: readNight(params.get('night')),
     ...(spawnGroups.length ? { spawnGroups } : {}),
   });
   game.start();
@@ -94,6 +96,13 @@ function readSpawnGroups(list: string | null): string[] {
   const known = ids.filter((id) => CONTENT.spawns.has(id));
   for (const id of ids) if (!known.includes(id)) console.warn(`Unknown spawn group "${id}" ignored`);
   return known;
+}
+
+function readNight(id: string | null): string | null {
+  if (!id) return null;
+  if (CONTENT.nights.has(id)) return id;
+  console.warn(`Unknown night "${id}" ignored`);
+  return null;
 }
 
 boot();

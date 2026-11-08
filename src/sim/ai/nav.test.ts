@@ -69,4 +69,24 @@ describe('nav grid and flow fields (B09)', () => {
     expect(f.direction(5.5, 7.5, out)).toBe(false); // sealed in
     expect(f.distance(19, 19)).toBe(Infinity); // outside the 24 m window
   });
+
+  it('breakable walls (B10) cost extra: the field goes round through a near gap, or through the wall when the detour is long', () => {
+    const c = new CollisionWorld();
+    const nav = NavGrid.fromCollision(c, -20, -20, 40, 0.3);
+    // A breakable wall across x = 0 from z = −20 to 12 (gap above), like the static one in world().
+    nav.stampWall(7, { x: 0, z: -4, hw: 0.15, hd: 16, rot: 0 }, 0.3, true);
+    expect(nav.wallAt(0, 0)).toBe(7);
+    expect(nav.wallAt(0, 15)).toBe(-1);
+    const cheap = new FlowField(nav, 40, 2),
+      dear = new FlowField(nav, 40, 100);
+    cheap.build(8, 0);
+    dear.build(8, 0);
+    expect(cheap.distance(-8, 0)).toBeCloseTo(16 + 2 * 2); // straight through, paying 2 m for each of the 2 wall cells
+    expect(dear.distance(-8, 0)).toBeGreaterThan(30); // round by the gap
+    // Breaking the wall clears its cells: the field goes straight through for free.
+    nav.stampWall(7, { x: 0, z: -4, hw: 0.15, hd: 16, rot: 0 }, 0.3, false);
+    dear.invalidate();
+    dear.build(8, 0);
+    expect(dear.distance(-8, 0)).toBeLessThan(17);
+  });
 });

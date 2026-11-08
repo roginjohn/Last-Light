@@ -15,6 +15,8 @@ export interface FrameInput {
   crouch: boolean;
   dodge: boolean;
   attack: boolean;
+  /** Held: interact / repair (B10). */
+  interact: boolean;
   /** World-space direction from the focus entity toward the cursor on the ground, or 0,0. */
   aim: { x: number; z: number };
 }
@@ -26,8 +28,10 @@ interface FeatureContext {
   bridge: RenderBridge;
   /** Render quality, e.g. whether crowds cast shadows. Never changes gameplay. */
   quality: QualityPreset;
-  /** Spawn groups to place (from `?spawns=`, default "street-demo"). */
+  /** Spawn groups to place (from `?spawns=`, default "street-demo"; none on a night). */
   spawnGroups: readonly string[];
+  /** Night to play (from `?night=`, B10), or null for free roam. */
+  night: string | null;
   /** Makes the camera follow this entity. */
   setCameraFocus(eid: number): void;
   /** World position of the camera's focus entity (the player), or null if none. */

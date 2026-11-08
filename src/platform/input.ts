@@ -11,6 +11,7 @@ export type Action =
   | 'crouch'
   | 'dodge'
   | 'attack'
+  | 'interact'
   | 'pause'
   | 'zoomIn'
   | 'zoomOut'
@@ -27,6 +28,7 @@ const DEFAULT_BINDINGS: Bindings = {
   crouch: ['KeyC', 'ControlLeft'],
   dodge: ['Space'],
   attack: ['Mouse0', 'KeyF'],
+  interact: ['KeyE'],
   pause: ['Escape', 'KeyP'],
   zoomIn: ['Equal', 'NumpadAdd'],
   zoomOut: ['Minus', 'NumpadSubtract'],

@@ -29,6 +29,8 @@ export interface GameOptions {
   flagOverrides?: string | null;
   /** Content spawn groups to place; default ["street-demo"]. */
   spawnGroups?: readonly string[];
+  /** Night to play (content id) from the base; null = free roam on the street. */
+  night?: string | null;
   settings?: Readonly<Settings>;
 }
 
@@ -108,7 +110,8 @@ export class Game {
         content: CONTENT,
         bridge: this.bridge,
         quality: preset,
-        spawnGroups: opts.spawnGroups ?? ['street-demo'],
+        spawnGroups: opts.spawnGroups ?? (opts.night ? [] : ['street-demo']),
+        night: opts.night ?? null,
         setCameraFocus: (eid) => (this.focusEntity = eid),
         cameraFocus: () => this.focusPosition(),
         debugValue: (key, read) => this.debugReaders.set(key, read),
@@ -197,6 +200,7 @@ export class Game {
         crouch: this.input.wasPressed('crouch'),
         dodge: this.input.wasPressed('dodge'),
         attack: this.input.wasPressed('attack'),
+        interact: this.input.isHeld('interact'),
         aim: this.aimDirection(),
       };
       for (const m of this.features) m.onInput?.(frameInput, this.sim);
