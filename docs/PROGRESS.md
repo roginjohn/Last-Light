@@ -6,7 +6,8 @@
 - **Milestone:** M2 · The loop (B12–). M1 is complete.
 - **Last completed batch:** B13 · Items and inventory
 - **Next batch:** **B14 · Scavenging** (BUILD_PLAN.md §6)
-- **Waiting on you:** **G1: is the fight fun?** Play the live build (the default page is now the full day/night loop; `?spawns=arena` for a close fight) and tell me what to fix. I'll fold it in as it comes.
+- **Waiting on you:** **review the Mobile Compatibility Plan** (`docs/MOBILE_PLAN.md`, mockups 36–43). It proposes two mobile batches (M1, M2) before B14; nothing is implemented until you approve.
+- **Also waiting:** **G1: is the fight fun?** Play the live build (the default page is now the full day/night loop; `?spawns=arena` for a close fight) and tell me what to fix. I'll fold it in as it comes.
 - **Live build:** https://last-light-35i.pages.dev (Cloudflare Pages, production = `main`)
 - **Also open:** G0 whenever you have time (run `?bench=1` on your devices, tell me your lowest-end device: O3). Not blocking.
 - **Forecast:** 60 batches to 1.0. Re-forecast at the end of M1

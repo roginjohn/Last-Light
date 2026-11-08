@@ -1,0 +1,51 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="mobile.css"><script src="iso.js"></script><script src="mobile.js"></script>
+<style>
+  .zone { position: absolute; z-index: 8; border-radius: 18px; display: grid; place-items: center; font-weight: 700; font-size: 12px; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .6); text-align: center; line-height: 1.3; }
+  .zone small { display: block; font-weight: 500; font-size: 11px; }
+  .zl { left: 0; top: 60px; bottom: 0; width: 300px; background: rgba(80, 150, 230, .28); border: 2px dashed rgba(140, 195, 255, .9); }
+  .zr { right: 0; top: 60px; bottom: 0; width: 434px; background: rgba(170, 110, 220, .22); border: 2px dashed rgba(215, 170, 255, .9); padding: 0 0 150px 0; }
+  .sz { position: absolute; z-index: 46; font-size: 10.5px; font-weight: 700; color: #262a27; background: #ffd666; border-radius: 6px; padding: 1px 5px; }
+  table.gest { margin-top: 14px; border-collapse: collapse; font-size: 12.5px; width: 100%; }
+  table.gest td { padding: 4px 4px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--muted); }
+  table.gest td:first-child { font-weight: 700; color: var(--text); white-space: nowrap; padding-right: 10px; }
+</style></head>
+<body>
+<div class="panel m-panel">
+  <div class="logo">Last Light</div><div class="bar"></div>
+  <div class="label">43 · Touch control layout</div>
+  <div class="headline" style="font-size:31px">Two thumbs, two zones</div>
+  <table class="gest">
+    <tr><td>Left thumb</td><td>Floating stick wherever it lands in the blue zone</td></tr>
+    <tr><td>Past the rim</td><td>Sprint; hold 0.6 s to lock</td></tr>
+    <tr><td>Right drag</td><td>Rotate the camera (snaps to 45° on release)</td></tr>
+    <tr><td>Pinch</td><td>Zoom (same range as the wheel)</td></tr>
+    <tr><td>Tap Attack</td><td>Swing at the nearest zombie in front</td></tr>
+    <tr><td>Hold + drag Attack</td><td>Aim the swing yourself</td></tr>
+    <tr><td>Hold context</td><td>Repair, pry, loot (E)</td></tr>
+    <tr><td>Tap a slot</td><td>Wield or use it (1–5)</td></tr>
+    <tr><td>Long-press a slot</td><td>Rebind it</td></tr>
+  </table>
+  <div class="foot">Hatched: the safe-area gutters. No control goes there: the Dynamic Island, the home indicator and iOS edge swipes live there.</div>
+</div>
+<div id="ph"></div>
+<div class="co" style="left:372px;top:70px;width:870px"><span class="n">1</span><span><b>Zones, not just buttons:</b> a touch that starts on a button belongs to the button; anywhere else on the left moves, anywhere else on the right turns the camera. Each finger keeps its role until it lifts, so moving and fighting at once never conflict.</span></div>
+<div class="co" style="left:372px;top:574px;width:420px"><span class="n">2</span><span><b>Sizes (pt):</b> Attack 84 · context 64 · Dodge 58 · others 52 · top buttons 44. Spacing ≥ 8 between edges. Buttons can be resized (S/M/L), moved to the other side (left-handed), and made more transparent in settings.</span></div>
+<div class="co" style="left:820px;top:574px;width:420px"><span class="n">3</span><span><b>Feel:</b> input sampled on every pointer event and fed to the same 20 Hz sim commands as the keyboard (presses are never lost, ~120 ms buffer). Buttons react on touch-down with a visual press; the attack fires on the same frame.</span></div>
+<script>
+const hud = `<img class="bg" src="../png/renders/game_phone_day.jpg"><div class="shade" style="background:rgba(12,16,14,.25)"></div>
+<div class="guides"><div class="gutter-l"></div><div class="gutter-r"></div><div class="gutter-b"></div></div>
+<div class="safe" style="outline:1.5px dashed rgba(255,214,102,.9)">
+  <div class="zone zl"><div>Move zone<small>floating stick</small></div></div>
+  <div class="zone zr"><div>Camera zone<small>drag to rotate · pinch to zoom</small></div></div>
+  ${M.vitals()}${M.clock('Day 3 · 15:40', 'Dusk in 3:12', 0.43)}${M.icons()}
+  ${M.stick(true)}
+  ${M.quickbar([[ICON.crowbar], [ICON.bat], [ICON.med, 2], [ICON.food, 1], [ICON.bottle, 2]], 0)}
+  ${M.actions('<i style="font-style:normal;font-weight:800;font-size:13px">Repair</i><small>hold</small>')}
+</div>
+<span class="sz" style="left:770px;top:296px">84</span><span class="sz" style="left:752px;top:150px">64</span><span class="sz" style="left:620px;top:312px">58</span><span class="sz" style="left:676px;top:230px">52</span><span class="sz" style="left:600px;top:256px">52</span><span class="sz" style="left:384px;top:300px">48</span><span class="sz" style="left:730px;top:50px">44</span>
+<span class="sz" style="left:8px;top:180px">59</span><span class="sz" style="left:814px;top:180px">59</span><span class="sz" style="left:420px;top:376px">21</span>
+<div class="hand" style="left:116px;top:250px"></div><div class="hand" style="left:520px;top:200px"></div><div class="trail" style="left:566px;top:223px;width:110px;transform:rotate(-14deg)"></div>`;
+ph.outerHTML = M.phone(hud);
+</script>
+</body></html>

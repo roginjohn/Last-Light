@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="mobile.css"><script src="iso.js"></script><script src="mobile.js"></script>
+<style>
+  .monitor { position: absolute; left: 372px; top: 118px; width: 876px; height: 500px; padding: 8px; border-radius: 14px; background: #1d2421; box-shadow: 0 24px 60px rgba(38, 48, 42, .28); }
+  .monitor .mscr { position: absolute; left: 8px; top: 8px; width: 1280px; height: 720px; transform: scale(0.6719); transform-origin: 0 0; overflow: hidden; border-radius: 8px; }
+  .monitor img { position: absolute; inset: 0; width: 1280px; height: 720px; }
+  .stand { position: absolute; left: 760px; top: 618px; width: 100px; height: 26px; background: #2a312d; border-radius: 0 0 10px 10px; }
+  .new { outline: 3px dashed #ffd666; outline-offset: 5px; }
+  .tagn { position: absolute; z-index: 30; background: #ffd666; color: #262a27; font-weight: 800; font-size: 13px; padding: 2px 8px; border-radius: 6px; }
+  .dk { position: absolute; z-index: 20; display: flex; gap: 10px; }
+  .dk .ib { width: 52px; height: 52px; border-radius: 14px; }
+  .dk .ib svg { width: 28px; height: 28px; }
+  .kb { position: absolute; z-index: 20; color: #f2efe6; background: rgba(30, 34, 32, .82); border-radius: 10px; padding: 6px 10px; font: 600 13px Outfit; display: flex; gap: 8px; align-items: center; }
+  .kb kbd { background: rgba(255, 255, 255, .14); border-radius: 5px; padding: 1px 7px; font: 700 12px Outfit; }
+</style></head>
+<body>
+<div class="panel m-panel">
+  <div class="logo">Last Light</div><div class="bar"></div>
+  <div class="label">36 · Desktop gameplay HUD</div>
+  <div class="headline" style="font-size:33px">Desktop stays as it is</div>
+  <div class="copy">This is today's game (B13, real capture, medium tier) at 1280 × 720. The mobile work changes nothing here except a few shared additions, outlined in yellow, that make the HUD fully mouse- and touch-clickable on any screen.</div>
+  <div class="tiles">
+    <div class="trow"><div class="icon" id="i1"></div><div class="tlabel"><b>One component, two layouts</b><span>Wide screens get this layout; phones get board 37</span></div></div>
+    <div class="trow"><div class="icon" id="i2"></div><div class="tlabel"><b>Keys stay first-class</b><span>Every button also shows its key</span></div></div>
+  </div>
+  <div class="foot">Touch laptops and iPads get the desktop layout with touch controls on demand (they appear on the first touch and hide on the next key press).</div>
+</div>
+<div class="monitor"><div class="mscr" id="scr"></div></div><div class="stand"></div>
+<div class="co" style="left:372px;top:56px;width:860px"><span class="n">1</span><span><b>New, clickable top-right buttons</b>: Map (M) · Inventory (Tab) · Pause (Esc). Today those exist only as keys, so a mouse-only player can't open them.</span></div>
+<div class="co" style="left:372px;top:650px;width:420px"><span class="n">2</span><span><b>Camera turn</b> (new, shared with touch): right-drag or <b>Q</b>/<b>R</b> snaps 45°. Today the yaw is fixed (GAME_PLAN D5); this needs your OK.</span></div>
+<div class="co" style="left:820px;top:650px;width:420px"><span class="n">3</span><span><b>Action buttons are real buttons</b> (they're labels today): clicking Dodge dodges, clicking a quickbar slot wields it, same as on a phone.</span></div>
+<script>
+i1.innerHTML = M.ICONS.swap; i2.innerHTML = M.ICONS.pause;
+scr.innerHTML = `<img src="../png/renders/game_desktop_hud.jpg">
+<div class="dk new" style="right:16px;top:16px"><div class="ib">${M.ICONS.map}</div><div class="ib">${M.ICONS.bag}</div><div class="ib">${M.ICONS.pause}</div></div>
+<span class="tagn" style="right:16px;top:84px">NEW · M · Tab · Esc</span>
+<div class="kb new" style="right:16px;top:130px">Camera <kbd>Q</kbd><kbd>R</kbd> or right-drag</div>
+<div class="new" style="position:absolute;z-index:19;right:10px;bottom:10px;width:290px;height:104px;border-radius:52px"></div>
+<div class="new" style="position:absolute;z-index:19;left:248px;bottom:12px;width:348px;height:66px;border-radius:12px"></div>
+<div class="pin" style="right:200px;top:12px;transform:scale(1.5)">1</div><div class="pin" style="right:340px;top:136px;transform:scale(1.5)">2</div><div class="pin" style="right:300px;bottom:118px;transform:scale(1.5)">3</div>`;
+</script>
+</body></html>
