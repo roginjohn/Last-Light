@@ -1,6 +1,6 @@
 # Last Light: Technical Build Plan
 
-> **Status: FINAL DRAFT, awaiting your approval.** No game code has been written.
+> **Status: ✅ APPROVED (2026-11-08).** Hosting: **Cloudflare Pages**. Merge rule: **Claude merges each batch PR once all checks pass.**
 > This is how Claude will build *Last Light* (see [GAME_PLAN.md](GAME_PLAN.md)) from an empty repo to version 1.0 and beyond.
 > Tools, services and what's needed from you are in [RESOURCES.md](RESOURCES.md). The previous version is in [`archive/BUILD_PLAN_v5.md`](archive/BUILD_PLAN_v5.md).
 
@@ -43,7 +43,7 @@ Versions were checked against the npm registry on 2026-11-08. Exact versions are
 | Testing | **Vitest** (unit and simulation), **Playwright** (end-to-end, visual and performance scenes) | Fast and TypeScript-native. Playwright drives real Chromium, Firefox and WebKit in CI | Jest (slower with ESM) |
 | Code quality | ESLint + typescript-eslint, Prettier, **dependency-cruiser** (architecture rules), **knip** (unused files, exports and dependencies), **size-limit** (bundle budget) | Keeps the repo clean automatically after each batch | — |
 | CI/CD | **GitHub Actions** | Already part of GitHub. Runs every check and deploys builds | — |
-| Hosting | **Decision O2** (§RESOURCES 4): GitHub Pages (needs a public repo or a paid plan), Cloudflare Pages or Netlify (needs an account), or downloadable build artifacts (works now) | Static hosting is all a single-player browser game needs | — |
+| Hosting | **Cloudflare Pages** (decided), connected to the private GitHub repo. `main` → production URL (`*.pages.dev`), every PR → its own preview URL | Free plan covers it (500 builds/month, 20,000 files), private repo supported, a preview link per batch for review | GitHub Pages (needs a public repo or a paid plan), Netlify |
 | Offline / install | PWA (service worker + manifest) via `vite-plugin-pwa` | Install to home screen, play offline | — |
 | Fonts | **Outfit** (SIL OFL), already in the repo | Matches the mockups | — |
 
@@ -371,7 +371,7 @@ flowchart LR
 - **Build:**
   - Vite + TypeScript strict + Three.js r186
   - ESLint/Prettier, Vitest, Playwright, dependency-cruiser, knip, size-limit
-  - `npm run verify`; CI workflow; the deploy workflow for the chosen host (O2) or build artifacts
+  - `npm run verify`; CI workflow; **Cloudflare Pages config** (build command `npm run build`, output `dist`, Node 22, SPA headers and caching via `public/_headers`); build artifacts as a backup
   - PR and issue templates; `docs/ARCHITECTURE.md`, `FEATURES.md`, `PROGRESS.md`, `CHANGELOG.md`, `CREDITS.md`, `adr/0001-stack.md`
   - **move the mockup tooling to `tools/mockups/`**
 - **Depends on:** this plan approved.
@@ -856,7 +856,7 @@ flowchart LR
 
 **B60 · Release**
 - **Goal:** ship 1.0.
-- **Build:** production build; hosting (O2); store or landing page (itch.io if chosen); credits and licenses; trailer captures; `v1.0.0` tag.
+- **Build:** production build; Cloudflare Pages production (optionally a custom domain); store or landing page (itch.io if chosen); credits and licenses; trailer captures; `v1.0.0` tag.
 - **Depends on:** B59.
 - **Delivers:** the public game.
 - **Tests:** smoke on the live URL.
@@ -938,7 +938,7 @@ A batch is done only when **all** of these hold:
 2. **`npm run verify` passes:** typecheck, lint, format, dependency rules, knip, content check, unit tests, scenario tests, e2e, visual goldens, perf budgets, size budget.
 3. **New code has tests.** Every new system has unit tests, and gameplay rules have at least one scenario test.
 4. **Earlier features still work:** the full regression suite passes. If a golden screenshot changed intentionally, it's re-approved, and the reason is noted.
-5. **Playable build** produced and linked (or attached as an artifact), with screenshots in the PR.
+5. **Playable build:** the PR's **Cloudflare Pages preview URL** works, and screenshots are in the PR. After merging, production (`main`) is updated automatically.
 6. **Docs updated** (§9).
 
 ### 8.2 Maintenance checklist (run at the end of EVERY batch)
@@ -970,7 +970,7 @@ A batch is done only when **all** of these hold:
 
 ### 8.3 Git workflow
 - **`main`** is always releasable and protected (please enable branch protection, RESOURCES §6).
-- **Each batch** is developed on its own branch and merged by **squash-merge PR** after checks pass, with your approval or your standing permission to merge.
+- **Each batch** is developed on its own branch and merged by **squash-merge PR**. **Standing rule (approved): Claude merges once all checks pass** (CI green + Cloudflare preview built). If any check fails, I fix it in the same batch and never merge red.
 - **Branch names:** this environment assigns the working branch name per session. When I can choose, batches use `batch/B07-animation`.
 - **Releases** are tagged with semantic versions (`v0.1.0` at G1 … `v1.0.0` at G6).
 - **Session continuity:** every session starts by reading `PROGRESS.md`, the last ADRs and `FEATURES.md`, so the next batch picks up exactly where the last ended.

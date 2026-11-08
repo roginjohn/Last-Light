@@ -1,6 +1,6 @@
 # Last Light: Resources, Tools and Connectors
 
-> **Status: FINAL DRAFT, awaiting your approval.** Every "Available" below was **checked from this development environment on 2026-11-08**. Anything not verified is marked as such. Nothing is assumed.
+> **Status: ✅ APPROVED (2026-11-08).** Hosting decided: **Cloudflare Pages** (§4.1). Every "Available" below was **checked from this development environment on 2026-11-08**. Anything not verified is marked as such. Nothing is assumed.
 > Companion to [GAME_PLAN.md](GAME_PLAN.md) and [BUILD_PLAN.md](BUILD_PLAN.md).
 
 **Status key:**
@@ -66,7 +66,7 @@ The chosen look (mockup 16) is **built procedurally in code**: characters, build
 | **GitHub repository** `roginjohn/Last-Light` | Code, PRs, history | Everything | ✅ Access verified. **Private** repo. `main` has only the initial commit. All planning is on branch `claude/magical-gauss-1w4l7q` | — |
 | **GitHub Actions** | CI checks, builds, deploys | QA, maintenance | 🟡 Available, **no workflows yet** (created in B01). Private repos use the plan's included Actions minutes (please check your plan's allowance) | — |
 | **GitHub Pages** | Playable link per batch | Gates, reviews | ⛔ **Not enabled** (verified: `has_pages: false`). On a free plan, Pages requires a **public** repo | See options below |
-| Cloudflare Pages / Netlify | Static hosting with private repo | Playable builds, 1.0 release | 🟡 Not verified, needs your account + connection | GitHub Pages |
+| **Cloudflare Pages** (chosen) | Hosting the latest build + a preview per PR | Gates, reviews, 1.0 release | 🟡 Docs verified (private repos supported; free plan: 500 builds/month, 20,000 files). **Needs your account + GitHub connection** (§4.1). The dashboard isn't reachable from here (403), so you do the setup | Netlify; GitHub Pages (public repo) |
 | **Actions build artifacts** (zip) | Downloadable build to run locally | Reviews | ✅ Works without setup (from B01) | Hosting |
 | itch.io | Public release page, web embed, butler CI uploads | 1.0 release (B60) | 🟡 Reachable, needs your account + API key (secret) | Own site |
 | Browser IndexedDB | Local saves | Save/load | ✅ Built into browsers. **No server database needed for 1.0** | — |
@@ -83,7 +83,25 @@ The chosen look (mockup 16) is **built procedurally in code**: characters, build
 | **C. Cloudflare Pages or Netlify** | Create an account, connect the repo, give me the project name | Free tier | Code stays private. Builds deploy from Actions or their GitHub app |
 | **D. Artifacts only** | Nothing | Free | You download a zip and run it locally (I'll add a one-click `serve` script). Fine until G0, less convenient for phone testing |
 
-**My recommendation:** **C** if you want the code private, otherwise **A**. Start with **D** in B01 if you haven't decided yet.
+**Decision: C (Cloudflare Pages).**
+
+### 4.1 Cloudflare Pages setup (you, once, about 5 minutes, **after B01 is merged**)
+Connecting before B01 would only produce failed builds, because there's no app to build yet.
+1. Create a free Cloudflare account at dash.cloudflare.com (or log in).
+2. Go to **Workers & Pages → Create → Pages → Connect to Git**, authorize the **Cloudflare GitHub app**, and give it access to **`roginjohn/Last-Light`** only.
+3. Settings:
+   - **Production branch:** `main`
+   - **Framework preset:** None
+   - **Build command:** `npm run build`
+   - **Build output directory:** `dist`
+   - **Environment variable:** `NODE_VERSION = 22`
+4. **Save and Deploy.** Then send me the project URL (e.g. `last-light.pages.dev`).
+5. Optional: under **Settings → Builds → Branch control**, keep preview builds on for pull requests (the default). Each batch PR then gets its own test link.
+
+Notes:
+- **The `pages.dev` site is public** to anyone with the link, even though the code stays private. To restrict it to you, add **Cloudflare Access** (Zero Trust, free for small teams) on the project. That's optional.
+- **No API tokens or secrets are needed** with the Git integration. Cloudflare builds directly from GitHub.
+- **Fallback:** if you'd rather deploy from GitHub Actions instead (deploy only after CI passes), that needs a Cloudflare API token and account ID added as **GitHub repository secrets** by you. I never handle the token itself.
 
 ## 5. Connectors available in this session (verified)
 | Connector | Purpose in this project | Status |
@@ -96,10 +114,10 @@ The chosen look (mockup 16) is **built procedurally in code**: characters, build
 ## 6. What I still need from you
 | # | Item | Why | Needed before |
 |---|---|---|---|
-| 1 | **Approve** GAME_PLAN, BUILD_PLAN and RESOURCES (and the adopted defaults A1–A9 in GAME_PLAN §1.2) | Locks scope and process | B01 |
-| 2 | **Merge the planning branch into `main`.** Say "open a PR" and I'll create it, then you merge | `main` must hold the plan before code starts | B01 |
-| 3 | **Hosting decision (O2):** option A, B, C or D above, plus any account setup | Playable links for gates | B01 (or D until G0) |
-| 4 | **Merging rule:** you merge each batch PR, or you allow me to merge after checks pass | Batch workflow | B01 |
+| 1 | ✅ Approved (2026-11-08) | — | — |
+| 2 | ✅ Plan merged into `main` | — | — |
+| 3 | ✅ Hosting: **Cloudflare Pages.** Remaining: you connect the repo (§4.1) after B01 merges | Playable links for gates | Right after B01 |
+| 4 | ✅ Claude merges each batch PR once all checks pass | — | — |
 | 5 | Optional: **branch protection on `main`** (require CI to pass) | Keeps `main` stable | B01 |
 | 6 | Optional: allow me to **create GitHub Issues and labels** for bugs and backlog | Tracking | B01 |
 | 7 | Optional: **add the agent skills** to `.claude/skills/` | Consistent patterns each session | B01 |

@@ -1,6 +1,6 @@
 # Last Light: Final Game Plan
 
-> **Status: FINAL DRAFT, awaiting your approval.** No game code has been written.
+> **Status: ✅ APPROVED (2026-11-08).** Changes to this document need your approval. Development proceeds batch by batch per BUILD_PLAN.md.
 > This document consolidates everything agreed across planning rounds v1–v5 (the full history is in [`archive/GAME_PLAN_v1-v5.md`](archive/GAME_PLAN_v1-v5.md)).
 > Companion documents: **[BUILD_PLAN.md](BUILD_PLAN.md)** (how it's built) and **[RESOURCES.md](RESOURCES.md)** (tools, services, and what's needed from you).
 > All numbers (timers, sizes, stats, costs) are **starting values to be tuned in play**, not promises.
@@ -45,7 +45,7 @@
 | D10 | **Claude builds it** in batches with review gates | your call |
 | D11 | **Three.js**, a browser-first build, modular code, and a clean repo maintained after every batch | your call |
 
-### 1.2 Adopted defaults (recommended, not explicitly answered yet; approving this plan confirms them)
+### 1.2 Adopted defaults (confirmed by plan approval, 2026-11-08)
 | # | Default |
 |---|---|
 | A1 | The goal is **repair relay masts, then survive the Final Night** (not a fixed "30 nights") |
@@ -60,7 +60,7 @@
 
 ### 1.3 Still open (needed from you; see RESOURCES.md §6)
 - **O1. Island:** main home on land, plus one 12 × 12 m island outpost (recommended). Please confirm.
-- **O2. Hosting for playable builds:** the repo is private and Pages is off (verified), so pick one of the options in RESOURCES.md §4.
+- ~~O2. Hosting~~ → **decided: Cloudflare Pages** (Git integration, private repo). Production = `main`, a preview URL per pull request (RESOURCES.md §4).
 - **O3. Lowest supported device:** decided at gate G0 after you test on your own hardware.
 - **O4. Names:** "Scout" (dog), "Mack" (trader) and "Jess" (co-op partner) are placeholders.
 - **O5. Platforms and business model:** web only, or Steam later? Free, paid or portal? This affects saves and the release batch.
