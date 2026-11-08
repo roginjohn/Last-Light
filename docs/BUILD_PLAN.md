@@ -300,7 +300,7 @@ Also enforced: **no circular dependencies**, no unused exports or dependencies (
 ### 5.13 Browser and device compatibility
 - **Required:** WebGL 2, ES2022, IndexedDB. Feature detection at boot shows a clear message if something is missing.
 - **Supported (tested in CI where possible):** latest 2 versions of Chrome, Edge and Firefox; Safari 17+ (macOS); iOS Safari 17+; Android Chrome. The CI matrix runs Playwright on Chromium, Firefox and WebKit. **Real-device checks** (your phone and laptop) happen at gates.
-- **Mobile:** landscape only, with a "rotate your phone" card in portrait; safe-area insets; 44 px touch targets; memory budgets (iOS kills tabs over roughly 1.5 GB); audio unlock on first touch.
+- **Mobile:** landscape only, with a "rotate your phone" card in portrait; safe-area insets; 44 px touch targets; memory budgets (iOS kills tabs over roughly 1.5 GB); audio unlock on first touch. **Details, approved 2026-11-08: [`MOBILE_PLAN.md`](MOBILE_PLAN.md).** Targets are iPhone 13 to 17 on iOS 17+ (all iOS browsers are WebKit). Layout floor 712 × 327 pt (Safari landscape on the 13 mini), reference 852 × 393 (MOBILE_PLAN §2). Viewport `dvh`, `visualViewport` resizes, page zoom blocked on the game surface, PWA manifest for full screen (§3).
 - **Storage:** `navigator.storage.persist()` request, export/import for safety.
 
 ### 5.14 Performance
@@ -338,8 +338,8 @@ Also enforced: **no circular dependencies**, no unused exports or dependencies (
 - **Preact components** on a DOM overlay, using **theme tokens** (CSS variables) for **Dark/Light/Auto** and opacity.
 - **Screen stack** (game, pause, inventory, crafting, map, settings, dawn report, trader, garage/dock, journal, photo mode).
 - **The HUD subscribes to events** via signals and never polls the simulation.
-- **Layout:** anchored, with a reference-resolution scaling policy and safe areas.
-- **Input:** full keyboard/gamepad focus navigation; a touch layer with a floating stick and context buttons.
+- **Layout:** anchored, with a reference-resolution scaling policy and safe areas. **Size classes** (`phone-landscape`, `phone-portrait`, `tablet`, `desktop`) come from a `layout` signal in `platform/device`; components choose their variant, and tokens set sizes (MOBILE_PLAN §5).
+- **Input:** full keyboard/gamepad focus navigation; a touch layer with a floating stick, an action arc, a context button and camera gestures (MOBILE_PLAN §4).
 - **Text:** all strings in `ui/strings/en.ts` (English at 1.0, ready for translation).
 - **Accessibility:** colorblind-safe icons, text scale, reduced motion and flashing, subtitles.
 
@@ -347,6 +347,7 @@ Also enforced: **no circular dependencies**, no unused exports or dependencies (
 - **Actions, not keys:** bindings per device (keyboard/mouse, gamepad via the Gamepad API, touch).
 - **Correct handling:** edge vs. held input, stick deadzones, input buffering.
 - **Rebinding** UI with conflict detection, saved in the profile. Prompts follow the last-used device.
+- **Touch** is one more source of the same actions and `FrameInput` (`platform/touch/`). Each finger keeps the role it started with until it lifts. Aim assist for touch is a read-only query over the sim's agent grid. The input mode (touch vs. keyboard/mouse) follows the last input used.
 
 ### 5.19 Audio
 - **Buses** are Web Audio gain nodes (Master ← Music, SFX, Ambience, UI, Voice), with volumes in dB and ducking via a sidechain-style envelope.
@@ -481,6 +482,34 @@ flowchart LR
 - **Delivers:** a working inventory.
 - **Tests:** transfer atomicity, capacity, stacking.
 - **Done when:** no item can be duplicated or lost (fuzz test).
+
+**M1 · Mobile foundations** *(added 2026-11-08, [MOBILE_PLAN.md](MOBILE_PLAN.md) §8.4)*
+- **Goal:** the game is playable on an iPhone.
+- **Build:**
+  - device profile and layout signal; viewport, safe areas, touch hygiene, PWA manifest
+  - touch controls (floating stick, action arc, context button, quickbar tap, camera turn and pinch, aim assist)
+  - camera turning on desktop too
+  - compact HUD and clickable top-right buttons
+  - rotate card
+  - mobile quality tier with iOS detection, pixel-ratio cap, dynamic resolution, frame cap
+  - Chromium mobile + WebKit iPhone Playwright projects, multi-touch e2e, hit-target audit for the HUD
+- **Depends on:** B13.
+- **Delivers:** mockups 36, 37, 43.
+- **Tests:** touch e2e (move + attack at once, sprint, camera turn and pinch), hit-target audit, orientation, desktop suites unchanged.
+- **Done when:** a day/night cycle is playable by touch on iPhone 13 Pro Max and 17 Pro Max (your devices), and desktop works as before.
+
+**M2 · Mobile menus and gates**
+- **Goal:** every existing screen works by touch.
+- **Build:**
+  - pause rail + settings sheet (both platforms); touch-control settings
+  - phone inventory (tap-then-act, long-press drag)
+  - content warning sizes; scroll-safety rules
+  - mobile visual goldens and perf budgets; the audit on every screen
+  - iPhone checklist + preview QR code in the PR description; ADRs
+- **Depends on:** M1.
+- **Delivers:** mockups 38, 42.
+- **Tests:** audit on every screen in every mobile project; scroll vs. gameplay; orientation in menus.
+- **Done when:** every B01–B13 screen passes the audit, and the mobile definition of done (§8.1) is in force.
 
 **B14 · Scavenging**
 - **Goal:** looting the world.
@@ -814,13 +843,13 @@ flowchart LR
 - **Tests:** capture works in all supported browsers.
 - **Done when:** shots save correctly.
 
-**B55 · Mobile touch**
-- **Goal:** play on phones.
-- **Build:** floating stick; context buttons; touch build mode; responsive HUD; rotate card; mobile perf tier.
-- **Depends on:** B11, B17.
-- **Delivers:** mockup 12.
-- **Tests:** touch e2e in mobile emulation.
-- **Done when:** a full cycle is playable on your phone.
+**B55 · Mobile polish** *(re-scoped 2026-11-08: the mobile foundations moved to M1/M2)*
+- **Goal:** the best version on every supported phone.
+- **Build:** real-device performance tuning across iPhone 13–17; iPad layout polish; Android Chrome check; battery profiling; optional offline-ready app.
+- **Depends on:** M2 and every UI batch (each is built mobile-ready).
+- **Delivers:** mockups 12, 36–43 at full fidelity across the game.
+- **Tests:** the full mobile suite plus a device-lab pass.
+- **Done when:** a full campaign is playable on your iPhones at the agreed frame rates.
 
 **B56 · Accessibility and input**
 - **Goal:** everyone can play.
@@ -923,6 +952,13 @@ P0 and P1 bugs are fixed in the current or next batch. All open bugs are listed 
 | JS heap | < 200 MB | < 300 MB | < 400 MB |
 | Initial download (core + Pinewood) | < 15 MB | same | same |
 
+**Mobile tier** (approved 2026-11-08, MOBILE_PLAN §6). The floor is the iPhone 13 (A15):
+- 60 fps exploring, ≥ 30 fps in the worst horde, with a 30 fps battery-saver option
+- ≤ 120 draw calls, ≤ 250k triangles
+- simulation < 3 ms per tick
+- tab memory < 900 MB (iPhone 13) / < 1.2 GB (15 and later)
+- pixel ratio ≤ 2 with dynamic resolution 0.6–1.0
+
 **Limitation:** CI runs a software GPU, so it **can't measure real fps.** CI enforces the *countable* budgets (draw calls, triangles, simulation ms, heap, size). **Real fps is measured on your devices** with the built-in benchmark button (it reports results to copy into PROGRESS.md).
 
 ### 7.5 Optimization routine (every perf-affecting batch)
@@ -934,7 +970,8 @@ Reproduce the worst case → profile (CPU/GPU split) → fix the single biggest 
 
 ### 8.1 Batch Definition of Done
 A batch is done only when **all** of these hold:
-1. **Goal and "done when" met.** The feature is behind its flag and registered in `features.ts`.
+1. **Goal and "done when" met.** The feature is behind its flag and registered in `src/features/`.
+1b. **Works on desktop and mobile** (from M1 on). Any UI it adds ships both layouts. The mobile Playwright projects (Chromium iPhone emulation + WebKit) and the hit-target audit pass. The iPhone checklist on the Cloudflare preview is done on your devices (iPhone 13 Pro Max, 17 Pro Max), or you explicitly defer it.
 2. **`npm run verify` passes:** typecheck, lint, format, dependency rules, knip, content check, unit tests, scenario tests, e2e, visual goldens, perf budgets, size budget.
 3. **New code has tests.** Every new system has unit tests, and gameplay rules have at least one scenario test.
 4. **Earlier features still work:** the full regression suite passes. If a golden screenshot changed intentionally, it's re-approved, and the reason is noted.

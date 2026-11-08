@@ -1,6 +1,8 @@
 # Last Light: Mobile Compatibility and Responsive Design Plan
 
-> **Status: proposal, waiting for your approval.** Nothing in here is implemented yet. When you approve it (with any changes), I'll fold the agreed parts into `GAME_PLAN.md` and `BUILD_PLAN.md` (§10 lists the exact edits) and start the first mobile batch.
+> **Status: ✅ approved 2026-11-08** with all eight recommendations (§9). The decisions are folded into `GAME_PLAN.md` (D5, §18, §21, §22) and `BUILD_PLAN.md` (§5.13, §5.17, §5.18, M1/M2 in §6, B55, §7.4, §8.1). Implementation starts with **M1**.
+>
+> **Your test devices:** iPhone 13 Pro Max (A15, 428 × 926 pt) and iPhone 17 Pro Max (A19 Pro, 440 × 956 pt). The first is the performance floor; the second is the largest screen.
 >
 > **Mockups:** `docs/mockups/png/36`–`43`, plus captures of today's build on an iPhone in `docs/mockups/png/audit/`.
 > **Written:** 2026-11-08, after B13 (items and inventory) was merged.
@@ -439,16 +441,16 @@ Expected cost: M1 and M2 are each about the size of B11.
 
 ---
 
-## 9. Decisions I need from you
+## 9. Decisions (all approved as recommended)
 
-| # | Question | My recommendation |
+| # | Question | Decision (2026-11-08) |
 |---|---|---|
 | **Q1** | Gameplay orientation | **Landscape only for gameplay** (as already approved in mockup 12 and BUILD_PLAN §5.13). Menus work in both. Portrait gameplay would mean a whole second HUD and a cramped view. |
 | **Q2** | Camera rotation (changes D5, the fixed 45° yaw) | **Add it on both platforms, snapping to 45° by default**, with a free option in settings. |
 | **Q3** | Aim assist on touch | **On by default for touch** (off/on in settings). Never on mouse. |
 | **Q4** | When to do mobile | **M1 and M2 now (before B14)**, then mobile-ready every batch. The alternative (keeping B55) means adapting about 50 batches of UI later. |
 | **Q5** | Minimum iOS | **iOS 17+.** Every iPhone 13–17 can update to iOS 26; 17 covers players who haven't updated. |
-| **Q6** | Real-device testing | You test the preview on your iPhone(s) per batch (please tell me the models), and/or add a device-cloud account later. |
+| **Q6** | Real-device testing | You test each PR's preview on your **iPhone 13 Pro Max** and **iPhone 17 Pro Max**. A device-cloud account can be added later. |
 | **Q7** | Add to Home Screen tip | **Yes**, once, in the pause menu on iPhone. |
 | **Q8** | Performance target on iPhone 13 | **60 fps exploring, ≥ 30 fps in the worst horde**, with a 30 fps battery-saver option. |
 
