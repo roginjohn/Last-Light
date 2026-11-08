@@ -5,7 +5,8 @@ const stats = async (page: Page): Promise<Stats> => {
   await page.waitForFunction(() => '__lastLight' in window);
   return page.evaluate(() => (window as unknown as { __lastLight: { stats: () => Stats } }).__lastLight.stats());
 };
-const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('last-light.settings') ?? '{}') as Record<string, unknown>);
+const saved = (page: Page) =>
+  page.evaluate(() => JSON.parse(localStorage.getItem('last-light.settings') ?? '{}') as Record<string, unknown>);
 
 test.describe('first launch', () => {
   test.use({ storageState: { cookies: [], origins: [] } }); // a brand-new player
