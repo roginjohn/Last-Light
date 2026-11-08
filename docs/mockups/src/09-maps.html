@@ -1,0 +1,105 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="iso.js"></script>
+<style>
+  .panel { width: 360px; }
+  .cards { position: absolute; left: 440px; top: 34px; right: 30px; bottom: 34px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap: 14px; }
+  .mc { background: #fff; border-radius: 18px; box-shadow: var(--shadow); padding: 10px 12px 12px; display: flex; flex-direction: column; }
+  .mc .art { height: 152px; border-radius: 12px; display: grid; place-items: center; overflow: hidden; }
+  .mc h3 { font-size: 16.5px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .pips { display: flex; gap: 3px; }
+  .pips i { width: 8px; height: 8px; border-radius: 50%; background: #E2DDD3; }
+  .pips i.on { background: var(--orange); }
+  .mc .bi { font-size: 12px; color: var(--muted2); margin-bottom: 6px; }
+  .mc .row { border-left: 3px solid var(--orange); padding-left: 8px; font-size: 12px; line-height: 1.3; margin: 3px 0; color: var(--muted); }
+  .mc .row b { color: var(--text); font-weight: 600; }
+  .mc.lock { background: none; box-shadow: none; border: 2px dashed #D6D1C6; justify-content: center; align-items: center; text-align: center; color: var(--muted2); }
+  .mc.lock svg { width: 34px; height: 34px; }
+  .mc.lock b { color: var(--text); font-size: 16px; display: block; margin: 6px 0 4px; }
+  .badge { font-size: 10.5px; font-weight: 700; letter-spacing: 1px; background: var(--orange); color: #fff; padding: 2px 7px; border-radius: 999px; }
+</style></head>
+<body>
+<div class="panel">
+  <div class="logo">Last Light</div><div class="bar"></div>
+  <div class="label">09 · Multiple maps (v2)</div>
+  <div class="headline">Same survival,<br>new ground</div>
+  <div class="copy">Every map keeps the same loop: scavenge, build, defend, recover. Each one changes a single rule, adds one signature zombie, and gives you a different place to call home.</div>
+  <div class="tiles">
+    <div class="trow"><div class="icon">${'' }</div><div class="tlabel"><b>One twist per map</b><span>A new survival rule, like cold, flooding or heat</span></div></div>
+    <div class="trow"><div class="icon"></div><div class="tlabel"><b>One signature threat</b><span>A local zombie variant plus a weather hazard</span></div></div>
+    <div class="trow"><div class="icon"></div><div class="tlabel"><b>Carry-over progression</b><span>Skills and blueprints persist; your base and loot stay with the map</span></div></div>
+  </div>
+  <div class="foot"><b>Launch:</b> Pinewood Hollow, plus Harbor City at 1.0.<br>The other maps arrive as free updates or content packs (to be decided).</div>
+</div>
+<div class="cards" id="cards"></div>
+<script>
+document.querySelectorAll('.icon').forEach((el, i) => el.innerHTML = [ICON.cold, ICON.skull, ICON.tower][i]);
+function mini(kind) {
+  const s = new Scene(8.6, 116, 46, 1.15);
+  const R = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+  if (kind === 'pine') {
+    s.island(0, 0, 10, 10, 2);
+    s.flat(R(5.5, 5.5, 9.4, 9.4), 0, '#D9C27A', -500);
+    s.cabin(1.2, 1.2, 3.4, 2.8, 2, { rh: 1.4 }); s.wall(0.4, 0.4, 5, 'x', { h: 0.9, t: 0.3 }); s.wall(0.4, 0.4, 5, 'y', { h: 0.9, t: 0.3 });
+    s.tower(5.6, 1.4, 0.55);
+    [[8.5, 1.2], [9, 3.5], [1.2, 8.6], [3.2, 9.2], [1, 6.2]].forEach(([a, b]) => s.pine(a, b, 0.9));
+    s.figure(4.3, 6.4, 'rook', { s: 0.9 }); s.figure(8.6, 6.4, 'brute', { s: 1.2, facing: '-x' });
+  }
+  if (kind === 'city') {
+    s.island(0, 0, 10, 10, 2, { top: '#C9C5BB', edge: '#ABA598' });
+    s.flat(R(0, 4.4, 10, 5.8), 0, C.asphalt, -500); s.flat(R(4.4, 0, 5.8, 10), 0, C.asphalt, -500);
+    s.box(0.6, 0.6, 0, 3.2, 3.2, 5, '#9FB3C2', { top: '#B7C7D3', l: '#8FA3B2', r: '#73889A' });
+    for (let z = 1; z < 5; z += 1.2) { s.faceL(1, 1.7, z, z + 0.6, 3.8, '#DCEAF2', 4.3); s.faceL(2.4, 3.1, z, z + 0.6, 3.8, '#DCEAF2', 4.3); }
+    s.box(6.4, 0.6, 0, 3, 3, 4.5, '#D6D1C6', { top: '#E3DFD6', l: '#C8C2B5', r: '#ABA598' });
+    for (let z = 0.8; z < 4.5; z += 1.1) s.faceR(1.1, 2.9, z, z + 0.5, 9.4, '#EFEBE3', 9.4 + 3.6);
+    s.box(0.6, 6.4, 0, 3, 3, 3, '#C48A55'); s.box(6.6, 6.6, 0, 2.6, 2.6, 2, '#B0643A');
+    s.car(5.9, 6.2, '#8C9BA8', 'y'); s.car(1, 4.6, '#D9534F');
+    [[5, 2], [4.8, 3.2], [7, 5.2], [8.6, 5.4], [3.6, 5.1]].forEach(([a, b], i) => s.figure(a, b, i % 2 ? 'runner' : 'walker', { s: 0.85 }));
+    s.box(0.6, 0.6, 5, 0.6, 0.6, 0.6, C.orange);
+  }
+  if (kind === 'snow') {
+    s.island(0, 0, 10, 10, 2, { top: C.snow, edge: C.snow2, l: '#A39C93', r: '#857E76' });
+    s.extrude([[0.5, 0.5], [4.5, 0.5], [3.5, 3.5], [0.5, 4]], 0, 3, '#F9FAFB', '#C9D2DA', '#A9B5C0', -900);
+    s.flat([[5.5, 5], [9, 5.5], [8.5, 8.5], [5.5, 9]], 0, C.ice, -500);
+    s.cabin(5.6, 1.2, 3, 2.6, 1.8, { lit: true, roof: '#F4F6F8', rh: 1.3 });
+    [[1, 6], [2.6, 8.6], [1, 8.8], [9, 3.8], [4.4, 6.8]].forEach(([a, b]) => s.pine(a, b, 0.9, { l: '#E8EEF2', r: '#C9D2DA', l2: '#6E9A4A', r2: '#4E7838' }));
+    s.figure(4.5, 4.7, 'rook', { s: 0.9, shirt: '#82935A' }); s.figure(7, 7, 'walker', { s: 0.9, shirt: '#8FA7B8' });
+  }
+  if (kind === 'swamp') {
+    s.island(0, 0, 10, 10, 2, { top: C.swamp, edge: '#5E7A44' });
+    s.flat([[1, 3], [6, 2], [9.5, 4], [9.5, 9.5], [3, 9.5], [0.5, 7]], 0, C.swampWater, -500);
+    s.flat([[2, 5], [4, 4.5], [4.5, 6.5], [2.5, 7]], 0, '#5F7E5B', -490);
+    [[5.5, 5.2], [7.6, 5.2], [5.5, 7.2], [7.6, 7.2]].forEach(([a, b]) => s.box(a, b, -0.4, 0.2, 0.2, 2.4, C.wood3));
+    s.box(5.3, 5, 2, 2.7, 2.6, 0.2, C.wood2); s.cabin(5.6, 5.3, 2.1, 2, 1.4, { rh: 1, roof: '#7D7A70', door: false, windows: [5.9], windowsR: [] });
+    for (let i = 0; i < 4; i++) { const [a, b] = [s.P(5.6, 5.3, 2.2)]; }
+    s.box(2.4, 7.4, 0, 1.8, 0.7, 0.25, C.wood);
+    [[1, 1], [3, 1], [8.8, 1.4]].forEach(([a, b]) => s.deadTree(a, b, 0.9));
+    s.figure(1.6, 4.3, 'bloater', { s: 1.0, facing: '-x' });
+    const [fx, fy] = s.P(5, 5, 1); s.add(5000, `<ellipse cx="${fx}" cy="${fy}" rx="95" ry="24" fill="#fff" opacity=".22"/>`);
+  }
+  if (kind === 'desert') {
+    s.island(0, 0, 10, 10, 2, { top: C.desert, edge: C.desert2, l: '#C98A55', r: '#A86F3E' });
+    s.extrude([[0.4, 0.4], [3.6, 0.4], [3.6, 3], [0.4, 3.4]], 0, 2.6, '#D89A64', C.mesa, '#A86F3E', -900);
+    s.flat(R(0, 6, 10, 7.3), 0, C.asphalt, -500);
+    s.box(5.6, 1.4, 0, 3, 2, 1.6, '#EFEBE3', { l: '#D6D1C6', r: '#ABA598' }); s.box(5.2, 3.8, 1.9, 3.4, 1.6, 0.25, C.orange, { l: C.orangeD, r: '#B85E14' });
+    s.box(5.4, 4.0, 0, 0.18, 0.18, 1.9, '#9AA0A6'); s.box(8.2, 5.0, 0, 0.18, 0.18, 1.9, '#9AA0A6');
+    s.flat(R(1, 4.4, 3, 5.4), 0.02, '#4A6E8A', -480); s.flat(R(1.1, 4.5, 2.9, 5.3), 0.03, '#6FA8CF', -479);
+    s.cactus(1.2, 8.6, 0.9); s.cactus(8.6, 8.8, 0.8); s.rock(4, 9, 0.9, '#C8A878');
+    s.figure(4.3, 4.6, 'rook', { s: 0.9 }); s.figure(7, 8.5, 'runner', { s: 0.9, shirt: '#C98A55' });
+  }
+  return svgWrap(232, 152, s.render());
+}
+const maps = [
+  ['pine', 'Pinewood Hollow', 'Countryside · starter map', 1, '#E3EDD5', 'Farming, relay masts, a lakeside home', 'Brute · thunderstorms', 'START'],
+  ['city', 'Harbor City', 'Dense downtown · vertical', 3, '#E6E8EC', 'Rooftop bases, ziplines, lots of loot', 'Screamer · smoke and fire', ''],
+  ['snow', 'Frostline Pass', 'Mountain range · winter', 3, '#E4EEF5', 'Warmth meter, frozen lakes, blizzards', 'Frostbitten · whiteouts', ''],
+  ['swamp', 'Saltmarsh Bayou', 'Wetlands · flooded towns', 2, '#E2EADF', 'Boats, stilt bases, rising water', 'Bloater · thick fog', ''],
+  ['desert', 'Dust Basin', 'Desert · old highway', 4, '#F6EBD6', 'Water is scarce, hot days, solar power', 'Burrower · sandstorms', ''],
+];
+document.getElementById('cards').innerHTML = maps.map(([k, n, b, d, bg, m, t, badge]) => `
+  <div class="mc"><div class="art" style="background:${bg}"><img src="../png/renders/biome_${k}.png" style="height:150px;display:block"></div>
+  <h3>${n}${badge ? `<span class="badge">${badge}</span>` : `<span class="pips">${[1, 2, 3, 4].map(i => `<i class="${i <= d ? 'on' : ''}"></i>`).join('')}</span>`}</h3>
+  <div class="bi">${b}</div>
+  <div class="row"><b>Twist:</b> ${m}</div><div class="row"><b>Threat:</b> ${t}</div></div>`).join('') +
+  `<div class="mc lock">${ICON.lock}<b>More to come</b><span style="font-size:12.5px;line-height:1.4">Quarantine Zone · Island Chain<br>Community seeds · Co-op outposts<br><i style="font-size:11.5px">(ideas for after launch)</i></span></div>`;
+</script>
+</body></html>

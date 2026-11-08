@@ -1,0 +1,136 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="iso.js"></script>
+<style>
+  .tag { position: absolute; transform: translate(-50%, -100%); background: #fff; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; box-shadow: var(--shadow); white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+  .tag i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .tag.home { background: var(--orange); color: #fff; }
+  .ring { font-size: 12px; color: var(--muted2); }
+  .card { position: absolute; right: 28px; top: 28px; width: 220px; padding: 14px 16px; }
+  .card h4 { font-size: 12px; letter-spacing: 2px; color: var(--muted2); font-weight: 600; margin-bottom: 8px; }
+  .card .r { display: flex; justify-content: space-between; font-size: 13.5px; margin: 5px 0; }
+  .card .r b { font-weight: 600; }
+</style></head>
+<body>
+<div class="panel">
+  <div class="logo">Last Light</div><div class="bar"></div>
+  <div class="label">05 · Open world</div>
+  <div class="headline">One region,<br>tile by tile</div>
+  <div class="copy">The map is a patchwork of hand-dressed diorama tiles. Walk into the fog and a new tile rises into place. The further you get from home, the better the loot and the worse the odds.</div>
+  <div class="legend">
+    <div><span class="dot" style="background:#E8761C"></span>Home compound</div>
+    <div><span class="dot" style="background:#C48A55"></span>Town / buildings</div>
+    <div><span class="dot" style="background:#D9C27A"></span>Farmland</div>
+    <div><span class="dot" style="background:#5A8441"></span>Forest</div>
+    <div><span class="dot" style="background:#6FA8CF"></span>Lake</div>
+    <div><span class="dot" style="background:#7D8288"></span>Highway</div>
+    <div><span class="dot" style="background:#9A4B45"></span>Quarantine zone</div>
+    <div><span class="dot" style="background:#fff;border:2px dashed #ABA598"></span>Unexplored</div>
+  </div>
+  <div class="foot"><b>Objective:</b> restore 5 relay masts across the region so the rescue signal reaches the coast. Each mast is guarded, and fixing one is loud.<br><span style="color:#5B635D">Shown: 5 × 5 tiles around home (placeholder size).</span></div>
+</div>
+<div class="stage" id="stage"></div>
+<script>
+const W = 820, H = 720, T = 10, G = 10.9;
+const s = new Scene(9.4, 405, 125, 1.15);
+const rnd = (seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647)(7);
+const O = (gx, gy) => [gx * G, gy * G];
+const tiles = {
+  '2,2': 'home', '1,2': 'farm', '2,1': 'forest', '3,2': 'lake', '2,3': 'farm', '1,1': 'town', '0,1': 'forestRelay',
+  '3,1': 'highway', '3,3': 'forestRelay2', '1,3': 'danger'
+};
+const labels = [];
+function lbl(x, y, z, text, cls = '', dot) { const [px, py] = s.P(x, y, z); labels.push(`<div class="tag ${cls}" style="left:${px}px;top:${py}px">${dot ? `<i style="background:${dot}"></i>` : ''}${text}</div>`); }
+
+for (let gy = 0; gy < 5; gy++) for (let gx = 0; gx < 5; gx++) {
+  const key = gx + ',' + gy, t = tiles[key], [x, y] = O(gx, gy);
+  if (!t || t === 'unknownEdge') {
+    s.add(-2000, `<polygon points="${s.pts([[x, y, 0], [x + T, y, 0], [x + T, y + T, 0], [x, y + T, 0]])}" fill="#EFEBE3" fill-opacity=".55" stroke="#ABA598" stroke-width="1.3" stroke-dasharray="5 4"/>`);
+    const [cx, cy] = s.P(x + T / 2, y + T / 2, 0);
+    s.add(-1999, `<text x="${cx}" y="${cy + 5}" text-anchor="middle" font-family="Outfit" font-weight="700" font-size="16" fill="#C9C3B6">?</text>`);
+    continue;
+  }
+  const top = { farm: C.grass3, danger: '#A9AE85', highway: C.grass2 }[t] || C.grass;
+  s.island(x, y, T, T, 1.6, { top, depth: -1000 + gx + gy });
+  if (t === 'forest' || t.startsWith('forestRelay')) {
+    for (let i = 0; i < 16; i++) { const px = x + 0.8 + rnd() * (T - 1.6), py = y + 0.8 + rnd() * (T - 1.6); if (t !== 'forest' && Math.abs(px - x - 5) < 2 && Math.abs(py - y - 5) < 2) continue; s.pine(px, py, 0.8 + rnd() * 0.35); }
+    if (t !== 'forest') {
+      s.flat([[x + 3.5, y + 3.5], [x + 6.5, y + 3.5], [x + 6.5, y + 6.5], [x + 3.5, y + 6.5]], 0, '#C9B48A', -480);
+      s.radioMast(x + 5, y + 5, 9, t === 'forestRelay' ? '#8E959C' : '#ABA598', t === 'forestRelay' ? C.orange : '#ABA598');
+      lbl(t === 'forestRelay' ? x + 5 : x + 8.5, t === 'forestRelay' ? y + 5 : y + 9.5, t === 'forestRelay' ? 11.5 : 0, t === 'forestRelay' ? 'Relay mast 1 · online' : 'Relay mast 2 · broken', '', t === 'forestRelay' ? '#7BA857' : '#D9534F');
+    }
+  }
+  if (t === 'farm') {
+    const rows = gy === 2 ? [[0.8, 0.8, 4.2, 4, '#D9C27A'], [5.4, 0.8, 3.8, 4, '#B57A47'], [0.8, 5.6, 4.2, 3.6, '#B57A47']] : [[0.8, 0.8, 8.4, 3.4, '#D9C27A'], [0.8, 5, 4, 4.2, '#C8D38A']];
+    rows.forEach(([a, b, w, d, c]) => { s.flat([[x + a, y + b], [x + a + w, y + b], [x + a + w, y + b + d], [x + a, y + b + d]], 0, c, -490); if (c === '#B57A47') for (let k = 0.5; k < w; k += 0.9) s.flat([[x + a + k, y + b + 0.2], [x + a + k + 0.3, y + b + 0.2], [x + a + k + 0.3, y + b + d - 0.2], [x + a + k, y + b + d - 0.2]], 0, '#8E5A30', -485); });
+    if (gy === 2) { s.cabin(x + 6, y + 6, 3, 2.4, 2, { wall: '#A4553F', wallL: '#94493A', wallR: '#7A3B2F', roof: '#7D7A70', windows: [], windowsR: [] }); lbl(x + 9, y + 9.5, 0, 'Hale Farm'); }
+    else { s.fence(x + 5.2, y + 5, 4, 'x'); s.crate(x + 7, y + 7); }
+  }
+  if (t === 'town') {
+    s.flat([[x, y + 4.3], [x + T, y + 4.3], [x + T, y + 5.7], [x, y + 5.7]], 0, C.asphalt, -470);
+    s.flat([[x + 4.3, y], [x + 5.7, y], [x + 5.7, y + T], [x + 4.3, y + T]], 0, C.asphalt, -470);
+    s.cabin(x + 0.8, y + 0.8, 3, 2.6, 2.4, { roof: '#7D7A70', windows: [x + 1.2], windowsR: [] });
+    s.cabin(x + 6.2, y + 0.8, 3, 3, 3.6, { wall: '#D6D1C6', wallL: '#C8C2B5', wallR: '#ABA598', roof: '#8E5A30', ruined: true });
+    s.cabin(x + 0.8, y + 6.4, 2.8, 2.8, 2.2, { roof: '#5A7A4C' });
+    s.cabin(x + 6.4, y + 6.4, 2.8, 2.6, 2.4, { wall: '#9FB3C2', wallL: '#8FA3B2', wallR: '#73889A', roof: '#7D7A70', windows: [x + 6.8] });
+    s.car(x + 2, y + 4.4, '#B0643A'); s.car(x + 4.35, y + 7, '#8C9BA8', 'y');
+    lbl(x + 5, y + 5, 6.5, 'Millbrook · town');
+  }
+  if (t === 'lake') {
+    s.flat([[x + 1, y + 1.5], [x + 7.5, y + 0.8], [x + 9, y + 4], [x + 8.2, y + 8.6], [x + 3, y + 9], [x + 0.8, y + 6]], 0, C.sand, -490);
+    s.flat([[x + 1.6, y + 2], [x + 7.2, y + 1.4], [x + 8.3, y + 4.2], [x + 7.6, y + 8], [x + 3.2, y + 8.3], [x + 1.4, y + 5.8]], 0, C.water, -480);
+    s.flat([[x + 4, y + 3], [x + 6.5, y + 2.5], [x + 5, y + 5]], 0, C.water2, -475);
+    s.box(x + 1.2, y + 6.4, 0, 2.2, 0.8, 0.2, C.wood2, { depth: -460 });
+    for (let i = 0; i < 4; i++) s.pine(x + 9.3, y + 1 + i * 2.5, 0.85);
+    lbl(x + 5, y + 4.5, 3, 'Mirror Lake');
+  }
+  if (t === 'highway') {
+    s.flat([[x, y + 3], [x + T, y + 6], [x + T, y + 8], [x, y + 5]], 0, C.asphalt, -470);
+    for (let k = 0.5; k < T; k += 1.6) s.flat([[x + k, y + 4 + k * 0.3 - 0.05], [x + k + 0.8, y + 4 + (k + 0.8) * 0.3 - 0.05], [x + k + 0.8, y + 4 + (k + 0.8) * 0.3 + 0.08], [x + k, y + 4 + k * 0.3 + 0.08]], 0, '#E9E4D4', -465);
+    s.box(x + 1.5, y + 0.6, 0, 3.2, 2, 1.8, '#E9E4D4', { l: '#D6D1C6', r: '#ABA598' });
+    s.box(x + 5.2, y + 0.4, 2.2, 3, 2.4, 0.3, C.orange, { l: C.orangeD, r: '#B85E14' });
+    s.box(x + 5.4, y + 0.6, 0, 0.2, 0.2, 2.2, '#9AA0A6'); s.box(x + 7.8, y + 2.4, 0, 0.2, 0.2, 2.2, '#9AA0A6');
+    s.car(x + 3, y + 3.9, '#8C9BA8', 'x'); s.car(x + 6.5, y + 6.3, '#D6D1C6', 'x');
+    s.pine(x + 2, y + 8.5, 0.9); s.pine(x + 8.5, y + 9.2, 0.8);
+    lbl(x + 6, y + 2, 4, 'Route 9 gas stop');
+  }
+  if (t === 'danger') {
+    s.flat([[x + 0.3, y + 0.3], [x + T - 0.3, y + 0.3], [x + T - 0.3, y + T - 0.3], [x + 0.3, y + T - 0.3]], 0, '#9A4B45', -490, 'opacity=".18"');
+    s.box(x + 1.5, y + 1.2, 0, 5.5, 3.6, 3.4, '#F4F1EA', { l: '#DCD7CC', r: '#B9B3A6' });
+    s.faceL(x + 3.6, x + 4.6, 1.6, 2.8, y + 4.8, '#D9534F'); s.faceL(x + 3.2, x + 5, 2.0, 2.4, y + 4.8, '#D9534F');
+    s.box(x + 7.2, y + 1.6, 0, 1.8, 2, 1.6, '#C8C2B5');
+    for (let i = 0; i < 13; i++) s.figure(x + 1.5 + rnd() * 7, y + 5.8 + rnd() * 3.2, ['walker', 'runner', 'walker', 'brute'][i % 4], { facing: rnd() > .5 ? 'x' : 'y', shadow: false });
+    lbl(x + 3, y + 1.5, 5, 'St. Agnes Clinic · danger', '', '#D9534F');
+  }
+  if (t === 'home') {
+    s.flat([[x + 4.6, y + 5], [x + 5.4, y + 5], [x + 5.4, y + T], [x + 4.6, y + T]], 0, C.sand, -480);
+    const wo = { h: 0.9, t: 0.35 };
+    s.wall(x + 1, y + 1, 8, 'x', wo); s.wall(x + 1, y + 1, 8, 'y', wo);
+    s.wall(x + 1, y + 8.65, 3.5, 'x', wo); s.wall(x + 5.5, y + 8.65, 3.5, 'x', wo);
+    s.wall(x + 8.65, y + 1, 8, 'y', wo);
+    s.box(x + 4.5, y + 8.7, 0, 1, 0.25, 0.8, C.wood, { depth: x + y + 13.5 });
+    s.cabin(x + 2, y + 2, 3.2, 2.4, 1.8, { lit: false, rh: 1.1 });
+    s.box(x + 6, y + 2, 0, 2.2, 1.6, 1.3, '#DCEEF5', { l: '#C3DFEA', r: '#A9CBDA' });
+    s.box(x + 6, y + 5, 0, 1.4, 1.2, 0.9, '#5E6A57'); s.box(x + 6.9, y + 5.6, 0, 0.6, 0.5, 0.5, '#E8B83A');
+    s.box(x + 2, y + 5.5, 0, 0.7, 0.7, 1.2, C.water); s.box(x + 2.9, y + 5.5, 0, 0.7, 0.7, 1.2, C.water);
+    s.flat([[x + 2, y + 6.8], [x + 4, y + 6.8], [x + 4, y + 7.6], [x + 2, y + 7.6]], 0, C.wood4, -470);
+    s.tower(x + 7.6, y + 7.1, 0.55);
+    [[1, 1], [8.6, 1], [1, 8.6], [8.6, 8.6]].forEach(([a, b]) => s.lamp(x + a + 0.15, y + b + 0.15, 1.6));
+    s.figure(x + 5, y + 9.7, 'rook', { facing: 'y', s: 1.05 });
+    lbl(x + 5, y + 5, 6.5, '★ Home compound', 'home');
+  }
+}
+// horde roaming between tiles (night threat)
+for (let i = 0; i < 9; i++) s.figure(G * 2 + 6 + rnd() * 2.5, G * 3 + 6.5 + rnd() * 2.2, 'walker', { facing: 'y', shadow: false, depth: 9999 });
+lbl(G * 2 + 7.2, G * 3 + 7.5, 3.6, 'Roaming horde', '', '#D9534F');
+
+document.getElementById('stage').innerHTML = svgWrap(W, H, `<ellipse cx="410" cy="390" rx="420" ry="320" fill="#EFEBE3"/>` + s.render()) +
+  labels.join('') +
+  `<div class="card pill"><h4>REGION · PINEWOOD HOLLOW</h4>
+   <div class="r"><span>Explored</span><b>13 / 144 tiles</b></div>
+   <div class="r"><span>Relay masts</span><b>1 / 5 online</b></div>
+   <div class="r"><span>Outposts</span><b>1 claimed</b></div>
+   <div class="meter" style="margin-top:8px"><i style="width:20%;background:#E8761C"></i></div>
+   <div class="r" style="font-size:12px;color:#5B635D"><span>Rescue signal strength</span><span>20%</span></div></div>`;
+document.getElementById('stage').style.position = 'absolute';
+</script>
+</body></html>

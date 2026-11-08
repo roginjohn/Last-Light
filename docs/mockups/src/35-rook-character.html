@@ -1,0 +1,34 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="iso.js"></script>
+<style>
+  .hero { position: absolute; left: 0; top: 0; width: 560px; height: 720px; overflow: hidden; }
+  .hero img { width: 760px; height: 720px; margin-left: -100px; display: block; }
+  .tag2 { position: absolute; left: 16px; top: 16px; background: var(--orange); color: #fff; font-weight: 700; font-size: 13px; padding: 5px 12px; border-radius: 999px; }
+  .name { position: absolute; left: 16px; bottom: 16px; background: rgba(24,30,27,.82); color: #F2EFE6; border-radius: 14px; padding: 10px 14px; width: 300px; }
+  .name b { font-size: 20px; display: block; } .name span { font-size: 12px; color: #C3C7BE; }
+  .right { position: absolute; left: 580px; right: 20px; top: 20px; bottom: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .turn { display: flex; gap: 6px; } .turn div { flex: 1; text-align: center; font-size: 11.5px; color: var(--muted2); font-weight: 600; }
+  .turn img { width: 100%; height: 200px; object-fit: cover; object-position: 50% 30%; background: #F2EFE9; border-radius: 10px; display: block; margin-bottom: 4px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1.25fr; gap: 12px; flex: 1; }
+  .cmp { display: flex; gap: 8px; align-items: flex-end; }
+  .cmp div { flex: 1; text-align: center; font-size: 11.5px; color: var(--muted2); font-weight: 600; }
+  .cmp img { width: 100%; height: 150px; object-fit: contain; background: #F2EFE9; border-radius: 10px; display: block; margin-bottom: 4px; }
+  .game img { width: 100%; height: 150px; object-fit: cover; object-position: 38% 30%; border-radius: 10px; display: block; transform-origin: 38% 30%; }
+  .gw { overflow: hidden; border-radius: 10px; }
+  ul.f { list-style: none; font-size: 11.8px; color: var(--muted); line-height: 1.35; } ul.f li { margin: 4px 0; padding-left: 10px; border-left: 3px solid var(--orange); } ul.f b { color: var(--text); }
+</style></head>
+<body>
+<div class="hero"><img src="../png/renders/rook2_hero.jpg"><span class="tag2">NEW · Rook, detailed model</span>
+  <div class="name"><b>Rook</b><span>Former power lineman · v3 look (mockup 16): smooth shading, surface grain, golden-hour light</span></div></div>
+<div class="right">
+  <div class="ppanel"><h4>TURNAROUND</h4><div class="turn">
+    <div><img src="../png/renders/rook2_front.png">Front</div><div><img src="../png/renders/rook2_three.png">Three-quarter</div><div><img src="../png/renders/rook2_side.png">Side</div><div><img src="../png/renders/rook2_back.png">Back</div></div></div>
+  <div class="row2">
+    <div class="ppanel"><h4>BEFORE → AFTER</h4><div class="cmp"><div><img src="../png/renders/z_rook.png">Old · boxy</div><div><img src="../png/renders/rook2_three.png" style="object-fit:cover;object-position:50% 20%">New · rounded</div></div>
+      <ul class="f" style="margin-top:8px"><li><b>Rounded, tapered limbs</b> with knees, elbows and shoulders</li><li><b>Sculpted head:</b> jaw, nose, eyes, brows, ears, hair</li><li><b>Layered gear:</b> lineman cap, scarf, jacket with pockets and collar, belt and pouches, gloves, cargo pants with knee patches, work boots, backpack with straps and bedroll</li></ul></div>
+    <div class="ppanel"><h4>AT GAMEPLAY ZOOM (MOCKUP 16 SCENE)</h4><div class="gw" style="height:190px;background:url(../png/renders/sample_v3_rook2.jpg) -890px -395px / 2560px 1440px no-repeat"></div>
+      <ul class="f" style="margin-top:8px"><li>He still reads at game zoom: the orange scarf, olive jacket and cap keep his silhouette clear.</li><li><b>This mockup model is ~18k triangles</b> (unoptimized). The game version would be cleaned up to <b>~6–8k</b> with a lower-detail far version. One hero at that size is easy for the browser. Zombies stay lighter (~1.5–2k) for crowds.</li><li><b>Next:</b> the zombies and survivors get the same treatment, then a skinned rig and animations (idle, walk, run, swing, dodge, pry, build).</li></ul></div>
+  </div>
+</div>
+<div class="mock-tag" style="left:590px">Mockup 35 · Rook character model · Three.js render</div>
+</body></html>

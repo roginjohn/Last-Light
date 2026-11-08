@@ -1,0 +1,366 @@
+[
+{
+"shot": "street_day",
+"w": 1280,
+"h": 720,
+"tier": "high",
+"out": "street_day"
+},
+{
+"shot": "compound_dusk",
+"w": 1280,
+"h": 720,
+"tier": "high",
+"out": "compound_dusk"
+},
+{
+"shot": "breach_night",
+"w": 1280,
+"h": 720,
+"tier": "high",
+"out": "breach_night"
+},
+{
+"shot": "breach_night",
+"w": 760,
+"h": 352,
+"tier": "medium",
+"out": "breach_night_mobile"
+},
+{
+"shot": "hero_rook",
+"w": 760,
+"h": 720,
+"tier": "high",
+"out": "hero_rook"
+},
+{
+"shot": "street_tier",
+"w": 640,
+"h": 360,
+"tier": "low",
+"out": "tier_low"
+},
+{
+"shot": "street_tier",
+"w": 640,
+"h": 360,
+"tier": "medium",
+"out": "tier_medium"
+},
+{
+"shot": "street_tier",
+"w": 640,
+"h": 360,
+"tier": "high",
+"out": "tier_high"
+},
+{
+"shot": "biome:pine",
+"w": 460,
+"h": 300,
+"tier": "high",
+"out": "biome_pine"
+},
+{
+"shot": "biome:city",
+"w": 460,
+"h": 300,
+"tier": "high",
+"out": "biome_city"
+},
+{
+"shot": "biome:snow",
+"w": 460,
+"h": 300,
+"tier": "high",
+"out": "biome_snow"
+},
+{
+"shot": "biome:swamp",
+"w": 460,
+"h": 300,
+"tier": "high",
+"out": "biome_swamp"
+},
+{
+"shot": "biome:desert",
+"w": 460,
+"h": 300,
+"tier": "high",
+"out": "biome_desert"
+},
+{
+"shot": "portrait:walker",
+"w": 384,
+"h": 216,
+"tier": "high",
+"out": "z_walker"
+},
+{
+"shot": "portrait:runner",
+"w": 384,
+"h": 216,
+"tier": "high",
+"out": "z_runner"
+},
+{
+"shot": "portrait:brute",
+"w": 384,
+"h": 216,
+"tier": "high",
+"out": "z_brute"
+},
+{
+"shot": "portrait:crawler",
+"w": 384,
+"h": 216,
+"tier": "high",
+"out": "z_crawler"
+},
+{
+"shot": "portrait:screamer",
+"w": 384,
+"h": 216,
+"tier": "high",
+"out": "z_screamer"
+},
+{
+"shot": "portrait:bloater",
+"w": 384,
+"h": 216,
+"tier": "high",
+"out": "z_bloater"
+},
+{
+"shot": "portrait:frostbitten",
+"w": 384,
+"h": 216,
+"tier": "high",
+"out": "z_frostbitten"
+},
+{
+"shot": "portrait:boss",
+"w": 384,
+"h": 216,
+"tier": "high",
+"out": "z_boss"
+},
+{
+"shot": "portrait:rook",
+"w": 384,
+"h": 216,
+"tier": "high",
+"out": "z_rook"
+},
+{
+"shot": "sample_v3",
+"w": 1280,
+"h": 720,
+"tier": "high",
+"out": "sample_v3"
+},
+{
+"shot": "dog_night",
+"w": 1280,
+"h": 720,
+"tier": "high",
+"out": "dog_night"
+},
+{
+"shot": "survivors_day",
+"w": 1280,
+"h": 720,
+"tier": "high",
+"out": "survivors_day"
+},
+{
+"shot": "rain_street",
+"w": 1280,
+"h": 720,
+"tier": "high",
+"out": "rain_street"
+},
+{
+"shot": "trader",
+"w": 640,
+"h": 400,
+"tier": "high",
+"out": "trader"
+},
+{
+"shot": "coop_street",
+"w": 640,
+"h": 360,
+"tier": "high",
+"out": "coop_street"
+},
+{
+"shot": "biome:autumn",
+"w": 460,
+"h": 300,
+"tier": "high",
+"out": "biome_autumn"
+},
+{
+"shot": "portrait:armored",
+"w": 384,
+"h": 216,
+"tier": "high",
+"out": "z_armored"
+},
+{
+"shot": "portrait:partner",
+"w": 384,
+"h": 216,
+"tier": "high",
+"out": "z_partner"
+},
+{
+"shot": "portrait:dog",
+"w": 384,
+"h": 216,
+"tier": "high",
+"out": "z_dog"
+},
+{
+"shot": "coast_day",
+"w": 1280,
+"h": 720,
+"tier": "high",
+"out": "coast_day"
+},
+{
+"shot": "garage",
+"w": 760,
+"h": 520,
+"tier": "high",
+"out": "garage"
+},
+{
+"shot": "farm_day",
+"w": 1280,
+"h": 720,
+"tier": "high",
+"out": "farm_day"
+},
+{
+"shot": "fishing_dawn",
+"w": 1280,
+"h": 720,
+"tier": "high",
+"out": "fishing_dawn"
+},
+{
+"shot": "grid_night",
+"w": 760,
+"h": 520,
+"tier": "high",
+"out": "grid_night"
+},
+{
+"shot": "boatp:raft",
+"w": 384,
+"h": 240,
+"tier": "high",
+"out": "boat_raft"
+},
+{
+"shot": "boatp:rowboat",
+"w": 384,
+"h": 240,
+"tier": "high",
+"out": "boat_rowboat"
+},
+{
+"shot": "boatp:motorboat",
+"w": 384,
+"h": 240,
+"tier": "high",
+"out": "boat_motorboat"
+},
+{
+"shot": "boatp:trawler",
+"w": 384,
+"h": 240,
+"tier": "high",
+"out": "boat_trawler"
+},
+{
+"shot": "base_full",
+"w": 1280,
+"h": 720,
+"tier": "high",
+"out": "base_full"
+},
+{
+"shot": "island_outpost",
+"w": 760,
+"h": 560,
+"tier": "high",
+"out": "island_outpost"
+},
+{
+"shot": "base_dio",
+"w": 880,
+"h": 720,
+"tier": "high",
+"out": "base_dio"
+},
+{
+"shot": "base_v3",
+"w": 1280,
+"h": 720,
+"tier": "high",
+"out": "base_v3"
+},
+{
+"shot": "real_sample",
+"w": 1280,
+"h": 720,
+"tier": "high",
+"out": "real_sample"
+},
+{
+"shot": "rook2:hero",
+"w": 760,
+"h": 720,
+"tier": "high",
+"out": "rook2_hero"
+},
+{
+"shot": "sample_v3_rook2",
+"w": 1280,
+"h": 720,
+"tier": "high",
+"out": "sample_v3_rook2"
+},
+{
+"shot": "rook2:front",
+"w": 300,
+"h": 420,
+"tier": "high",
+"out": "rook2_front"
+},
+{
+"shot": "rook2:three",
+"w": 300,
+"h": 420,
+"tier": "high",
+"out": "rook2_three"
+},
+{
+"shot": "rook2:side",
+"w": 300,
+"h": 420,
+"tier": "high",
+"out": "rook2_side"
+},
+{
+"shot": "rook2:back",
+"w": 300,
+"h": 420,
+"tier": "high",
+"out": "rook2_back"
+}
+]

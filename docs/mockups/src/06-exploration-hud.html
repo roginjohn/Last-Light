@@ -1,0 +1,81 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="iso.js"></script>
+<style>
+  .who { left: 20px; top: 22px; width: 290px; padding: 10px 14px; display: flex; gap: 12px; align-items: center; }
+  .avatar { width: 46px; height: 46px; border-radius: 50%; background: #E0B48E; border: 3px solid var(--orange); display: grid; place-items: center; font-weight: 700; font-size: 17px; color: #26302A; flex: none; }
+  .who .bars { flex: 1; } .who .name { font-weight: 600; font-size: 15px; display: flex; justify-content: space-between; } .who .name span { font-weight: 500; font-size: 12px; color: #C3C7BE; }
+  .vitals { left: 20px; top: 98px; display: flex; gap: 8px; }
+  .vital { border-radius: 12px; box-shadow: var(--shadow); padding: 7px 10px; width: 92px; font-size: 11.5px; font-weight: 600; }
+  .vital .h { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; } .vital svg { width: 16px; height: 16px; }
+  .vital.warn { outline: 2px solid #E8B83A; } .vital.warn .h::after { content: '!'; margin-left: auto; color: #E8B83A; font-weight: 800; }
+  .clock { left: 50%; transform: translateX(-50%); top: 18px; padding: 9px 22px; text-align: center; min-width: 250px; }
+  .clock b { font-size: 20px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; } .clock b svg { width: 22px; height: 22px; }
+  .clock span { font-size: 13px; color: #C3C7BE; }
+  .daybar { position: relative; height: 6px; border-radius: 3px; margin-top: 7px; background: linear-gradient(90deg, #9FC3D9 0 55%, #E6A77A 55% 70%, #3A4C78 70% 92%, #E9CF95 92%); }
+  .daybar i { position: absolute; left: 49%; top: -4px; width: 4px; height: 14px; background: #fff; border-radius: 2px; }
+  .mini { right: 20px; top: 18px; width: 150px; height: 150px; padding: 8px; }
+  .obj { right: 20px; top: 180px; width: 252px; padding: 12px 16px; }
+  .obj h4 { font-size: 11.5px; letter-spacing: 2px; color: #C3C7BE; font-weight: 600; margin-bottom: 8px; }
+  .obj .o { border-left: 4px solid var(--orange); padding-left: 10px; margin: 8px 0; font-size: 13.5px; font-weight: 600; }
+  .obj .o span { display: block; font-weight: 400; font-size: 12px; color: #C3C7BE; } .obj .o.dim { border-color: rgba(255,255,255,.25); }
+  .feed { left: 20px; top: 300px; display: flex; flex-direction: column; gap: 6px; } .feed .chip { font-size: 13px; padding: 6px 12px; }
+  .bottom-left { left: 20px; bottom: 18px; display: flex; gap: 10px; align-items: flex-end; }
+  .weapon { padding: 10px 14px; width: 170px; display: flex; gap: 10px; align-items: center; } .weapon svg { width: 34px; height: 34px; } .weapon b { font-size: 14px; font-weight: 600; display: block; }
+  .slots { display: flex; gap: 6px; }
+  .slot { width: 52px; height: 52px; border-radius: 12px; box-shadow: var(--shadow); position: relative; display: grid; place-items: center; }
+  .slot svg { width: 28px; height: 28px; } .slot em { position: absolute; left: 5px; top: 3px; font-style: normal; font-size: 10px; font-weight: 700; } .slot u { position: absolute; right: 5px; bottom: 3px; text-decoration: none; font-size: 11px; font-weight: 700; }
+  .res { left: 512px; bottom: 22px; display: flex; gap: 8px; }
+  .acts { right: 20px; bottom: 18px; display: flex; gap: 12px; align-items: flex-end; }
+  .acts .btn { flex-direction: column; line-height: 1.1; } .acts .btn small { font-size: 10px; font-weight: 600; }
+  .noise { left: 20px; bottom: 96px; padding: 8px 12px; display: flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 600; }
+  .noise .lv { display: flex; gap: 3px; align-items: flex-end; } .noise .lv i { width: 6px; border-radius: 2px; background: rgba(255,255,255,.2); }
+  .stance { left: 20px; bottom: 140px; padding: 6px 12px; font-size: 12px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
+  .prompt { position: absolute; z-index: 9; padding: 9px 13px; display: flex; gap: 12px; align-items: center; transform: translate(-50%, -100%); }
+  .prompt .ringk { width: 38px; height: 38px; border-radius: 50%; position: relative; background: conic-gradient(var(--orange) 0 62%, rgba(255,255,255,.18) 62%); }
+  .prompt .ringk::after { content: 'E'; position: absolute; inset: 4px; background: #1F2622; color: #fff; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 14px; }
+  .prompt b { font-size: 14px; display: block; } .prompt span { font-size: 12px; color: #C3C7BE; } .prompt .warn { color: #F08A7E; font-weight: 600; }
+  .mark { position: absolute; z-index: 8; width: 24px; height: 24px; border-radius: 50%; background: rgba(24,30,27,.85); display: grid; place-items: center; font-weight: 800; font-size: 14px; transform: translate(-50%, -100%); }
+</style></head>
+<body class="hud-d">
+<div class="game" id="game"><img class="render-bg" src="../png/renders/street_day.jpg"><div class="vignette"></div></div>
+<div class="mock-tag v2">Mockup 06 · v2 · Exploration HUD · Three.js render (High tier)</div>
+<script>
+window.__ready = false;
+fetch('../png/renders/street_day.json').then(r => r.json()).then(A => {
+const mini = `<svg viewBox="0 0 134 134" width="134" height="134">
+  <polygon points="67,6 128,67 67,128 6,67" fill="#7F9A58"/><polygon points="34,40 94,100 86,108 26,48" fill="#55585B"/>
+  <polygon points="58,22 74,38 64,48 48,32" fill="#B9AE97"/><polygon points="80,44 96,60 86,70 70,54" fill="#C9BFAE"/>
+  <polygon points="20,50 36,66 30,72 14,56" fill="#4F6E3C"/><polygon points="88,96 104,80 112,88 96,104" fill="#4F7F99"/>
+  <circle cx="58" cy="66" r="5" fill="#E8761C" stroke="#fff" stroke-width="2"/>
+  <circle cx="80" cy="82" r="3" fill="#E06A63"/><circle cx="88" cy="80" r="3" fill="#E06A63"/><circle cx="76" cy="92" r="3" fill="#E06A63"/>
+  <path d="M30 104 L22 112" stroke="#E8761C" stroke-width="3" stroke-linecap="round"/><text x="14" y="124" font-family="Outfit" font-size="10" font-weight="700" fill="#E8761C">HOME</text>
+  <text x="62" y="20" font-family="Outfit" font-size="11" font-weight="800" fill="#fff">N</text></svg>`;
+document.getElementById('game').insertAdjacentHTML('beforeend', `
+<div class="hud pill who"><div class="avatar">R</div><div class="bars">
+  <div class="name">Rook <span>Lv 6</span></div>
+  <div class="meter" style="margin:6px 0 5px"><i style="width:72%;background:#E06A63"></i></div>
+  <div class="meter"><i style="width:48%;background:#E8B83A"></i></div></div></div>
+<div class="hud vitals">
+  <div class="vital"><div class="h">${ICON.food}Food</div><div class="meter"><i style="width:64%;background:#E8761C"></i></div></div>
+  <div class="vital warn"><div class="h">${ICON.water}Water</div><div class="meter"><i style="width:28%;background:#6FA8CF"></i></div></div>
+  <div class="vital"><div class="h">${ICON.backpack}Pack</div><div style="font-size:13px;color:#F2EFE6">9 / 12</div></div>
+</div>
+<div class="hud pill clock"><b>${ICON.sun}Day 8 · 15:40</b><span>Dusk in 03:12 · clear skies</span><div class="daybar"><i></i></div></div>
+<div class="hud pill mini">${mini}</div>
+<div class="hud pill obj"><h4>OBJECTIVES</h4>
+  <div class="o">Find a fuse for Relay Mast 2<span>Millbrook hardware store · 140 m NE</span></div>
+  <div class="o dim">Bring fuel home · 12 / 20<span>Generator runs out in 2 nights</span></div></div>
+<div class="hud feed"><span class="chip">${ICON.scrap}+3 Scrap</span><span class="chip">${ICON.cloth}+1 Cloth</span><span class="chip">${ICON.food}+1 Canned beans</span></div>
+<div class="prompt pill" style="left:${A.trunk[0]}px;top:${A.trunk[1] - 18}px"><div class="ringk"></div><div><b>Pry open · car trunk</b><span>Crowbar · 2 s · <span class="warn">loud</span></span></div></div>
+<div class="mark" style="left:${A.z1[0]}px;top:${A.z1[1] - 8}px;color:#E8B83A">?</div>
+<div class="mark" style="left:${A.z3[0]}px;top:${A.z3[1] - 8}px;color:#F08A7E">!</div>
+<div class="hud pill stance"><span class="key">C</span>Crouch · noise −50%, slower</div>
+<div class="hud pill noise">Noise<div class="lv"><i style="height:8px;background:#E8761C"></i><i style="height:12px;background:#E8761C"></i><i style="height:16px"></i><i style="height:20px"></i></div><span style="color:#C3C7BE;font-weight:500">2 zombies heard you</span></div>
+<div class="hud bottom-left">
+  <div class="pill weapon">${ICON.crowbar}<div style="flex:1"><b>Crowbar</b><div class="meter" style="margin-top:6px"><i style="width:62%;background:#8DB563"></i></div></div></div>
+  <div class="slots"><div class="slot sel"><em>1</em>${ICON.crowbar}</div><div class="slot"><em>2</em>${ICON.flashlight}</div><div class="slot"><em>3</em>${ICON.bottle}<u>2</u></div><div class="slot"><em>4</em>${ICON.med}<u>1</u></div><div class="slot"><em>5</em>${ICON.water}<u>1</u></div></div></div>
+<div class="hud res"><span class="chip">${ICON.scrap}Scrap 148</span><span class="chip">${ICON.wood}Wood 36</span><span class="chip">${ICON.fuel}Fuel 12</span></div>
+<div class="hud acts"><div class="btn">Sprint<small>Shift</small></div><div class="btn">Dodge<small>Space</small></div><div class="btn primary">Attack<small style="color:#fff;opacity:.85">Click</small></div></div>`);
+window.__ready = true; });
+</script>
+</body></html>

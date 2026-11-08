@@ -1,0 +1,38 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="iso.js"></script>
+<style>
+  .big { position: absolute; left: 0; top: 0; width: 900px; height: 506px; }
+  .big img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tag2 { position: absolute; left: 14px; top: 14px; background: var(--orange); color: #fff; font-weight: 700; font-size: 13px; padding: 5px 12px; border-radius: 999px; }
+  .small { position: absolute; left: 920px; top: 20px; width: 340px; }
+  .small img { width: 340px; height: 191px; object-fit: cover; border-radius: 12px; display: block; }
+  .small .tag3 { position: absolute; left: 10px; top: 10px; background: rgba(24,30,27,.85); color: #F2EFE6; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+  .side { position: absolute; left: 920px; top: 226px; width: 340px; bottom: 20px; padding: 14px 16px; }
+  .side ol { padding-left: 18px; font-size: 12.2px; color: var(--muted); line-height: 1.38; } .side li { margin: 5px 0; } .side li b { color: var(--text); }
+  .bot { position: absolute; left: 20px; top: 522px; width: 880px; bottom: 20px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .bot .ppanel { padding: 12px 14px; } .bot p, .bot li { font-size: 12px; color: var(--muted); line-height: 1.4; } .bot ul { padding-left: 16px; } .bot b { color: var(--text); }
+</style></head>
+<body>
+<div class="big"><img src="../png/renders/real_sample.jpg"><span class="tag2">NEW · realism sample (High tier)</span></div>
+<div class="small"><img src="../png/renders/sample_v3.jpg"><span class="tag3">Before · mockup 16</span></div>
+<div class="ppanel side"><h4>WHAT CHANGED (SAME SCENE)</h4><ol>
+  <li><b>Real PBR textures:</b> CC0 scans from Poly Haven for asphalt, grass, siding, concrete and planks, each with color, bump (normal) and roughness maps at real-world scale.</li>
+  <li><b>Sky lighting (HDRI):</b> a real sky photo lights and reflects every surface. Paint and glass get believable highlights.</li>
+  <li><b>Alpha-card foliage:</b> grass blades and leaf and needle cards instead of solid cones.</li>
+  <li><b>Smooth shading</b> on rounded shapes. Flat facets stay only on hard objects.</li>
+  <li><b>Softer shadows + ambient occlusion</b> for contact darkening at walls, curbs and feet.</li>
+  <li><b>Camera finish:</b> gentle bloom, color grade (warm highlights, cool shadows), vignette, film grain, SMAA edge smoothing.</li></ol></div>
+<div class="bot">
+  <div class="ppanel"><h4>NEXT STEP UP (NEEDED FOR "REAL")</h4><ul>
+    <li><b>Modeled, rigged characters</b> (Rook, zombies, survivors) with skinned animation. The boxy placeholders are now the weakest part.</li>
+    <li>Modeled cars and props with bevels and decals (rust, dirt, cracks).</li>
+    <li>Ground blending (grass, dirt, gravel by painted masks) and road decals.</li></ul></div>
+  <div class="ppanel"><h4>WHERE MODELS COME FROM</h4><p>CC0 and paid low/mid-poly packs (glTF), plus models I generate and refine in code. Characters use one shared humanoid rig, so animations work on everyone. Every asset is checked against the art rules at gameplay zoom before it goes in.</p></div>
+  <div class="ppanel"><h4>PERFORMANCE COST</h4><ul>
+    <li><b>High:</b> everything shown (~1–2 ms extra post).</li>
+    <li><b>Medium:</b> textures at half size, no bloom or grain, no AO.</li>
+    <li><b>Low:</b> flat colors + vertex detail (like v2), blob shadows.</li>
+    <li>Download +8–15 MB of textures (KTX2-compressed), streamed per map.</li></ul></div>
+</div>
+<div class="mock-tag" style="left:930px">Mockup 34 · realism sample · Three.js r186</div>
+</body></html>

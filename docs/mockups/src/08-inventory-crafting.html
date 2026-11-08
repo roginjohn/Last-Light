@@ -1,0 +1,97 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="iso.js"></script>
+<style>
+  .dim { position: absolute; inset: 0; background: rgba(30, 42, 74, .42); z-index: 5; }
+  .win { position: absolute; left: 36px; top: 22px; right: 36px; bottom: 30px; z-index: 6; background: var(--page); border-radius: 22px; box-shadow: 0 20px 60px rgba(0,0,0,.25); padding: 20px 24px; display: flex; flex-direction: column; }
+  .top { display: flex; align-items: center; gap: 18px; margin-bottom: 16px; }
+  .top .logo { font-size: 24px; }
+  .tabs { display: flex; gap: 6px; }
+  .tab { padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--muted); background: #fff; box-shadow: var(--shadow); display: flex; gap: 6px; align-items: center; }
+  .tab svg { width: 16px; height: 16px; }
+  .tab.on { background: var(--text); color: #fff; }
+  .close { margin-left: auto; font-size: 13px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+  .cols { display: grid; grid-template-columns: 300px 1fr 420px; gap: 16px; flex: 1; min-height: 0; }
+  .card { background: #fff; border-radius: 18px; box-shadow: var(--shadow); padding: 16px; position: relative; }
+  .card h4 { font-size: 12px; letter-spacing: 2px; color: var(--muted2); font-weight: 600; margin-bottom: 10px; }
+  .eq { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .es { display: flex; gap: 8px; align-items: center; background: #F7F5F0; border-radius: 10px; padding: 6px 8px; font-size: 12px; }
+  .es svg { width: 26px; height: 26px; flex: none; }
+  .es b { display: block; font-size: 12.5px; font-weight: 600; }
+  .es span { color: var(--muted2); font-size: 11px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .cell { aspect-ratio: 1; border-radius: 12px; background: #F7F5F0; position: relative; display: grid; place-items: center; }
+  .cell svg { width: 40px; height: 40px; }
+  .cell u { position: absolute; right: 7px; bottom: 4px; text-decoration: none; font-size: 12px; font-weight: 700; }
+  .cell .q { position: absolute; left: 6px; right: 6px; bottom: 5px; height: 4px; border-radius: 2px; background: #E2DDD3; }
+  .cell .q i { display: block; height: 100%; border-radius: 2px; background: #6E9A4A; }
+  .cell.empty { border: 2px dashed #E2DDD3; background: none; }
+  .cell.sel { outline: 3px solid var(--orange); background: #fff; }
+  .tip { font-size: 12.5px; color: var(--muted2); margin-top: 10px; display: flex; justify-content: space-between; }
+  .stfilters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .sf { font-size: 11.5px; font-weight: 600; padding: 4px 8px; border-radius: 999px; background: #F7F5F0; color: var(--muted); }
+  .sf.ok::before { content: '✓ '; color: #6E9A4A; }
+  .sf.no { opacity: .55; }
+  .sf.no::before { content: '✕ '; color: #D9534F; }
+  .recipes { display: flex; flex-direction: column; gap: 6px; }
+  .rc { display: flex; align-items: center; gap: 10px; padding: 4px 8px; border-radius: 10px; font-size: 13.5px; font-weight: 600; }
+  .rc svg { width: 26px; height: 26px; }
+  .rc span { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--muted2); }
+  .rc.on { background: #FDF1E6; outline: 2px solid var(--orange); }
+  .rc.dim2 { opacity: .5; }
+  .det { margin-top: 12px; border-top: 1.5px solid #EFEBE3; padding-top: 12px; }
+  .det h3 { font-size: 19px; display: flex; align-items: center; gap: 8px; }
+  .det .sts { display: flex; gap: 14px; font-size: 12.5px; color: var(--muted2); margin: 4px 0 10px; }
+  .det .sts b { color: var(--text); }
+  .ing { display: flex; gap: 8px; }
+  .ig { flex: 1; background: #F7F5F0; border-radius: 10px; padding: 8px 6px; text-align: center; font-size: 11.5px; }
+  .ig svg { width: 28px; height: 28px; }
+  .ig b { display: block; font-size: 13px; }
+  .ig.miss { background: #FBEAEA; }
+  .ig.miss b { color: #D9534F; }
+  .actions { display: flex; gap: 8px; margin-top: 12px; }
+  .cta { flex: 1; height: 44px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; font-size: 14.5px; }
+  .cta.p { background: var(--orange); color: #fff; }
+  .cta.s { background: #F7F5F0; color: var(--text); }
+</style></head>
+<body>
+<div class="game" id="bg"></div>
+<div class="dim"></div>
+<div class="mock-tag dark" style="z-index:7;bottom:12px">Mockup 08 · Inventory & crafting (Tab)</div>
+<div class="win">
+  <div class="top"><div class="logo">Last Light</div>
+    <div class="tabs" id="tabs"></div>
+    <div class="close"><span class="key">Tab</span> close · game keeps running</div></div>
+  <div class="cols">
+    <div class="card"><h4>ROOK · EQUIPPED</h4><div id="rook" style="height:170px"></div>
+      <div class="eq" id="eq"></div>
+      <div class="tip" style="margin-top:12px"><span>Armor <b style="color:#26302A">12</b></span><span>Speed <b style="color:#26302A">100%</b></span><span>Noise <b style="color:#6E9A4A">−10%</b></span></div></div>
+    <div class="card"><h4>BACKPACK · 9 / 12 SLOTS</h4><div class="grid" id="pack"></div>
+      <div class="tip"><span>Drag to drop · right-click to use · <b style="color:#26302A">Shift</b> quick-move</span></div>
+      <h4 style="margin-top:16px">HOME STASH · 64 / 120 <span style="font-weight:500;letter-spacing:0">(only reachable at base or an outpost)</span></h4>
+      <div class="grid" id="stash" style="opacity:.55"></div></div>
+    <div class="card"><h4>CRAFTING</h4>
+      <div class="stfilters"><span class="sf ok">By hand</span><span class="sf ok">Workbench I</span><span class="sf ok">Kitchen</span><span class="sf no">Forge</span></div>
+      <div class="recipes" id="recipes"></div>
+      <div class="det"><h3>Spiked bat <span class="chip" style="box-shadow:none;background:#F7F5F0;font-size:11px;padding:3px 8px">Workbench I</span></h3>
+        <div class="sts"><span>Damage <b>34</b></span><span>Durability <b>60</b></span><span>Swing noise <b>Low</b></span><span>Stamina <b>12</b></span></div>
+        <div class="ing" id="ing"></div>
+        <div class="actions"><div class="cta s" style="color:#ABA598">Craft · 8 s (needs wire)</div><div class="cta p">Track wire on map</div></div></div></div>
+  </div>
+</div>
+<script>
+document.getElementById('bg').innerHTML = '<img class="render-bg" src="../png/renders/street_day.jpg">';
+document.getElementById('rook').innerHTML = '<img src="../png/renders/z_rook.png" style="height:170px;display:block;margin:auto">';
+const tabs = [['backpack', 'Backpack'], ['gear', 'Crafting', 1], ['map', 'Map'], ['tower', 'Skills'], ['radio', 'Journal']];
+document.getElementById('tabs').innerHTML = tabs.map(([i, n, on]) => `<span class="tab ${on ? 'on' : ''}">${ICON[i]}${n}</span>`).join('');
+const eq = [['cap', 'Head', 'Lineman cap'], ['jacket', 'Body', 'Field jacket'], ['gloves', 'Hands', 'Work gloves'], ['boot', 'Feet', 'Old boots'], ['crowbar', 'Primary', 'Crowbar'], ['bow', 'Ranged', 'Hunting bow'], ['flashlight', 'Tool', 'Flashlight'], ['backpack', 'Back', 'Pack · 12']];
+document.getElementById('eq').innerHTML = eq.map(([i, s, n]) => `<div class="es">${ICON[i]}<div><span>${s}</span><b>${n}</b></div></div>`).join('');
+const pack = [['scrap', 18], ['wood', 9], ['nails', 22], ['cloth', 1], ['food', 3], ['water', 1, 0, 1], ['med', 2], ['bottle', 2], ['bat', 0, .8], ['', 0], ['', 0], ['', 0]];
+document.getElementById('pack').innerHTML = pack.map(([i, n, q, sel]) => i ? `<div class="cell ${i === 'bat' ? 'sel' : ''}">${ICON[i]}${n ? `<u>${n}</u>` : ''}${q ? `<div class="q"><i style="width:${q * 100}%"></i></div>` : ''}</div>` : `<div class="cell empty"></div>`).join('');
+const stash = ['fuel', 'scrap', 'battery', 'wire'];
+document.getElementById('stash').innerHTML = stash.map(i => `<div class="cell">${ICON[i]}</div>`).join('');
+const rec = [['bat', 'Spiked bat', 'Weapon', 1], ['med', 'Bandage', '2 cloth'], ['firecracker', 'Firecracker lure', 'Distraction'], ['molotov', 'Molotov', 'Needs fuel', 0, 1], ['bow', 'Arrows ×5', 'Ammo']];
+document.getElementById('recipes').innerHTML = rec.map(([i, n, t, on, d]) => `<div class="rc ${on ? 'on' : ''} ${d ? 'dim2' : ''}">${ICON[i]}${n}<span>${t}</span></div>`).join('');
+const ing = [['bat', 'Plain bat', '1 / 1'], ['nails', 'Nails', '6 / 22'], ['cloth', 'Cloth', '1 / 1'], ['wire', 'Wire', '0 / 1', 1]];
+document.getElementById('ing').innerHTML = ing.map(([i, n, c, m]) => `<div class="ig ${m ? 'miss' : ''}">${ICON[i]}<b>${c}</b>${n}</div>`).join('');
+</script>
+</body></html>

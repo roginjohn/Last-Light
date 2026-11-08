@@ -1,0 +1,48 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="iso.js"></script>
+<style>
+  .hd { position: absolute; left: 40px; top: 26px; right: 40px; display: flex; align-items: flex-end; gap: 18px; } .hd .logo { font-size: 30px; }
+  .hd .copy { margin-left: auto; font-size: 13.5px; max-width: 560px; text-align: right; }
+  .col { position: absolute; top: 92px; bottom: 26px; width: 590px; }
+  .c1 { left: 40px; } .c2 { right: 40px; }
+  .col h3 { font-size: 20px; margin: 2px 0 2px; } .col .sub { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
+  .img { position: relative; height: 270px; border-radius: 12px; overflow: hidden; background: #1C2440; } .img img { width: 100%; height: 100%; object-fit: cover; }
+  .tagc { position: absolute; transform: translate(-50%, -100%); background: rgba(24,30,27,.85); color: #F2EFE6; font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+  ul.pts { list-style: none; font-size: 12px; color: var(--muted); margin-top: 8px; } ul.pts li { margin: 5px 0; padding-left: 12px; border-left: 3px solid var(--orange); line-height: 1.38; } ul.pts b { color: var(--text); }
+  .grid2 { display: flex; gap: 8px; margin-top: 8px; } .grid2 div { flex: 1; background: #F7F5F0; border-radius: 10px; padding: 7px 9px; font-size: 11.5px; color: var(--muted); } .grid2 b { display: block; color: var(--text); font-size: 12px; }
+</style></head>
+<body>
+<div class="hd"><div class="logo">Last Light</div><div class="label">29 · Two unique features <span class="tagnew" style="letter-spacing:1px">NEW</span></div>
+  <div class="copy">Two systems that make Last Light feel like its own game. Both grow out of who Rook is (a lineman) and how the world works (noise, light and water).</div></div>
+<div class="ppanel col c1"><h4>FEATURE A</h4><h3>Rekindle the Grid</h3><div class="sub">Rook restores substations and power lines, and the map literally lights back up, zone by zone.</div>
+  <div class="img" id="img"><img src="../png/renders/grid_night.jpg"></div>
+  <ul class="pts">
+    <li><b>Powered zones</b> get working streetlights, so there are safe, lit corridors at night (light slows zombies). Shops and freezers run again, and gas pumps work for vehicles.</li>
+    <li><b>The grid is a simple graph:</b> substations are nodes and lines are edges. Storms and Brutes cause outages, so repairs become radio events.</li>
+    <li>It extends <b>Rook's lineman identity</b> and the relay-mast goal. The night world map is your progress bar.</li></ul>
+  <div class="grid2"><div><b>Connects to</b>base power, vehicles (pumps, e-bike charging), farm pumps, the radio</div><div><b>Browser cost</b>tiny. Distant lights are emissive sprites; only nearby lamps are real lights</div></div></div>
+<div class="ppanel col c2"><h4>FEATURE B</h4><h3>Horde Tides</h3><div class="sub">Big hordes migrate across the map like weather. You can't kill a tide, but you can steer it.</div>
+  <div class="img" style="background:#EFEBE3"><svg viewBox="0 0 590 270" width="100%" height="100%">
+    <rect width="590" height="270" fill="#E7E2D6"/>
+    <path d="M0 150 C 120 130, 170 210, 300 190 S 470 120, 590 140" stroke="#5C93B3" stroke-width="22" fill="none"/>
+    <rect x="300" y="170" width="38" height="40" fill="#C9C3B6" transform="rotate(-10 319 190)"/><text x="292" y="232" font-family="Outfit" font-size="11" font-weight="700" fill="#26302A">Mill bridge</text>
+    <polygon points="60,40 160,30 175,95 70,105" fill="#C48A55" opacity=".5"/><text x="80" y="72" font-family="Outfit" font-size="12" font-weight="700" fill="#26302A">Millbrook</text>
+    <rect x="430" y="200" width="70" height="50" rx="6" fill="#fff" stroke="#E8761C" stroke-width="3"/><text x="440" y="230" font-family="Outfit" font-size="12" font-weight="800" fill="#E8761C">★ Home</text>
+    <path d="M40 20 C 120 60, 190 80, 270 120 S 330 180, 330 200" stroke="#D9534F" stroke-width="10" fill="none" stroke-dasharray="2 14" stroke-linecap="round"/>
+    <path d="M330 175 C 360 150, 420 110, 520 70" stroke="#9BC26E" stroke-width="5" fill="none" stroke-dasharray="10 8"/><polygon points="520,70 506,68 514,80" fill="#9BC26E"/>
+    <circle cx="520" cy="66" r="14" fill="#F7D46A"/><text x="476" y="46" font-family="Outfit" font-size="11.5" font-weight="700" fill="#26302A">Lure: car alarm</text>
+    <text x="40" y="14" font-family="Outfit" font-size="11.5" font-weight="700" fill="#D9534F">Horde tide · ~140 · moving 2 tiles/day</text>
+    <text x="350" y="120" font-family="Outfit" font-size="11" font-weight="600" fill="#4E7838">Steered path</text>
+    <text x="200" y="255" font-family="Outfit" font-size="11" font-weight="600" fill="#3F7391">River blocks them · bridges are chokepoints</text></svg></div>
+  <ul class="pts">
+    <li><b>Tides</b> are a few big map-level hordes with a heading and size. The radio and watchtower forecast them, and they hit whatever is in their path.</li>
+    <li><b>Steer them</b> with lures (car alarms, firework rockets, a looping radio, a boat horn), with terrain (rivers stop them, bridges funnel them), or <b>blow a bridge</b> to cut their path.</li>
+    <li>A steered tide can <b>clear a town for looting</b>, keep a <b>Big Night</b> away from home, or hit a rival hazard. It's strategy rather than grinding.</li></ul>
+  <div class="grid2"><div><b>Connects to</b>noise system, water and bridges, vehicles (horn and alarm lures), Scout, radio</div><div><b>Browser cost</b>low. A tide is one abstract entity on the tile graph; it's only simulated per zombie near the player</div></div></div>
+<div class="mock-tag">Mockup 29 · v5 · Unique features (menu style) · grid render: Three.js</div>
+<script>
+fetch('../png/renders/grid_night.json').then(r => r.json()).then(A => { const W = 558, H = 270, s = Math.max(W / 760, H / 520), ox = (W - 760 * s) / 2, oy = (H - 520 * s) / 2;
+  const L = { sub: 'Substation · restored', lit: 'Lit corridor · safe', dark: 'Unpowered · dark · zombies' };
+  document.getElementById('img').insertAdjacentHTML('beforeend', Object.entries(L).map(([k, t]) => `<div class="tagc" style="left:${A[k][0] * s + ox}px;top:${A[k][1] * s + oy}px">${t}</div>`).join('')); });
+</script>
+</body></html>
