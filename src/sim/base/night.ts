@@ -41,7 +41,7 @@ export function registerNight(sim: Simulation, content: Content, nightId: string
   const base = content.bases.get(night.base);
   const zombies = getZombies(sim, content);
   const combat = getCombat(sim, content);
-  registerClock(sim, content); // the clock drives the night (time/phase events)
+  const clock = registerClock(sim, content); // the clock drives the night (time/phase events)
   let phase: NightState = 'waiting';
   let wave = 0;
   let left = 0;
@@ -92,6 +92,9 @@ export function registerNight(sim: Simulation, content: Content, nightId: string
     else if (e.phase === 'dawn' && phase !== 'waiting') standDown();
     else if (e.phase === 'day') enter('waiting', 0, 0);
   });
+
+  // Registered with the night already under way (e.g. `?time=night`): the waves start now.
+  if (clock.phase() === 'night') startWave(0);
 
   sim.addSystem('night/director', (ctx) => {
     if (phase !== 'wave' && phase !== 'gap') return;

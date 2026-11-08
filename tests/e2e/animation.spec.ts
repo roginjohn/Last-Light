@@ -24,7 +24,7 @@ test('animation viewer plays every clip with blends and no NaN poses', async ({ 
 });
 
 test('zombies near Rook are hero-posed (look at him, blend clips)', async ({ page }) => {
-  await page.goto('/?debug=1&seed=3');
+  await page.goto('/?debug=1&seed=3&spawns=street-demo'); // the sandbox: Rook on the street among its zombies
   await page.waitForFunction(() => '__lastLight' in window);
   const heroes = () =>
     page.evaluate(

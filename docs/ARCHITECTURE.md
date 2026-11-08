@@ -2,7 +2,7 @@
 
 > How the code fits together **today**. The target design is in [BUILD_PLAN.md §3–§5](BUILD_PLAN.md). This file is updated whenever the structure changes.
 
-## Current state (after B11)
+## Current state (after B12)
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
@@ -54,7 +54,9 @@ src/
 │  ├─ ai/                zombie AI (ADR 0010): bt.ts (behavior trees), senses.ts (sight, noise board, utility),
 │  │                     nav.ts (NavGrid, FlowField, getNav: breakable wall cells), blackboard.ts, brain.ts (trees, steering,
 │  │                     attacks, breaching, hunters, LOD)
-│  ├─ base/              index.ts: walls with HP, breach, repair, backpack (ADR 0011); night.ts: the night director (waves)
+│  ├─ time/              registerClock/getClock: the day/night clock (phases, hours, days, dusk slow-down hook; ADR 0013)
+│  ├─ base/              index.ts: walls with HP, breach, repair, backpack (ADR 0011); night.ts: the night director
+│  │                     (waves at nightfall, stand down at dawn)
 │  └─ zombies/           getZombies(sim): stores, AI and spawn(); registerZombies places content spawn groups
 ├─ render/
 │  ├─ renderer.ts        WebGLRenderer per quality preset
@@ -62,7 +64,8 @@ src/
 │  ├─ worldView.ts       scene + lighting + camera rig + optional post pipeline; render() and resize()
 │  ├─ cameraRig.ts       perspective/ortho camera: deadzone, look-ahead, zoom, bounds, trauma shake
 │  ├─ cameraMath.ts      pure camera helpers + screen→world move mapping (unit-tested)
-│  ├─ lighting.ts        LIGHT_PRESETS (day/golden/dusk/night/overcast), fitted + texel-snapped sun shadows
+│  ├─ lighting.ts        LIGHT_PRESETS (day/golden/dusk/night/overcast), fitted + texel-snapped sun shadows;
+│  │                     lightAtHour/blendLight: presets blended through the day (B12)
 │  ├─ post.ts            GTAO + output pass (High only, lazy chunk)
 │  ├─ staticBatch.ts     bakeStatic(): material color → vertex colors, merge by surface key (ADR 0004)
 │  ├─ compactRig.ts      merges a character's meshes per joint and material
@@ -84,7 +87,7 @@ src/
 │  ├─ store.ts           HudStore (vitals, weapon, night, feed, prompt, menu) and SettingsStore (save, parental lock)
 │  ├─ theme.css          theme tokens (Dark/Light, --ll-alpha) and component styles
 │  ├─ controls.tsx       Choice (radio group), Switch, Slider, useFocusTrap
-│  ├─ hud/               Hud.tsx (vitals, night card, feed, weapon + quickbar, actions, prompt), nightText.ts
+│  ├─ hud/               Hud.tsx (vitals, clock card, feed, weapon + quickbar, actions, prompt), clockText.ts
 │  ├─ menus/             QuickSettings.tsx, ParentalLock.tsx, ContentWarning.tsx
 │  └─ strings/en.ts      every UI string
 └─ dev/
