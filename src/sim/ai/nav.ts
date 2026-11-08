@@ -1,12 +1,21 @@
-import type { CollisionWorld } from '../collision';
+import type { BoxCollider, CollisionWorld } from '../collision';
+import type { Simulation } from '../simulation';
 
 /**
  * Navigation grid (B09, BUILD_PLAN.md §5.8): 1 m cells over an area, blocked where static
  * colliders (inflated by an agent radius) cover the cell centre. Built once per map from the
  * collision world; walls built in B10 will update cells incrementally.
  */
+/**
+ * Extra reach when stamping walls: a thin wall on a cell boundary would otherwise sit exactly
+ * half a cell from both neighbouring centres and stamp neither (or both, by float luck).
+ */
+const STAMP_SLACK = 0.15;
+
 export class NavGrid {
   readonly blocked: Uint8Array;
+  /** Breakable wall covering each cell: wall id + 1, or 0 for none (B10). */
+  readonly wall: Int32Array;
 
   constructor(
     /** World position of the grid's min corner. */
@@ -16,6 +25,7 @@ export class NavGrid {
     readonly size: number,
   ) {
     this.blocked = new Uint8Array(size * size);
+    this.wall = new Int32Array(size * size);
   }
 
   static fromCollision(world: CollisionWorld, minX: number, minZ: number, size: number, inflate: number): NavGrid {
@@ -41,6 +51,37 @@ export class NavGrid {
   isBlocked(cx: number, cz: number): boolean {
     return !this.inside(cx, cz) || this.blocked[cz * this.size + cx] === 1;
   }
+
+  /** Wall id covering cell (cx, cz), or −1. */
+  wallAtCell(cx: number, cz: number): number {
+    return this.inside(cx, cz) ? this.wall[cz * this.size + cx]! - 1 : -1;
+  }
+
+  /** Wall id at world (x, z), or −1. */
+  wallAt(x: number, z: number): number {
+    return this.wallAtCell(this.cellX(x), this.cellZ(z));
+  }
+
+  /** Marks (or clears) the cells a wall box covers, inflated by an agent radius. */
+  stampWall(id: number, b: BoxCollider, inflate: number, active: boolean): void {
+    const cos = Math.cos(b.rot),
+      sin = Math.sin(b.rot);
+    const ext = Math.abs(cos) * b.hw + Math.abs(sin) * b.hd + inflate + 1,
+      extZ = Math.abs(sin) * b.hw + Math.abs(cos) * b.hd + inflate + 1;
+    for (let cz = this.cellZ(b.z - extZ); cz <= this.cellZ(b.z + extZ); cz++) {
+      for (let cx = this.cellX(b.x - ext); cx <= this.cellX(b.x + ext); cx++) {
+        if (!this.inside(cx, cz)) continue;
+        const dx = this.minX + cx + 0.5 - b.x,
+          dz = this.minZ + cz + 0.5 - b.z;
+        const lx = cos * dx - sin * dz,
+          lz = sin * dx + cos * dz;
+        if (Math.abs(lx) > b.hw + inflate + STAMP_SLACK || Math.abs(lz) > b.hd + inflate + STAMP_SLACK) continue;
+        const i = cz * this.size + cx;
+        if (active) this.wall[i] = id + 1;
+        else if (this.wall[i] === id + 1) this.wall[i] = 0;
+      }
+    }
+  }
 }
 
 /** Neighbour steps: 4 straight, then 4 diagonal. */
@@ -59,7 +100,7 @@ export class FlowField {
   private readonly dist: Float32Array;
   /** Per window cell: neighbour index 0..7 to step to, or −1 (goal, blocked or unreachable). */
   private readonly dir: Int8Array;
-  /** The window's blocked cells (1 = blocked), refreshed each build. */
+  /** The window's cells: 0 open, 1 blocked, 2 breakable wall (costs `wallCost`), refreshed each build. */
   private readonly wall: Uint8Array;
   private readonly heap: Int32Array;
   private readonly heapKey: Float32Array;
@@ -74,6 +115,8 @@ export class FlowField {
   constructor(
     private readonly nav: NavGrid,
     readonly size: number,
+    /** Extra cost (metres) for going through a breakable wall cell (B10): the horde would rather walk round. */
+    private readonly wallCost = 0,
   ) {
     const n = size * size;
     this.dist = new Float32Array(n);
@@ -81,6 +124,11 @@ export class FlowField {
     this.wall = new Uint8Array(n);
     this.heap = new Int32Array(n * 8);
     this.heapKey = new Float32Array(n * 8);
+  }
+
+  /** Forces the next `build` to recompute (walls changed). */
+  invalidate(): void {
+    this.goalCx = Number.NaN;
   }
 
   /** Rebuilds toward (x, z) if that's in a different cell from the last goal. Returns whether it rebuilt. */
@@ -95,7 +143,11 @@ export class FlowField {
     this.ox = gx - (s >> 1);
     this.oz = gz - (s >> 1);
     for (let wz = 0; wz < s; wz++)
-      for (let wx = 0; wx < s; wx++) this.wall[wz * s + wx] = this.nav.isBlocked(this.ox + wx, this.oz + wz) ? 1 : 0;
+      for (let wx = 0; wx < s; wx++) {
+        const cx = this.ox + wx,
+          cz = this.oz + wz;
+        this.wall[wz * s + wx] = this.nav.isBlocked(cx, cz) ? 1 : this.nav.wallAtCell(cx, cz) >= 0 ? 2 : 0;
+      }
     this.dist.fill(Infinity);
     this.dir.fill(-1);
     this.heapSize = 0;
@@ -120,8 +172,8 @@ export class FlowField {
       nz = wz + DZ[k]!;
     if (nx < 0 || nz < 0 || nx >= s || nz >= s) return -1;
     const ni = nz * s + nx;
-    if (this.wall[ni]) return -1;
-    if (k >= 4 && (this.wall[wz * s + nx] || this.wall[nz * s + wx])) return -1;
+    if (this.wall[ni] === 1) return -1;
+    if (k >= 4 && (this.wall[ni] || this.wall[wz * s + nx] || this.wall[nz * s + wx])) return -1; // no diagonal squeezing past or through walls
     return ni;
   }
 
@@ -129,7 +181,7 @@ export class FlowField {
     for (let k = 0; k < 8; k++) {
       const ni = this.step(i, k);
       if (ni < 0) continue;
-      const nd = d + COST[k]!;
+      const nd = d + COST[k]! + (this.wall[ni] === 2 ? this.wallCost : 0);
       if (nd < this.dist[ni]!) {
         this.dist[ni] = nd;
         this.push(ni, nd);
@@ -203,4 +255,50 @@ export class FlowField {
     this.heapKey[k] = lastKey;
     return top;
   }
+}
+
+/** Per-simulation navigation: the grid (built on first use) and the shared flow field toward the player. */
+export interface NavService {
+  grid(): NavGrid;
+  field(): FlowField;
+  /** Registers a breakable wall (B10); `active` = standing. Its cells cost `wallCost` to path through. */
+  setWall(id: number, box: BoxCollider, active: boolean): void;
+  /** Wall id at (x, z), or −1. */
+  wallAt(x: number, z: number): number;
+}
+
+const navs = new WeakMap<Simulation, NavService>();
+/** Area covered by the nav grid (the test street; per-tile grids arrive with the map in B31). */
+const NAV_MIN = -96,
+  NAV_SIZE = 192,
+  INFLATE = 0.35;
+
+export function getNav(sim: Simulation, opts: { fieldSize: number; wallCost: number }): NavService {
+  const existing = navs.get(sim);
+  if (existing) return existing;
+  let grid: NavGrid | null = null;
+  let field: FlowField | null = null;
+  const walls = new Map<number, { box: BoxCollider; active: boolean }>();
+  const svc: NavService = {
+    grid() {
+      if (!grid) {
+        grid = NavGrid.fromCollision(sim.collision, NAV_MIN, NAV_MIN, NAV_SIZE, INFLATE);
+        for (const [id, w] of walls) if (w.active) grid.stampWall(id, w.box, INFLATE, true);
+      }
+      return grid;
+    },
+    field() {
+      return (field ??= new FlowField(svc.grid(), opts.fieldSize, opts.wallCost));
+    },
+    setWall(id, box, active) {
+      walls.set(id, { box, active });
+      if (grid) {
+        grid.stampWall(id, box, INFLATE, active);
+        field?.invalidate();
+      }
+    },
+    wallAt: (x, z) => svc.grid().wallAt(x, z),
+  };
+  navs.set(sim, svc);
+  return svc;
 }

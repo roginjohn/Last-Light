@@ -86,6 +86,12 @@ export class PlayerAttack {
     this.A.durability[e] = i >= 0 ? this.content.weapons.all[i]!.durability : 0;
   }
 
+  /** Puts back a weapon by index with the durability it had (B10: backpack recovery). */
+  restore(e: number, weapon: number, durability: number): void {
+    this.A.weapon[e] = weapon;
+    this.A.durability[e] = weapon >= 0 ? durability : 0;
+  }
+
   weaponId(e: number): string | null {
     return this.content.weapons.all[this.A.weapon[e]!]?.id ?? null;
   }

@@ -1,11 +1,16 @@
-import { hasComponent } from 'bitecs';
+import { hasComponent, query } from 'bitecs';
 import type { FeatureModule } from './app/featureModule';
 import { createCombatFx } from './render/features/combatFx';
 import { createRookVisual, rookAnimation } from './render/features/player';
 import { registerZombieCrowds } from './render/features/zombies';
 import { CROWD_CLIP } from './render/crowd';
+import { createBaseVisuals } from './render/features/base';
+import { registerBase } from './sim/base';
+import { registerNight } from './sim/base/night';
+import { AiState } from './sim/ai/brain';
 import { getCombat } from './sim/combat';
-import { PLAYER_VISUAL, registerPlayer } from './sim/player';
+import { PLAYER_VISUAL, playerOf, registerPlayer } from './sim/player';
+import { createNightBanner } from './ui/nightBanner';
 import { registerZombies } from './sim/zombies';
 
 /**
@@ -15,13 +20,14 @@ import { registerZombies } from './sim/zombies';
 export const FEATURES: readonly FeatureModule[] = [
   {
     id: 'player',
-    description: 'Rook: walk, sprint (Shift), crouch (C), dodge (Space), swing (click or F) on stamina; sliding along walls (B06, B08).',
+    description:
+      'Rook: walk, sprint (Shift), crouch (C), dodge (Space), swing (click or F) on stamina; sliding along walls (B06, B08); hold E to repair (B10).',
     defaultEnabled: true,
     install({ sim, content, bridge, setCameraFocus, debugValue }) {
       const player = registerPlayer(sim, content);
       setCameraFocus(player.eid);
       bridge.register(PLAYER_VISUAL, createRookVisual, rookAnimation(sim, player, content));
-      const names = ['idle', 'walk', 'sprint', 'crouch', 'crouch-walk', 'dodge', 'attack', 'down'];
+      const names = ['idle', 'walk', 'sprint', 'crouch', 'crouch-walk', 'dodge', 'attack', 'down', 'repair'];
       let downs = 0;
       sim.events.on('combat/hit', (e) => void (e.killed && e.target === player.eid && downs++));
       debugValue('player.health', () => Math.round(getCombat(sim, content).Health.hp[player.eid] ?? 0));
@@ -39,11 +45,11 @@ export const FEATURES: readonly FeatureModule[] = [
   {
     id: 'zombies',
     description:
-      'Zombies spawned from content spawn groups, drawn as instanced animated crowds (B05) with hero posing (B07). They shamble near home until the AI arrives in B09.',
+      'Zombies spawned from content spawn groups, drawn as instanced animated crowds (B05) with hero posing (B07), hunting with the AI from B09 and battering walls (B10).',
     defaultEnabled: true,
     install({ sim, content, bridge, quality, spawnGroups, cameraFocus, debugValue }) {
       const visuals = registerZombieCrowds(bridge, sim, content, { shadows: quality.shadows, focus: cameraFocus });
-      const { brain, spawned } = registerZombies(sim, content, spawnGroups);
+      const { brain, Zombie } = registerZombies(sim, content, spawnGroups);
       debugValue('zombies.heroes', () => [...visuals.values()].reduce((n, v) => n + v.heroCount, 0));
       // Hit reactions and deaths on the crowd visuals (B08).
       const byKind = new Map(content.zombies.all.map((z) => [`zombie/${z.id}`, visuals.get(z.visual)]));
@@ -53,14 +59,20 @@ export const FEATURES: readonly FeatureModule[] = [
         if (e.killed) visual.kill(e.target, 'zombie-death', CROWD_CLIP.dead);
         else visual.playOn(e.target, 'zombie-hit');
       });
-      // Claws (B09): hero zombies swipe while attacking.
+      // Claws (B09) and wall-banging (B10): hero zombies swipe or pound while attacking.
       sim.events.on('ai/attack', (e) => {
         const visual = byKind.get(sim.c.Visual.kind[e.eid] ?? '');
-        if (e.start) visual?.playOn(e.eid, 'zombie-claw');
+        if (e.start) visual?.playOn(e.eid, e.kind === 'bang' ? 'zombie-bang' : 'zombie-claw');
         else visual?.stopOn(e.eid);
       });
       const { bb, stats } = brain;
-      debugValue('zombies.chasing', () => spawned.reduce((n, z) => n + (bb.state[z] === 2 || bb.state[z] === 3 ? 1 : 0), 0));
+      const count = (states: readonly number[]) => () => {
+        let n = 0;
+        for (const z of query(sim.world, [Zombie])) if (states.includes(bb.state[z] ?? 0)) n++;
+        return n;
+      };
+      debugValue('zombies.chasing', count([AiState.Chase, AiState.Attack, AiState.Breach]));
+      debugValue('zombies.breaching', count([AiState.Breach]));
       debugValue('ai.stuck', () => stats.stuck);
       debugValue('ai.flowBuilds', () => stats.flowBuilds());
     },
@@ -89,6 +101,47 @@ export const FEATURES: readonly FeatureModule[] = [
       debugValue('combat.kills', () => kills);
       debugValue('fx.particles', () => fx.particles.liveCount);
       debugValue('fx.decals', () => fx.decals.count);
+    },
+  },
+  {
+    id: 'night',
+    description:
+      'A night at the base (B10, `?night=first-night`): barricade walls with HP, zombie waves that batter them down, repair (hold E), backpack drop and recovery, getting up at home.',
+    defaultEnabled: true,
+    install({ sim, content, scene, night, groundHeight, onFrame, feedback, cameraFocus, debugValue }) {
+      const player = playerOf(sim);
+      if (!night || !player) return; // free roam (or no Rook): nothing to defend
+      const nightDef = content.nights.get(night);
+      const base = registerBase(sim, content, nightDef.base, player);
+      const director = registerNight(sim, content, night);
+      const visuals = createBaseVisuals(scene, sim, base, groundHeight);
+      const banner = createNightBanner();
+      sim.events.on('base/wallBroken', (e) => {
+        const f = cameraFocus();
+        if (f && Math.hypot(f.x - e.x, f.z - e.z) < 12) feedback(0.35, 0);
+      });
+      onFrame((dt) => {
+        visuals.update(dt);
+        const f = cameraFocus();
+        banner.update({
+          phase: director.phase(),
+          wave: director.wave(),
+          waves: director.waves,
+          timeLeft: director.timeLeft(),
+          alive: director.alive(),
+          wallsStanding: base.standing(),
+          wallsTotal: base.walls.box.length,
+          canRepair: f !== null && base.repairable(f.x, f.z) >= 0,
+          repairing: base.repairing() >= 0,
+          backpack: base.backpack() !== null,
+        });
+      });
+      debugValue('night.phase', () => director.phase());
+      debugValue('night.wave', () => director.wave());
+      debugValue('night.alive', () => director.alive());
+      debugValue('night.spawned', () => director.spawned());
+      debugValue('base.standing', () => base.standing());
+      debugValue('base.backpack', () => base.backpack() !== null);
     },
   },
 ];

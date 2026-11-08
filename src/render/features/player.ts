@@ -89,11 +89,14 @@ export function rookAnimation(sim: Simulation, player: PlayerHandle, content: Co
   };
 }
 
-/** One-shot clips on state changes: dodge roll, going down and getting up, hit flinch. */
+/** Clips on state changes: dodge roll, going down and getting up, hit flinch, hammering at a wall (B10). */
 function playStateClips(a: RookAnim, state: number, hit: boolean): void {
   const was = a.state;
   if (state === PlayerState.Dodge && was !== PlayerState.Dodge) a.animator.play('rook-dodge', 0.05);
   if (state === PlayerState.Down && was !== PlayerState.Down) a.animator.play('rook-death', 0.08);
   if (state !== PlayerState.Down && was === PlayerState.Down) a.animator.stop(0.3); // back on his feet
   if (hit && state !== PlayerState.Down) a.animator.play('rook-hit', 0.04);
+  if (state === PlayerState.Repair && was !== PlayerState.Repair) a.animator.play('rook-build', 0.15); // loops while he hammers
+  if (was === PlayerState.Repair && state !== PlayerState.Repair && state !== PlayerState.Down && state !== PlayerState.Dodge)
+    a.animator.stop(0.2);
 }

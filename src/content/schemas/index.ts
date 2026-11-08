@@ -85,6 +85,8 @@ export const ZombieSchema = v.strictObject({
   attackRange: Positive,
   /** Seconds between starting an attack and the hit: the window to dodge. */
   attackWindup: Positive,
+  /** Damage per blow against walls (B10): Brutes smash gates. */
+  structureDamage: NonNegative,
   xp: v.pipe(v.number(), v.integer(), v.minValue(0)),
   /** Loot table id rolled on death. */
   loot: Id,
@@ -133,6 +135,49 @@ export const SpawnGroupSchema = v.pipe(
   v.check((g) => g.members.length + g.scatter.length > 0, 'a spawn group needs members or scatter'),
 );
 
+const Point = v.strictObject({ x: v.number(), z: v.number() });
+
+/** A defended home (B10): where Rook wakes up, its wall segments, and where night waves come from. */
+export const BaseSchema = v.strictObject({
+  id: Id,
+  /** Bed / respawn point. */
+  home: Point,
+  walls: v.pipe(
+    v.array(
+      v.strictObject({
+        x: v.number(),
+        z: v.number(),
+        /** Yaw: 0 runs along x, π/2 along z. */
+        rot: v.number(),
+        length: Positive,
+        hp: Positive,
+      }),
+    ),
+    v.minLength(1),
+  ),
+  spawnPoints: v.pipe(v.array(v.strictObject({ id: Id, x: v.number(), z: v.number(), radius: Positive })), v.minLength(1)),
+});
+
+/** A night (B10): dusk prep time, then waves from the base's spawn points. */
+export const NightSchema = v.strictObject({
+  id: Id,
+  base: Id,
+  /** Seconds of dusk to repair and get ready. */
+  dusk: Positive,
+  /** Seconds between one wave ending and the next starting. */
+  gap: NonNegative,
+  waves: v.pipe(
+    v.array(
+      v.strictObject({
+        /** A wave ends when every zombie in it is dead, or after this many seconds. */
+        timeout: Positive,
+        spawns: v.pipe(v.array(v.strictObject({ zombie: Id, count: Count, point: Id })), v.minLength(1)),
+      }),
+    ),
+    v.minLength(1),
+  ),
+});
+
 /** One schema per file in `balance/` (file name = section name). */
 export const BALANCE_SCHEMAS = {
   /** Rook's movement feel (B06). Speeds in m/s, rates per second, times in seconds. */
@@ -173,6 +218,21 @@ export const BALANCE_SCHEMAS = {
     v.check((p) => p.dodgeIframes <= p.dodgeDuration, 'dodgeIframes must be ≤ dodgeDuration'),
     v.check((p) => p.dodgeCost <= p.staminaMax && p.sprintMinStamina <= p.staminaMax, 'costs must fit in staminaMax'),
   ),
+  /** Walls, repair and the backpack (B10). */
+  base: v.strictObject({
+    /** Wall HP restored per second while Rook holds the repair key. */
+    repairRate: Positive,
+    /** How close Rook must be to a wall to repair it, metres. */
+    repairReach: Positive,
+    /** A rebuilt (breached) segment comes back with this share of its HP. */
+    rebuildFraction: v.pipe(v.number(), v.gtValue(0), v.maxValue(1)),
+    /** Wall thickness, metres (the collider). */
+    wallThickness: Positive,
+    /** How much further (metres) the horde would walk rather than break through a wall. */
+    wallCost: NonNegative,
+    /** Walk this close to the dropped backpack to pick it up, metres. */
+    backpackPickup: Positive,
+  }),
   /** Zombie AI tuning (B09). Distances in metres, times in seconds. */
   ai: v.strictObject({
     /** Decisions per second for zombies near the player (staggered across zombies). */
@@ -247,4 +307,6 @@ export type Weapon = v.InferOutput<typeof WeaponSchema>;
 export type Zombie = v.InferOutput<typeof ZombieSchema>;
 export type LootTable = v.InferOutput<typeof LootTableSchema>;
 export type SpawnGroup = v.InferOutput<typeof SpawnGroupSchema>;
+export type Base = v.InferOutput<typeof BaseSchema>;
+export type Night = v.InferOutput<typeof NightSchema>;
 export type Balance = { [K in keyof typeof BALANCE_SCHEMAS]: v.InferOutput<(typeof BALANCE_SCHEMAS)[K]> };

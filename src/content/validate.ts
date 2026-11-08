@@ -2,12 +2,16 @@ import * as v from 'valibot';
 import { Registry } from './registry';
 import {
   BALANCE_SCHEMAS,
+  BaseSchema,
+  NightSchema,
   ItemSchema,
   LootTableSchema,
   SpawnGroupSchema,
   WeaponSchema,
   ZombieSchema,
   type Balance,
+  type Base,
+  type Night,
   type Item,
   type LootTable,
   type SpawnGroup,
@@ -22,6 +26,8 @@ export interface Content {
   zombies: Registry<Zombie>;
   loot: Registry<LootTable>;
   spawns: Registry<SpawnGroup>;
+  bases: Registry<Base>;
+  nights: Registry<Night>;
   balance: Balance;
 }
 
@@ -40,6 +46,8 @@ const COLLECTIONS = {
   zombies: ZombieSchema,
   loot: LootTableSchema,
   spawns: SpawnGroupSchema,
+  bases: BaseSchema,
+  nights: NightSchema,
 } as const;
 type CollectionName = keyof typeof COLLECTIONS;
 type Collected = { [K in CollectionName]: { file: string; index: number; entry: v.InferOutput<(typeof COLLECTIONS)[K]> }[] };
@@ -51,7 +59,7 @@ type Collected = { [K in CollectionName]: { file: string; index: number; entry: 
  */
 export function buildContent(files: Readonly<Record<string, unknown>>): { content: Content | null; issues: ContentIssue[] } {
   const issues: ContentIssue[] = [];
-  const collected: Collected = { items: [], weapons: [], zombies: [], loot: [], spawns: [] };
+  const collected: Collected = { items: [], weapons: [], zombies: [], loot: [], spawns: [], bases: [], nights: [] };
   const balance: Partial<Record<string, unknown>> = {};
 
   for (const file of Object.keys(files).sort()) {
@@ -91,6 +99,8 @@ export function buildContent(files: Readonly<Record<string, unknown>>): { conten
       zombies: reg('zombies'),
       loot: reg('loot'),
       spawns: reg('spawns'),
+      bases: reg('bases'),
+      nights: reg('nights'),
       balance: balance as Balance,
     },
     issues,
@@ -170,5 +180,17 @@ function checkReferences(c: Collected, issues: ContentIssue[]): void {
   for (const { file, index, entry } of c.spawns) {
     entry.members.forEach((m, i) => ref(file, index, `members[${i}].zombie`, 'zombie', m.zombie, zombies));
     entry.scatter.forEach((m, i) => ref(file, index, `scatter[${i}].zombie`, 'zombie', m.zombie, zombies));
+  }
+  const bases = new Map(c.bases.map((b) => [b.entry.id, b.entry]));
+  for (const { file, index, entry } of c.nights) {
+    const base = bases.get(entry.base);
+    if (!base) ref(file, index, 'base', 'base', entry.base, bases);
+    const points = new Set(base?.spawnPoints.map((p) => p.id) ?? []);
+    entry.waves.forEach((w, wi) =>
+      w.spawns.forEach((sp, si) => {
+        ref(file, index, `waves[${wi}].spawns[${si}].zombie`, 'zombie', sp.zombie, zombies);
+        if (base) ref(file, index, `waves[${wi}].spawns[${si}].point`, `spawn point of ${base.id}`, sp.point, points);
+      }),
+    );
   }
 }

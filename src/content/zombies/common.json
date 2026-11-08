@@ -16,6 +16,7 @@
     "hearingRange": 22,
     "attackRange": 0.7,
     "attackWindup": 0.45,
+    "structureDamage": 6,
     "xp": 15,
     "loot": "walker-drops"
   },
@@ -36,6 +37,7 @@
     "hearingRange": 28,
     "attackRange": 0.7,
     "attackWindup": 0.3,
+    "structureDamage": 4,
     "xp": 25,
     "loot": "runner-drops"
   },
@@ -56,6 +58,7 @@
     "hearingRange": 24,
     "attackRange": 0.9,
     "attackWindup": 0.7,
+    "structureDamage": 30,
     "xp": 120,
     "loot": "brute-drops"
   }

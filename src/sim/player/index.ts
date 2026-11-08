@@ -13,6 +13,8 @@ import { regen, spend } from './stamina';
 declare module '../../core/events' {
   interface GameEventMap {
     'player/respawned': { eid: number };
+    /** Rook just went down at (x, z) (B10: the backpack drops here). */
+    'player/down': { eid: number; x: number; z: number };
   }
 }
 
@@ -30,6 +32,8 @@ declare module '../../core/commands' {
       dodge: boolean;
       attack?: boolean;
       aim?: { x: number; z: number };
+      /** Interact/repair key, held (B10). */
+      interact?: boolean;
     };
   }
 }
@@ -37,7 +41,7 @@ declare module '../../core/commands' {
 export const PLAYER_VISUAL = 'player/rook';
 
 /** What Rook is doing; the renderer and (later) noise, animation and the HUD read it. */
-export const PlayerState = { Idle: 0, Walk: 1, Sprint: 2, Crouch: 3, CrouchWalk: 4, Dodge: 5, Attack: 6, Down: 7 } as const;
+export const PlayerState = { Idle: 0, Walk: 1, Sprint: 2, Crouch: 3, CrouchWalk: 4, Dodge: 5, Attack: 6, Down: 7, Repair: 8 } as const;
 type PlayerStateId = (typeof PlayerState)[keyof typeof PlayerState];
 
 interface PlayerStores {
@@ -55,6 +59,8 @@ interface PlayerStores {
   dodgeZ: Float32Array;
   /** Seconds a buffered dodge press stays valid. */
   dodgeBuffer: Float32Array;
+  /** 1 while the interact key is held (B10: the base module repairs walls with it). */
+  interact: Uint8Array;
 }
 
 type Tuning = Balance['player'];
@@ -67,6 +73,7 @@ type Input = {
   attack: boolean;
   aimX: number;
   aimZ: number;
+  interact: boolean;
 };
 
 export interface PlayerHandle {
@@ -77,6 +84,15 @@ export interface PlayerHandle {
   attack: PlayerAttack;
   /** True during the dodge's invulnerability window (combat checks this from B08). */
   isInvulnerable(eid: number): boolean;
+  /** Where Rook gets back up; the base module moves it to its home (B10). */
+  home: { x: number; z: number };
+}
+
+const players = new WeakMap<Simulation, PlayerHandle>();
+
+/** The simulation's player, if one was registered (other modules, e.g. the base, act on him). */
+export function playerOf(sim: Simulation): PlayerHandle | undefined {
+  return players.get(sim);
 }
 
 export function registerPlayer(sim: Simulation, content: Content, spawn = { x: 0, z: 0 }): PlayerHandle {
@@ -95,7 +111,9 @@ export function registerPlayer(sim: Simulation, content: Content, spawn = { x: 0
     dodgeX: f32(),
     dodgeZ: f32(),
     dodgeBuffer: f32(),
+    interact: new Uint8Array(n),
   };
+  const home = { x: spawn.x, z: spawn.z };
   const eid = sim.spawn(spawn.x, 0, spawn.z);
   addComponent(sim.world, eid, Velocity);
   addComponent(sim.world, eid, Visual);
@@ -111,26 +129,31 @@ export function registerPlayer(sim: Simulation, content: Content, spawn = { x: 0
   let downFor = 0,
     grace = 0;
 
-  const P_down = (e: number) => {
+  const P_down = (ctx: SimContext, e: number) => {
+    if (Player.state[e] !== PlayerState.Down) {
+      const T = ctx.world.components.Transform;
+      ctx.events.emit('player/down', { eid: e, x: T.x[e]!, z: T.z[e]! });
+    }
     Player.state[e] = PlayerState.Down;
+    Player.interact[e] = 0;
     Player.dodgeLeft[e] = 0;
   };
   // Held input carries over ticks that get no command (e.g. several ticks in one slow frame).
-  const held: Input = { mx: 0, mz: 0, sprint: false, crouchPresses: 0, dodge: false, attack: false, aimX: 0, aimZ: 0 };
+  const held: Input = { mx: 0, mz: 0, sprint: false, crouchPresses: 0, dodge: false, attack: false, aimX: 0, aimZ: 0, interact: false };
   sim.addSystem(
     'player/control',
     (ctx) => {
       const input = readInput(ctx, held);
       for (const e of query(ctx.world, [Player, Velocity])) {
-        // Down (B09 placeholder until survival rules in B14): lie still, then get up at the spawn point.
+        // Down (placeholder until survival rules in B14): lie still, then get up at home.
         if (combat.isDead(e)) {
-          P_down(e);
+          P_down(ctx, e);
           if ((downFor += ctx.dt) >= tuning.respawnTime) {
             downFor = 0;
             combat.revive(e, tuning.maxHealth);
             const T = ctx.world.components.Transform;
-            T.x[e] = T.px[e] = spawn.x;
-            T.z[e] = T.pz[e] = spawn.z;
+            T.x[e] = T.px[e] = home.x;
+            T.z[e] = T.pz[e] = home.z;
             Player.stamina[e] = tuning.staminaMax;
             grace = tuning.respawnGrace;
             attack.cancel(e);
@@ -138,6 +161,7 @@ export function registerPlayer(sim: Simulation, content: Content, spawn = { x: 0
           }
           continue;
         }
+        Player.interact[e] = input.interact ? 1 : 0;
         stepPlayer(ctx, e, input, Player, tuning, attack);
         // Dodge invulnerability frames make hits miss; crouching makes Rook harder to see.
         grace = Math.max(0, grace - ctx.dt);
@@ -159,13 +183,16 @@ export function registerPlayer(sim: Simulation, content: Content, spawn = { x: 0
     MOVEMENT_ORDER + 1,
   );
 
-  return {
+  const handle: PlayerHandle = {
     eid,
     Player,
     Attack: attack.A,
     attack,
+    home,
     isInvulnerable: (e) => Player.dodgeLeft[e]! > 0 && tuning.dodgeDuration - Player.dodgeLeft[e]! < tuning.dodgeIframes - 1e-6,
   };
+  players.set(sim, handle);
+  return handle;
 }
 
 function readInput(ctx: SimContext, held: Input): Input {
@@ -182,6 +209,7 @@ function readInput(ctx: SimContext, held: Input): Input {
     if (c.payload.attack) held.attack = true;
     held.aimX = c.payload.aim?.x ?? 0;
     held.aimZ = c.payload.aim?.z ?? 0;
+    held.interact = c.payload.interact ?? false;
   }
   return held;
 }

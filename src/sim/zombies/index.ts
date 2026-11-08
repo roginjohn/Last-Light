@@ -14,7 +14,7 @@ import type { Simulation } from '../simulation';
 /** Visual kind for a zombie type, e.g. "zombie/walker". */
 export const zombieVisual = (zombieId: string): string => `zombie/${zombieId}`;
 
-export interface ZombieStores {
+interface ZombieStores {
   /** Index into `content.zombies.all`. */
   type: Uint16Array;
   heading: Float32Array;
@@ -23,19 +23,25 @@ export interface ZombieStores {
   leash: Float32Array;
 }
 
-/** Installs the zombie systems and spawns the given spawn groups. Returns the spawned entity ids. */
-export function registerZombies(
-  sim: Simulation,
-  content: Content,
-  spawnGroups: readonly string[],
-): { Zombie: ZombieStores; spawned: number[]; brain: ReturnType<typeof registerZombieAI> } {
+export interface Zombies {
+  Zombie: ZombieStores;
+  brain: ReturnType<typeof registerZombieAI>;
+  /** Spawns one zombie of a content type; it wanders within `leash` of (x, z) until it notices something. */
+  spawn(zombieId: string, x: number, z: number, leash: number): number;
+}
+
+const modules = new WeakMap<Simulation, Zombies>();
+
+/** The simulation's zombie module (stores, AI and a spawner), created on first use. */
+export function getZombies(sim: Simulation, content: Content): Zombies {
+  const existing = modules.get(sim);
+  if (existing) return existing;
   const { Transform, Velocity, Visual, Body } = sim.c;
   const types = content.zombies.all;
   const Zombie: ZombieStores = { type: u16(), heading: f32(), homeX: f32(), homeZ: f32(), leash: f32() };
   const combat = getCombat(sim, content);
-
-  const spawned: number[] = [];
-  const spawnOne = (zombieId: string, x: number, z: number, leash: number): void => {
+  const brain = registerZombieAI(sim, content, Zombie);
+  const spawn = (zombieId: string, x: number, z: number, leash: number): number => {
     const def = content.zombies.get(zombieId);
     const eid = sim.spawn(x, 0, z, sim.rng.range(-Math.PI, Math.PI));
     addComponent(sim.world, eid, Velocity);
@@ -50,18 +56,33 @@ export function registerZombies(
     Zombie.homeX[eid] = x;
     Zombie.homeZ[eid] = z;
     Zombie.leash[eid] = leash;
-    spawned.push(eid);
+    brain.reset(eid);
+    return eid;
   };
+  const zombies: Zombies = { Zombie, brain, spawn };
+  modules.set(sim, zombies);
+  return zombies;
+}
+
+/** Spawns content spawn groups (creating the zombie module if needed). Returns the spawned entity ids. */
+export function registerZombies(sim: Simulation, content: Content, spawnGroups: readonly string[]): Zombies & { spawned: number[] } {
+  const zombies = getZombies(sim, content);
+  const spawned: number[] = [];
   for (const groupId of spawnGroups) {
     const group = content.spawns.get(groupId);
-    for (const m of group.members) spawnOne(m.zombie, m.x, m.z, group.leash);
+    for (const m of group.members) spawned.push(zombies.spawn(m.zombie, m.x, m.z, group.leash));
     for (const s of group.scatter) {
       for (let i = 0; i < s.count; i++) {
-        spawnOne(s.zombie, s.x + sim.rng.range(-s.width / 2, s.width / 2), s.z + sim.rng.range(-s.depth / 2, s.depth / 2), group.leash);
+        spawned.push(
+          zombies.spawn(
+            s.zombie,
+            s.x + sim.rng.range(-s.width / 2, s.width / 2),
+            s.z + sim.rng.range(-s.depth / 2, s.depth / 2),
+            group.leash,
+          ),
+        );
       }
     }
   }
-
-  const brain = registerZombieAI(sim, content, Zombie);
-  return { Zombie, spawned, brain };
+  return { ...zombies, spawned };
 }

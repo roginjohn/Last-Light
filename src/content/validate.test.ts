@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CONTENT } from '.';
 import AI from './balance/ai.json';
+import BASE from './balance/base.json';
 import COMBAT from './balance/combat.json';
 import PLAYER from './balance/player.json';
 import { buildContent, formatIssues } from './validate';
@@ -50,6 +51,7 @@ function base(): Record<string, unknown> {
         sightRange: 14,
         hearingRange: 22,
         xp: 15,
+        structureDamage: 6,
         loot: 'drops',
       },
     ],
@@ -58,6 +60,18 @@ function base(): Record<string, unknown> {
     'balance/player.json': structuredClone(PLAYER),
     'balance/combat.json': structuredClone(COMBAT),
     'balance/ai.json': structuredClone(AI),
+    'balance/base.json': structuredClone(BASE),
+    'bases/a.json': [
+      {
+        id: 'home',
+        home: { x: 0, z: 0 },
+        walls: [{ x: 0, z: 2, rot: 0, length: 2, hp: 100 }],
+        spawnPoints: [{ id: 'road', x: 9, z: 0, radius: 2 }],
+      },
+    ],
+    'nights/a.json': [
+      { id: 'n1', base: 'home', dusk: 5, gap: 2, waves: [{ timeout: 60, spawns: [{ zombie: 'walker', count: 3, point: 'road' }] }] },
+    ],
     'balance/zombies.json': { wanderSpeedScale: 0.35, wanderTurn: 0.3 },
   };
 }
@@ -137,6 +151,18 @@ describe('content validation', () => {
     expect(m).toContain('balance/zombies.json : missing balance file');
   });
 
+  it("nights must name a real base, zombies and that base's spawn points", () => {
+    const files = base();
+    const [wave] = first(files, 'nights/a.json').waves as [{ spawns: unknown[] }];
+    wave.spawns = [{ zombie: 'ghoul', count: 1, point: 'roof' }];
+    expect(messages(files)).toEqual([
+      'nights/a.json [0].waves[0].spawns[0].zombie: unknown zombie "ghoul"',
+      'nights/a.json [0].waves[0].spawns[0].point: unknown spawn point of home "roof"',
+    ]);
+    first(files, 'nights/a.json').base = 'castle';
+    expect(messages(files)).toContain('nights/a.json [0].base: unknown base "castle"');
+  });
+
   it('formats issues for humans', () => {
     expect(formatIssues([{ file: 'items/a.json', where: '[0].id', message: 'bad' }])).toBe('  content/items/a.json [0].id: bad');
   });
@@ -144,5 +170,6 @@ describe('content validation', () => {
   it('the shipped content loads', () => {
     expect(CONTENT.items.size).toBeGreaterThan(0);
     expect(CONTENT.spawns.has('street-demo')).toBe(true);
+    expect(CONTENT.nights.get('first-night').base).toBe('pinewood-home');
   });
 });
