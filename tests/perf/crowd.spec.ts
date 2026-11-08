@@ -3,6 +3,7 @@ import { PERF_BUDGETS, type QualityTier } from '../../src/render/quality';
 
 type Stats = {
   tick: number;
+  frame: number;
   tier: string;
   drawCalls: number;
   triangles: number;
@@ -22,9 +23,14 @@ async function stats(page: Page): Promise<Stats> {
  * worst case (camera zoomed fully out, most of the horde on screen) against every countable
  * budget in BUILD_PLAN.md §7.4. Real fps is for your devices (`?bench=1`).
  */
+// Stop the heavy scene before the next test opens a browser context (it can starve a software GPU).
+test.afterEach(async ({ page }) => {
+  await page.goto('about:blank');
+});
+
 for (const tier of ['low', 'medium', 'high'] as QualityTier[]) {
   test(`300-zombie crowd stays within ${tier} budgets`, async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(240_000); // CI renders on a software GPU: High can take seconds per frame
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.goto(`/?debug=1&seed=7&quality=${tier}&spawns=crowd-300`);
     await page.waitForFunction(
@@ -32,9 +38,10 @@ for (const tier of ['low', 'medium', 'high'] as QualityTier[]) {
     );
     await page.mouse.move(640, 360);
     for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 400);
-    await expect.poll(async () => (await stats(page)).camera.distance, { timeout: 30_000 }).toBeGreaterThan(33);
-    const t0 = (await stats(page)).tick;
-    await expect.poll(async () => (await stats(page)).tick, { timeout: 30_000 }).toBeGreaterThan(t0 + 20);
+    await expect.poll(async () => (await stats(page)).camera.distance, { timeout: 120_000 }).toBeGreaterThan(33);
+    // Draws and triangles describe the last rendered frame: a few frames at full zoom-out are enough.
+    const f0 = (await stats(page)).frame;
+    await expect.poll(async () => (await stats(page)).frame, { timeout: 120_000 }).toBeGreaterThan(f0 + 3);
 
     const s = await stats(page);
     const heapMB = await page.evaluate(

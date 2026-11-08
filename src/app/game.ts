@@ -34,6 +34,8 @@ export interface GameStats {
   frameMs: number;
   simMsPerTick: number;
   ticksLastFrame: number;
+  /** Frames rendered since start (tests wait on this, not on ticks: a slow GPU renders fewer frames). */
+  frame: number;
   tick: number;
   drawCalls: number;
   triangles: number;
@@ -106,6 +108,7 @@ export class Game {
       frameMs: 0,
       simMsPerTick: 0,
       ticksLastFrame: 0,
+      frame: 0,
       tick: 0,
       drawCalls: 0,
       triangles: 0,
@@ -192,6 +195,7 @@ export class Game {
     s.frameMs = s.frameMs * 0.9 + frameMs * 0.1;
     if (ticks > 0) s.simMsPerTick = s.simMsPerTick * 0.8 + (simMs / ticks) * 0.2;
     s.ticksLastFrame = ticks;
+    s.frame++;
     s.tick = this.sim.tick;
     s.drawCalls = this.renderer.info.render.calls;
     s.triangles = this.renderer.info.render.triangles;
