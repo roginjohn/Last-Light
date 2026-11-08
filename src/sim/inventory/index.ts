@@ -16,6 +16,8 @@ export type InventoryOp =
   | { kind: 'use'; from: ContainerId; slot: number }
   /** Quickbar key 1–5. */
   | { kind: 'select'; key: number }
+  /** Swap (touch button, X key): wield the next weapon, in quickbar order, then any other in the backpack. */
+  | { kind: 'cycle' }
   /** Binds quickbar key 1–5 to an item ("" clears it). */
   | { kind: 'bind'; key: number; item: string };
 
@@ -144,6 +146,7 @@ export function registerInventory(
       return true;
     }
     if (op.kind === 'select') return select(op.key);
+    if (op.kind === 'cycle') return cycle();
     const from = container(op.from);
     if (!from || !usable(from)) return false;
     if (op.kind === 'move') {
@@ -170,6 +173,24 @@ export function registerInventory(
       return false;
     }
     return moveStack(from, slot, equipment, EQUIP_SLOTS.indexOf(target), rules) > 0;
+  };
+
+  /** The next weapon after the one in hand: bound ones first (in key order), then the backpack's. */
+  const cycle = (): boolean => {
+    const isWeapon = (id: string) => slotOf(id) === 'primary';
+    const order = [
+      ...quickbar.filter((id) => id && isWeapon(id)),
+      ...backpack.slots.flatMap((s) => (s && isWeapon(s.item) ? [s.item] : [])),
+    ];
+    const ids = order.filter((id, i) => order.indexOf(id) === i);
+    const current = equipment.slots[PRIMARY]?.item;
+    const from = current ? ids.indexOf(current) : -1;
+    for (let k = 1; k <= ids.length; k++) {
+      const id = ids[(from + k + ids.length) % ids.length]!;
+      const slot = backpack.slots.findIndex((s) => s?.item === id);
+      if (id !== current && slot >= 0) return use(backpack, slot);
+    }
+    return false;
   };
 
   /** Quickbar key: wield the bound weapon (from the backpack), or use the bound item. */

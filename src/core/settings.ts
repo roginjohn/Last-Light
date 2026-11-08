@@ -7,6 +7,8 @@ export type GoreLevel = 'off' | 'low' | 'full';
 type HudTheme = 'dark' | 'light';
 type CameraModeSetting = 'perspective' | 'orthographic';
 type GraphicsSetting = 'auto' | 'low' | 'medium' | 'high';
+type CameraTurn = 'snap' | 'free';
+type TouchSize = 'small' | 'medium' | 'large';
 
 export interface Settings {
   /** Blood on hits and kills (GAME_PLAN D3): Off = dust puffs, Low = small splats, Full = sprays and pools. */
@@ -33,6 +35,22 @@ export interface Settings {
   contentWarningSeen: boolean;
   /** Parental lock (GAME_PLAN D3): a PIN hash that locks the blood setting, or "" when unlocked. */
   parentalPin: string;
+  /** Camera turning (M1, D5 amended): snap to 45° steps when a turn ends, or stay where it was left. */
+  cameraTurn: CameraTurn;
+  /** Touch: tapping Attack swings at the nearest zombie in front (MOBILE_PLAN Q3: on by default). */
+  aimAssist: boolean;
+  /** Touch control size: small ×0.85, medium ×1, large ×1.2. */
+  touchSize: TouchSize;
+  /** Touch: mirror the controls (stick on the right). */
+  leftHanded: boolean;
+  /** Touch control opacity 0.3..1. */
+  touchOpacity: number;
+  /** Touch: holding the stick at the rim for 0.6 s locks sprint until it's released. */
+  sprintLock: boolean;
+  /** Battery saver: caps the frame rate at 30 fps. */
+  batterySaver: boolean;
+  /** The one-time "Add to Home Screen" tip was shown (iPhone). */
+  homeScreenTipSeen: boolean;
 }
 
 export const DEFAULT_SETTINGS: Readonly<Settings> = {
@@ -49,6 +67,14 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   nightPause: true,
   contentWarningSeen: false,
   parentalPin: '',
+  cameraTurn: 'snap',
+  aimAssist: true,
+  touchSize: 'medium',
+  leftHanded: false,
+  touchOpacity: 0.85,
+  sprintLock: true,
+  batterySaver: false,
+  homeScreenTipSeen: false,
 };
 
 /** Slider ranges, shared by validation and the settings screen. */
@@ -57,6 +83,7 @@ export const SETTING_RANGES = {
   hudOpacity: [0.4, 1],
   fov: [26, 50],
   zoom: [10, 34],
+  touchOpacity: [0.3, 1],
 } as const satisfies Partial<Record<keyof Settings, readonly [number, number]>>;
 
 const KEY = 'last-light.settings';
@@ -65,6 +92,8 @@ const CHOICES = {
   hudTheme: ['dark', 'light'],
   cameraMode: ['perspective', 'orthographic'],
   graphics: ['auto', 'low', 'medium', 'high'],
+  cameraTurn: ['snap', 'free'],
+  touchSize: ['small', 'medium', 'large'],
 } as const satisfies Partial<Record<keyof Settings, readonly string[]>>;
 
 interface KeyValueStore {

@@ -31,7 +31,7 @@ describe('InputState', () => {
     s.keyDown('KeyA');
     s.keyDown('KeyD');
     expect(s.moveAxis()).toEqual({ x: 0, y: 0 });
-    expect(s.keyDown('KeyQ')).toBe(false);
+    expect(s.keyDown('KeyZ')).toBe(false);
   });
   it('combines wheel and zoom keys into zoom steps, cleared each frame', () => {
     const s = new InputState();
@@ -47,5 +47,37 @@ describe('InputState', () => {
     s.keyDown('ArrowLeft');
     s.releaseAll();
     expect(s.isHeld('moveLeft')).toBe(false);
+  });
+  it('touch drives the same actions: virtual holds and presses, analogue move, gesture turn and pinch (M1)', () => {
+    const s = new InputState();
+    s.virtualDown('attack');
+    expect(s.wasPressed('attack')).toBe(true);
+    expect(s.isHeld('attack')).toBe(true);
+    expect(s.mode).toBe('touch');
+    s.endFrame();
+    s.virtualDown('attack'); // still held: no new press
+    expect(s.wasPressed('attack')).toBe(false);
+    s.virtualUp('attack');
+    expect(s.isHeld('attack')).toBe(false);
+    s.tap('quick2');
+    expect(s.wasPressed('quick2')).toBe(true);
+    expect(s.isHeld('quick2')).toBe(false);
+    s.analog = { x: 0.3, y: -0.4 };
+    s.keyDown('KeyW');
+    expect(s.moveAxis()).toEqual({ x: 0.3, y: -0.4 }); // the stick wins while it's in use
+    expect(s.mode).toBe('keyboard'); // the last input used
+    s.analog = null;
+    expect(s.moveAxis()).toEqual({ x: 0, y: 1 });
+    s.addTurn(0.2);
+    s.addPinch(1.5);
+    s.addWheel(100);
+    expect(s.turnRadians()).toBeCloseTo(0.2);
+    expect(s.zoomSteps()).toBeCloseTo(2.5);
+    s.endFrame();
+    expect(s.turnRadians()).toBe(0);
+    expect(s.zoomSteps()).toBe(0);
+    s.virtualDown('sprint');
+    s.releaseAll();
+    expect(s.isHeld('sprint')).toBe(false);
   });
 });

@@ -4,6 +4,7 @@ import type { WorldView } from '../render/worldView';
 import { mountUi } from '../ui/mount';
 import { createHudStore, createSettingsStore, type HudStore, type SettingsStore } from '../ui/store';
 import type { Screen, ScreenStack } from './screens';
+import type { Layout } from '../platform/device';
 
 /**
  * The game's side of the UI (B11): the HUD and settings stores, the menus as screens on the stack
@@ -59,6 +60,16 @@ export class GameUi {
       onEnter: () => (this.hud.menu.value = 'inventory'),
       onExit: () => (this.hud.menu.value = 'none'),
     };
+    // Portrait on a phone pauses play behind the "turn sideways" card (M1). A base screen whose
+    // pause follows the layout, so it never sits on top of a menu (menus work in portrait).
+    const layout = this.hud.layout;
+    this.screens.push({
+      id: 'orientation',
+      get pausesSim() {
+        return layout.value.sizeClass === 'phone-portrait';
+      },
+    });
+    this.hud.actions.open = (m) => (m === 'inventory' ? this.toggleInventory() : this.toggleSettings());
     this.stop.push(
       effect(() => {
         const s = this.settings.settings.value;
@@ -110,6 +121,10 @@ export class GameUi {
   /** A menu is open: game input is held back. */
   get menuOpen(): boolean {
     return this.hud.menu.peek() !== 'none';
+  }
+
+  setLayout(l: Layout): void {
+    this.hud.layout.value = l;
   }
 
   toggleCamera(): void {

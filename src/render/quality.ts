@@ -1,5 +1,5 @@
 /** Quality tiers (BUILD_PLAN.md §5.1, §7.4). Gameplay is identical on every tier; only looks scale. */
-export type QualityTier = 'low' | 'medium' | 'high';
+export type QualityTier = 'low' | 'mobile' | 'medium' | 'high';
 
 export interface QualityPreset {
   pixelRatioCap: number;
@@ -10,12 +10,56 @@ export interface QualityPreset {
   grassDensity: number;
   /** Ambient occlusion post-processing (lazy-loaded). */
   ambientOcclusion: boolean;
+  /** Crowd instances cast shadows (heroes and Rook always do when shadows are on). */
+  crowdShadows: boolean;
+  /** Render scale follows frame time between 0.6 and 1 (M1, phones). */
+  dynamicResolution: boolean;
 }
 
 export const QUALITY_PRESETS: Readonly<Record<QualityTier, QualityPreset>> = {
-  low: { pixelRatioCap: 0.75, antialias: false, shadows: false, shadowMapSize: 512, grassDensity: 0, ambientOcclusion: false },
-  medium: { pixelRatioCap: 1.25, antialias: true, shadows: true, shadowMapSize: 1024, grassDensity: 0.45, ambientOcclusion: false },
-  high: { pixelRatioCap: 1.5, antialias: true, shadows: true, shadowMapSize: 2048, grassDensity: 1, ambientOcclusion: true },
+  low: {
+    pixelRatioCap: 0.75,
+    antialias: false,
+    shadows: false,
+    shadowMapSize: 512,
+    grassDensity: 0,
+    ambientOcclusion: false,
+    crowdShadows: false,
+    dynamicResolution: false,
+  },
+  // Phones (M1, MOBILE_PLAN §6): sharp on a 3× screen at 2× pixel ratio (no MSAA needed), one 1024
+  // shadow map without crowd shadows, a third of the grass, no AO, and a render scale that follows
+  // frame time so long sessions and hot phones stay smooth.
+  mobile: {
+    pixelRatioCap: 2,
+    antialias: false,
+    shadows: true,
+    shadowMapSize: 1024,
+    grassDensity: 0.3,
+    ambientOcclusion: false,
+    crowdShadows: false,
+    dynamicResolution: true,
+  },
+  medium: {
+    pixelRatioCap: 1.25,
+    antialias: true,
+    shadows: true,
+    shadowMapSize: 1024,
+    grassDensity: 0.45,
+    ambientOcclusion: false,
+    crowdShadows: true,
+    dynamicResolution: false,
+  },
+  high: {
+    pixelRatioCap: 1.5,
+    antialias: true,
+    shadows: true,
+    shadowMapSize: 2048,
+    grassDensity: 1,
+    ambientOcclusion: true,
+    crowdShadows: true,
+    dynamicResolution: false,
+  },
 };
 
 /**
@@ -26,6 +70,7 @@ export const PERF_BUDGETS: Readonly<
   Record<QualityTier, { drawCalls: number; triangles: number; simMsPerTick: number; heapMB: number; targetFps: number }>
 > = {
   low: { drawCalls: 80, triangles: 100_000, simMsPerTick: 4, heapMB: 200, targetFps: 30 },
+  mobile: { drawCalls: 120, triangles: 250_000, simMsPerTick: 3, heapMB: 300, targetFps: 60 },
   medium: { drawCalls: 150, triangles: 250_000, simMsPerTick: 4, heapMB: 300, targetFps: 60 },
   high: { drawCalls: 250, triangles: 500_000, simMsPerTick: 4, heapMB: 400, targetFps: 60 },
 };
@@ -44,11 +89,12 @@ const INTEGRATED_GPU = /intel|uhd|iris|mali|adreno|powervr|apple gpu|videocore/i
 export function chooseTier(h: DeviceHints): QualityTier {
   if (SOFTWARE_GPU.test(h.gpu)) return 'low';
   if (h.cores <= 2 || h.memoryGB <= 2) return 'low';
-  if (h.mobile) return h.memoryGB >= 6 && h.cores >= 8 ? 'medium' : 'low';
+  // Phones get the mobile tier (iPhones report "Apple GPU" and no deviceMemory; M1). Old, weak phones stay Low.
+  if (h.mobile) return /apple/i.test(h.gpu) || (h.memoryGB >= 4 && h.cores >= 6) ? 'mobile' : 'low';
   if (INTEGRATED_GPU.test(h.gpu)) return 'medium';
   return 'high';
 }
 
 export function resolveTier(requested: string | null | undefined, hints: DeviceHints): QualityTier {
-  return requested === 'low' || requested === 'medium' || requested === 'high' ? requested : chooseTier(hints);
+  return requested === 'low' || requested === 'mobile' || requested === 'medium' || requested === 'high' ? requested : chooseTier(hints);
 }

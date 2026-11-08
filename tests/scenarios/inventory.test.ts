@@ -64,6 +64,20 @@ describe('inventory (B13)', () => {
     expect(inv.apply({ kind: 'select', key: 1 })).toBe(false); // already in hand
   });
 
+  it('swap cycles through the weapons: bound ones in key order, then the backpack (M1)', () => {
+    const { p, inv } = scene();
+    expect(inv.apply({ kind: 'cycle' })).toBe(true);
+    expect(p.Attack.weapon[p.eid]).toBe(weaponIndex('baseball-bat'));
+    expect(inv.apply({ kind: 'cycle' })).toBe(true);
+    expect(p.Attack.weapon[p.eid]).toBe(weaponIndex('crowbar'));
+    const stash = inv.stash!;
+    const machete = stash.slots.findIndex((s) => s?.item === 'machete');
+    expect(inv.apply({ kind: 'quick', from: 'stash', slot: machete })).toBe(true); // into the backpack, unbound
+    inv.apply({ kind: 'cycle' }); // bat
+    inv.apply({ kind: 'cycle' }); // machete (backpack, after the bound ones)
+    expect(p.Attack.weapon[p.eid]).toBe(weaponIndex('machete'));
+  });
+
   it('a weapon that breaks is gone from the hands and the inventory', () => {
     const { sim, p, inv } = scene();
     sim.events.emit('combat/weaponBroke', { eid: p.eid, weapon: 'crowbar' });
@@ -121,6 +135,7 @@ describe('inventory (B13)', () => {
         { kind: 'quick', from: c, slot: rng.int(0, sizes[c]) },
         { kind: 'use', from: c, slot: rng.int(0, sizes[c]) },
         { kind: 'select', key: rng.int(0, 6) },
+        { kind: 'cycle' },
         { kind: 'bind', key: rng.int(0, 6), item: rng.pick(['', 'nails', 'crowbar', 'machete', 'nope']) },
       ];
       sim.commands.push('inventory/op', rng.pick(ops));

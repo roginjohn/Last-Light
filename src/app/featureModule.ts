@@ -26,6 +26,8 @@ export interface FrameInput {
   interact: boolean;
   /** Quickbar key pressed this frame, 1–5, or 0 (B13). */
   quick: number;
+  /** Swap to the next weapon (X key / touch Swap button, M1). */
+  swap: boolean;
   /** World-space direction from the focus entity toward the cursor on the ground, or 0,0. */
   aim: { x: number; z: number };
 }
