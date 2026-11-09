@@ -1,0 +1,53 @@
+import type { MapDef } from './schemas';
+
+interface Entry<T> {
+  file: string;
+  index: number;
+  entry: T;
+}
+interface Issue {
+  file: string;
+  where: string;
+  message: string;
+}
+
+/**
+ * Map checks that need no models (B22): the tile grid is complete, home and kits exist, every
+ * hand-placed prop's anchor lies inside its own tile, and roads stay on the map. Footprints, road
+ * lanes and reachability need the built props: `world/validate.ts` checks those in the tests.
+ */
+export function checkMaps(maps: readonly Entry<MapDef>[], world: unknown, issues: Issue[]): void {
+  const played = (world as { map?: string } | undefined)?.map;
+  if (played && !maps.some((m) => m.entry.id === played))
+    issues.push({ file: 'balance/world.json', where: '.map', message: `unknown map "${played}"` });
+  for (const { file, index, entry: m } of maps) {
+    const at = (where: string, message: string) => issues.push({ file, where: `[${index}]${where}`, message });
+    const kits = new Set(m.kits.map((k) => k.id));
+    const ids = new Set<string>();
+    const cells = new Set<string>();
+    m.tiles.forEach((t, ti) => {
+      const where = `.tiles[${ti}]`;
+      if (ids.has(t.id)) at(`${where}.id`, `duplicate tile id "${t.id}"`);
+      ids.add(t.id);
+      if (t.col >= m.cols || t.row >= m.rows) at(where, `tile (${t.col}, ${t.row}) is outside the ${m.cols}×${m.rows} grid`);
+      const cell = `${t.col},${t.row}`;
+      if (cells.has(cell)) at(where, `two tiles at (${cell})`);
+      cells.add(cell);
+      if (!kits.has(t.kit)) at(`${where}.kit`, `unknown kit "${t.kit}"`);
+      const x0 = m.origin.x + t.col * m.tileSize,
+        z0 = m.origin.z + t.row * m.tileSize;
+      t.props.forEach((p, pi) => {
+        if (p.x < x0 || p.x >= x0 + m.tileSize || p.z < z0 || p.z >= z0 + m.tileSize)
+          at(`${where}.props[${pi}]`, `a ${p.kind} at (${p.x}, ${p.z}) is outside its tile "${t.id}"`);
+      });
+    });
+    if (cells.size < m.cols * m.rows) at('.tiles', `the grid has ${m.cols * m.rows} cells but only ${cells.size} tiles`);
+    if (!ids.has(m.home)) at('.home', `unknown tile "${m.home}"`);
+    const [x0, z0, x1, z1] = [m.origin.x, m.origin.z, m.origin.x + m.cols * m.tileSize, m.origin.z + m.rows * m.tileSize];
+    m.roads.forEach((r, ri) => {
+      const [hx, hz] = r.axis === 'x' ? [r.len / 2, r.width / 2] : [r.width / 2, r.len / 2];
+      if (r.x - hx < x0 - 1e-6 || r.x + hx > x1 + 1e-6 || r.z - hz < z0 - 1e-6 || r.z + hz > z1 + 1e-6)
+        at(`.roads[${ri}]`, 'the road runs off the map');
+    });
+  }
+}

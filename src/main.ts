@@ -10,7 +10,7 @@ import { probeDevice } from './platform/device';
 import { isLightPreset, type LightPresetName } from './render/lighting';
 import { resolveTier, type QualityTier } from './render/quality';
 
-const CURRENT_BATCH = 'B21';
+const CURRENT_BATCH = 'B22';
 
 /**
  * Entry point. URL options (handy for testing):
@@ -81,6 +81,8 @@ async function boot(): Promise<void> {
       }),
     );
   }
+  // The tiles around Rook come from the tile worker (B22): show the world whole, not tile by tile.
+  await Promise.race([game.worldReady(), new Promise((r) => setTimeout(r, 15_000))]);
   document.body.dataset.ready = 'true';
 }
 

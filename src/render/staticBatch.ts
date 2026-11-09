@@ -7,34 +7,40 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
  * meshes merge by *surface type* (roughness, metalness, emissive, texture, shading, shadow flags)
  * rather than by colour: a street of ~600 meshes and ~70 colours becomes about a dozen draws.
  * Instanced meshes are kept as they are. `root` is consumed (its geometries are disposed).
+ *
+ * `coarse` (map tiles, B22) snaps roughness and metalness to a few steps first, so the handful of
+ * small shiny parts (car paint, chrome, lamp glass) share batches instead of each costing a draw
+ * (and a shadow draw) per tile.
  */
-export function bakeStatic(root: THREE.Object3D): THREE.Group {
+export function bakeStatic(root: THREE.Object3D, o: { coarse?: boolean } = {}): THREE.Group {
   root.updateMatrixWorld(true);
   const buckets = new Map<
     string,
     { material: THREE.MeshStandardMaterial; cast: boolean; receive: boolean; geos: THREE.BufferGeometry[] }
   >();
   const keep: THREE.Object3D[] = [];
-  root.traverse((o) => {
-    if (o instanceof THREE.InstancedMesh) {
-      keep.push(o);
+  const coarse = o.coarse ?? false;
+  root.traverse((m) => {
+    if (m instanceof THREE.InstancedMesh) {
+      keep.push(m);
       return;
     }
-    if (!(o instanceof THREE.Mesh)) return;
-    const material = o.material as THREE.Material | THREE.Material[];
+    if (!(m instanceof THREE.Mesh)) return;
+    const material = m.material as THREE.Material | THREE.Material[];
     if (Array.isArray(material) || !(material instanceof THREE.MeshStandardMaterial) || material.transparent) {
-      keep.push(o);
+      keep.push(m);
       return;
     }
-    const key = surfaceKey(material, o.castShadow, o.receiveShadow);
+    const surface = coarse ? snapped(material) : material;
+    const key = surfaceKey(surface, m.castShadow, m.receiveShadow);
     let b = buckets.get(key);
     if (!b) {
-      const merged = material.clone();
+      const merged = surface.clone();
       merged.color.set(1, 1, 1);
       merged.vertexColors = true;
-      buckets.set(key, (b = { material: merged, cast: o.castShadow, receive: o.receiveShadow, geos: [] }));
+      buckets.set(key, (b = { material: merged, cast: m.castShadow, receive: m.receiveShadow, geos: [] }));
     }
-    b.geos.push(normalise((o.geometry as THREE.BufferGeometry).clone().applyMatrix4(o.matrixWorld), material));
+    b.geos.push(normalise((m.geometry as THREE.BufferGeometry).clone().applyMatrix4(m.matrixWorld), material));
   });
 
   const out = new THREE.Group();
@@ -61,6 +67,20 @@ export function bakeStatic(root: THREE.Object3D): THREE.Group {
     if (o instanceof THREE.Mesh && !kept.has(o)) o.geometry.dispose();
   });
   return out;
+}
+
+const snap = (v: number, steps: readonly number[]): number => steps.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
+const ROUGH = [0.3, 0.6, 0.9] as const;
+const METAL = [0, 0.35] as const;
+/** A copy of the material with roughness and metalness on coarse steps (the grain and the rest kept). */
+function snapped(m: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial {
+  const r = snap(m.roughness, ROUGH),
+    mt = snap(m.metalness, METAL);
+  if (r === m.roughness && mt === m.metalness) return m;
+  const c = m.clone();
+  c.roughness = r;
+  c.metalness = mt;
+  return c;
 }
 
 function surfaceKey(m: THREE.MeshStandardMaterial, cast: boolean, receive: boolean): string {

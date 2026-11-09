@@ -1,0 +1,587 @@
+{
+ "version": 2,
+ "savedAt": "2026-11-09T12:00:00.000Z",
+ "night": "first-night",
+ "seed": 7,
+ "day": 2,
+ "tick": 105,
+ "rng": [
+  2901213785,
+  2970419906,
+  4278573437,
+  3900120181
+ ],
+ "game": {
+  "player": {
+   "x": 33,
+   "z": -4.800000190734863,
+   "rot": 3.1415927410125732,
+   "health": 100,
+   "stamina": 100
+  },
+  "clock": {
+   "day": 2,
+   "phase": "dusk",
+   "t": 40.05
+  },
+  "base": [
+   {
+    "x": 26,
+    "z": -4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": false,
+    "exists": false
+   },
+   {
+    "x": 26,
+    "z": 4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 28,
+    "z": -4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 28,
+    "z": 4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 30,
+    "z": -4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 30,
+    "z": 4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 32,
+    "z": -4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 32,
+    "z": 4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 34,
+    "z": -4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 34,
+    "z": 4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 25,
+    "z": -3,
+    "rot": 1,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 35,
+    "z": -3,
+    "rot": 1,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 25,
+    "z": -1,
+    "rot": 1,
+    "structure": "wood-gate",
+    "hp": 140,
+    "max": 140,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 35,
+    "z": -1,
+    "rot": 1,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 25,
+    "z": 1,
+    "rot": 1,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 35,
+    "z": 1,
+    "rot": 1,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 25,
+    "z": 3,
+    "rot": 1,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 35,
+    "z": 3,
+    "rot": 1,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 28,
+    "z": -2,
+    "rot": 0,
+    "structure": "sawhorse",
+    "hp": 90,
+    "max": 90,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 28,
+    "z": 2,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   }
+  ],
+  "night": {
+   "loud": 0,
+   "plan": {
+    "night": 2,
+    "big": false,
+    "budget": 26.3,
+    "health": 1.02,
+    "waves": [
+     {
+      "timeout": 107.5,
+      "spawns": [
+       {
+        "zombie": "runner",
+        "count": 1,
+        "point": "south-field"
+       },
+       {
+        "zombie": "walker",
+        "count": 4,
+        "point": "west-road"
+       },
+       {
+        "zombie": "walker",
+        "count": 1,
+        "point": "north-lot"
+       },
+       {
+        "zombie": "walker",
+        "count": 1,
+        "point": "south-field"
+       }
+      ]
+     },
+     {
+      "timeout": 107.5,
+      "spawns": [
+       {
+        "zombie": "runner",
+        "count": 1,
+        "point": "east-road"
+       },
+       {
+        "zombie": "runner",
+        "count": 1,
+        "point": "north-lot"
+       },
+       {
+        "zombie": "runner",
+        "count": 1,
+        "point": "south-field"
+       },
+       {
+        "zombie": "walker",
+        "count": 7,
+        "point": "west-road"
+       },
+       {
+        "zombie": "walker",
+        "count": 1,
+        "point": "east-road"
+       },
+       {
+        "zombie": "walker",
+        "count": 2,
+        "point": "north-lot"
+       },
+       {
+        "zombie": "walker",
+        "count": 2,
+        "point": "south-field"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "inventory": {
+   "backpack": [
+    {
+     "item": "bandage",
+     "count": 3,
+     "durability": 0
+    },
+    {
+     "item": "canned-food",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "water-bottle",
+     "count": 2,
+     "durability": 0
+    },
+    {
+     "item": "cloth",
+     "count": 3,
+     "durability": 0
+    },
+    {
+     "item": "nails",
+     "count": 13,
+     "durability": 0
+    },
+    {
+     "item": "baseball-bat",
+     "count": 1,
+     "durability": 80
+    },
+    {
+     "item": "battery",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "planks",
+     "count": 2,
+     "durability": 0
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "stash": [
+    {
+     "item": "planks",
+     "count": 16,
+     "durability": 0
+    },
+    {
+     "item": "scrap-metal",
+     "count": 18,
+     "durability": 0
+    },
+    {
+     "item": "tape",
+     "count": 2,
+     "durability": 0
+    },
+    {
+     "item": "battery",
+     "count": 4,
+     "durability": 0
+    },
+    {
+     "item": "machete",
+     "count": 1,
+     "durability": 60
+    },
+    {
+     "item": "logs",
+     "count": 6,
+     "durability": 0
+    },
+    {
+     "item": "stone",
+     "count": 20,
+     "durability": 0
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "equipment": [
+    {
+     "item": "lineman-cap",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "field-jacket",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "work-gloves",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "old-boots",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "crowbar",
+     "count": 1,
+     "durability": 120
+    },
+    null,
+    {
+     "item": "flashlight",
+     "count": 1,
+     "durability": 150
+    },
+    null
+   ],
+   "quickbar": [
+    "crowbar",
+    "baseball-bat",
+    "bandage",
+    "canned-food",
+    "water-bottle"
+   ],
+   "bags": [],
+   "drops": []
+  },
+  "scavenge": {
+   "street-east": [
+    {
+     "i": 0,
+     "state": "spent",
+     "opened": true,
+     "contents": [],
+     "uses": 1,
+     "readyAt": 2433.05
+    }
+   ]
+  },
+  "stealth": {
+   "on": false
+  },
+  "survival": {
+   "food": 30.99625,
+   "water": 99.07959999999963,
+   "infected": -1
+  },
+  "crafting": {
+   "tech": [
+    "basic-tools"
+   ],
+   "blueprints": [
+    "batteries"
+   ],
+   "queues": {}
+  },
+  "progression": {
+   "level": 4,
+   "xp": 26,
+   "points": 1,
+   "perks": [
+    "quiet-hands",
+    "deep-pockets"
+   ]
+  }
+ }
+}

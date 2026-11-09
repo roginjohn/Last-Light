@@ -4,7 +4,7 @@ export { PALETTE } from './palette';
 export { terrain, slab, road, grassField } from './builders/ground';
 export { pine, broadleaf, deadTree, bush, rock, spentNode } from './builders/vegetation';
 export { crate, barrel, tire, sandbags, debris, trash, lampPost, powerPole, wires, car } from './builders/props';
-export { house, shop, woodFence } from './builders/buildings';
+export { house, shop, woodFence, type WindowState } from './builders/buildings';
 export { attachItem, character, JOINT_NAMES, rigJoints, type CharacterRig } from './builders/characters';
 export { crowbar } from './builders/items';
 export { barricade, barricadeRubble, backpack, workbench, sawhorse, kitchen } from './builders/structures';

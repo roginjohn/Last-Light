@@ -1,18 +1,16 @@
 import * as THREE from 'three';
-import { BuildKit } from '../assets';
 import { CONTENT } from '../content';
 import { FeatureFlags } from '../core/flags';
 import { lerp } from '../core/math';
 import { clampDelta } from '../core/time';
 import { measureLayout, watchLayout } from '../platform/device';
 import { RenderBridge } from '../render/bridge';
-import { extractColliders } from '../render/colliders';
 import type { CameraMode } from '../render/cameraRig';
 import type { LightPresetName } from '../render/lighting';
 import { QUALITY_PRESETS, type QualityTier } from '../render/quality';
 import { createRenderer } from '../render/renderer';
-import { buildStreet, streetHeight } from '../render/scenes/street';
-import { bakeStatic } from '../render/staticBatch';
+import { boundaryWalls, worldColliders, WorldModels } from '../render/world';
+import { World } from '../world';
 import { FramePacer } from './framePacer';
 import { WorldView } from '../render/worldView';
 import { Simulation } from '../sim/simulation';
@@ -100,6 +98,9 @@ export class Game {
   private focusEntity = -1;
   private readonly debugReaders = new Map<string, () => number | string | boolean>();
   private readonly stats: GameStats;
+  /** The open world (B22): the map's tiles, streamed around the camera. */
+  readonly world: World;
+  private readonly worldModels: WorldModels;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -132,13 +133,19 @@ export class Game {
     this.flags.applyOverrides(opts.flagOverrides);
     this.features = modules.filter((m) => this.flags.isEnabled(m.id));
 
-    // With scavenging on, it draws the street's trees, brush and rocks itself (they can be spent, B14).
-    const street = buildStreet(new BuildKit('pinewood-street'), preset.grassDensity, {
-      nodes: !this.features.some((m) => m.id === 'scavenge'),
-    });
-    this.sim.collision.addBoxes(extractColliders(street));
+    // The map (B22): every tile's colliders now (the sim never waits on streaming), models streamed.
+    // Scavenging draws the street's trees, brush and rocks itself (they can be spent, B14).
+    this.world = new World(CONTENT);
+    this.sim.collision.addBoxes(worldColliders(this.world));
+    this.sim.collision.addBoxes(boundaryWalls(this.world));
+    this.worldModels = new WorldModels(this.world, this.view.scene, preset.grassDensity, CONTENT.balance.world);
     this.debugReaders.set('world.colliders', () => this.sim.collision.size);
-    this.view.scene.add(bakeStatic(street));
+    this.debugReaders.set('world.tile', () => this.worldModels.stats.tile);
+    this.debugReaders.set('world.loaded', () => this.worldModels.stats.loaded);
+    this.debugReaders.set('world.pending', () => this.worldModels.stats.pending);
+    this.debugReaders.set('world.loads', () => this.worldModels.stats.loads);
+    this.debugReaders.set('world.unloads', () => this.worldModels.stats.unloads);
+    this.debugReaders.set('world.inline', () => this.worldModels.stats.inline);
     this.bridge = new RenderBridge(this.view.scene, this.sim);
 
     this.night = opts.night ?? (opts.time ? DEFAULT_NIGHT : null);
@@ -158,7 +165,7 @@ export class Game {
         settings,
         hud: this.ui.hud,
         scene: this.view.scene,
-        groundHeight: streetHeight,
+        groundHeight: this.world.map.heightAt,
         onFrame: (update) => this.frameHooks.push(update),
         feedback: (trauma, hitStop) => {
           this.view.rig.addTrauma(trauma * settings.screenShake);
@@ -215,8 +222,20 @@ export class Game {
     this.resize();
     const T = this.sim.c.Transform;
     if (this.focusEntity >= 0) this.view.rig.snapTo(T.x[this.focusEntity] ?? 0, T.z[this.focusEntity] ?? 0);
+    this.streamWorld();
     void this.view.initPost();
     this.renderer.setAnimationLoop(() => this.frame());
+  }
+
+  /** Resolves once the tiles around the camera are in (boot shows the world whole, not tile by tile). */
+  worldReady(): Promise<void> {
+    return this.worldModels.ready();
+  }
+
+  /** Streams tiles around the camera's focus (Rook, or the map's middle with no one to follow). */
+  private streamWorld(): void {
+    const f = this.focusPosition();
+    this.worldModels.update(f?.x ?? 0, f?.z ?? 0);
   }
 
   /** Debug (`?debug=1`, tests): puts the focus entity (Rook) at (x, z) and the camera with him. */
@@ -227,6 +246,7 @@ export class Game {
     T.x[e] = T.px[e] = x;
     T.z[e] = T.pz[e] = z;
     this.view.rig.snapTo(x, z);
+    this.streamWorld();
   }
 
   getStats(): Readonly<GameStats> {
@@ -259,6 +279,7 @@ export class Game {
     }
 
     this.followFocus(dt);
+    this.streamWorld();
     const camera = this.view.rig.camera;
     camera.updateMatrixWorld();
     this.bridge.sync(this.driver.clock.alpha, camera);
@@ -362,6 +383,7 @@ export class Game {
     for (const d of this.detach.splice(0)) d();
     this.timer.dispose();
     this.bridge.dispose();
+    this.worldModels.dispose();
     this.view.dispose();
     this.renderer.dispose();
   }

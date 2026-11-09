@@ -4,6 +4,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 
 ## [Unreleased]
 ### Added
+- B22: the open world's backbone: Pinewood is a 3×3 map of 48 m tiles (the street in the middle row with new houses, cars and sites west and east; forest north; fields south), each assembled from a kit's seeded scatter and its hand-placed props; terrain heightmaps that meet without seams; tiles built in a worker and streamed around the camera (a 3×3 ring, disposed two tiles away); a backdrop past the map's edge (ground, roads running on, a tree line) with invisible walls; world validators (footprints, road lanes, home, crossings, every site and spawn point reachable); four new lootable sites.
 - B21: saves: the game saves itself at quiet moments (dusk, each morning, every two minutes, leaving the page; never at night) and continues on reload; a backup of the previous save with automatic fallback; the pause menu's Save page (Save now, Export, Import, New game); versioned saves with migrations and a v1 fixture.
 - B20: progression: XP (kills, the bell's bonus, crafting, blueprints, the dawn times the dawn bonus) and levels with skill points; 16 perks in four trees (the Skills tab) that change looting, the backpack, fighting, repairs, building, crafting and survival; blueprints learned on pickup (the Big Night boss always drops one) for the fire axe, batteries and antibiotics; zombie drops; the dawn report (pauses until Start day); a level badge and the pause menu's Character page.
 - B19: the night director: nights on a sawtooth (each week climbs to a Big Night every 7th, led by the new horde boss, then drops), 2–3 waves that grow through the night, a forecast at dusk that is exactly what comes (the wave card, and build mode's Tonight row), the horde massing at the weakest wall with Brutes at the gate, a pull from the defense rating and the day's noise, the next-wave card with Ring the bell (H or tap) between waves, breach costs (stations near a breach are damaged, the dawn bonus drops) and a dawn tally; `?day=` picks the night.
@@ -29,6 +30,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 - B01: project scaffold (Vite, TypeScript, Three.js r186), CI with all quality gates, Cloudflare Pages build config, and a "Hello, Last Light" test scene with a build label.
 
 ### Changed
+- B22: saves are version 2: scavenging saves only the sites that changed, by tile (v1 saves migrate); the side road runs south to the map's edge; map tiles batch surfaces more coarsely (fewer draws); the tile worker has its own size budget (60 kB).
 - B21: the startup JS budget is 240 kB (was 220 kB); UI strings for B18–B21 live in `strings/enLoop.ts`.
 - B20: menu view builders load in their own chunks after startup; the inventory has a Skills tab; segment switches are styled in the main theme.
 - B19: the first night is gentler (no Brute; Brutes come from night 3) and its waves leave time for a 40 s gap; the clock card names the night; the night module moved to `sim/director`.

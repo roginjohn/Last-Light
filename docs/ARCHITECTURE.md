@@ -2,7 +2,7 @@
 
 > How the code fits together **today**. The target design is in [BUILD_PLAN.md §3–§5](BUILD_PLAN.md). This file is updated whenever the structure changes.
 
-## Current state (after B21)
+## Current state (after B22)
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
@@ -10,7 +10,7 @@ src/
 │                        views/ (craftingView, buildView, progressView: lazy view builders; shared.ts: leaf helpers only, ADR 0023)
 ├─ app/
 │  ├─ game.ts            composes sim + renderer + input + screens + features; runs the loop; layout watcher,
-│  │                     dynamic resolution, battery saver
+│  │                     dynamic resolution, battery saver; the world: colliders of every tile at boot, models streamed (B22)
 │  ├─ saves.ts           GameSaves: load on boot, autosave at quiet moments, Save now / export / import / new game (B21, lazy)
 │  ├─ framePacer.ts      FramePacer: the battery saver's 30 fps cap without slowing the game (B17 fix)
 │  ├─ controls.ts        GameControls: keyboard, mouse and touch → one FrameInput per frame; camera turn and snap;
@@ -33,12 +33,13 @@ src/
 │  ├─ time.ts            clampDelta
 │  └─ buildInfo.ts       build label
 ├─ content/              DATA ONLY: JSON + valibot schemas (imports nothing but core and valibot)
-│  ├─ items/ weapons/ zombies/ loot/ spawns/ bases/ nights/ lootables/ sites/ structures/ recipes/ tech/ skills/ balance/   *.json data files
-│  │                     (balance/director.json: the night director, B19)
+│  ├─ items/ weapons/ zombies/ loot/ spawns/ bases/ nights/ lootables/ sites/ structures/ recipes/ tech/ skills/ maps/ balance/   *.json data files
+│  │                     (balance/director.json: the night director, B19; maps/pinewood.json + balance/world.json: the map, B22)
 │  ├─ schemas/           one schema per collection + one per balance section (scavenge.ts: lootables, sites, tools; build.ts: structures;
 │  │                     crafting.ts: recipes, tech)
 │  ├─ validate.ts        buildContent(): schemas, unique ids, cross-references → registries + issues
 │  ├─ validateCrafting.ts  crafting references and techCycle(): the tech tree must be acyclic (B18)
+│  ├─ validateWorld.ts   map checks without models: complete grid, kits, prop anchors in their tile, roads on the map (B22)
 │  ├─ registry.ts        Registry<T>: get(id) / has / all (sorted)
 │  └─ index.ts           CONTENT: every JSON file, bundled by Vite, validated at startup
 ├─ platform/
@@ -55,7 +56,11 @@ src/
 │  ├─ builders/items.ts  held items built with their grip offset (crowbar); attachItem(rig, socket, item)
 │  ├─ builders/structures.ts  barricade, barricade rubble, backpack (B10); workbench, sawhorse, kitchen (B18)
 │  └─ clips/             clips as data: clip.ts (format: loop/hold/mask, validator, sampler), rook.ts, zombie.ts
-├─ save/                 saves (ADR 0024): format.ts (envelope, SAVE_VERSION), migrations.ts, codec.ts (gzip JSON),
+├─ world/                the open world (ADR 0025; pure: no three, no render): map.ts (WorldMap: tile grid, rings, the height
+│                        function, per-tile heightmaps, heightAt, road pieces), assemble.ts (hand props + seeded Poisson
+│                        scatter per kit), index.ts (World: assembled tiles; clearings; siteSlots for tile deltas),
+│                        validate.ts (overhang, road lanes, home, crossings, reach; run on built footprints in tests)
+├─ save/                 saves (ADR 0024): format.ts (envelope, SAVE_VERSION = 2), migrations.ts (1→2: scavenge tile deltas), codec.ts (gzip JSON),
 │                        storage.ts (IndexedDB slot + backup, atomic; memory), index.ts (capture, check, restore, SaveStore)
 ├─ sim/                  (never imports three/ui/audio/render)
 │  ├─ persist.ts         save parts: each module registers its slice (key, schema, save, load)
@@ -99,10 +104,14 @@ src/
 │  ├─ lighting.ts        LIGHT_PRESETS (day/golden/dusk/night/overcast), fitted + texel-snapped sun shadows;
 │  │                     lightAtHour/blendLight: presets blended through the day (B12)
 │  ├─ post.ts            GTAO + output pass (High only, lazy chunk)
-│  ├─ staticBatch.ts     bakeStatic(): material color → vertex colors, merge by surface key (ADR 0004)
+│  ├─ staticBatch.ts     bakeStatic(): material color → vertex colors, merge by surface key (ADR 0004); `coarse` snaps surfaces (tiles)
 │  ├─ compactRig.ts      merges a character's meshes per joint and material
 │  ├─ dispose.ts         disposeObject
-│  ├─ scenes/street.ts   the mockup-16 street (play scene and look-dev)
+│  ├─ scenes/street.ts   the mockup-16 street (look-dev; the play scene is now the map's `street` tile)
+│  ├─ world/             the world as drawn (ADR 0025): kitProps.ts (prop kind → builder), tileBuilder.ts (buildTile: terrain
+│  │                     patch, roads, props, grass, coarse batch; tileColliders/worldColliders/boundaryWalls), tile.worker.ts,
+│  │                     packTile.ts (transferable arrays ↔ meshes), tileSource.ts (WorkerTileSource, main-thread fallback),
+│  │                     streaming.ts (TileStreamer: load ring 1, unload at 2, dispose), backdrop.ts, index.ts (WorldModels)
 │  ├─ bridge.ts          RenderBridge: entity → pooled object or instance slot, interpolated transforms
 │  ├─ visualPool.ts      VisualPool: per-kind factories, acquire/release/prewarm, stats
 │  ├─ anim/              animation (ADR 0008): pose.ts (offset poses → joint matrices), animator.ts (locomotion,

@@ -1,10 +1,12 @@
 import * as v from 'valibot';
 import { Registry } from './registry';
 import { checkCrafting, checkProgression } from './validateCrafting';
+import { checkMaps } from './validateWorld';
 import {
   BALANCE_SCHEMAS,
   BaseSchema,
   LootableSchema,
+  MapSchema,
   NightSchema,
   SiteSchema,
   StructureSchema,
@@ -19,6 +21,7 @@ import {
   type Balance,
   type Base,
   type Lootable,
+  type MapDef,
   type Night,
   type Site,
   type Structure,
@@ -47,6 +50,7 @@ export interface Content {
   recipes: Registry<Recipe>;
   tech: Registry<Tech>;
   skills: Registry<Perk>;
+  maps: Registry<MapDef>;
   balance: Balance;
 }
 
@@ -73,6 +77,7 @@ const COLLECTIONS = {
   recipes: RecipeSchema,
   tech: TechSchema,
   skills: PerkSchema,
+  maps: MapSchema,
 } as const;
 type CollectionName = keyof typeof COLLECTIONS;
 type Collected = { [K in CollectionName]: { file: string; index: number; entry: v.InferOutput<(typeof COLLECTIONS)[K]> }[] };
@@ -98,6 +103,7 @@ export function buildContent(files: Readonly<Record<string, unknown>>): { conten
     recipes: [],
     tech: [],
     skills: [],
+    maps: [],
   };
   const balance: Partial<Record<string, unknown>> = {};
 
@@ -130,6 +136,7 @@ export function buildContent(files: Readonly<Record<string, unknown>>): { conten
     issues,
   );
   checkProgression(collected, issues);
+  checkMaps(collected.maps, balance.world, issues);
 
   // Stable sort: grouped by file, in the order each check found them.
   if (issues.length > 0) return { content: null, issues: issues.sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0)) };
@@ -153,6 +160,7 @@ export function buildContent(files: Readonly<Record<string, unknown>>): { conten
       recipes: reg('recipes'),
       tech: reg('tech'),
       skills: reg('skills'),
+      maps: reg('maps'),
       balance: balance as Balance,
     },
     issues,

@@ -1,0 +1,75 @@
+import * as THREE from 'three';
+import { BuildKit, pine, road } from '../../assets';
+import { Rng } from '../../core/rng';
+import type { WorldMap } from '../../world';
+import { bakeStatic } from '../staticBatch';
+
+/** How far the backdrop reaches past the map's edge, metres. */
+const REACH = 90;
+
+/**
+ * What's seen past the map's edge (B22): flat ground, the roads running on out, and a band of pines
+ * hugging the edge (with gaps where roads leave). Nothing out here is solid: invisible walls on the
+ * map's edge keep everyone in. Built once, batched, on the main thread.
+ */
+export function buildBackdrop(map: WorldMap, seed: string): THREE.Group {
+  const k = new BuildKit(`${seed}/backdrop`);
+  const g = new THREE.Group();
+  const { minX, minZ, maxX, maxZ } = map.bounds;
+  const ground = new THREE.MeshStandardMaterial({ color: '#7A9553', flatShading: true, roughness: 0.95 });
+  // Four strips around the map (none under it, so they never poke through the terrain).
+  const strip = (x0: number, z0: number, x1: number, z1: number) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2), ground);
+    m.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2);
+    m.receiveShadow = true;
+    g.add(m);
+  };
+  strip(minX - REACH, minZ - REACH, maxX + REACH, minZ);
+  strip(minX - REACH, maxZ, maxX + REACH, maxZ + REACH);
+  strip(minX - REACH, minZ, minX, maxZ);
+  strip(maxX, minZ, maxX + REACH, maxZ);
+
+  // Roads that reach the edge carry on out.
+  const exits: { x: number; z: number; half: number }[] = [];
+  for (const r of map.def.roads) {
+    const c = r.axis === 'x' ? r.x : r.z;
+    const [lo, hi] = r.axis === 'x' ? [minX, maxX] : [minZ, maxZ];
+    for (const [end, dir] of [
+      [c - r.len / 2, -1],
+      [c + r.len / 2, 1],
+    ] as const) {
+      if (Math.abs(end - (dir < 0 ? lo : hi)) > 0.01) continue;
+      const mid = end + (dir * REACH) / 2;
+      g.add(r.axis === 'x' ? road(k, mid, r.z, REACH, r.width, 'x') : road(k, r.x, mid, REACH, r.width, 'z'));
+      exits.push(r.axis === 'x' ? { x: end, z: r.z, half: r.width / 2 + 3 } : { x: r.x, z: end, half: r.width / 2 + 3 });
+    }
+  }
+
+  // A tree line 2–14 m past the edge.
+  const rng = new Rng(`${seed}/treeline`);
+  const onRoad = (x: number, z: number) =>
+    exits.some((e) =>
+      Math.abs(e.x - minX) < 0.01 || Math.abs(e.x - maxX) < 0.01 ? Math.abs(z - e.z) < e.half : Math.abs(x - e.x) < e.half,
+    );
+  const perimeter = 2 * (maxX - minX + (maxZ - minZ));
+  for (let d = 0; d < perimeter; d += rng.range(3.5, 6)) {
+    const out = rng.range(2, 14);
+    const [x, z] = edgePoint(map, d, out);
+    if (onRoad(x, z)) continue;
+    g.add(pine(k, x, z, rng.range(1.1, 1.7)));
+  }
+  const baked = bakeStatic(g, { coarse: true });
+  baked.name = 'backdrop';
+  return baked;
+}
+
+/** A point `out` metres outside the map's edge, `d` metres along its perimeter (clockwise from the north-west corner). */
+function edgePoint(map: WorldMap, d: number, out: number): [number, number] {
+  const { minX, minZ, maxX, maxZ } = map.bounds;
+  const w = maxX - minX,
+    h = maxZ - minZ;
+  if (d < w) return [minX + d, minZ - out];
+  if (d < w + h) return [maxX + out, minZ + d - w];
+  if (d < 2 * w + h) return [maxX - (d - w - h), maxZ + out];
+  return [minX - out, maxZ - (d - 2 * w - h)];
+}

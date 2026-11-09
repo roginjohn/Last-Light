@@ -1,0 +1,123 @@
+import * as THREE from 'three';
+import {
+  barrel,
+  broadleaf,
+  bush,
+  car,
+  crate,
+  deadTree,
+  debris,
+  house,
+  lampPost,
+  PALETTE,
+  pine,
+  powerPole,
+  rock,
+  sandbags,
+  shop,
+  slab,
+  tire,
+  trash,
+  wires,
+  woodFence,
+  type BuildKit,
+  type WindowState,
+} from '../../assets';
+import type { PropKind } from '../../content/schemas';
+import type { Placed } from '../../world';
+
+type Opts = Placed['o'];
+const num = (o: Opts, key: string, fallback: number): number => (typeof o[key] === 'number' ? o[key] : fallback);
+const bool = (o: Opts, key: string): boolean => o[key] === true;
+/** A colour option: a palette name ("sidingA") or a CSS colour. */
+const color = (o: Opts, key: string, fallback?: string): string | undefined => {
+  const v = o[key];
+  if (typeof v !== 'string') return fallback;
+  const named = (PALETTE as Record<string, unknown>)[v];
+  return typeof named === 'string' ? named : v;
+};
+/** The colour options that are set, by name (builders take their own defaults for the rest). */
+const colors = <K extends string>(o: Opts, ...keys: K[]): Partial<Record<K, string>> => {
+  const out: Partial<Record<K, string>> = {};
+  for (const key of keys) {
+    const c = color(o, key);
+    if (c) out[key] = c;
+  }
+  return out;
+};
+/** `{ key: v }`, or nothing when `v` is unset. */
+const maybe = <K extends string, V>(key: K, v: V | undefined): { [P in K]?: V } =>
+  v === undefined ? {} : ({ [key]: v } as { [P in K]?: V });
+const nums = (o: Opts, key: string): number[] => (Array.isArray(o[key]) ? o[key].filter((n) => typeof n === 'number') : []);
+const strs = <T extends string>(o: Opts, key: string): T[] | undefined =>
+  Array.isArray(o[key]) ? (o[key].filter((s) => typeof s === 'string') as T[]) : undefined;
+
+/** Poles along x (one prop per tile), with wires to a pole another tile owns (`link`). */
+function powerLine(k: BuildKit, p: Placed): THREE.Object3D {
+  const g = new THREE.Group();
+  const xs = nums(p.o, 'poles');
+  const poles = xs.map((x) => powerPole(k, x, p.z));
+  const link = typeof p.o.link === 'number' ? powerPole(k, p.o.link, p.z) : null;
+  poles.forEach((pole, i) => {
+    g.add(pole.group);
+    const prev = i > 0 ? poles[i - 1] : link;
+    if (prev) g.add(wires(k, prev, pole, 0.9));
+  });
+  // Only its insulators were needed: the other tile draws that pole (materials are the kit's, kept).
+  link?.group.traverse((m) => {
+    if (m instanceof THREE.Mesh) m.geometry.dispose();
+  });
+  return g;
+}
+
+type Builder = (k: BuildKit, p: Placed) => THREE.Object3D;
+
+/** Builds each prop kind with the game's builders (BUILD_PLAN §5.3); options as in `content/maps/`. */
+const BUILDERS: Record<PropKind, Builder> = {
+  house: (k, { x, z, rot, o }) =>
+    house(k, x, z, rot, {
+      w: num(o, 'w', 7),
+      d: num(o, 'd', 6),
+      ...colors(o, 'wall', 'roof'),
+      porch: bool(o, 'porch'),
+      ruined: bool(o, 'ruined'),
+      chimney: o.chimney !== false,
+      doorX: num(o, 'doorX', 0),
+      ...maybe('windows', strs<WindowState>(o, 'windows')),
+    }),
+  shop: (k, { x, z, rot, o }) =>
+    shop(k, x, z, rot, {
+      w: num(o, 'w', 10),
+      d: num(o, 'd', 8),
+      h: num(o, 'h', 4),
+      ...colors(o, 'wall', 'awning'),
+      airCon: bool(o, 'airCon'),
+    }),
+  fence: (k, { x, z, rot, o }) => woodFence(k, x, z, num(o, 'len', 6), rot, bool(o, 'broken')),
+  'power-line': powerLine,
+  car: (k, { x, z, rot, o }) =>
+    car(k, x, z, rot, color(o, 'color'), { trunkOpen: bool(o, 'trunkOpen'), flatTire: bool(o, 'flatTire'), rust: bool(o, 'rust') }),
+  crate: (k, { x, z, rot, o }) => crate(k, x, z, num(o, 'y', 0), num(o, 'size', 0.8), rot),
+  barrel: (k, { x, z, o }) => barrel(k, x, z, color(o, 'color'), bool(o, 'tipped')),
+  tire: (k, { x, z }) => tire(k, x, z),
+  trash: (k, { x, z, o }) => trash(k, x, z, num(o, 'n', 3)),
+  debris: (k, { x, z, o, scale }) => debris(k, x, z, num(o, 'n', 6), num(o, 'spread', 1.5) * scale),
+  sandbags: (k, { x, z, rot, o }) => sandbags(k, x, z, num(o, 'len', 2), rot),
+  'lamp-post': (k, { x, z, rot }) => lampPost(k, x, z, rot),
+  slab: (k, { x, z, rot, o }) =>
+    slab(k, x, z, num(o, 'w', 1), num(o, 'd', 1), color(o, 'color') ?? PALETTE.concrete2, num(o, 'y', 0.02), rot),
+  pine: (k, { x, z, scale }) => pine(k, x, z, scale),
+  broadleaf: (k, { x, z, scale }) => broadleaf(k, x, z, scale),
+  'dead-tree': (k, { x, z, scale }) => deadTree(k, x, z, scale),
+  bush: (k, { x, z, scale }) => bush(k, x, z, scale),
+  rock: (k, { x, z, scale }) => rock(k, x, z, scale),
+};
+
+/**
+ * Builds one placed prop. The kit is reseeded from the prop's own seed first, so a prop comes out
+ * the same whether it's built for colliders (main thread) or for drawing (the tile worker).
+ */
+export function buildProp(k: BuildKit, p: Placed): THREE.Object3D {
+  k.reseed(p.seed);
+  return BUILDERS[p.kind](k, p);
+}

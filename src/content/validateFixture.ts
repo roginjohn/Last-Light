@@ -159,6 +159,26 @@ export function base(): Record<string, unknown> {
       takedown: { reach: 1.7, behind: 70, time: 0.8 },
       flashlight: { range: 14, angle: 40, slow: 0.6, battery: 'cloth' },
     },
+    'balance/world.json': { map: 'tiny', loadRadius: 1, unloadRadius: 2, checks: { overhang: 4, roadLane: 2, agent: 0.35, reach: 1.8 } },
+    'maps/a.json': [
+      {
+        id: 'tiny',
+        seed: 'tiny',
+        tileSize: 32,
+        origin: { x: -32, z: -16 },
+        cols: 2,
+        rows: 1,
+        home: 'east',
+        heightmap: 9,
+        height: { amplitude: 0.5, frequency: 0.06, blend: 3 },
+        roads: [{ x: 0, z: 0, len: 64, width: 6, axis: 'x' }],
+        kits: [{ id: 'plain', grass: 10 }],
+        tiles: [
+          { id: 'west', col: 0, row: 0, kit: 'plain', props: [{ kind: 'crate', x: -10, z: 8 }] },
+          { id: 'east', col: 1, row: 0, kit: 'plain' },
+        ],
+      },
+    ],
   };
 }
 export const messages = (files: Record<string, unknown>) => buildContent(files).issues.map((i) => `${i.file} ${i.where}: ${i.message}`);

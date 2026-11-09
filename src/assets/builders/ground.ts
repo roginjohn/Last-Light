@@ -10,6 +10,8 @@ export interface TerrainOptions {
   size?: number;
   segments?: number;
   height?: HeightFn;
+  /** World position of the patch's centre (a map tile's, B22); the origin by default. */
+  center?: { x: number; z: number };
 }
 
 /** Low-poly terrain with per-face vertex colours: grass tones blended by noise, with dirt patches. */
@@ -17,7 +19,7 @@ export function terrain(k: BuildKit, o: TerrainOptions = {}): THREE.Mesh {
   const size = o.size ?? 120,
     seg = o.segments ?? 110;
   const hf = o.height ?? ((x: number, z: number) => (fbm2(x * 0.05, z * 0.05) - 0.5) * 0.6);
-  const indexed = new THREE.PlaneGeometry(size, size, seg, seg).rotateX(-Math.PI / 2);
+  const indexed = new THREE.PlaneGeometry(size, size, seg, seg).rotateX(-Math.PI / 2).translate(o.center?.x ?? 0, 0, o.center?.z ?? 0);
   const ip = indexed.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < ip.count; i++) ip.setY(i, hf(ip.getX(i), ip.getZ(i)));
   const geo = indexed.toNonIndexed();
