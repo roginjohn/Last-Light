@@ -64,12 +64,12 @@ The tests needed: the validators, and no leak across 50 load/unload cycles. It's
 9. **The tile worker has its own size budget** (60 kB brotli; it's 51.5 kB). It carries its own copy of three.js and loads beside the game, not before play. Startup JS is 224.8 of 240 kB; all JS without the worker is 259 of 280 kB.
 
 ## Consequences
-- **Budgets:** with up to 9 tiles drawn, the worst case at the street's centre is:
-  - High: 229 draws, 439k triangles (budget 250 and 500k)
-  - Medium: 114 draws, 158k triangles
-  - Low: 57 draws, 72k triangles
-  - Mobile: 112 draws, 146k triangles
-  High has the least headroom. A bigger map keeps the 3×3 ring, so this doesn't grow with the map.
+- **Budgets:** the worst case is the 300-zombie crowd with the camera fully zoomed out:
+  - High: 240 draws, 433k triangles (budget 250 and 500k)
+  - Medium: 122 draws, 225k triangles (150 and 250k)
+  - Low: 61 draws, 98k triangles (80 and 100k)
+  - Mobile: 118 draws, 166k triangles (120 and 250k)
+  The first full run went over on Low, Medium and High. Terrain at 2 m and thinner grass per kit fixed it. High's draw calls and Low's triangles have the least headroom. A bigger map keeps the 3×3 ring, so this doesn't grow with the map.
 - **The full Pinewood Hollow (B31)** adds tiles, kits and POIs to the same format. **Cross-tile travel (B39)** may want a ring of 2 and LOD tiles.
 - **Content and tests:**
   - New sites go at the end of a tile's list.

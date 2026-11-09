@@ -25,7 +25,7 @@
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
 - Startup JS is 224.8 of 240 kB (the budget was raised from 220 kB with your OK in B21); all JS 259 of 280 kB. The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play. Your call if you'd rather count it in all JS (that budget would need to be about 315 kB). A further split (the zombie AI, render features) is planned for slice polish (B30).
 - The map ends at invisible walls just inside its tree line (the roads run on out of reach). The full Pinewood Hollow comes in B31.
-- High has the least draw-call headroom with the bigger map: 229 of 250 at the street's centre (ADR 0025 has every tier).
+- The bigger map leaves little headroom in the zoomed-out 300-zombie scene: High 240 of 250 draws, Low 98k of 100k triangles (ADR 0025 has every tier). Grass is a little thinner than the old street's, and the terrain is sampled every 2 m.
 - The mobile UI goldens use the system font. If CI's fonts render differently, the baselines are refreshed from CI's images.
 - The inventory has no Drop (onto the ground) yet: spare materials go to the stash.
 - Real iPhone performance is unmeasured: the emulators run WebGL in software. The mobile tier is picked on iPhones automatically; G0 on your devices will tell.
@@ -63,8 +63,10 @@
 - e2e: Rook walks along the street from the west tile through the centre into the home tile.
   - Every tile came from the worker; the west column unloaded.
   - He kept a straight line (nothing at the borders pushed him).
-  - The worst frame gap on CI's software GPU was 200 ms against a 67 ms median.
-- Budgets: every tier holds its draw and triangle budgets at home and at the street's centre (ADR 0025 has the numbers).
+  - The worst frame gap on CI's software GPU was 583 ms against a 250 ms median on one core (200 ms against 67 ms with all cores).
+- Budgets: every tier holds its draw and triangle budgets, including the 300-zombie crowd fully zoomed out (ADR 0025 has the numbers).
+
+**Caught during testing:** the first single-core run put Low, Medium and High over their triangle budgets with the crowd zoomed out (the bigger map shows more ground and grass). Terrain is now sampled every 2 m and grass is thinner; all four tiers pass.
 
 **Decisions:** ADR 0025 (tiles and streaming); a separate 60 kB budget for the tile worker (flagged above).
 
