@@ -47,10 +47,11 @@
 - **Eating from the stash used the backpack's tin.** Use now takes from the stack that was clicked.
 - **The nav grid could bake breakable walls in as permanent blocks** when it was built after the walls; walls only escaped it by lining up with cell edges. It now reads only the static world.
 - The touch context button was announced to screen readers as just "Hold". It now says what it does ("Chop tree, Hold").
+- On a phone held upright, the flashlight button (and now Build) showed over the "turn your phone" card while play is paused. Only the menu buttons stay there now. CI caught it: its slower runner ticks the game once before the pause.
 - Docs: MOBILE_PLAN put build mode in B16 (it's B17). PROGRESS had stale notes (crafting is B18, survival is done, the forecast). GAME_PLAN's build keys clashed with keys added since (now resolved: R and X mean rotate and demolish only in build mode).
 
 **Verified**
-- 321 unit and scenario tests, including:
+- 322 unit and scenario tests, including:
   - **placement validity:** every refusal reason, and a valid piece being paid for and making noise
   - **maze safety:** the gate can be replaced by a gate, never by a wall
   - **refund math:** half of each item, rounded down, for a plank wall and a scrap gate

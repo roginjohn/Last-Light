@@ -69,5 +69,9 @@ describe('HUD', () => {
     const again = document.createElement('div');
     act(() => render(<Hud hud={hud} />, again));
     expect(again.querySelector('[aria-label=Build]')).not.toBeNull();
+    // Portrait pauses play behind the rotate card: Build and the flashlight go, the menus stay.
+    act(() => hud.set(hud.layout, { ...hud.layout.value, sizeClass: 'phone-portrait' }));
+    expect(again.querySelector('[aria-label=Build]')).toBeNull();
+    expect(again.querySelector('[aria-label="Pause menu"]')).not.toBeNull();
   });
 });

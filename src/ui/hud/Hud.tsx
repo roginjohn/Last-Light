@@ -238,14 +238,16 @@ const BuildIcon = (
 );
 
 function TopButtons({ hud }: { hud: HudStore }): JSX.Element {
+  // In portrait the game is paused behind the rotate card: only the menus (bag, pause) stay.
+  const play = hud.layout.value.sizeClass !== 'phone-portrait';
   return (
     <div class="ll-top">
-      {hud.actions.build.available() && (
+      {play && hud.actions.build.available() && (
         <button type="button" class="ll-panel ll-ib" data-ui-control aria-label={EN.build.open} onClick={() => hud.actions.build.toggle()}>
           {BuildIcon}
         </button>
       )}
-      <LightButton hud={hud} />
+      {play && <LightButton hud={hud} />}
       {hud.inventory.value && (
         <button
           type="button"
