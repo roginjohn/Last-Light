@@ -42,12 +42,12 @@
     "kits": [
       {
         "id": "street",
-        "grass": 80,
+        "grass": 60,
         "scatter": []
       },
       {
         "id": "outskirts",
-        "grass": 70,
+        "grass": 50,
         "scatter": [
           {
             "kinds": [
@@ -89,7 +89,7 @@
       },
       {
         "id": "forest",
-        "grass": 30,
+        "grass": 25,
         "scatter": [
           {
             "kinds": [
@@ -129,7 +129,7 @@
       },
       {
         "id": "field",
-        "grass": 70,
+        "grass": 50,
         "scatter": [
           {
             "kinds": [
