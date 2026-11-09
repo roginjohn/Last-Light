@@ -9,14 +9,18 @@ test('Q and R turn the camera 45° at a time; the mouse keeps the desktop HUD', 
   await expect(page.locator('#ui .ll-vitals')).toBeVisible();
   await expect(page.locator('#ui')).toHaveAttribute('data-size', 'desktop');
   await ticks(page, 3);
-  const yaw0 = (await stats(page)).camera.yaw;
+  // The keys set the camera's goal in 45° steps; the camera then eases there (slowly on a starved CPU).
+  const goal = async () => ((await stats(page)).camera.yawGoal + 360) % 360;
+  const yaw0 = await goal();
   await page.keyboard.press('KeyR');
-  await expect.poll(async () => (await stats(page)).camera.yaw).toBe((yaw0 + 45) % 360);
-  const norm = async () => ((await stats(page)).camera.yaw + 360) % 360;
+  await expect.poll(goal).toBe((yaw0 + 45) % 360);
   await page.keyboard.press('KeyQ');
-  await expect.poll(norm).toBe(yaw0 % 360);
+  await expect.poll(goal).toBe(yaw0 % 360);
   await page.keyboard.press('KeyQ');
-  await expect.poll(norm).toBe((yaw0 + 315) % 360);
+  await expect.poll(goal).toBe((yaw0 + 315) % 360);
+  await expect // and the camera follows
+    .poll(async () => Math.abs((((((await stats(page)).camera.yaw - (await goal())) % 360) + 540) % 360) - 180), { timeout: 30_000 })
+    .toBeLessThanOrEqual(1);
   await page.mouse.click(640, 360);
   await expect(page.locator('#ui')).toHaveAttribute('data-input', 'keyboard');
   await expect(page.locator('#ui .ll-touch')).toHaveCount(0);

@@ -60,7 +60,8 @@ export interface GameStats {
   tier: QualityTier;
   light: LightPresetName;
   /** Yaw in degrees (45 = the default view; M1 lets the player turn it). */
-  camera: { mode: CameraMode; distance: number; yaw: number };
+  /** `yaw` is where the camera points now (degrees, eased); `yawGoal` where it's turning to. */
+  camera: { mode: CameraMode; distance: number; yaw: number; yawGoal: number };
   postProcessing: boolean;
   seed: string;
   paused: boolean;
@@ -174,7 +175,7 @@ export class Game {
       visuals: { live: 0, created: 0, free: 0, instances: 0, instancesVisible: 0 },
       tier: opts.tier,
       light: opts.light,
-      camera: { mode: this.view.rig.mode, distance: this.view.rig.distance, yaw: 45 },
+      camera: { mode: this.view.rig.mode, distance: this.view.rig.distance, yaw: 45, yawGoal: 45 },
       postProcessing: false,
       seed: String(opts.seed),
       paused: false,
@@ -328,6 +329,7 @@ export class Game {
     s.camera.mode = this.view.rig.mode;
     s.camera.distance = this.view.rig.distance;
     s.camera.yaw = Math.round((this.view.rig.settings.yaw * 180) / Math.PI);
+    s.camera.yawGoal = Math.round((this.view.rig.yawGoal * 180) / Math.PI);
     s.postProcessing = this.view.hasPost;
     if (this.focusEntity >= 0) {
       s.focus.x = this.sim.c.Transform.x[this.focusEntity] ?? 0;

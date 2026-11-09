@@ -63,12 +63,12 @@ test('a drag on the right side turns the camera and it snaps to 45°; pinch zoom
   await open(page);
   const f = await Fingers.on(page);
   const vw = viewport(page);
-  const yaw0 = (await stats(page)).camera.yaw;
+  const yaw0 = (await stats(page)).camera.yawGoal;
   const y = vw.height * 0.35;
   await f.drag([vw.width * 0.5, y], [vw.width * 0.5 + 110, y]);
   await f.send('touchEnd', []);
-  await expect.poll(async () => (await stats(page)).camera.yaw).not.toBe(yaw0);
-  await expect.poll(async () => (await stats(page)).camera.yaw % 45).toBe(0); // snapped
+  await expect.poll(async () => (await stats(page)).camera.yawGoal).not.toBe(yaw0);
+  await expect.poll(async () => (await stats(page)).camera.yawGoal % 45).toBe(0); // snapped
   const d0 = (await stats(page)).camera.distance;
   const cx = vw.width * 0.62;
   await f.send('touchStart', [
