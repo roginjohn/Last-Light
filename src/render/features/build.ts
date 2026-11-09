@@ -107,7 +107,7 @@ export function createBuildVisuals(
         const b = s.ghost.box;
         ghost.position.set(b.x, groundHeight(b.x, b.z), b.z);
         ghost.rotation.set(0, b.rot, 0);
-        ghost.scale.set(b.hw, 1, 1);
+        ghost.scale.set(b.hw, 1, Math.max(1, b.hd / 0.15)); // stations (B18) are deeper than a wall
         ghostMat.color.copy(s.ghost.ok ? OK : NO);
       }
       for (const [line, box] of [

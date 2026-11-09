@@ -1,6 +1,7 @@
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { useFocusTrap } from '../controls';
+import { CraftingPanel } from '../crafting/CraftingPanel';
 import { EN } from '../strings/en';
 import type { HudStore } from '../store';
 import { ActionPanel, Details } from './Details';
@@ -15,6 +16,10 @@ const used = (list: readonly (SlotView | null)[]) => list.filter(Boolean).length
 
 interface Shared {
   view: InventoryView;
+  tab: Tab;
+  setTab(t: Tab): void;
+  /** The Crafting tab, when crafting exists (B18). */
+  craft: JSX.Element | null;
   send(a: InventoryAction): void;
   selected: Ref | null;
   held: Ref | null;
@@ -23,10 +28,23 @@ interface Shared {
   onClose(): void;
 }
 
-function Tabs(): JSX.Element {
+type Tab = 'backpack' | 'crafting';
+
+/** Backpack and Crafting (B18) switch the screen; Map, Skills and Journal come in later batches. */
+function Tabs({ tab, setTab, craft }: { tab: Tab; setTab(t: Tab): void; craft: boolean }): JSX.Element {
+  const tabs: [Tab, string][] = craft
+    ? [
+        ['backpack', I.backpack],
+        ['crafting', I.crafting],
+      ]
+    : [['backpack', I.backpack]];
   return (
-    <nav class="ll-tabs" aria-label={I.tabs}>
-      <span class="active">{I.backpack}</span>
+    <nav class="ll-tabs" role="tablist" aria-label={I.tabs}>
+      {tabs.map(([t, label]) => (
+        <button key={t} type="button" role="tab" class={tab === t ? 'active' : ''} aria-selected={tab === t} onClick={() => setTab(t)}>
+          {label}
+        </button>
+      ))}
       {I.later.map((t) => (
         <span key={t} title={I.soon} aria-disabled="true">
           {t}
@@ -92,7 +110,7 @@ function DesktopLayout({ p, sel }: { p: Shared; sel: SlotView | null }): JSX.Ele
     <>
       <header>
         <h2 id="ll-inv-title">{I.title}</h2>
-        <Tabs />
+        <Tabs tab={p.tab} setTab={p.setTab} craft={!!p.craft} />
         <span class="ll-note">
           <kbd>Esc</kbd>
           {I.close}
@@ -101,31 +119,35 @@ function DesktopLayout({ p, sel }: { p: Shared; sel: SlotView | null }): JSX.Ele
           {I.done}
         </button>
       </header>
-      <div class="ll-inv-cols">
-        <section class="ll-inv-card" aria-label={I.equipped}>
-          <h3>{I.equipped}</h3>
-          <Gear p={p} />
-        </section>
-        <section class="ll-inv-card" aria-label={I.backpack}>
-          <h3>{`${I.backpack} · ${used(view.backpack)} / ${view.backpack.length} ${I.slots}`}</h3>
-          <Grid c="backpack" list={view.backpack} p={p} />
-          <p class="ll-note">{I.help}</p>
-          {view.stash && (
-            <>
-              <h3>{stashTitle(p, view.stash)}</h3>
-              <Grid c="stash" list={view.stash} disabled={!p.stashOpen} p={p} />
-            </>
-          )}
-        </section>
-        <section class="ll-inv-card" aria-label={I.details}>
-          <h3>{I.details}</h3>
-          {sel && p.selected ? (
-            <Details s={sel} r={p.selected} send={p.send} stash={p.stashOpen} view={view} />
-          ) : (
-            <p class="ll-note">{I.pick}</p>
-          )}
-        </section>
-      </div>
+      {p.tab === 'crafting' && p.craft ? (
+        p.craft
+      ) : (
+        <div class="ll-inv-cols">
+          <section class="ll-inv-card" aria-label={I.equipped}>
+            <h3>{I.equipped}</h3>
+            <Gear p={p} />
+          </section>
+          <section class="ll-inv-card" aria-label={I.backpack}>
+            <h3>{`${I.backpack} · ${used(view.backpack)} / ${view.backpack.length} ${I.slots}`}</h3>
+            <Grid c="backpack" list={view.backpack} p={p} />
+            <p class="ll-note">{I.help}</p>
+            {view.stash && (
+              <>
+                <h3>{stashTitle(p, view.stash)}</h3>
+                <Grid c="stash" list={view.stash} disabled={!p.stashOpen} p={p} />
+              </>
+            )}
+          </section>
+          <section class="ll-inv-card" aria-label={I.details}>
+            <h3>{I.details}</h3>
+            {sel && p.selected ? (
+              <Details s={sel} r={p.selected} send={p.send} stash={p.stashOpen} view={view} />
+            ) : (
+              <p class="ll-note">{I.pick}</p>
+            )}
+          </section>
+        </div>
+      )}
     </>
   );
 }
@@ -154,47 +176,51 @@ function PhoneLayout({
         <h2 id="ll-inv-title" class="ll-sr">
           {I.title}
         </h2>
-        <Tabs />
+        <Tabs tab={p.tab} setTab={p.setTab} craft={!!p.craft} />
         <button type="button" class="ll-close" aria-label={I.close2} onClick={p.onClose}>
           ×
         </button>
       </header>
-      <div class="ll-inv-phone">
-        <section class="ll-inv-card ll-inv-main" aria-label={I.backpack}>
-          <div class="ll-seg" role="tablist" aria-label={I.segments}>
-            {segs.map(([c, label]) => (
-              <button key={c} type="button" role="tab" aria-selected={seg === c} onClick={() => setSeg(c)}>
-                {label}
-              </button>
-            ))}
-          </div>
-          <div class="ll-inv-scroll">
-            {seg === 'equipment' && <Gear p={p} />}
-            {seg === 'backpack' && <Grid c="backpack" list={view.backpack} p={p} />}
-            {seg === 'stash' && view.stash && (
-              <>
-                {!p.stashOpen && <p class="ll-note">{I.stashFar}</p>}
-                <Grid c="stash" list={view.stash} disabled={!p.stashOpen} p={p} />
-              </>
+      {p.tab === 'crafting' && p.craft ? (
+        p.craft
+      ) : (
+        <div class="ll-inv-phone">
+          <section class="ll-inv-card ll-inv-main" aria-label={I.backpack}>
+            <div class="ll-seg" role="tablist" aria-label={I.segments}>
+              {segs.map(([c, label]) => (
+                <button key={c} type="button" role="tab" aria-selected={seg === c} onClick={() => setSeg(c)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div class="ll-inv-scroll">
+              {seg === 'equipment' && <Gear p={p} />}
+              {seg === 'backpack' && <Grid c="backpack" list={view.backpack} p={p} />}
+              {seg === 'stash' && view.stash && (
+                <>
+                  {!p.stashOpen && <p class="ll-note">{I.stashFar}</p>}
+                  <Grid c="stash" list={view.stash} disabled={!p.stashOpen} p={p} />
+                </>
+              )}
+              <p class="ll-note">{I.phoneHelp}</p>
+            </div>
+          </section>
+          <section class="ll-inv-card ll-inv-side" aria-label={I.details}>
+            {sel && p.selected ? (
+              <ActionPanel s={sel} r={p.selected} send={p.send} stash={p.stashOpen} view={view} />
+            ) : (
+              <p class="ll-note">{I.pick}</p>
             )}
-            <p class="ll-note">{I.phoneHelp}</p>
-          </div>
-        </section>
-        <section class="ll-inv-card ll-inv-side" aria-label={I.details}>
-          {sel && p.selected ? (
-            <ActionPanel s={sel} r={p.selected} send={p.send} stash={p.stashOpen} view={view} />
-          ) : (
-            <p class="ll-note">{I.pick}</p>
-          )}
-        </section>
-      </div>
+          </section>
+        </div>
+      )}
     </>
   );
 }
 
 /**
  * The inventory (B13, mockup 08; phone layout M2, mockup 38): equipment, the backpack grid and the
- * home stash, with what the selected item can do. The game keeps running behind it.
+ * home stash, with what the selected item can do; the Crafting tab (B18). The game keeps running behind it.
  * - Mouse: drag to move (onto a different item to swap), Shift+click to send across, right-click or
  *   double-click to wear/wield.
  * - Touch: tap to select, tap an empty slot to move the selected item there, hold 300 ms to drag.
@@ -208,6 +234,8 @@ export function InventoryScreen({ hud, onClose, phone = false }: { hud: HudStore
   const [held, setHeld] = useState<Ref | null>(null);
   const [focus, setFocus] = useState<Record<ContainerName, number>>({ backpack: 0, stash: 0, equipment: 0 });
   const [seg, setSeg] = useState<ContainerName>('backpack');
+  const [tab, setTab] = useState<Tab>('backpack');
+  const craftView = hud.craft.value;
   const slotAt = (r: Ref): SlotView | null =>
     (r.c === 'backpack' ? view?.backpack[r.slot] : r.c === 'stash' ? view?.stash?.[r.slot] : view?.equipment[r.slot]?.item) ?? null;
   const moveTo = (from: Ref, to: Ref) => {
@@ -279,7 +307,8 @@ export function InventoryScreen({ hud, onClose, phone = false }: { hud: HudStore
     return true;
   };
 
-  const shared: Shared = { view, send, selected, held, focus, stashOpen, onClose };
+  const craft = craftView ? <CraftingPanel v={craftView} a={hud.actions.craft} phone={phone} /> : null;
+  const shared: Shared = { view, send, selected, held, focus, stashOpen, onClose, tab, setTab, craft };
   const sel = selected && slotAt(selected);
   const ghost = drag.ghost;
   return (

@@ -1,0 +1,89 @@
+import type { Item, Recipe, Structure, Tech } from './schemas';
+
+interface Entry<T> {
+  file: string;
+  index: number;
+  entry: T;
+}
+interface Issue {
+  file: string;
+  where: string;
+  message: string;
+}
+
+/**
+ * The tech tree's cycle check (B18): returns the ids in a cycle (each listed once, in walk order),
+ * or [] when every node can be reached by learning its parents first.
+ */
+export function techCycle(nodes: readonly { id: string; requires: readonly string[] }[]): string[] {
+  const parents = new Map(nodes.map((n) => [n.id, n.requires]));
+  const state = new Map<string, 'walking' | 'done'>();
+  const path: string[] = [];
+  const walk = (id: string): string[] => {
+    const s = state.get(id);
+    if (s === 'done' || !parents.has(id)) return [];
+    if (s === 'walking') return path.slice(path.indexOf(id));
+    state.set(id, 'walking');
+    path.push(id);
+    for (const p of parents.get(id) ?? []) {
+      const cycle = walk(p);
+      if (cycle.length) return cycle;
+    }
+    path.pop();
+    state.set(id, 'done');
+    return [];
+  };
+  for (const n of nodes) {
+    const cycle = walk(n.id);
+    if (cycle.length) return cycle;
+  }
+  return [];
+}
+
+/**
+ * Crafting content (B18): recipe items, stations and tech exist; outputs fit one stack; stations
+ * have a model and nothing else does; tech parents exist and the tree is acyclic; the starting
+ * tech exists.
+ */
+export function checkCrafting(
+  c: { recipes: Entry<Recipe>[]; tech: Entry<Tech>[]; structures: Entry<Structure>[] },
+  items: Map<string, Item>,
+  known: readonly string[] | undefined,
+  issues: Issue[],
+): void {
+  const tech = new Set(c.tech.map((t) => t.entry.id));
+  const stations = new Set(c.structures.filter((s) => s.entry.kind === 'station').map((s) => s.entry.id));
+  const item = (file: string, where: string, id: string) => {
+    if (!items.has(id)) issues.push({ file, where, message: `unknown item "${id}"` });
+  };
+  const techRef = (file: string, where: string, id: string | undefined) => {
+    if (id !== undefined && !tech.has(id)) issues.push({ file, where, message: `unknown tech "${id}"` });
+  };
+  for (const { file, index, entry } of c.recipes) {
+    const at = `[${index}]`;
+    if (entry.station !== 'hand' && !stations.has(entry.station))
+      issues.push({ file, where: `${at}.station`, message: `"${entry.station}" is neither "hand" nor a station structure` });
+    techRef(file, `${at}.tech`, entry.tech);
+    entry.inputs.forEach((k, i) => item(file, `${at}.inputs[${i}].item`, k.item));
+    item(file, `${at}.output.item`, entry.output.item);
+    const out = items.get(entry.output.item);
+    if (out && entry.output.count > out.stack)
+      issues.push({ file, where: `${at}.output.count`, message: `more than one stack of "${entry.output.item}" (${out.stack})` });
+  }
+  for (const { file, index, entry } of c.structures) {
+    techRef(file, `[${index}].tech`, entry.tech);
+    if ((entry.kind === 'station') !== (entry.model !== undefined))
+      issues.push({
+        file,
+        where: `[${index}]`,
+        message: entry.kind === 'station' ? 'a station needs a "model"' : 'only stations have a "model"',
+      });
+  }
+  for (const { file, index, entry } of c.tech) {
+    entry.requires.forEach((p, i) => techRef(file, `[${index}].requires[${i}]`, p));
+    entry.cost.forEach((k, i) => item(file, `[${index}].cost[${i}].item`, k.item));
+  }
+  const cycle = techCycle(c.tech.map((t) => t.entry));
+  if (cycle.length) issues.push({ file: c.tech[0]?.file ?? 'tech', where: '', message: `tech tree has a cycle: ${cycle.join(' → ')}` });
+  known?.forEach((id, i) => techRef('balance/crafting.json', `.known[${i}]`, id));
+}

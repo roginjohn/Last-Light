@@ -7,4 +7,4 @@ export { crate, barrel, tire, sandbags, debris, trash, lampPost, powerPole, wire
 export { house, shop, woodFence } from './builders/buildings';
 export { attachItem, character, JOINT_NAMES, rigJoints, type CharacterRig } from './builders/characters';
 export { crowbar } from './builders/items';
-export { barricade, barricadeRubble, backpack } from './builders/structures';
+export { barricade, barricadeRubble, backpack, workbench, sawhorse, kitchen } from './builders/structures';

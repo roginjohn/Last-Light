@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { barricade, barricadeRubble, BuildKit } from '../../assets';
+import { barricade, barricadeRubble, BuildKit, kitchen, sawhorse, workbench } from '../../assets';
 import { Rng } from '../../core/rng';
 import { MAX_WALLS, type BaseHandle } from '../../sim/base';
 import type { BoxCollider } from '../../sim/collision';
@@ -14,6 +14,8 @@ const DAMAGED = new THREE.Color('#5A4636');
 const GATE = new THREE.Color('#F2C38E');
 const WHITE = new THREE.Color('#ffffff');
 const SHAKE_TIME = 0.18;
+type StationModel = 'workbench' | 'sawhorse' | 'kitchen';
+const STATION_MODELS: Record<StationModel, (k: BuildKit, depth: number) => THREE.Object3D> = { workbench, sawhorse, kitchen };
 
 /** One baked model drawn once per wall segment (a few instanced draws for every wall). */
 class SegmentBatch {
@@ -71,6 +73,8 @@ export function createBaseVisuals(
   groundHeight: (x: number, z: number) => number,
   /** Tint per structure id (the tier's colour, B17). */
   tints: Readonly<Record<string, string>> = {},
+  /** Station structures and their models (B18): drawn as themselves, not as barricades. */
+  stations: Readonly<Record<string, { model: StationModel; depth: number }>> = {},
 ): BaseVisuals {
   const kit = new BuildKit('base-visuals');
   const { walls } = base;
@@ -82,6 +86,24 @@ export function createBaseVisuals(
   const root = new THREE.Group();
   root.name = 'base';
   root.add(standing.group, rubble.group, splinters.mesh);
+  /** One model per standing station (a handful at most, so plain meshes). */
+  const benches = new Map<number, THREE.Object3D>();
+  const bench = (i: number, b: BoxCollider, show: boolean) => {
+    let o = benches.get(i);
+    const def = stations[walls.structure[i] ?? ''];
+    if (!show || !def) {
+      if (o) o.visible = false;
+      return;
+    }
+    if (!o) {
+      o = bakeStatic(STATION_MODELS[def.model](kit, def.depth));
+      benches.set(i, o);
+      root.add(o);
+    }
+    o.visible = true;
+    o.position.set(b.x, groundHeight(b.x, b.z), b.z);
+    o.rotation.y = b.rot;
+  };
   scene.add(root);
 
   const rng = new Rng('base-fx');
@@ -139,7 +161,9 @@ export function createBaseVisuals(
     const health = (walls.hp[i] ?? 0) / (walls.max[i] ?? 1);
     c.copy(DAMAGED).lerp(WHITE, 0.35 + 0.65 * health);
     c.multiply(tint.get(walls.structure[i] ?? '') ?? (walls.gate[i] ? GATE : WHITE));
-    if (!walls.exists[i]) {
+    const station = walls.station[i] === 1;
+    bench(i, b, station && walls.exists[i] === 1 && walls.active[i] === 1);
+    if (!walls.exists[i] || (station && walls.active[i])) {
       standing.set(i, zero, WHITE);
       rubble.set(i, zero, WHITE);
     } else if (walls.active[i]) {

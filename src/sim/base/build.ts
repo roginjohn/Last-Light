@@ -5,6 +5,7 @@ import { getCombat } from '../combat';
 import type { Inventory } from '../inventory';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
 import { getClock } from '../time';
+import { knowsTech } from '../crafting/tech';
 import { MAX_WALLS, wallBox, type BaseHandle } from './index';
 
 /** Where a piece goes: its structure and grid cell (centre in whole metres; rot 0 along x, 1 along z). */
@@ -20,9 +21,11 @@ export interface Piece {
  * night (no building while the horde is out), area (too far from home), overlap (another wall is
  * there), blocked (a building, car, tree or rock), occupied (someone stands there), maze (it would
  * seal home off from the outside, GAME_PLAN §8.1), cost (missing materials), top (no higher tier),
- * breached (repair it first), limit (the base has as many segments as it can), unknown (no such structure or wall).
+ * breached (repair it first), limit (the base has as many segments as it can), tech (a station whose
+ * tech isn't learned yet, B18), unknown (no such structure or wall).
  */
-export type Refusal = 'night' | 'area' | 'overlap' | 'blocked' | 'occupied' | 'maze' | 'cost' | 'top' | 'breached' | 'limit' | 'unknown';
+export type Refusal =
+  'night' | 'area' | 'overlap' | 'blocked' | 'occupied' | 'maze' | 'cost' | 'top' | 'breached' | 'limit' | 'tech' | 'unknown';
 
 declare module '../../core/commands' {
   interface GameCommandMap {
@@ -83,40 +86,61 @@ export function registerBuilding(sim: Simulation, content: Content, base: BaseHa
   const refundOf = (s: Structure) =>
     s.cost.map((c) => ({ item: c.item, count: Math.floor(c.count * rules.refund) })).filter((c) => c.count > 0);
   const night = () => getClock(sim)?.phase() === 'night';
+  /** Half the depth of a structure's footprint (walls: the wall's thickness; stations are deeper, B18). */
+  const halfDepth = (id: string) => (content.structures.has(id) ? (content.structures.get(id).depth ?? thickness) : thickness) / 2;
+  /** Footprints as boxes on the grid: (x0, z0, x1, z1). Quarter turns keep them axis-aligned. */
+  const rect = (x: number, z: number, rot: 0 | 1, hd: number) => {
+    const hw = rules.segment / 2;
+    return rot === 0 ? [x - hw, z - hd, x + hw, z + hd] : [x - hd, z - hw, x + hd, z + hw];
+  };
   const live = (i: number) => i >= 0 && i < W.box.length && W.exists[i] === 1;
 
-  /** Another wall already on that edge, or crossing it in the middle. */
+  /** Two walls on the same edge, or crossing in the middle (they may meet at the sockets). */
+  const wallsClash = (c: { x: number; z: number; rot: 0 | 1 }, p: Piece): boolean => {
+    if (c.rot !== p.rot) return Math.abs(c.x - p.x) < rules.segment / 2 && Math.abs(c.z - p.z) < rules.segment / 2;
+    const along = p.rot === 0 ? Math.abs(c.x - p.x) : Math.abs(c.z - p.z);
+    const across = p.rot === 0 ? c.z - p.z : c.x - p.x;
+    return across === 0 && along < rules.segment;
+  };
+  /** Footprints that overlap (more than touching). */
+  const rectsClash = (a: number[], b: number[]): boolean =>
+    a[0]! < b[2]! - 0.01 && b[0]! < a[2]! - 0.01 && a[1]! < b[3]! - 0.01 && b[1]! < a[3]! - 0.01;
+  /** Another wall in the way; a station (B18) can't touch anything, so its whole footprint is checked. */
   const overlaps = (p: Piece): boolean => {
-    const half = rules.segment / 2;
+    const station = content.structures.get(p.structure).kind === 'station';
+    const a = rect(p.x, p.z, p.rot, halfDepth(p.structure));
     for (let i = 0; i < W.box.length; i++) {
       if (!W.exists[i]) continue;
       const c = W.cell[i]!;
-      if (c.rot === p.rot) {
-        const along = p.rot === 0 ? Math.abs(c.x - p.x) : Math.abs(c.z - p.z);
-        const across = p.rot === 0 ? c.z - p.z : c.x - p.x;
-        if (across === 0 && along < rules.segment) return true;
-      } else if (Math.abs(c.x - p.x) < half && Math.abs(c.z - p.z) < half) return true;
+      const clash = station || W.station[i] ? rectsClash(a, rect(c.x, c.z, c.rot, W.box[i]!.hd)) : wallsClash(c, p);
+      if (clash) return true;
     }
     return false;
   };
-  /** The static world (buildings, cars, trees, rocks) along the segment. */
+  /** The static world (buildings, cars, trees, rocks) under the footprint: probes along it, in rows across a station's depth. */
   const blocked = (p: Piece): boolean => {
     const out = { x: 0, z: 0 };
-    for (let t = -1; t <= 1.0001; t += 0.25) {
-      const x = p.x + (p.rot === 0 ? t * (rules.segment / 2) : 0),
-        z = p.z + (p.rot === 1 ? t * (rules.segment / 2) : 0);
-      if (sim.collision.resolve(x, z, thickness / 2 + 0.02, out, true)) return true;
-    }
+    const half = rules.segment / 2;
+    const hd = halfDepth(p.structure);
+    const r = Math.min(hd, thickness / 2);
+    const rows = hd > r ? [r - hd, 0, hd - r] : [0];
+    for (const off of rows)
+      for (let t = -1; t <= 1.0001; t += 0.25) {
+        const x = p.x + (p.rot === 0 ? t * half : off),
+          z = p.z + (p.rot === 1 ? t * half : off);
+        if (sim.collision.resolve(x, z, r + 0.02, out, true)) return true;
+      }
     return false;
   };
   /** Someone (Rook, a zombie) inside the segment's box. */
   const occupied = (p: Piece): boolean => {
     const half = rules.segment / 2;
+    const hd = halfDepth(p.structure);
     for (const o of combat.grid.query(p.x, p.z, half + 1)) {
       if (combat.isDead(o)) continue;
       const along = p.rot === 0 ? T.x[o]! - p.x : T.z[o]! - p.z,
         across = p.rot === 0 ? T.z[o]! - p.z : T.x[o]! - p.x;
-      if (Math.hypot(Math.max(0, Math.abs(along) - half), across) < thickness / 2 + Body.radius[o]! + 0.05) return true;
+      if (Math.hypot(Math.max(0, Math.abs(along) - half), Math.max(0, Math.abs(across) - hd)) < Body.radius[o]! + 0.05) return true;
     }
     return false;
   };
@@ -131,7 +155,7 @@ export function registerBuilding(sim: Simulation, content: Content, base: BaseHa
     const r = content.balance.player.radius;
     const STEP = 0.5;
     const half = Math.ceil((rules.radius + 4) / STEP);
-    const piece = s.kind === 'wall' ? wallBox(p.x, p.z, p.rot, rules.segment, thickness) : null;
+    const piece = s.kind === 'gate' ? null : wallBox(p.x, p.z, p.rot, rules.segment, halfDepth(s.id) * 2);
     const pc = piece ? Math.cos(piece.rot) : 0,
       ps = piece ? Math.sin(piece.rot) : 0;
     const out = { x: 0, z: 0 };
@@ -173,6 +197,7 @@ export function registerBuilding(sim: Simulation, content: Content, base: BaseHa
   const check = (p: Piece): Refusal | null => {
     if (!content.structures.has(p.structure) || !Number.isInteger(p.x) || !Number.isInteger(p.z)) return 'unknown';
     const s = content.structures.get(p.structure);
+    if (s.tech && !knowsTech(sim, content, s.tech)) return 'tech';
     if (night()) return 'night';
     if (W.box.length >= MAX_WALLS) return 'limit';
     if (Math.hypot(p.x - base.home.x, p.z - base.home.z) > rules.radius) return 'area';

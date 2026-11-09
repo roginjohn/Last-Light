@@ -17,6 +17,14 @@
     "description": "Light, quick and good knockback."
   },
   {
+    "id": "spiked-bat",
+    "name": "Spiked bat",
+    "category": "weapon",
+    "stack": 1,
+    "weight": 1.2,
+    "description": "A bat with nails driven through and wire to hold them. Hits like a crowbar, swings like a bat."
+  },
+  {
     "id": "machete",
     "name": "Machete",
     "category": "weapon",

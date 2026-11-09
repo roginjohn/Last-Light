@@ -1,0 +1,195 @@
+/* The Crafting tab (B18, mockups 08 and 39): the paper menu style of the inventory. */
+.ll-craft.ll-inv-cols {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr);
+}
+.ll-craft .ll-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ll-muted);
+}
+.ll-craft .ll-chip.ok {
+  color: #2f6b3e;
+}
+.ll-craft-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+/* Station chips filter the list; each is a full 44 px touch target. */
+#ui .ll-craft-chips .ll-chip {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+}
+#ui .ll-craft-chips .ll-chip[aria-pressed='true'] {
+  background-color: #262a27;
+  color: #fff;
+}
+.ll-craft-chips .ll-chip.no {
+  opacity: 0.7;
+}
+.ll-craft-list,
+.ll-craft-jobs,
+.ll-craft-techs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+#ui .ll-craft-row {
+  width: 100%;
+  min-height: 52px;
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ll-text);
+  text-align: left;
+}
+#ui .ll-craft-row.selected {
+  border-color: var(--ll-accent);
+  background: #fdf0e4;
+}
+.ll-craft-row small {
+  color: var(--ll-muted);
+}
+.ll-craft-row.off strong {
+  color: var(--ll-muted);
+}
+.ll-craft-detail h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 6px;
+  font-size: 22px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ll-text);
+}
+.ll-craft-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 0 10px;
+  color: var(--ll-muted);
+}
+.ll-craft-stats b {
+  color: var(--ll-text);
+}
+.ll-craft-parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+.ll-craft-part {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  background: var(--ll-raised);
+  font-size: 13px;
+  text-align: center;
+}
+.ll-craft-part b {
+  font-size: 15px;
+}
+.ll-craft-part.short {
+  background: #f8dcd6;
+  color: #b23a22;
+}
+.ll-craft-go {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+#ui .ll-craft-hold {
+  position: relative;
+  overflow: hidden;
+  min-height: 52px;
+  background: #fff;
+  color: var(--ll-text);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.ll-craft-hold i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: rgba(232, 135, 58, 0.35);
+}
+.ll-craft-hold span {
+  position: relative;
+}
+#ui .ll-craft-hold:disabled {
+  opacity: 0.55;
+}
+.ll-craft-job {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+.ll-craft-job > div {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.ll-craft-job small,
+.ll-craft-tech small {
+  color: var(--ll-muted);
+}
+.ll-craft-bar {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--ll-raised);
+  overflow: hidden;
+}
+.ll-craft-bar i {
+  display: block;
+  height: 100%;
+  background: var(--ll-accent);
+}
+.ll-craft-tech {
+  display: grid;
+  gap: 4px;
+  padding: 8px 0;
+  border-top: 1px solid var(--ll-line);
+}
+.ll-craft-tech .ll-craft-parts {
+  grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+  margin: 2px 0;
+}
+.ll-craft-why {
+  color: #b23a22 !important;
+}
+.ll-craft .ll-inv-card h3 + .ll-craft-jobs,
+.ll-craft .ll-inv-card .ll-note + h3 {
+  margin-top: 6px;
+}
+
+/* Phones (mockup 39): the list pane scrolls with one finger; the detail stays put. */
+.ll-craft.phone .ll-craft-detail h3 {
+  font-size: 18px;
+}
+.ll-craft.phone .ll-craft-parts {
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+}
+.ll-craft.phone .ll-craft-go {
+  grid-template-columns: 1fr;
+}

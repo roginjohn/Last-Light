@@ -4,19 +4,19 @@
 
 ## Current state
 - **Milestone:** Milestone M2 · The loop (B12–B21). Milestone M1 (core fight) is complete. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B17 · Building v1
-- **Next batch:** **B18 · Crafting v1** (BUILD_PLAN.md §6)
+- **Last completed batch:** B18 · Crafting v1
+- **Next batch:** **B19 · Night director** (BUILD_PLAN.md §6)
 - **Mobile plan approved** (2026-11-08, `docs/MOBILE_PLAN.md`, mockups 36–43): landscape-only gameplay on phones, camera turning on both platforms, aim assist on for touch, iOS 17+, your test devices are the iPhone 13 Pro Max and 17 Pro Max. **M1** and **M2** are done: play and every menu work by touch. From now on, every batch must pass on desktop and mobile, and each PR carries an iPhone checklist and a QR code for its preview.
 - **Please try it on your iPhones:** open the live build in Safari in landscape on the iPhone 13 Pro Max and 17 Pro Max, and tell me anything that feels off (the checklists are in the M1 and M2 pull requests).
 - **Waiting on you:** **G1: is the fight fun?** Play the live build (the default page is now the full day/night loop; `?spawns=arena` for a close fight) and tell me what to fix. I'll fold it in as it comes.
 - **Live build:** https://last-light-35i.pages.dev (Cloudflare Pages, production = `main`)
 - **Also open:** G0 whenever you have time (run `?bench=1` on your devices, tell me your lowest-end device: O3). Not blocking.
-- **Forecast** (re-forecast at B17): 62 batches to 1.0 (60 planned plus the two mobile batches); 19 done, 43 to go, plus 15–25% for gate feedback. Next re-forecast at the end of Milestone M2 (B21).
+- **Forecast** (re-forecast at B17): 62 batches to 1.0 (60 planned plus the two mobile batches); 20 done, 42 to go, plus 15–25% for gate feedback. Next re-forecast at the end of Milestone M2 (B21).
 
 ## Known issues
-- Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building (B17) and crafting (B18) are where materials go.
-- Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts until crafting makes their real materials (B18).
-- Startup JS is 207 of 220 kB (all JS 228 of 280 kB): new screens should be lazy chunks.
+- Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
+- Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
+- Startup JS is 212 of 220 kB (all JS 235 of 280 kB): new screens should be lazy chunks, and B19–B21 should move feature view code (the crafting and build views) into them if the budget gets tight.
 - The mobile UI goldens use the system font. If CI's fonts render differently, the baselines are refreshed from CI's images.
 - The pause menu's Character page arrives with progression (B20). The inventory has no Drop (onto the ground) yet: spare materials go to the stash.
 - Real iPhone performance is unmeasured: the emulators run WebGL in software. The mobile tier is picked on iPhones automatically; G0 on your devices will tell.
@@ -26,6 +26,43 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B18 · Crafting v1 (2026-11-09)
+**Done**
+- **The Crafting tab** in the inventory (ADR 0021, mockups 08 and 39). Open the inventory (Tab, I or the bag button) and pick **Crafting**.
+  - **Desktop:** recipes with station chips (✓ built, ✕ not; click one to filter), the selected recipe with what it needs and what you have (missing parts in red), and the stations working and the tech tree on the right.
+  - **Phones:** the list on the left (Recipes, Working, Tech), the selected recipe on the right.
+- **Crafting by hand:** **hold the button** (mouse, finger, Enter or Space). It fills over the recipe's time; letting go pauses, holding again carries on. Bandages, cloth and planks (one per log).
+- **Stations** are built in build mode's new **Stations** tab: the **sawhorse** (a log → 3 planks), the **kitchen** (hot stew, a new filling meal) and **workbench I** (the **spiked bat**, a new weapon; nails from scrap; with Metalworking, the pickaxe and the wrench).
+  - Station recipes are **queued at home** and take their materials then. They **keep working while you're away**, one job per station of that kind, and land in the stash. If the stash is full a finished job waits for room. Cancel gives the materials back.
+- **Crafting is atomic:** nothing is taken unless the result fits (using up the materials can make the room).
+- **Tech tree:** Basic tools (known) → Workbench I → Metalworking, learned in the Tech list by paying materials. Workbench I unlocks the workbench, and Metalworking the pickaxe and the wrench. The content check rejects a tree with a cycle.
+- **Track:** a recipe that's missing a part offers **Track ⟨part⟩ on map**. Until the map screen (B32), it pins the part in the HUD with where it's found (for logs: trees) or made, and clears itself when you get one.
+
+**Fixed in the review**
+- Stations counted as walls on the night card ("Walls 19/19" after building a sawhorse). Stations aren't defenses now (the rating, the weakest wall and the count).
+- The inventory's screen tabs were plain text; they're real tabs now (keyboard and screen readers), 44 pt tall on phones.
+- MOBILE_PLAN listed crafting under B17 (it's B18).
+
+**Verified**
+- New unit and scenario tests:
+  - **atomic crafting** and **the "no room" case** (nothing taken)
+  - **queues advance while away** (Rook far down the street, the jobs finish into the stash)
+  - a finished job waits for room
+  - **loot → craft → build:** logs → planks at the sawhorse → a plank wall
+  - hold, pause and resume
+  - tech gating and learning
+  - stations aren't defenses
+  - content: the cycle check, and every crafting reference
+  - the Crafting tab: hold and release, queue, Track, chips, cancel, learn
+- e2e:
+  - **desktop:** hold to craft a bandage with a pause; build a sawhorse in build mode, then see its recipe missing logs, Track them, and Workbench I needing wire
+  - **mobile (Chromium and WebKit, three phone sizes):** Recipes, Working and Tech pass the hit-target audit
+- Totals: 336 unit and scenario tests; 102 e2e tests. Startup JS 212 of 220 kB, all JS 235 of 280 kB.
+
+**Decisions:** ADR 0021 (crafting v1).
 
 ---
 

@@ -40,10 +40,20 @@ for (const [w, h] of [
     test('inventory: every segment passes the audit', async ({ page }) => {
       await page.getByRole('button', { name: 'Inventory' }).tap();
       await expect(inventory(page)).toBeVisible();
-      for (const s of [/Equipped/, /Backpack/, /Stash/]) {
+      for (const s of [/Equipped/, /Backpack ·/, /Stash/]) {
         await page.getByRole('tab', { name: s }).tap();
         await page.locator('.ll-inv-slot:not(.empty)').first().tap(); // fills the action panel
         expect(await auditTargets(page), String(s)).toEqual([]);
+      }
+    });
+
+    test('crafting (B18): recipes, working and tech pass the audit', async ({ page }) => {
+      await page.getByRole('button', { name: 'Inventory' }).tap();
+      await page.getByRole('tab', { name: 'Crafting', exact: true }).tap();
+      await expect(page.getByRole('button', { name: /^Hold to craft/ })).toBeVisible({ timeout: 20_000 });
+      for (const pane of [/^Recipes$/, /^Working/, /^Tech$/]) {
+        await page.getByRole('tab', { name: pane }).tap();
+        expect(await auditTargets(page), String(pane)).toEqual([]);
       }
     });
   });

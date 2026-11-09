@@ -65,6 +65,8 @@ export interface Inventory {
   hasTool(tool: string): boolean;
   /** Another module changed the containers directly (a battery used, B15): views refresh. */
   bump(): void;
+  /** A fresh item's wear: a weapon's durability, a flashlight's charge, else 0 (crafted items, B18). */
+  wearOf(item: string): number;
   rules: ItemRules;
 }
 
@@ -288,6 +290,7 @@ export function registerInventory(
       return left;
     },
     bump: () => void version++,
+    wearOf: durabilityOf,
     hasTool: (tool) => [backpack, equipment].some((c) => c.slots.some((s) => !!s && items.has(s.item) && items.get(s.item).tool === tool)),
     rules,
   };

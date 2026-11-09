@@ -34,6 +34,23 @@
     "noise": 8
   },
   {
+    "id": "spiked-bat",
+    "class": "melee",
+    "damageType": "edged",
+    "damage": 28,
+    "arc": 120,
+    "windup": 0.22,
+    "range": 1.7,
+    "cooldown": 0.65,
+    "staminaCost": 10,
+    "durability": 70,
+    "knockback": 1.0,
+    "critChance": 0.1,
+    "stagger": 0.45,
+    "feedback": "medium",
+    "noise": 5
+  },
+  {
     "id": "machete",
     "class": "melee",
     "damageType": "edged",

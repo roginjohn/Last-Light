@@ -47,9 +47,9 @@ function cellFor(c: Controller, x: number, z: number, chain: boolean, half: numb
     : { structure: c.selected, x: ex, z: ez + Math.sign(dz || 1) * half, rot: 1 };
 }
 
-/** Structures in carousel order: walls then gates, each by tier. */
-const byTier = (content: Content) =>
-  [...content.structures.all].sort((a, b) => (a.kind === b.kind ? a.tier - b.tier : a.kind === 'wall' ? -1 : 1));
+const KIND_ORDER = { wall: 0, gate: 1, station: 2 } as const;
+/** Structures in carousel order: walls, gates, then stations, each by tier. */
+const byTier = (content: Content) => [...content.structures.all].sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a.tier - b.tier);
 
 const costView = (content: Content, b: Building, cost: readonly { item: string; count: number }[]): CostView[] =>
   cost.map((k) => ({ item: k.item, name: content.items.get(k.item).name, need: k.count, have: b.have(k.item) }));
@@ -192,7 +192,9 @@ export const build: FeatureModule = {
       visuals.update({
         open: c.open,
         ghost:
-          p && content.structures.has(p.structure) ? { box: wallBox(p.x, p.z, p.rot, half * 2, thick), ok: b.check(p) === null } : null,
+          p && content.structures.has(p.structure)
+            ? { box: wallBox(p.x, p.z, p.rot, half * 2, content.structures.get(p.structure).depth ?? thick), ok: b.check(p) === null }
+            : null,
         target: box(c.target),
         weakest: box(base.weakest()),
         area: { x: base.home.x, z: base.home.z, radius: content.balance.build.radius },

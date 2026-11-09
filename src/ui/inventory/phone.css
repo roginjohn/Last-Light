@@ -32,7 +32,8 @@
   touch-action: pan-x;
   scrollbar-width: none;
 }
-.ll-inv.phone .ll-tabs span {
+.ll-inv.phone .ll-tabs span,
+#ui .ll-inv.phone .ll-tabs button {
   flex: none;
   padding: 10px 16px;
 }

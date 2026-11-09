@@ -111,6 +111,7 @@ function base(): Record<string, unknown> {
       },
     ],
     'balance/build.json': { segment: 2, radius: 14, refund: 0.5, noise: 8, ratingPerHp: 5 },
+    'balance/crafting.json': { known: [], queue: 5, noise: 5 },
     'balance/survival.json': {
       food: { max: 100, drain: 0.1, start: 100, emptyDamage: 0.3 },
       water: { max: 100, drain: 0.1, start: 100, emptyDamage: 0.3 },
@@ -196,13 +197,13 @@ describe('content validation', () => {
     const files = base();
     Object.assign(first(files, 'items/a.json'), { colour: 'red' });
     files['items/b.json'] = [{ id: 'crowbar', name: 'Crowbar 2', category: 'tool', stack: 1, weight: 1, description: '' }];
-    files['recipes/a.json'] = [];
+    files['spells/a.json'] = [];
     files['balance/mystery.json'] = {};
     delete files['balance/zombies.json'];
     const m = messages(files);
     expect(m.some((x) => x.startsWith('items/a.json [0].colour:'))).toBe(true);
     expect(m).toContain('items/b.json [0].id: duplicate items id "crowbar" (first defined in items/a.json)');
-    expect(m).toContain('recipes/a.json : unknown content folder "recipes"');
+    expect(m).toContain('spells/a.json : unknown content folder "spells"');
     expect(m).toContain('balance/mystery.json : unknown balance section "mystery" (add it to BALANCE_SCHEMAS)');
     expect(m).toContain('balance/zombies.json : missing balance file');
   });
@@ -266,6 +267,72 @@ describe('content validation', () => {
       'sites/a.json [0].lootables[4]: only nodes have a "model"',
       'sites/a.json [0].lootables[4].fixed[0].count: more than one stack of "cloth"',
       'sites/a.json [0].lootables[5].fixed: only containers have fixed items',
+    ]);
+  });
+
+  it('crafting (B18): recipe items, stations and tech exist; outputs fit a stack; only stations have models; the tech tree is acyclic', () => {
+    const files = base();
+    (files['structures/a.json'] as unknown[]).push(
+      {
+        id: 'bench',
+        name: 'Bench',
+        kind: 'station',
+        tier: 1,
+        hp: 50,
+        cost: [{ item: 'cloth', count: 1 }],
+        tint: '#ffffff',
+        model: 'workbench',
+        tech: 'tools',
+        description: '',
+      },
+      {
+        id: 'odd',
+        name: 'Odd',
+        kind: 'station',
+        tier: 1,
+        hp: 50,
+        cost: [{ item: 'cloth', count: 1 }],
+        tint: '#ffffff',
+        tech: 'magic',
+        description: '',
+      },
+    );
+    files['tech/a.json'] = [
+      { id: 'tools', name: 'Tools', requires: ['metal'], cost: [], description: '' },
+      { id: 'metal', name: 'Metal', requires: ['tools'], cost: [{ item: 'gold', count: 1 }], description: '' },
+    ];
+    files['recipes/a.json'] = [
+      {
+        id: 'rag',
+        name: 'Rag',
+        station: 'hand',
+        time: 1,
+        inputs: [{ item: 'cloth', count: 1 }],
+        output: { item: 'cloth', count: 1 },
+        group: 'material',
+      },
+      {
+        id: 'pile',
+        name: 'Pile',
+        station: 'plank-wall',
+        tech: 'nope',
+        time: 1,
+        inputs: [{ item: 'silk', count: 1 }],
+        output: { item: 'crowbar', count: 2 },
+        group: 'tool',
+      },
+    ];
+    (files['balance/crafting.json'] as Record<string, unknown>).known = ['tools', 'gone'];
+    expect(messages(files)).toEqual([
+      'balance/crafting.json .known[1]: unknown tech "gone"',
+      'recipes/a.json [1].station: "plank-wall" is neither "hand" nor a station structure',
+      'recipes/a.json [1].tech: unknown tech "nope"',
+      'recipes/a.json [1].inputs[0].item: unknown item "silk"',
+      'recipes/a.json [1].output.count: more than one stack of "crowbar" (1)',
+      'structures/a.json [2].tech: unknown tech "magic"',
+      'structures/a.json [2]: a station needs a "model"',
+      'tech/a.json [1].cost[0].item: unknown item "gold"',
+      'tech/a.json : tech tree has a cycle: tools → metal',
     ]);
   });
 

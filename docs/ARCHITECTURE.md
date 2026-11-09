@@ -2,11 +2,11 @@
 
 > How the code fits together **today**. The target design is in [BUILD_PLAN.md §3–§5](BUILD_PLAN.md). This file is updated whenever the structure changes.
 
-## Current state (after B17)
+## Current state (after B18)
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
-├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build); index.ts = FEATURES
+├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, crafting); index.ts = FEATURES
 ├─ app/
 │  ├─ game.ts            composes sim + renderer + input + screens + features; runs the loop; layout watcher,
 │  │                     dynamic resolution, battery saver
@@ -31,9 +31,11 @@ src/
 │  ├─ time.ts            clampDelta
 │  └─ buildInfo.ts       build label
 ├─ content/              DATA ONLY: JSON + valibot schemas (imports nothing but core and valibot)
-│  ├─ items/ weapons/ zombies/ loot/ spawns/ bases/ nights/ lootables/ sites/ structures/ balance/   *.json data files
-│  ├─ schemas/           one schema per collection + one per balance section (scavenge.ts: lootables, sites, tools)
+│  ├─ items/ weapons/ zombies/ loot/ spawns/ bases/ nights/ lootables/ sites/ structures/ recipes/ tech/ balance/   *.json data files
+│  ├─ schemas/           one schema per collection + one per balance section (scavenge.ts: lootables, sites, tools; build.ts: structures;
+│  │                     crafting.ts: recipes, tech)
 │  ├─ validate.ts        buildContent(): schemas, unique ids, cross-references → registries + issues
+│  ├─ validateCrafting.ts  crafting references and techCycle(): the tech tree must be acyclic (B18)
 │  ├─ registry.ts        Registry<T>: get(id) / has / all (sorted)
 │  └─ index.ts           CONTENT: every JSON file, bundled by Vite, validated at startup
 ├─ platform/
@@ -48,7 +50,7 @@ src/
 │  ├─ palette.ts         mockup-16 colors
 │  ├─ builders/          ground (terrain, road, slab, grass), vegetation, props, buildings, characters (11 joints, hero/crowd LOD)
 │  ├─ builders/items.ts  held items built with their grip offset (crowbar); attachItem(rig, socket, item)
-│  ├─ builders/structures.ts  barricade, barricade rubble, backpack (B10)
+│  ├─ builders/structures.ts  barricade, barricade rubble, backpack (B10); workbench, sawhorse, kitchen (B18)
 │  └─ clips/             clips as data: clip.ts (format: loop/hold/mask, validator, sampler), rook.ts, zombie.ts
 ├─ sim/                  (never imports three/ui/audio/render)
 │  ├─ simulation.ts      Simulation: bitECS world, per-sim component stores, ordered systems, step()
@@ -73,7 +75,9 @@ src/
 │  │                     Rook walks through, defense rating, weakest wall, getBase (ADR 0011, 0020);
 │  │                     build.ts: building commands, placement checks, maze safety, upgrade, demolish and refund;
 │  │                     night.ts: the night director
-│  │                     (waves at nightfall, stand down at dawn)
+│  │                     (waves at nightfall, stand down at dawn); stations are structures too (B18), outside the defenses
+│  ├─ crafting/          registerCrafting: recipes by hand (held) and at stations (queued at home, run while away),
+│  │                     atomic crafts, learning tech; tech.ts: the tech known per simulation (ADR 0021)
 │  └─ zombies/           getZombies(sim): stores, AI and spawn(); registerZombies places content spawn groups
 ├─ render/
 │  ├─ renderer.ts        WebGLRenderer per quality preset
@@ -99,7 +103,7 @@ src/
 │  ├─ colliders.ts       extractColliders(): builder footprints → world boxes for the sim
 │  ├─ vfx/               pooled effects: particles.ts, decals.ts (shader fade), damageNumbers.ts (DOM pool)
 │  └─ features/          player.ts (Rook + crowbar, Animator), zombies.ts (hero crowds), combatFx.ts (gore tiers),
-│                        base.ts (instanced barricades and rubble, splinters, gates), bags.ts (dropped bags),
+│                        base.ts (instanced barricades and rubble, splinters, gates, station models), bags.ts (dropped bags),
 │                        scavenge.ts (gather nodes: one baked batch, rebuilt when a node is spent or grows back),
 │                        stealth.ts (flashlight spot light and beam, noise ring, ? and ! markers as instanced billboards),
 │                        build.ts (the ghost, the build grid, target and weakest-wall outlines)
@@ -109,12 +113,14 @@ src/
 │  ├─ store.ts           HudStore (vitals, weapon, night, feed, prompt, menu) and SettingsStore (save, parental lock)
 │  ├─ theme.css          theme tokens (Dark/Light, --ll-alpha) and component styles
 │  ├─ controls.tsx       Choice (radio group), Switch, Slider (44 pt hit areas), useFocusTrap
-│  ├─ hud/               Hud.tsx (vitals, clock card, feed, weapon + quickbar, actions, prompt), clockText.ts
+│  ├─ hud/               Hud.tsx (vitals, clock card, feed, weapon + quickbar, actions, prompt, tracked item), clockText.ts
 │  ├─ menus/             PauseMenu.tsx (rail + sheet, ADR 0016) with QuickSettings.tsx, TouchSettings.tsx, Help.tsx
 │  │                     (+ the Add to Home Screen tip), pause.css; ParentalLock.tsx, ContentWarning.tsx, RotateCard.tsx
 │  ├─ touch/             TouchOverlay.tsx: the floating stick and the action arc (drawings + data-touch-action hit areas)
 │  ├─ build/             BuildMode.tsx (mockups 07 and 40: keys, defense, piece or wall card, carousel), types.ts, build.css
-│  ├─ inventory/         InventoryScreen.tsx (desktop mockup 08 / phone mockup 38 layouts, keyboard), Slot.tsx,
+│  ├─ crafting/          CraftingPanel.tsx (the inventory's Crafting tab, mockups 08 and 39: chips, recipes, hold to craft,
+│  │                     queues, tech, Track), types.ts, crafting.css
+│  ├─ inventory/         InventoryScreen.tsx (desktop mockup 08 / phone mockup 38 layouts, Backpack and Crafting tabs, keyboard), Slot.tsx,
 │  │                     Details.tsx (details + phone action panel), useSlotDrag.ts (mouse drag, long-press drag),
 │  │                     ItemIcon.tsx, types.ts, phone.css
 │  └─ strings/en.ts      every UI string

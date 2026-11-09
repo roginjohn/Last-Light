@@ -43,3 +43,51 @@ export function backpack(k: BuildKit): THREE.Group {
   g.name = 'backpack';
   return g;
 }
+
+/**
+ * Crafting stations (B18), centred on the origin along x like a wall segment, `depth` deep. A
+ * workbench: a heavy top on four legs, a vise and a pegboard with tools.
+ */
+export function workbench(k: BuildKit, depth = 1): THREE.Group {
+  const g = new THREE.Group();
+  const d = depth * 0.8;
+  g.add(at(k.mesh(box(1.9, 0.1, d), PALETTE.wood2), 0, 0.88, 0));
+  for (const x of [-0.85, 0.85])
+    for (const z of [-d / 2 + 0.06, d / 2 - 0.06]) g.add(at(k.mesh(box(0.1, 0.84, 0.1), PALETTE.woodD), x, 0.42, z));
+  g.add(at(k.mesh(box(1.8, 0.06, d * 0.8), PALETTE.woodGrey), 0, 0.25, 0));
+  g.add(at(k.mesh(box(1.9, 0.9, 0.05), PALETTE.woodGrey), 0, 1.38, -d / 2 + 0.02));
+  g.add(at(k.mesh(box(0.22, 0.14, 0.18), PALETTE.steel), 0.7, 1.0, d / 2 - 0.12));
+  g.add(at(k.mesh(box(0.05, 0.4, 0.04), PALETTE.steel), -0.4, 1.35, -d / 2 + 0.06, 0, 0, 0.5));
+  g.add(at(k.mesh(box(0.3, 0.06, 0.04), PALETTE.orange), 0.2, 1.5, -d / 2 + 0.06));
+  g.name = 'workbench';
+  return g;
+}
+
+/** A sawhorse: two A-frame trestles, a log across them and a bow saw resting on it. */
+export function sawhorse(k: BuildKit, depth = 0.8): THREE.Group {
+  const g = new THREE.Group();
+  for (const x of [-0.6, 0.6]) {
+    for (const z of [-0.18, 0.18])
+      g.add(at(k.mesh(box(0.08, 0.8, 0.08), PALETTE.woodD), x, 0.38, z * (depth / 0.8), 0, z > 0 ? -0.35 : 0.35));
+    g.add(at(k.mesh(box(0.1, 0.1, 0.5), PALETTE.wood), x, 0.72, 0, Math.PI / 2, 0, Math.PI / 2));
+  }
+  g.add(at(k.mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.8, 10), PALETTE.bark), 0, 0.92, 0, 0, 0, Math.PI / 2));
+  g.add(at(k.mesh(box(0.7, 0.03, 0.03), PALETTE.steel), 0.2, 1.12, 0.12, 0.3));
+  g.add(at(k.mesh(box(0.05, 0.3, 0.05), PALETTE.orange), -0.12, 1.2, 0.12, 0.3));
+  g.name = 'sawhorse';
+  return g;
+}
+
+/** A kitchen: a stone hearth with a grill and a pot, and a prep table beside it. */
+export function kitchen(k: BuildKit, depth = 1): THREE.Group {
+  const g = new THREE.Group();
+  const d = depth * 0.8;
+  g.add(at(k.mesh(rbox(0.9, 0.6, d, 0.06, 1), PALETTE.rock), -0.45, 0.3, 0));
+  g.add(at(k.mesh(box(0.8, 0.04, d * 0.8), PALETTE.steel), -0.45, 0.64, 0));
+  g.add(at(k.mesh(box(0.4, 0.06, d * 0.5), PALETTE.orange, { emissive: '#ff6a1a' }), -0.45, 0.58, 0));
+  g.add(at(k.mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.24, 10), PALETTE.steel), -0.45, 0.78, 0));
+  g.add(at(k.mesh(box(0.8, 0.08, d * 0.7), PALETTE.wood2), 0.5, 0.78, 0));
+  for (const x of [0.15, 0.85]) g.add(at(k.mesh(box(0.08, 0.74, 0.08), PALETTE.woodD), x, 0.37, 0));
+  g.name = 'kitchen';
+  return g;
+}

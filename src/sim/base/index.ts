@@ -40,6 +40,8 @@ interface Walls {
   active: number[];
   /** 1 for gates: Rook walks through, zombies must break them (B14). */
   gate: number[];
+  /** 1 for crafting stations (B18): not part of the defenses (rating, weakest wall). */
+  station: number[];
   /** 0 once demolished. */
   exists: number[];
 }
@@ -52,14 +54,16 @@ export interface BaseHandle {
   repairing(): number;
   /** The closest damaged or breached wall within repair reach of (x, z), or −1. */
   repairable(x: number, z: number): number;
-  /** Walls standing (gates included). */
+  /** Walls standing (gates included; stations aren't walls). */
   standing(): number;
-  /** Walls that exist (standing or breached). */
+  /** Walls that exist (standing or breached; gates included, stations not). */
   count(): number;
-  /** Defense rating (B17, GAME_PLAN §8.1): from the HP of what's standing; traps and light join later. */
+  /** Defense rating (B17, GAME_PLAN §8.1): from the HP of standing walls and gates; traps and light join later. */
   rating(): number;
-  /** The wall with the least HP (a breach counts as 0), or −1 with none. */
+  /** The wall or gate with the least HP (a breach counts as 0), or −1 with none. Stations don't count. */
   weakest(): number;
+  /** How many of a structure stand (stations at work, B18). */
+  standingOf(structure: string): number;
   /** The wall whose box (x, z) is on or nearest within `reach`, or −1. */
   wallAt(x: number, z: number, reach?: number): number;
   /** Building's hands on the walls (B17, `sim/base/build`). */
@@ -95,7 +99,9 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
   const combat = getCombat(sim, content);
   const nav = getNav(sim, { fieldSize: content.balance.ai.flowFieldSize, wallCost: rules.wallCost });
   const { Transform: T, Velocity: V, Body } = sim.c;
-  const walls: Walls = { box: [], cell: [], structure: [], hp: [], max: [], active: [], gate: [], exists: [] };
+  const walls: Walls = { box: [], cell: [], structure: [], hp: [], max: [], active: [], gate: [], station: [], exists: [] };
+  /** A structure's footprint: 2 m long, a wall's thickness deep (stations are deeper, B18). */
+  const boxOf = (s: Structure, x: number, z: number, rot: 0 | 1) => wallBox(x, z, rot, build.segment, s.depth ?? rules.wallThickness);
   const colliders: number[] = [];
 
   const raise = (i: number) => {
@@ -111,13 +117,14 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
   };
   const add = (s: Structure, x: number, z: number, rot: 0 | 1): number => {
     const i = walls.box.length;
-    walls.box.push(wallBox(x, z, rot, build.segment, rules.wallThickness));
+    walls.box.push(boxOf(s, x, z, rot));
     walls.cell.push({ x, z, rot });
     walls.structure.push(s.id);
     walls.hp.push(s.hp);
     walls.max.push(s.hp);
     walls.active.push(0);
     walls.gate.push(s.kind === 'gate' ? 1 : 0);
+    walls.station.push(s.kind === 'station' ? 1 : 0);
     walls.exists.push(1);
     colliders.push(-1);
     raise(i);
@@ -215,23 +222,25 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
   );
 
   const existing = () => walls.exists.flatMap((x, i) => (x ? [i] : []));
+  const defenses = () => existing().filter((i) => !walls.station[i]);
   const handle: BaseHandle = {
     id: def.id,
     home: def.home,
     walls,
     repairing: () => repairing,
     repairable,
-    standing: () => existing().filter((i) => walls.active[i]).length,
-    count: () => existing().length,
-    rating: () => Math.round((existing().reduce((n, i) => n + (walls.active[i] ? walls.hp[i]! : 0), 0) * build.ratingPerHp) / 100),
+    standing: () => defenses().filter((i) => walls.active[i]).length,
+    count: () => defenses().length,
+    rating: () => Math.round((defenses().reduce((n, i) => n + (walls.active[i] ? walls.hp[i]! : 0), 0) * build.ratingPerHp) / 100),
     weakest: () => {
       let best = -1;
-      for (const i of existing()) {
+      for (const i of defenses()) {
         const hp = walls.active[i] ? walls.hp[i]! : 0;
         if (best < 0 || hp < (walls.active[best] ? walls.hp[best]! : 0)) best = i;
       }
       return best;
     },
+    standingOf: (id) => existing().filter((i) => walls.active[i] && walls.structure[i] === id).length,
     wallAt: (x, z, reach = 1) => nearest(x, z, reach, () => true),
     edit: {
       add(ctx, s, x, z, rot) {

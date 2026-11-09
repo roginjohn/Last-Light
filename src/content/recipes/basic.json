@@ -1,0 +1,101 @@
+[
+  {
+    "id": "bandage",
+    "name": "Bandage",
+    "station": "hand",
+    "time": 3,
+    "inputs": [{ "item": "cloth", "count": 2 }],
+    "output": { "item": "bandage", "count": 1 },
+    "group": "medical"
+  },
+  {
+    "id": "cloth",
+    "name": "Cloth",
+    "station": "hand",
+    "time": 3,
+    "inputs": [{ "item": "fiber", "count": 4 }],
+    "output": { "item": "cloth", "count": 1 },
+    "group": "material"
+  },
+  {
+    "id": "hand-planks",
+    "name": "Planks (by hand)",
+    "station": "hand",
+    "time": 6,
+    "inputs": [{ "item": "logs", "count": 1 }],
+    "output": { "item": "planks", "count": 1 },
+    "group": "material"
+  },
+  {
+    "id": "planks",
+    "name": "Planks",
+    "station": "sawhorse",
+    "time": 5,
+    "inputs": [{ "item": "logs", "count": 1 }],
+    "output": { "item": "planks", "count": 3 },
+    "group": "material"
+  },
+  {
+    "id": "hot-stew",
+    "name": "Hot stew",
+    "station": "kitchen",
+    "time": 10,
+    "inputs": [
+      { "item": "canned-food", "count": 1 },
+      { "item": "water-bottle", "count": 1 },
+      { "item": "logs", "count": 1 }
+    ],
+    "output": { "item": "hot-stew", "count": 1 },
+    "group": "food"
+  },
+  {
+    "id": "spiked-bat",
+    "name": "Spiked bat",
+    "station": "workbench-1",
+    "time": 8,
+    "inputs": [
+      { "item": "baseball-bat", "count": 1 },
+      { "item": "nails", "count": 6 },
+      { "item": "cloth", "count": 1 },
+      { "item": "wire", "count": 1 }
+    ],
+    "output": { "item": "spiked-bat", "count": 1 },
+    "group": "weapon"
+  },
+  {
+    "id": "nails",
+    "name": "Nails",
+    "station": "workbench-1",
+    "time": 4,
+    "inputs": [{ "item": "scrap-metal", "count": 1 }],
+    "output": { "item": "nails", "count": 6 },
+    "group": "material"
+  },
+  {
+    "id": "pickaxe",
+    "name": "Pickaxe",
+    "station": "workbench-1",
+    "tech": "metalworking",
+    "time": 12,
+    "inputs": [
+      { "item": "planks", "count": 2 },
+      { "item": "scrap-metal", "count": 5 },
+      { "item": "tape", "count": 1 }
+    ],
+    "output": { "item": "pickaxe", "count": 1 },
+    "group": "tool"
+  },
+  {
+    "id": "wrench",
+    "name": "Wrench",
+    "station": "workbench-1",
+    "tech": "metalworking",
+    "time": 10,
+    "inputs": [
+      { "item": "scrap-metal", "count": 4 },
+      { "item": "machine-parts", "count": 1 }
+    ],
+    "output": { "item": "wrench", "count": 1 },
+    "group": "tool"
+  }
+]

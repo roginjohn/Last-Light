@@ -295,6 +295,25 @@ function Down({ hud }: { hud: HudStore }): JSX.Element | null {
   );
 }
 
+/** The item pinned with Track (B18): where it can be found, with a button to stop. */
+function Tracking({ hud }: { hud: HudStore }): JSX.Element | null {
+  const t = hud.tracking.value;
+  if (!t) return null;
+  const C = EN.craft;
+  return (
+    <div class="ll-panel ll-track" role="status" data-ui-control>
+      <div>
+        <small>{C.tracking}</small>
+        <strong>{t.name}</strong>
+        <span>{t.sources.length ? C.trackSources(t.sources.join(', ')) : C.trackNone}</span>
+      </div>
+      <button type="button" class="ll-btn" aria-label={C.stopTracking} onClick={() => hud.actions.craft.track(null)}>
+        ×
+      </button>
+    </div>
+  );
+}
+
 /** The in-game HUD (mockups 06 and 16). Hidden while a menu covers the game. */
 export function Hud({ hud }: { hud: HudStore }): JSX.Element {
   return (
@@ -307,6 +326,7 @@ export function Hud({ hud }: { hud: HudStore }): JSX.Element {
       <WeaponAndQuickbar hud={hud} />
       <Actions hud={hud} />
       <TopButtons hud={hud} />
+      <Tracking hud={hud} />
     </div>
   );
 }
