@@ -30,6 +30,18 @@ export interface FrameInput {
   swap: boolean;
   /** Toggle the flashlight (L key, B15; the HUD button sends it directly). */
   light: boolean;
+  /**
+   * Build mode only (B17): where the ghost is (cursor or dragging finger on the ground, or null)
+   * and this frame's build keys. In build mode `attack` and `swap` are off (the click places, X demolishes).
+   */
+  build: {
+    cursor: { x: number; z: number } | null;
+    place: boolean;
+    rotate: boolean;
+    demolish: boolean;
+    upgrade: boolean;
+    chain: boolean;
+  } | null;
   /** World-space direction from the focus entity toward the cursor on the ground, or 0,0. */
   aim: { x: number; z: number };
 }

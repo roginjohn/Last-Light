@@ -61,14 +61,17 @@ export class GameControls {
     };
   }
 
-  /** Camera turn this frame: gestures and right-drag, Q/R as 45° steps, and the snap when a turn ends. */
-  updateCamera(menu: boolean): void {
+  /**
+   * Camera turn this frame: gestures and right-drag, Q/R as 45° steps, and the snap when a turn ends.
+   * In build mode R rotates the piece instead, so the keys don't turn the camera (B17).
+   */
+  updateCamera(menu: boolean, building = false): void {
     const i = this.input,
       rig = this.d.view.rig;
     if (menu) return;
     const turn = i.turnRadians();
     if (turn) rig.turnBy(turn);
-    const keys = Number(i.wasPressed('turnRight')) - Number(i.wasPressed('turnLeft'));
+    const keys = building ? 0 : Number(i.wasPressed('turnRight')) - Number(i.wasPressed('turnLeft'));
     if (keys) {
       rig.snapYaw();
       rig.turnBy(keys * STEP);
@@ -77,25 +80,64 @@ export class GameControls {
     this.wasTurning = i.turning;
   }
 
-  /** This frame's game input. With a menu open (a night that doesn't pause), Rook stands still. */
-  read(menu: boolean): FrameInput {
+  /**
+   * This frame's game input. With a menu open (a night that doesn't pause), Rook stands still. In
+   * build mode (B17) the click places instead of swinging, X demolishes instead of swapping, and on
+   * touch Rook stands while a finger drags the ghost.
+   */
+  read(menu: boolean, building = false): FrameInput {
     const i = this.input;
     const yaw = this.d.view.rig.settings.yaw;
-    const axis = menu ? { x: 0, y: 0 } : i.moveAxis();
     const touch = i.mode === 'touch';
+    const still = menu || (building && touch);
+    const axis = still ? { x: 0, y: 0 } : i.moveAxis();
     return {
       move: screenToWorldMove(axis.x, axis.y, yaw),
-      sprint: !menu && i.isHeld('sprint'),
-      crouch: !menu && i.wasPressed('crouch'),
-      dodge: !menu && i.wasPressed('dodge'),
-      // On touch, holding Attack keeps swinging (each swing starts when the last one ends).
-      attack: !menu && (i.wasPressed('attack') || (touch && i.isHeld('attack'))),
-      interact: !menu && i.isHeld('interact'),
-      quick: menu ? 0 : QUICK_KEYS.findIndex((k) => i.wasPressed(k)) + 1,
-      swap: !menu && i.wasPressed('swapWeapon'),
-      light: !menu && i.wasPressed('flashlight'),
+      ...this.buttons(!menu && !building, menu, touch),
+      sprint: !still && !building && i.isHeld('sprint'),
       aim: touch ? this.touchAim(yaw) : this.cursorAim(),
+      build: building && !menu ? this.buildInput(touch) : null,
     };
+  }
+
+  /** Action buttons: off with a menu open; in build mode the swing, swap, quickbar, crouch and dodge are off too. */
+  private buttons(play: boolean, menu: boolean, touch: boolean): Omit<FrameInput, 'move' | 'sprint' | 'aim' | 'build'> {
+    const i = this.input;
+    return {
+      crouch: play && i.wasPressed('crouch'),
+      dodge: play && i.wasPressed('dodge'),
+      // On touch, holding Attack keeps swinging (each swing starts when the last one ends).
+      attack: play && (i.wasPressed('attack') || (touch && i.isHeld('attack'))),
+      interact: !menu && i.isHeld('interact'),
+      quick: play ? QUICK_KEYS.findIndex((k) => i.wasPressed(k)) + 1 : 0,
+      swap: play && i.wasPressed('swapWeapon'),
+      light: !menu && i.wasPressed('flashlight'),
+    };
+  }
+
+  private readonly cursor = { x: 0, z: 0 };
+  /** Build mode: the ghost follows the mouse, or the finger dragging it; keys act on it. */
+  private buildInput(touch: boolean): NonNullable<FrameInput['build']> {
+    const i = this.input;
+    const screen = touch ? this.touch.ghost : i.pointer;
+    const hit = screen ? this.groundAt(screen.x, screen.y) : null;
+    if (hit) [this.cursor.x, this.cursor.z] = [hit.x, hit.z];
+    return {
+      cursor: hit ? this.cursor : null,
+      place: !touch && i.wasPressed('attack'),
+      rotate: i.wasPressed('turnRight'),
+      demolish: i.wasPressed('swapWeapon'),
+      upgrade: i.wasPressed('upgrade'),
+      chain: i.isHeld('sprint'),
+    };
+  }
+
+  /** The point on the ground (y = 0) under a screen position, or null. */
+  private groundAt(sx: number, sy: number): THREE.Vector3 | null {
+    const r = this.d.canvas.getBoundingClientRect();
+    this.ndc.set(((sx - r.left) / r.width) * 2 - 1, -((sy - r.top) / r.height) * 2 + 1);
+    this.ray.setFromCamera(this.ndc, this.d.view.rig.camera);
+    return this.ray.ray.intersectPlane(this.ground, this.hit);
   }
 
   endFrame(): void {
@@ -126,12 +168,10 @@ export class GameControls {
     this.aim.x = this.aim.z = 0;
     if (!p || e < 0) return this.aim;
     const T = this.d.sim.c.Transform;
-    const r = this.d.canvas.getBoundingClientRect();
-    this.ndc.set(((p.x - r.left) / r.width) * 2 - 1, -((p.y - r.top) / r.height) * 2 + 1);
-    this.ray.setFromCamera(this.ndc, this.d.view.rig.camera);
-    if (!this.ray.ray.intersectPlane(this.ground, this.hit)) return this.aim;
-    this.aim.x = this.hit.x - (T.x[e] ?? 0);
-    this.aim.z = this.hit.z - (T.z[e] ?? 0);
+    const hit = this.groundAt(p.x, p.y);
+    if (!hit) return this.aim;
+    this.aim.x = hit.x - (T.x[e] ?? 0);
+    this.aim.z = hit.z - (T.z[e] ?? 0);
     return this.aim;
   }
 }

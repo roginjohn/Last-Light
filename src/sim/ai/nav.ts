@@ -32,7 +32,8 @@ export class NavGrid {
     const g = new NavGrid(minX, minZ, size);
     const out = { x: 0, z: 0 };
     for (let z = 0; z < size; z++)
-      for (let x = 0; x < size; x++) if (world.resolve(minX + x + 0.5, minZ + z + 0.5, inflate, out)) g.blocked[z * size + x] = 1;
+      // Only the static world: breakable walls (tagged) are stamped separately, so a breach can open (B17 fix).
+      for (let x = 0; x < size; x++) if (world.resolve(minX + x + 0.5, minZ + z + 0.5, inflate, out, true)) g.blocked[z * size + x] = 1;
     return g;
   }
 
@@ -62,8 +63,8 @@ export class NavGrid {
     return this.wallAtCell(this.cellX(x), this.cellZ(z));
   }
 
-  /** Marks (or clears) the cells a wall box covers, inflated by an agent radius. */
-  stampWall(id: number, b: BoxCollider, inflate: number, active: boolean): void {
+  /** Calls `cb` with the index of every cell a wall box covers, inflated by an agent radius. */
+  forWallCells(b: BoxCollider, inflate: number, cb: (i: number) => void): void {
     const cos = Math.cos(b.rot),
       sin = Math.sin(b.rot);
     const ext = Math.abs(cos) * b.hw + Math.abs(sin) * b.hd + inflate + 1,
@@ -76,11 +77,17 @@ export class NavGrid {
         const lx = cos * dx - sin * dz,
           lz = sin * dx + cos * dz;
         if (Math.abs(lx) > b.hw + inflate + STAMP_SLACK || Math.abs(lz) > b.hd + inflate + STAMP_SLACK) continue;
-        const i = cz * this.size + cx;
-        if (active) this.wall[i] = id + 1;
-        else if (this.wall[i] === id + 1) this.wall[i] = 0;
+        cb(cz * this.size + cx);
       }
     }
+  }
+
+  /** Marks (or clears) the cells a wall box covers, inflated by an agent radius. */
+  stampWall(id: number, b: BoxCollider, inflate: number, active: boolean): void {
+    this.forWallCells(b, inflate, (i) => {
+      if (active) this.wall[i] = id + 1;
+      else if (this.wall[i] === id + 1) this.wall[i] = 0;
+    });
   }
 }
 
@@ -270,8 +277,8 @@ export interface NavService {
 const navs = new WeakMap<Simulation, NavService>();
 /** Area covered by the nav grid (the test street; per-tile grids arrive with the map in B31). */
 const NAV_MIN = -96,
-  NAV_SIZE = 192,
-  INFLATE = 0.35;
+  NAV_SIZE = 192;
+const INFLATE = 0.35;
 
 export function getNav(sim: Simulation, opts: { fieldSize: number; wallCost: number }): NavService {
   const existing = navs.get(sim);

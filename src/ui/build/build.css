@@ -1,0 +1,264 @@
+/* Build mode (B17, mockups 07 and 40): panels around the edges, the ghost in the middle stays clear. */
+.ll-build {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ll-build > * {
+  pointer-events: auto;
+}
+.ll-build .ll-panel {
+  text-align: left;
+}
+.ll-build-head {
+  position: absolute;
+  top: calc(var(--ll-edge) + var(--safe-t));
+  left: calc(var(--ll-edge) + var(--safe-l));
+  max-width: 360px;
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.ll-build-head strong {
+  font-size: 18px;
+  flex: 1;
+}
+.ll-build-head .dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--ll-accent);
+}
+.ll-build-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 13px;
+  color: var(--ll-muted);
+  width: 100%;
+  order: 3;
+}
+.ll-build-mats {
+  position: absolute;
+  top: calc(var(--ll-edge) + var(--safe-t));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ll-build-side {
+  position: absolute;
+  top: calc(var(--ll-edge) + var(--safe-t) + 52px);
+  right: calc(var(--ll-edge) + var(--safe-r));
+  width: 300px;
+  padding: 12px 16px;
+  display: grid;
+  gap: 6px;
+}
+.ll-kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+}
+.ll-kv .warn {
+  color: #ff8a73;
+}
+.ll-build-target {
+  border-top: 1px solid var(--ll-line);
+  margin-top: 6px;
+  padding-top: 8px;
+  display: grid;
+  gap: 6px;
+}
+.ll-build-target h3 {
+  margin: 0;
+  font-size: 18px;
+}
+.ll-build-target .ll-note {
+  margin: 0;
+}
+.ll-cost {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  font-size: 12px;
+  color: var(--ll-muted);
+}
+.ll-cost .short {
+  color: #ff8a73;
+  font-weight: 700;
+}
+.ll-build-status {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--safe-b) + 190px);
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(120, 30, 24, 0.85);
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ll-build-status.ok {
+  background: rgba(30, 90, 50, 0.85);
+}
+.ll-build-bar {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--ll-edge) + var(--safe-b));
+  width: min(900px, calc(100% - 32px));
+  padding: 10px 12px 12px;
+}
+.ll-build-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+  overflow-x: auto;
+  touch-action: pan-x;
+}
+#ui .ll-build-tabs button,
+.ll-build-tabs .later {
+  flex: none;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ll-raised);
+  white-space: nowrap;
+}
+#ui .ll-build-tabs button[aria-selected='true'] {
+  background: #f4f1ea;
+  color: #1f2422;
+  font-weight: 700;
+}
+.ll-build-tabs .later {
+  display: inline-flex;
+  align-items: center;
+  opacity: 0.45;
+}
+.ll-build-row {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+.ll-pieces {
+  flex: 1;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  touch-action: pan-x;
+  overscroll-behavior: contain;
+}
+#ui .ll-piece {
+  flex: none;
+  width: 158px;
+  min-height: 76px;
+  padding: 8px 10px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: var(--ll-raised);
+  text-align: left;
+  display: grid;
+  gap: 2px;
+}
+#ui .ll-piece.selected {
+  border-color: var(--ll-accent);
+  background: var(--ll-accent-soft);
+}
+.ll-piece.short {
+  opacity: 0.6;
+}
+.ll-piece small {
+  color: var(--ll-muted);
+}
+.ll-build-act {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+#ui .ll-build-act .ll-btn {
+  width: 56px;
+  min-height: 56px;
+  font-size: 24px;
+  padding: 0;
+}
+#ui .ll-build-act .ll-btn:disabled {
+  opacity: 0.4;
+}
+
+/* Phones: the head is a pill with Done; the side panel only shows rating, weakest and the target. */
+#ui[data-size^='phone'] .ll-build-head {
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: none;
+  padding: 4px 6px 4px 14px;
+  flex-wrap: nowrap;
+}
+#ui[data-size^='phone'] .ll-build-head strong {
+  font-size: 14px;
+  white-space: nowrap;
+}
+#ui[data-size^='phone'] .ll-build-mats {
+  left: calc(var(--ll-edge) + var(--safe-l));
+  transform: none;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  font-size: 11px;
+}
+#ui[data-size^='phone'] .ll-build-side {
+  top: calc(var(--ll-edge) + var(--safe-t));
+  width: 200px;
+  padding: 8px 12px;
+  font-size: 13px;
+  max-height: calc(100% - 200px - var(--safe-b));
+  overflow-y: auto;
+}
+#ui[data-size^='phone'] .ll-build-target h3 {
+  font-size: 15px;
+}
+#ui[data-size^='phone'] .ll-build-bar {
+  padding: 6px 8px 8px;
+  width: calc(100% - var(--safe-l) - var(--safe-r) - 16px);
+}
+#ui[data-size^='phone'] .ll-build-tabs {
+  margin-bottom: 6px;
+}
+#ui[data-size^='phone'] .ll-piece {
+  width: 128px;
+  min-height: 64px;
+  padding: 6px 8px;
+  font-size: 13px;
+}
+#ui[data-size^='phone'] .ll-build-status {
+  top: calc(var(--ll-edge) + var(--safe-t) + 56px);
+  bottom: auto;
+  font-size: 12px;
+}
+#ui[data-size^='phone'] .ll-build-feed {
+  bottom: calc(var(--safe-b) + 196px);
+  font-size: 12px;
+}
+/* Build results (built, refunds, refusals) still show in the feed. */
+.ll-build-feed {
+  position: absolute;
+  left: calc(var(--ll-edge) + var(--safe-l));
+  bottom: calc(var(--safe-b) + 200px);
+  pointer-events: none;
+}
+.ll-build-feed .ll-feed {
+  position: static;
+}

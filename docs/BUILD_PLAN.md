@@ -277,7 +277,7 @@ Also enforced: **no circular dependencies**, no unused exports or dependencies (
 - **Horde Tides** (`sim/tides`): map-level entities moving along a road and terrain graph, attracted by lures and powered zones and blocked by deep water and broken bridges. They become real zombies only near the player.
 
 ### 5.9 Building, power and the base
-- **Building:** a grid plus **sockets** on structure definitions; a ghost preview with validation (overlap, ground, reach, cost, **maze safety** from the flow-field worker); tiers, upgrade, demolish and repair; a defense rating computed from wall HP, traps and light coverage.
+- **Building:** a grid plus **sockets** on structure definitions; a ghost preview with validation (overlap, ground, build area, cost, **maze safety** as a synchronous flood fill around home, ADR 0020); tiers, upgrade, demolish and repair; a defense rating computed from wall HP, traps and light coverage.
 - **Power** (`sim/power`): a graph of sources (generator: fuel; solar: daytime; batteries) and consumers (floodlights, sprinklers, electric fences), with a load budget. Cables are structures.
 - **Base levels** (`sim/base`): wall footprint limits, bed count, and unlocks per level. Visual upgrades are driven from level data.
 - **Outposts:** a small wall budget, bed and stash, a fast-travel node. The island outpost is a flag on a water-locked outpost spot.
@@ -537,7 +537,7 @@ flowchart LR
 
 **B17 · Building v1**
 - **Goal:** build mode.
-- **Build:** grid + sockets; ghost validation; costs; demolish and repair; wall and gate tiers; **maze-safety** worker check; defense rating; weakest wall.
+- **Build:** grid + sockets; ghost validation; costs; demolish and repair; wall and gate tiers; **maze-safety** check (a synchronous flood fill, ADR 0020); defense rating; weakest wall.
 - **Depends on:** B10, B13.
 - **Delivers:** mockup-07-style build mode.
 - **Tests:** placement validity; maze safety; refund math.

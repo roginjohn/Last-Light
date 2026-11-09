@@ -6,6 +6,7 @@ import {
   LootableSchema,
   NightSchema,
   SiteSchema,
+  StructureSchema,
   ItemSchema,
   LootTableSchema,
   SpawnGroupSchema,
@@ -16,6 +17,7 @@ import {
   type Lootable,
   type Night,
   type Site,
+  type Structure,
   type Item,
   type LootTable,
   type SpawnGroup,
@@ -34,6 +36,7 @@ export interface Content {
   nights: Registry<Night>;
   lootables: Registry<Lootable>;
   sites: Registry<Site>;
+  structures: Registry<Structure>;
   balance: Balance;
 }
 
@@ -56,6 +59,7 @@ const COLLECTIONS = {
   nights: NightSchema,
   lootables: LootableSchema,
   sites: SiteSchema,
+  structures: StructureSchema,
 } as const;
 type CollectionName = keyof typeof COLLECTIONS;
 type Collected = { [K in CollectionName]: { file: string; index: number; entry: v.InferOutput<(typeof COLLECTIONS)[K]> }[] };
@@ -77,6 +81,7 @@ export function buildContent(files: Readonly<Record<string, unknown>>): { conten
     nights: [],
     lootables: [],
     sites: [],
+    structures: [],
   };
   const balance: Partial<Record<string, unknown>> = {};
 
@@ -121,6 +126,7 @@ export function buildContent(files: Readonly<Record<string, unknown>>): { conten
       nights: reg('nights'),
       lootables: reg('lootables'),
       sites: reg('sites'),
+      structures: reg('structures'),
       balance: balance as Balance,
     },
     issues,
@@ -230,6 +236,26 @@ function checkInventoryStart(inv: Balance['inventory'], c: Collected, issues: Co
   });
 }
 
+/** Building (B17): costs use real items; `next` is the same kind one tier up; base walls name real structures. */
+function checkStructures(c: Collected, items: Map<string, Item>, issues: ContentIssue[]): void {
+  const structures = new Map(c.structures.map((s) => [s.entry.id, s.entry]));
+  for (const { file, index, entry } of c.structures) {
+    entry.cost.forEach((k, i) => {
+      if (!items.has(k.item)) issues.push({ file, where: `[${index}].cost[${i}].item`, message: `unknown item "${k.item}"` });
+    });
+    if (!entry.next) continue;
+    const next = structures.get(entry.next);
+    if (!next) issues.push({ file, where: `[${index}].next`, message: `unknown structure "${entry.next}"` });
+    else if (next.kind !== entry.kind || next.tier !== entry.tier + 1)
+      issues.push({ file, where: `[${index}].next`, message: `"${entry.next}" must be a ${entry.kind} of tier ${entry.tier + 1}` });
+  }
+  for (const { file, index, entry } of c.bases)
+    entry.walls.forEach((w, i) => {
+      if (!structures.has(w.structure))
+        issues.push({ file, where: `[${index}].walls[${i}].structure`, message: `unknown structure "${w.structure}"` });
+    });
+}
+
 /** Weapons and weapon items must match both ways; weapons don't set `equip`. */
 function checkWeaponItems(
   c: Collected,
@@ -264,6 +290,7 @@ function checkReferences(c: Collected, issues: ContentIssue[]): void {
 
   checkWeaponItems(c, items, weapons, issues, ref);
   checkScavenge(c, items, loot, issues);
+  checkStructures(c, items, issues);
   for (const { file, index, entry } of c.zombies) ref(file, index, 'loot', 'loot table', entry.loot, loot);
   for (const { file, index, entry } of c.loot)
     entry.entries.forEach((e, i) => ref(file, index, `entries[${i}].item`, 'item', e.item, items));

@@ -1,0 +1,148 @@
+[
+  {
+    "id": "wood-wall",
+    "name": "Plank wall",
+    "kind": "wall",
+    "tier": 1,
+    "hp": 120,
+    "cost": [
+      {
+        "item": "planks",
+        "count": 4
+      },
+      {
+        "item": "nails",
+        "count": 6
+      }
+    ],
+    "next": "scrap-wall",
+    "tint": "#ffffff",
+    "description": "Boards nailed to posts. Quick to put up; walkers lean on it, a Brute breaks it fast."
+  },
+  {
+    "id": "scrap-wall",
+    "name": "Scrap wall",
+    "kind": "wall",
+    "tier": 2,
+    "hp": 220,
+    "cost": [
+      {
+        "item": "scrap-metal",
+        "count": 8
+      },
+      {
+        "item": "nails",
+        "count": 8
+      }
+    ],
+    "next": "concrete-wall",
+    "tint": "#a9b3b8",
+    "description": "Sheet metal over the boards. Holds a wave of walkers."
+  },
+  {
+    "id": "concrete-wall",
+    "name": "Concrete wall",
+    "kind": "wall",
+    "tier": 3,
+    "hp": 360,
+    "cost": [
+      {
+        "item": "stone",
+        "count": 10
+      },
+      {
+        "item": "scrap-metal",
+        "count": 2
+      }
+    ],
+    "next": "reinforced-wall",
+    "tint": "#d4cfc4",
+    "description": "Poured stone. Slow to build, slow to break."
+  },
+  {
+    "id": "reinforced-wall",
+    "name": "Reinforced wall",
+    "kind": "wall",
+    "tier": 4,
+    "hp": 520,
+    "cost": [
+      {
+        "item": "stone",
+        "count": 8
+      },
+      {
+        "item": "scrap-metal",
+        "count": 8
+      },
+      {
+        "item": "machine-parts",
+        "count": 1
+      }
+    ],
+    "tint": "#7f8891",
+    "description": "Concrete with steel. Brutes need a long time."
+  },
+  {
+    "id": "wood-gate",
+    "name": "Plank gate",
+    "kind": "gate",
+    "tier": 1,
+    "hp": 140,
+    "cost": [
+      {
+        "item": "planks",
+        "count": 6
+      },
+      {
+        "item": "nails",
+        "count": 8
+      }
+    ],
+    "next": "scrap-gate",
+    "tint": "#f2c38e",
+    "description": "A gate Rook opens and zombies must break. Keep one: you can't wall yourself in."
+  },
+  {
+    "id": "scrap-gate",
+    "name": "Scrap gate",
+    "kind": "gate",
+    "tier": 2,
+    "hp": 240,
+    "cost": [
+      {
+        "item": "scrap-metal",
+        "count": 10
+      },
+      {
+        "item": "nails",
+        "count": 10
+      }
+    ],
+    "next": "reinforced-gate",
+    "tint": "#c9a98a",
+    "description": "Sheet metal on a hinged frame."
+  },
+  {
+    "id": "reinforced-gate",
+    "name": "Reinforced gate",
+    "kind": "gate",
+    "tier": 3,
+    "hp": 420,
+    "cost": [
+      {
+        "item": "scrap-metal",
+        "count": 10
+      },
+      {
+        "item": "stone",
+        "count": 6
+      },
+      {
+        "item": "machine-parts",
+        "count": 1
+      }
+    ],
+    "tint": "#9a8a78",
+    "description": "Steel-banded. The first thing a Brute goes for."
+  }
+]

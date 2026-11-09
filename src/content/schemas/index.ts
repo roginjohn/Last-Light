@@ -1,4 +1,5 @@
 import * as v from 'valibot';
+import { BuildBalanceSchema } from './build';
 import { ScavengeBalanceSchema, TOOLS } from './scavenge';
 import { StealthBalanceSchema } from './stealth';
 import { SurvivalBalanceSchema, UseEffectSchema } from './survival';
@@ -158,14 +159,13 @@ export const BaseSchema = v.strictObject({
   walls: v.pipe(
     v.array(
       v.strictObject({
-        x: v.number(),
-        z: v.number(),
-        /** Yaw: 0 runs along x, π/2 along z. */
-        rot: v.number(),
-        length: Positive,
-        hp: Positive,
-        /** A gate (B14): Rook walks through it; zombies have to break it like any wall. */
-        gate: v.optional(v.boolean(), false),
+        /** Centre on the 1 m grid (whole metres): a 2 m segment's ends sit on grid points (sockets). */
+        x: v.pipe(v.number(), v.integer()),
+        z: v.pipe(v.number(), v.integer()),
+        /** 0 runs along x, 1 along z (quarter turns). */
+        rot: v.picklist([0, 1]),
+        /** Which structure (B17): a wall or gate of some tier. Gates let Rook through. */
+        structure: Id,
       }),
     ),
     v.minLength(1),
@@ -193,6 +193,8 @@ export const NightSchema = v.strictObject({
 
 /** One schema per file in `balance/` (file name = section name). */
 export const BALANCE_SCHEMAS = {
+  /** Building (B17). */
+  build: BuildBalanceSchema,
   /** Scavenging (B14). */
   scavenge: ScavengeBalanceSchema,
   /** Noise, light and stealth (B15). */
@@ -358,3 +360,4 @@ export type Base = v.InferOutput<typeof BaseSchema>;
 export type Night = v.InferOutput<typeof NightSchema>;
 export type Balance = { [K in keyof typeof BALANCE_SCHEMAS]: v.InferOutput<(typeof BALANCE_SCHEMAS)[K]> };
 export { LootableSchema, SiteSchema, type Lootable, type Site } from './scavenge';
+export { StructureSchema, type Structure } from './build';

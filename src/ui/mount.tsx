@@ -22,15 +22,18 @@ export interface UiOptions {
 const Pause = lazyComponent(() => import('./menus/PauseMenu').then((m) => m.PauseMenu));
 const Warning = lazyComponent(() => import('./menus/ContentWarning').then((m) => m.ContentWarning));
 const Inventory = lazyComponent(() => import('./inventory/InventoryScreen').then((m) => m.InventoryScreen));
+const Build = lazyComponent(() => import('./build/BuildMode').then((m) => m.BuildMode));
 
 function App(o: UiOptions): JSX.Element {
   const menu = o.hud.menu.value;
   const layout = o.hud.layout.value;
   const touch = o.hud.inputMode.value === 'touch' || layout.sizeClass !== 'desktop';
+  const building = o.hud.build.value !== null;
   const homeTip = layout.canAddToHome && layout.sizeClass.startsWith('phone') && !o.settings.settings.value.homeScreenTipSeen;
   return (
     <>
-      {menu !== 'warning' && menu !== 'inventory' && <Hud hud={o.hud} />}
+      {menu !== 'warning' && menu !== 'inventory' && !building && <Hud hud={o.hud} />}
+      {building && menu === 'none' && <Build.Lazy hud={o.hud} phone={layout.sizeClass.startsWith('phone')} />}
       <TouchOverlay hud={o.hud} settings={o.settings} />
       <RotateCard hud={o.hud} />
       {menu === 'settings' && (
@@ -76,7 +79,7 @@ export function mountUi(parent: HTMLElement, o: UiOptions): () => void {
   });
   render(<App {...o} />, root);
   // Fetch the menus in the background a moment after startup, so the first open is instant.
-  const preload = setTimeout(() => void Promise.all([Pause.preload(), Inventory.preload(), Warning.preload()]), 1500);
+  const preload = setTimeout(() => void Promise.all([Pause.preload(), Inventory.preload(), Warning.preload(), Build.preload()]), 1500);
   return () => {
     clearTimeout(preload);
     stopTheme();

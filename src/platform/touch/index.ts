@@ -11,7 +11,11 @@ const MOVE_ZONE = 0.42;
 /** Dragging Attack further than this (px) aims the swing by hand. */
 const AIM_DRAG = 14;
 
-type Role = { kind: 'stick' } | { kind: 'camera'; x: number; y: number } | { kind: 'button'; action: Action; x: number; y: number };
+type Role =
+  | { kind: 'stick' }
+  | { kind: 'ghost' }
+  | { kind: 'camera'; x: number; y: number }
+  | { kind: 'button'; action: Action; x: number; y: number };
 
 /** What the touch overlay draws: the stick (base and knob, CSS px) and which buttons are down. */
 export interface TouchView {
@@ -41,6 +45,14 @@ export class TouchControls {
   private readonly cam = new Map<number, Point>();
   readonly stick = new FloatingStick({ ...DEFAULT_STICK });
   private view: TouchView = { stick: null, held: [] };
+  /**
+   * Build mode (B17): a finger on the game drags the build ghost instead of the stick (where it is,
+   * in CSS px, stays after it lifts); a second finger moves the camera.
+   */
+  placing = false;
+  ghost: { x: number; y: number } | null = null;
+  private ghostWas: { x: number; y: number } | null = null;
+  private ghostAt = -Infinity;
 
   constructor(
     private readonly state: InputState,
@@ -75,22 +87,13 @@ export class TouchControls {
 
   private down(e: PointerEvent): void {
     const btn = closestAttr(e.target, '[data-touch-action]');
-    const mode: InputMode = e.pointerType === 'mouse' ? 'keyboard' : 'touch';
-    if (btn && (e.pointerType !== 'mouse' || e.button === 0)) {
-      const action = btn.dataset.touchAction as Action;
-      this.roles.set(e.pointerId, { kind: 'button', action, x: e.clientX, y: e.clientY });
-      if (HELD.has(action)) this.state.virtualDown(action, mode);
-      else this.state.tap(action, mode);
-      btn.setPointerCapture?.(e.pointerId);
-      e.preventDefault();
-      this.publish();
-      return;
-    }
+    if (btn && (e.pointerType !== 'mouse' || e.button === 0)) return this.press(e, btn);
     if (e.pointerType === 'mouse' || closestAttr(e.target, '[data-ui-dialog], [data-ui-control]')) return;
     this.state.mode = 'touch';
+    if (this.placing && this.placeFinger(e)) return;
     const w = window.innerWidth;
     const stickSide = this.opts.leftHanded() ? e.clientX > w * (1 - MOVE_ZONE) : e.clientX < w * MOVE_ZONE;
-    if (stickSide && !this.stick.active) {
+    if (stickSide && !this.stick.active && !this.placing) {
       this.stick.opts.radius = DEFAULT_STICK.radius * this.opts.scale();
       this.stick.opts.lockAfter = this.opts.sprintLock() ? DEFAULT_STICK.lockAfter : 0;
       this.stick.start(e.clientX, e.clientY);
@@ -108,7 +111,8 @@ export class TouchControls {
     const role = this.roles.get(e.pointerId);
     if (!role) return;
     e.preventDefault();
-    if (role.kind === 'stick') {
+    if (role.kind === 'ghost') this.ghost = { x: e.clientX, y: e.clientY };
+    else if (role.kind === 'stick') {
       this.stick.move(e.clientX, e.clientY, performance.now() / 1000);
       this.state.analog = this.stick.axis();
       if (this.stick.sprinting) this.state.virtualDown('sprint');
@@ -121,6 +125,37 @@ export class TouchControls {
       this.state.aimOverride = d > AIM_DRAG ? { x: dx / d, y: -dy / d } : null;
     }
     this.publish();
+  }
+
+  /** A finger (or the mouse) on a `[data-touch-action]` button presses its action. */
+  private press(e: PointerEvent, btn: HTMLElement): void {
+    const mode: InputMode = e.pointerType === 'mouse' ? 'keyboard' : 'touch';
+    const action = btn.dataset.touchAction as Action;
+    this.roles.set(e.pointerId, { kind: 'button', action, x: e.clientX, y: e.clientY });
+    if (HELD.has(action)) this.state.virtualDown(action, mode);
+    else this.state.tap(action, mode);
+    btn.setPointerCapture?.(e.pointerId);
+    e.preventDefault();
+    this.publish();
+  }
+
+  /** Build mode: the first finger drags the ghost (true = handled); a second one joins the camera. */
+  private placeFinger(e: PointerEvent): boolean {
+    const ghostId = [...this.roles.entries()].find(([, r]) => r.kind === 'ghost')?.[0];
+    if (ghostId === undefined) {
+      this.roles.set(e.pointerId, { kind: 'ghost' });
+      [this.ghostWas, this.ghostAt] = [this.ghost, performance.now()];
+      this.ghost = { x: e.clientX, y: e.clientY };
+      e.preventDefault();
+      return true;
+    }
+    // Two fingers landing together are a camera gesture (pinch, twist), not a drag: the first one too.
+    if (performance.now() - this.ghostAt < 250 && this.ghost) {
+      this.roles.set(ghostId, { kind: 'camera', ...this.ghost });
+      this.cam.set(ghostId, { ...this.ghost });
+      this.ghost = this.ghostWas;
+    }
+    return false;
   }
 
   private moveCamera(e: PointerEvent, role: Extract<Role, { kind: 'camera' }>): void {
@@ -156,7 +191,7 @@ export class TouchControls {
     } else if (role.kind === 'camera') {
       this.cam.delete(id);
       if (this.cam.size === 0) this.state.turning = false;
-    } else {
+    } else if (role.kind === 'button') {
       this.state.virtualUp(role.action);
       if (role.action === 'attack') this.state.aimOverride = null;
     }

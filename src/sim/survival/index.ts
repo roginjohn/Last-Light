@@ -65,11 +65,14 @@ export function registerSurvival(sim: Simulation, content: Content, player: Play
   };
 
   // Eating, drinking, medicine: the inventory announces the use, survival consumes and applies it.
-  sim.events.on('inventory/use', ({ item }) => {
+  sim.events.on('inventory/use', ({ item, from, slot }) => {
     const effect = content.items.has(item) ? content.items.get(item).use : undefined;
     if (!effect) return; // the inventory says it can't be used yet
-    const taken = inventory.backpack.remove(item, 1) || (inventory.stash?.remove(item, 1) ?? 0);
-    if (!taken) return;
+    // One from the very stack that was used (the stash's, if it came from there).
+    const c = from === 'stash' ? inventory.stash : inventory.backpack;
+    const s = c?.slots[slot];
+    if (!c || !s || s.item !== item) return;
+    if (--s.count <= 0) c.slots[slot] = null;
     inventory.bump();
     if (effect.food) value.food = Math.min(rules.food.max, value.food + effect.food);
     if (effect.water) value.water = Math.min(rules.water.max, value.water + effect.water);

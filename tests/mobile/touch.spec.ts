@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { centre, Fingers, stats, ticks, viewport } from '../support/mobile';
+import { auditTargets, centre, Fingers, stats, ticks, viewport } from '../support/mobile';
 
 /**
  * Touch controls on a phone in landscape (M1, MOBILE_PLAN §4, §9). Multi-touch runs through the
@@ -147,4 +147,28 @@ test('survival by touch: tapping the canned food on the quickbar eats one', asyn
   await expect(page.getByRole('meter', { name: 'Food' })).toBeVisible();
   await page.locator('.ll-quickbar [data-touch-action=quick4]').tap();
   await expect(page.locator('#ui .ll-feed')).toContainText('Used Canned food');
+});
+
+test('build mode by touch: Build, drag the ghost, ✓ places, Done leaves; every control passes the audit', async ({ page }) => {
+  await open(page, '&flags=-zombies');
+  const walls = Number((await stats(page)).debug['build.walls']);
+  await page.getByRole('button', { name: 'Build' }).tap();
+  await expect(page.getByRole('button', { name: 'Done' })).toBeVisible();
+  await expect(page.locator('#ui .ll-touch')).toHaveCount(0); // no stick or arc while building
+  expect(await auditTargets(page)).toEqual([]);
+  const vw = viewport(page);
+  // Tap around the yard (Rook is at home, mid-screen) until the ghost fits.
+  const ghost = async () => String((await stats(page)).debug['build.ghost']);
+  let fits = false;
+  for (let fy = 0.3; fy <= 0.6 && !fits; fy += 0.05)
+    for (let fx = 0.35; fx <= 0.65 && !fits; fx += 0.05) {
+      await page.touchscreen.tap(vw.width * fx, vw.height * fy);
+      await ticks(page, 1);
+      fits = (await ghost()).endsWith(' ok');
+    }
+  expect(fits, await ghost()).toBe(true);
+  await page.getByRole('button', { name: 'Place' }).tap();
+  await expect.poll(async () => Number((await stats(page)).debug['build.walls'])).toBe(walls + 1);
+  await page.getByRole('button', { name: 'Done' }).tap();
+  await expect(page.locator('#ui .ll-touch')).toBeVisible();
 });

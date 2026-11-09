@@ -76,7 +76,7 @@ function base(): Record<string, unknown> {
       {
         id: 'home',
         home: { x: 0, z: 0 },
-        walls: [{ x: 0, z: 2, rot: 0, length: 2, hp: 100 }],
+        walls: [{ x: 0, z: 2, rot: 0, structure: 'plank-wall' }],
         spawnPoints: [{ id: 'road', x: 9, z: 0, radius: 2 }],
       },
     ],
@@ -98,6 +98,19 @@ function base(): Record<string, unknown> {
       },
     ],
     'balance/scavenge.json': { site: 'street', reach: 1.8, noiseEvery: 0.5, nearHome: { radius: 20, amount: 0.5 } },
+    'structures/a.json': [
+      {
+        id: 'plank-wall',
+        name: 'Plank wall',
+        kind: 'wall',
+        tier: 1,
+        hp: 100,
+        cost: [{ item: 'cloth', count: 2 }],
+        tint: '#ffffff',
+        description: '',
+      },
+    ],
+    'balance/build.json': { segment: 2, radius: 14, refund: 0.5, noise: 8, ratingPerHp: 5 },
     'balance/survival.json': {
       food: { max: 100, drain: 0.1, start: 100, emptyDamage: 0.3 },
       water: { max: 100, drain: 0.1, start: 100, emptyDamage: 0.3 },

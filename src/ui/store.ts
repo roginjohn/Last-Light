@@ -1,6 +1,7 @@
 import { signal, type Signal } from '@preact/signals';
 import { hashPin, type Settings } from '../core/settings';
 import type { ClockStatus, NightStatus } from './hud/clockText';
+import type { BuildView } from './build/types';
 import type { InventoryAction, InventoryView } from './inventory/types';
 import type { Layout } from '../platform/device';
 import type { InputMode } from '../platform/input';
@@ -40,6 +41,17 @@ interface FeedItem {
 /** Which menu is open over the game, if any. */
 type Menu = 'none' | 'settings' | 'warning' | 'inventory';
 
+/** Build mode's buttons and keys (B17). `available` is false without a base (the sandbox). */
+interface BuildActions {
+  available(): boolean;
+  toggle(): void;
+  select(id: string): void;
+  rotate(): void;
+  place(): void;
+  upgrade(): void;
+  demolish(): void;
+}
+
 export interface HudStore {
   vitals: Signal<Vitals>;
   weapon: Signal<WeaponInfo | null>;
@@ -67,8 +79,15 @@ export interface HudStore {
   } | null>;
   /** The worn flashlight (B15): on or off, battery charge 0..1 (5% steps) and spare batteries; null when none is worn. */
   light: Signal<{ on: boolean; charge: number; spares: number } | null>;
-  /** Where UI actions go: inventory operations (to the sim), opening menus from on-screen buttons (M1), the flashlight (B15). */
-  actions: { inventory: (a: InventoryAction) => void; open: (m: 'inventory' | 'settings') => void; light: () => void };
+  /** Build mode (B17): open while not null. */
+  build: Signal<BuildView | null>;
+  /** Where UI actions go: inventory operations (to the sim), opening menus from on-screen buttons (M1), the flashlight (B15), build mode (B17). */
+  actions: {
+    inventory: (a: InventoryAction) => void;
+    open: (m: 'inventory' | 'settings') => void;
+    light: () => void;
+    build: BuildActions;
+  };
   /** Screen size class, orientation and safe areas (M1). */
   layout: Signal<Layout>;
   /** The last input used: touch shows the touch controls (M1). */
@@ -105,7 +124,21 @@ export function createHudStore(): HudStore {
     inventory: signal<InventoryView | null>(null),
     light: signal(null),
     needs: signal(null),
-    actions: { inventory: () => {}, open: () => {}, light: () => {} },
+    build: signal<BuildView | null>(null),
+    actions: {
+      inventory: () => {},
+      open: () => {},
+      light: () => {},
+      build: {
+        available: () => false,
+        toggle: () => {},
+        select: () => {},
+        rotate: () => {},
+        place: () => {},
+        upgrade: () => {},
+        demolish: () => {},
+      },
+    },
     layout: signal<Layout>({
       sizeClass: 'desktop',
       width: 1280,

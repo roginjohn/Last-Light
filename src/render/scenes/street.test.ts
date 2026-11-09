@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BuildKit } from '../../assets';
 import { CONTENT } from '../../content';
+import { wallBox } from '../../sim/base';
 import { CollisionWorld } from '../../sim/collision';
 import { extractColliders } from '../colliders';
 import { buildStreet } from './street';
@@ -22,7 +23,9 @@ describe('the street and its scavenging sites (B14)', () => {
     const world = new CollisionWorld();
     world.addBoxes(extractColliders(buildStreet(new BuildKit('pinewood-street'), 0)));
     const thick = CONTENT.balance.base.wallThickness;
-    for (const w of base.walls) if (!w.gate) world.addBox({ x: w.x, z: w.z, hw: w.length / 2, hd: thick / 2, rot: w.rot }, 1);
+    const seg = CONTENT.balance.build.segment;
+    for (const w of base.walls)
+      if (CONTENT.structures.get(w.structure).kind !== 'gate') world.addBox(wallBox(w.x, w.z, w.rot, seg, thick), 1);
     const r = CONTENT.balance.player.radius;
     // Flood-fill a 0.25 m grid of free spots for Rook's circle, starting at home.
     const STEP = 0.25,

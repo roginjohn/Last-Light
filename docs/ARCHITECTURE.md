@@ -2,14 +2,15 @@
 
 > How the code fits together **today**. The target design is in [BUILD_PLAN.md §3–§5](BUILD_PLAN.md). This file is updated whenever the structure changes.
 
-## Current state (after B16)
+## Current state (after B17)
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
-├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival); index.ts = FEATURES
+├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build); index.ts = FEATURES
 ├─ app/
 │  ├─ game.ts            composes sim + renderer + input + screens + features; runs the loop; layout watcher,
 │  │                     dynamic resolution, battery saver
+│  ├─ framePacer.ts      FramePacer: the battery saver's 30 fps cap without slowing the game (B17 fix)
 │  ├─ controls.ts        GameControls: keyboard, mouse and touch → one FrameInput per frame; camera turn and snap;
 │  │                     aim from the cursor, an Attack drag or aim assist (ADR 0015)
 │  ├─ aim.ts             aimAssist(): nearest living target in a 140° cone (read-only over the combat grid)
@@ -30,7 +31,7 @@ src/
 │  ├─ time.ts            clampDelta
 │  └─ buildInfo.ts       build label
 ├─ content/              DATA ONLY: JSON + valibot schemas (imports nothing but core and valibot)
-│  ├─ items/ weapons/ zombies/ loot/ spawns/ bases/ nights/ lootables/ sites/ balance/   *.json data files
+│  ├─ items/ weapons/ zombies/ loot/ spawns/ bases/ nights/ lootables/ sites/ structures/ balance/   *.json data files
 │  ├─ schemas/           one schema per collection + one per balance section (scavenge.ts: lootables, sites, tools)
 │  ├─ validate.ts        buildContent(): schemas, unique ids, cross-references → registries + issues
 │  ├─ registry.ts        Registry<T>: get(id) / has / all (sorted)
@@ -68,7 +69,9 @@ src/
 │  ├─ scavenge/          registerScavenge: containers and gather nodes, hold-to-interact, tools, noise, restock (ADR 0017);
 │  │                     loot.ts (rollLoot: weighted drop tables, scarcity near home)
 │  ├─ time/              registerClock/getClock: the day/night clock (phases, hours, days, dusk slow-down hook; ADR 0013)
-│  ├─ base/              index.ts: walls with HP, breach, repair, gates Rook walks through (B14), getBase (ADR 0011);
+│  ├─ base/              index.ts: walls and gates as structures with HP (growable, stable ids), breach, repair, gates
+│  │                     Rook walks through, defense rating, weakest wall, getBase (ADR 0011, 0020);
+│  │                     build.ts: building commands, placement checks, maze safety, upgrade, demolish and refund;
 │  │                     night.ts: the night director
 │  │                     (waves at nightfall, stand down at dawn)
 │  └─ zombies/           getZombies(sim): stores, AI and spawn(); registerZombies places content spawn groups
@@ -98,7 +101,8 @@ src/
 │  └─ features/          player.ts (Rook + crowbar, Animator), zombies.ts (hero crowds), combatFx.ts (gore tiers),
 │                        base.ts (instanced barricades and rubble, splinters, gates), bags.ts (dropped bags),
 │                        scavenge.ts (gather nodes: one baked batch, rebuilt when a node is spent or grows back),
-│                        stealth.ts (flashlight spot light and beam, noise ring, ? and ! markers as instanced billboards)
+│                        stealth.ts (flashlight spot light and beam, noise ring, ? and ! markers as instanced billboards),
+│                        build.ts (the ghost, the build grid, target and weakest-wall outlines)
 ├─ ui/                  Preact + signals (ADR 0012; never imports sim/render/three)
 │  ├─ lazy.tsx           lazyComponent(): menus load on demand and are preloaded after startup (B16)
 │  ├─ mount.tsx          mountUi(): HUD + menus over the game, theme from settings; data-size/data-input/data-menu, --safe-*
@@ -109,6 +113,7 @@ src/
 │  ├─ menus/             PauseMenu.tsx (rail + sheet, ADR 0016) with QuickSettings.tsx, TouchSettings.tsx, Help.tsx
 │  │                     (+ the Add to Home Screen tip), pause.css; ParentalLock.tsx, ContentWarning.tsx, RotateCard.tsx
 │  ├─ touch/             TouchOverlay.tsx: the floating stick and the action arc (drawings + data-touch-action hit areas)
+│  ├─ build/             BuildMode.tsx (mockups 07 and 40: keys, defense, piece or wall card, carousel), types.ts, build.css
 │  ├─ inventory/         InventoryScreen.tsx (desktop mockup 08 / phone mockup 38 layouts, keyboard), Slot.tsx,
 │  │                     Details.tsx (details + phone action panel), useSlotDrag.ts (mouse drag, long-press drag),
 │  │                     ItemIcon.tsx, types.ts, phone.css
@@ -141,7 +146,7 @@ src/
 `core` ← everything. `sim` never imports Three.js, UI, audio or render. `ui` never imports Three.js or sim internals. `dev/` is only loaded by `main.ts`. No circular imports. Non-null `!` is allowed only in ECS code (ADR 0003). Full table: BUILD_PLAN.md §4.3, and `.dependency-cruiser.cjs`.
 
 ## URL options (for testing)
-`?debug=1` overlay (F3 toggles, F4 shake) · `?quality=low|medium|high` · `?light=day|golden|dusk|night|overcast` · `?seed=123` · `?device=phone|tablet|desktop` · `?flags=-player,-zombies` · `?spawns=crowd-300` · `?bench=1` · `?lookdev=1`
+`?debug=1` overlay (F3 toggles, F4 shake) · `?quality=low|medium|high` · `?light=day|golden|dusk|night|overcast` · `?seed=123` · `?device=phone|tablet|desktop` · `?flags=-player,-zombies` · `?spawns=crowd-300` · `?spawns=arena` · `?time=day|dusk|night|dawn` · `?night=first-night` · `?gore=off|low|full` · `?bench=1` · `?lookdev=1` · `?lookdev=crowd` · `?animdev=1` (the README describes each)
 
 ## Assets and performance
 - Every model is built in code from a seeded `BuildKit`, so the same seed gives the same model. New builders go in `src/assets/builders/` with a unit test (determinism, triangle budget, scale).
