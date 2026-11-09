@@ -2,7 +2,7 @@
 
 > How the code fits together **today**. The target design is in [BUILD_PLAN.md §3–§5](BUILD_PLAN.md). This file is updated whenever the structure changes.
 
-## Current state (after B20)
+## Current state (after B21)
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
@@ -11,6 +11,7 @@ src/
 ├─ app/
 │  ├─ game.ts            composes sim + renderer + input + screens + features; runs the loop; layout watcher,
 │  │                     dynamic resolution, battery saver
+│  ├─ saves.ts           GameSaves: load on boot, autosave at quiet moments, Save now / export / import / new game (B21, lazy)
 │  ├─ framePacer.ts      FramePacer: the battery saver's 30 fps cap without slowing the game (B17 fix)
 │  ├─ controls.ts        GameControls: keyboard, mouse and touch → one FrameInput per frame; camera turn and snap;
 │  │                     aim from the cursor, an Attack drag or aim assist (ADR 0015)
@@ -54,7 +55,10 @@ src/
 │  ├─ builders/items.ts  held items built with their grip offset (crowbar); attachItem(rig, socket, item)
 │  ├─ builders/structures.ts  barricade, barricade rubble, backpack (B10); workbench, sawhorse, kitchen (B18)
 │  └─ clips/             clips as data: clip.ts (format: loop/hold/mask, validator, sampler), rook.ts, zombie.ts
+├─ save/                 saves (ADR 0024): format.ts (envelope, SAVE_VERSION), migrations.ts, codec.ts (gzip JSON),
+│                        storage.ts (IndexedDB slot + backup, atomic; memory), index.ts (capture, check, restore, SaveStore)
 ├─ sim/                  (never imports three/ui/audio/render)
+│  ├─ persist.ts         save parts: each module registers its slice (key, schema, save, load)
 │  ├─ simulation.ts      Simulation: bitECS world, per-sim component stores, ordered systems, step()
 │  ├─ simulation.ts      also: despawn(), collision world, and the core movement system (bodies slide) at MOVEMENT_ORDER
 │  ├─ components.ts      core stores: Transform (+prev for interpolation), Velocity, Body (radius), Visual
@@ -121,7 +125,7 @@ src/
 │  ├─ controls.tsx       Choice (radio group), Switch, Slider (44 pt hit areas), useFocusTrap
 │  ├─ hud/               Hud.tsx (vitals, clock card, feed, weapon + quickbar, actions, prompt, tracked item, wave card), clockText.ts,
 │  │                     waveTypes.ts
-│  ├─ menus/             PauseMenu.tsx (rail + sheet, ADR 0016) with QuickSettings.tsx, TouchSettings.tsx, Help.tsx
+│  ├─ menus/             PauseMenu.tsx (rail + sheet, ADR 0016) with QuickSettings.tsx, TouchSettings.tsx, Help.tsx, Character.tsx, SavePage.tsx
 │  │                     (+ the Add to Home Screen tip), pause.css; ParentalLock.tsx, ContentWarning.tsx, RotateCard.tsx
 │  ├─ touch/             TouchOverlay.tsx: the floating stick and the action arc (drawings + data-touch-action hit areas)
 │  ├─ build/             BuildMode.tsx (mockups 07 and 40: keys, defense, piece or wall card, carousel), types.ts, build.css

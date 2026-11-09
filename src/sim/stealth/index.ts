@@ -1,4 +1,6 @@
 import { hasComponent } from 'bitecs';
+import * as v from 'valibot';
+import { persist } from '../persist';
 import type { Content } from '../../content';
 import { SIM_STEP } from '../../core/fixedStep';
 import { EQUIP_SLOTS } from '../../content/schemas';
@@ -202,6 +204,8 @@ export function registerStealth(sim: Simulation, content: Content, player: Playe
     MOVEMENT_ORDER - 7,
   );
 
+  // Saves (B21): whether the flashlight is on (its charge is on the item).
+  persist(sim, { key: 'stealth', schema: v.object({ on: v.boolean() }), save: () => ({ on }), load: (d) => void (on = d.on) });
   return {
     flashlight: () => {
       const s = lamp();

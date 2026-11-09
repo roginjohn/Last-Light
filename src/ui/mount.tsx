@@ -47,6 +47,7 @@ function App(o: UiOptions): JSX.Element {
           onClose={o.closeMenu}
           onReload={o.reload}
           skills={o.hud.skills.value}
+          saves={o.hud.saves.value ? { v: o.hud.saves.value, a: o.hud.actions.saves } : null}
         />
       )}
       {menu === 'warning' && <Warning.Lazy store={o.settings} onDone={o.closeMenu} />}

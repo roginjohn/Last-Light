@@ -10,7 +10,7 @@ import { probeDevice } from './platform/device';
 import { isLightPreset, type LightPresetName } from './render/lighting';
 import { resolveTier, type QualityTier } from './render/quality';
 
-const CURRENT_BATCH = 'B20';
+const CURRENT_BATCH = 'B21';
 
 /**
  * Entry point. URL options (handy for testing):
@@ -27,7 +27,7 @@ const CURRENT_BATCH = 'B20';
  *   ?lookdev=1 | ?lookdev=crowd the visual-target scenes (static)
  *   ?animdev=1                  animation viewer: every clip with blends (← → step, Space pause)
  */
-function boot(): void {
+async function boot(): Promise<void> {
   const params = new URLSearchParams(location.search);
   const label = document.getElementById('build');
   if (label) label.textContent = formatBuildLabel(buildInfo, CURRENT_BATCH);
@@ -53,6 +53,14 @@ function boot(): void {
     settings,
     saveSettings: (s) => saveSettings(safeStorage(), s),
   });
+  // Saves (B21): the normal game continues its save; test and scenario pages (?night=, ?time=, ?day=, ?spawns=…) never touch it.
+  const persistent = game.night !== null && !['night', 'time', 'day', 'spawns', 'bench'].some((k) => params.has(k));
+  if (persistent && game.night) {
+    const { GameSaves } = await import('./app/saves');
+    const saves = await GameSaves.open(game.sim, CONTENT, game.night, game.sim.seed, game.ui.hud);
+    await saves.load();
+    saves.start();
+  }
   game.start();
 
   if (bench) {
@@ -145,4 +153,4 @@ function readNight(id: string | null): string | null {
   return null;
 }
 
-boot();
+void boot();

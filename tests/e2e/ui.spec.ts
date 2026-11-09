@@ -86,6 +86,7 @@ test('parental lock: blood is locked after reload and the URL cannot override it
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/?debug=1&seed=4&quality=low');
+  await expect(page.locator('body')).toHaveAttribute('data-ready', 'true'); // the game loads its save before it takes keys (B21)
   await page.keyboard.press('Escape');
   const sheet = page.getByRole('dialog', { name: 'Quick settings' });
   await sheet.getByRole('radio', { name: /Off/ }).click();
@@ -94,6 +95,7 @@ test('parental lock: blood is locked after reload and the URL cannot override it
   await sheet.getByRole('button', { name: 'Lock', exact: true }).click();
   await expect(sheet.getByText('Blood setting locked by a parental PIN.')).toBeVisible();
   await page.goto('/?debug=1&seed=4&quality=low&gore=full');
+  await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
   await page.keyboard.press('Escape');
   await expect(sheet.getByRole('radio', { name: /Off/ })).toHaveAttribute('aria-checked', 'true');
   await expect(sheet.getByRole('radio', { name: /Full/ })).toBeDisabled();

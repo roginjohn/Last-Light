@@ -48,6 +48,16 @@ export class Rng {
   }
 
   /** Independent child stream (e.g. per tile, per system) so adding one consumer doesn't shift others. */
+  /** The generator's state (saves, B21). */
+  state(): [number, number, number, number] {
+    return [this.a >>> 0, this.b >>> 0, this.c >>> 0, this.d >>> 0];
+  }
+
+  /** Restores a state from `state()`. */
+  setState(s: readonly number[]): void {
+    [this.a, this.b, this.c, this.d] = [s[0] ?? 0, s[1] ?? 0, s[2] ?? 0, s[3] ?? 0];
+  }
+
   fork(label: string): Rng {
     return new Rng(`${this.next()}:${label}`);
   }

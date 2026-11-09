@@ -6,3 +6,4 @@ tools/mockups
 playwright-report
 test-results
 *.md
+tests/fixtures/

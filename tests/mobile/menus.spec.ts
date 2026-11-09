@@ -31,7 +31,7 @@ for (const [w, h] of [
     test('pause menu: every page passes the audit', async ({ page }) => {
       await page.getByRole('button', { name: 'Pause menu' }).tap();
       await expect(pause(page)).toBeVisible();
-      for (const p of ['Character', 'Settings', 'Touch controls', 'Help']) {
+      for (const p of ['Character', 'Settings', 'Touch controls', 'Help', 'Save']) {
         await page.getByRole('button', { name: p, exact: true }).tap();
         expect(await auditTargets(page), p).toEqual([]);
       }

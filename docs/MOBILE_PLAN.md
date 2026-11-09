@@ -298,7 +298,7 @@ You asked for touch-based camera rotation. Today the camera yaw is fixed at 45°
 | Frame rate | **60 fps** exploring, ≥ 30 fps in the worst horde (adaptive) | 60 fps everywhere |
 | Battery saver (setting) | 30 fps cap, lower resolution | Same |
 | Tab memory | < 900 MB total (iOS kills tabs at roughly 1.5 GB on 4 GB devices) | < 1.2 GB |
-| First load | < 3 s to the content warning on 5G; the startup JS stays under 220 kB (menus load on demand, ADR 0019) | – |
+| First load | < 3 s to the content warning on 5G; the startup JS stays under 240 kB (menus load on demand, ADR 0019; raised from 220 kB in B21) | – |
 
 **Measurement:** the existing `?bench=1` benchmark (G0) gains a mobile run, and the debug overlay shows frame time, the dynamic-resolution scale and JS heap where available.
 

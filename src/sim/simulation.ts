@@ -92,6 +92,11 @@ export class Simulation {
     return this._tick;
   }
 
+  /** Restores the tick count from a save (B21): timers kept as sim time stay right. Before the first step only. */
+  restoreTick(tick: number): void {
+    this._tick = Math.max(0, Math.floor(tick));
+  }
+
   /** Lower `order` runs first; equal orders keep registration order. */
   addSystem(name: string, run: SimSystem, order = 0): void {
     if (this.systems.some((s) => s.name === name)) throw new Error(`System "${name}" registered twice`);

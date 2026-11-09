@@ -88,6 +88,8 @@ export class Game {
   private readonly frameHooks: ((dt: number, camera: THREE.Camera) => void)[] = [];
   /** The UI: HUD, quick settings, content warning (B11). */
   readonly ui: GameUi;
+  /** The night setup in play (B10), or null in the sandbox: a save belongs to one (B21). */
+  readonly night: string | null;
   private readonly timer = new THREE.Timer();
   private readonly controls: GameControls;
   private readonly governor: ResolutionGovernor | null;
@@ -139,6 +141,7 @@ export class Game {
     this.view.scene.add(bakeStatic(street));
     this.bridge = new RenderBridge(this.view.scene, this.sim);
 
+    this.night = opts.night ?? (opts.time ? DEFAULT_NIGHT : null);
     for (const m of this.features)
       m.install({
         sim: this.sim,
@@ -146,7 +149,7 @@ export class Game {
         bridge: this.bridge,
         quality: preset,
         spawnGroups: opts.spawnGroups ?? (opts.night ? [] : ['street-demo']),
-        night: opts.night ?? (opts.time ? DEFAULT_NIGHT : null),
+        night: this.night,
         time: opts.time ?? null,
         setHour: (h) => this.view.lighting.setHour(h),
         setCameraFocus: (eid) => (this.focusEntity = eid),
