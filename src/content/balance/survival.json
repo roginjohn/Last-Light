@@ -1,0 +1,28 @@
+{
+  "food": {
+    "max": 100,
+    "drain": 0.075,
+    "start": 100,
+    "emptyDamage": 0.35
+  },
+  "water": {
+    "max": 100,
+    "drain": 0.13,
+    "start": 100,
+    "emptyDamage": 0.5
+  },
+  "activeDrain": 1.6,
+  "warnAt": 0.25,
+  "staminaStopAt": 0.1,
+  "regen": {
+    "rate": 0.6,
+    "needs": 0.5,
+    "calm": 8
+  },
+  "respawnFloor": 0.3,
+  "infection": {
+    "chance": 0.15,
+    "time": 300,
+    "damage": 0.3
+  }
+}

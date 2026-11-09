@@ -4,8 +4,8 @@
 
 ## Current state
 - **Milestone:** M2 · The loop (B12–). M1 is complete.
-- **Last completed batch:** B15 · Noise, light and stealth
-- **Next batch:** **B16 · Survival meters** (BUILD_PLAN.md §6)
+- **Last completed batch:** B16 · Survival meters
+- **Next batch:** **B17 · Building v1** (BUILD_PLAN.md §6)
 - **Mobile plan approved** (2026-11-08, `docs/MOBILE_PLAN.md`, mockups 36–43): landscape-only gameplay on phones, camera turning on both platforms, aim assist on for touch, iOS 17+, your test devices are the iPhone 13 Pro Max and 17 Pro Max. **M1** and **M2** are done: play and every menu work by touch. From now on, every batch must pass on desktop and mobile, and each PR carries an iPhone checklist and a QR code for its preview.
 - **Please try it on your iPhones:** open the live build in Safari in landscape on the iPhone 13 Pro Max and 17 Pro Max, and tell me anything that feels off (the checklists are in the M1 and M2 pull requests).
 - **Waiting on you:** **G1: is the fight fun?** Play the live build (the default page is now the full day/night loop; `?spawns=arena` for a close fight) and tell me what to fix. I'll fold it in as it comes.
@@ -15,17 +15,53 @@
 
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: crafting (B17) and the stash are where materials go.
-- **The bundle is at 216 of 220 kB.** B16 starts by splitting the menus (pause, inventory) into a lazy chunk before adding UI.
+- Startup JS is 201 of 220 kB (all JS 221 of 280 kB): new screens should be lazy chunks.
 - The mobile UI goldens use the system font. If CI's fonts render differently, the baselines are refreshed from CI's images.
 - The pause menu's Character page arrives with progression (B20); the inventory's Drop with crafting (B17); Use for food and medicine with survival (B16).
 - Real iPhone performance is unmeasured: the emulators run WebGL in software. The mobile tier is picked on iPhones automatically; G0 on your devices will tell.
-- Going down is still simple: Rook gets up (at the base's home on a night) after 4 s with 3 s of invulnerability, and drops a backpack with his weapon. Full death rules arrive with survival in B14.
 - Every night is the first night (two waves) until the night director proper in B19 scales them. Balance is untuned: a Rook who just stands and swings loses walls in both waves. That's for G1.
 - Zombies overlap a little at the front of a big crowd (soft separation); sidesteps (`ai.stuck` in the overlay) sort it out.
 - The HUD's quickbar has one slot filled (the crowbar) until items and inventory in B13; Food/Water arrive with survival (B15), the clock with B12. Kills show in the feed without XP until progression exists.
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B16 · Survival meters (2026-11-09)
+**Done**
+- **Food and water** (ADR 0019): two bars under health and stamina.
+  - They drain over time, faster while sprinting, fighting or working.
+  - Water runs low during the day; food lasts about a day and a night.
+- **Graded consequences, never an instant death:**
+  - below 25% a need warns (the bar pulses, and a message shows)
+  - below 10% stamina stops recovering
+  - empty, health drains slowly: about two minutes from full with both empty
+- **Health comes back** when fed and watered (both at least half) and nothing has hurt Rook for 8 s.
+- **Eating and drinking:** quickbar keys (canned food on 4, water on 5, bandages on 3), or **Eat / Drink / Use** in the inventory, on desktop and phones. **Antibiotics** are a new find in houses and the shop.
+- **Infection (Hard)**, a new setting, off by default: a zombie bite can infect. The HUD shows a timer; when it runs out it hurts until antibiotics cure it.
+- Going down lifts low needs to 30% and clears an infection.
+- **Startup is lighter:**
+  - The menus (pause, inventory, first-launch warning) load on demand and are fetched in the background after startup, so they still open instantly.
+  - The size budget is now two: startup JS 201 of 220 kB, all JS 221 of 280 kB.
+
+**Verified**
+- 306 unit and scenario tests, including:
+  - **decay rates** at rest and active
+  - **thresholds in order:** warn, then stamina stops, then health loss at empty
+  - **never an instant death:** going down takes as long as the rates say, about two minutes
+  - regen only when fed and calm; eating and drinking from the quickbar and the inventory
+  - infection off by default, then infect, hurt and cure
+  - the respawn floor
+  - **tuned for one cycle:** a mixed day on the starting kit, eating when warned, ends at full health and never empty
+  - the inventory's Eat button
+- 91 e2e tests (13 more skipped), new in B16:
+  - the meters, drinking from the quickbar, the infection setting saved
+  - mobile: eating by tapping the quickbar
+  - every menu still opens and passes the audit with lazy loading
+  - mobile HUD goldens refreshed
+
+**Decisions:** ADR 0019 (survival meters and the split size budget).
 
 ---
 

@@ -2,11 +2,11 @@
 
 > How the code fits together **today**. The target design is in [BUILD_PLAN.md §3–§5](BUILD_PLAN.md). This file is updated whenever the structure changes.
 
-## Current state (after B15)
+## Current state (after B16)
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
-├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth); index.ts = FEATURES
+├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival); index.ts = FEATURES
 ├─ app/
 │  ├─ game.ts            composes sim + renderer + input + screens + features; runs the loop; layout watcher,
 │  │                     dynamic resolution, battery saver
@@ -62,6 +62,7 @@ src/
 │  │                     attacks, breaching, hunters, LOD)
 │  ├─ inventory/         containers.ts (atomic slot operations), index.ts (backpack, stash, equipment, quickbar,
 │  │                     inventory/op commands, weapon wear, death bag; ADR 0014)
+│  ├─ survival/          registerSurvival: food and water, graded consequences, regen, item use, infection (ADR 0019)
 │  ├─ stealth/           registerStealth: footsteps, darkness and the flashlight (Perception), batteries, silent
 │  │                     takedowns (ADR 0018)
 │  ├─ scavenge/          registerScavenge: containers and gather nodes, hold-to-interact, tools, noise, restock (ADR 0017);
@@ -99,6 +100,7 @@ src/
 │                        scavenge.ts (gather nodes: one baked batch, rebuilt when a node is spent or grows back),
 │                        stealth.ts (flashlight spot light and beam, noise ring, ? and ! markers as instanced billboards)
 ├─ ui/                  Preact + signals (ADR 0012; never imports sim/render/three)
+│  ├─ lazy.tsx           lazyComponent(): menus load on demand and are preloaded after startup (B16)
 │  ├─ mount.tsx          mountUi(): HUD + menus over the game, theme from settings; data-size/data-input/data-menu, --safe-*
 │  ├─ store.ts           HudStore (vitals, weapon, night, feed, prompt, menu) and SettingsStore (save, parental lock)
 │  ├─ theme.css          theme tokens (Dark/Light, --ll-alpha) and component styles

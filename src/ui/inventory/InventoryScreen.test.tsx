@@ -14,10 +14,11 @@ const item = (id: string, count = 1, category = 'material'): SlotView => ({
   count,
   stack: 50,
   wear: -1,
+  use: category === 'food' ? ('eat' as const) : null,
   stats: [],
 });
 const view: InventoryView = {
-  backpack: [item('cloth', 3), null, item('bat', 1, 'weapon'), null],
+  backpack: [item('cloth', 3), null, item('bat', 1, 'weapon'), item('beans', 2, 'food')],
   stash: [null, null],
   stashReachable: true,
   equipment: [
@@ -102,7 +103,7 @@ describe('inventory screen on a phone (M2)', () => {
   it('segments switch between Equipped, Backpack and Stash', () => {
     const { host, slot } = mount(true);
     const tabs = [...host.querySelectorAll<HTMLElement>('.ll-seg [role=tab]')];
-    expect(tabs.map((t) => t.textContent)).toEqual(['Equipped', 'Backpack · 2/4', 'Stash · 0/2']);
+    expect(tabs.map((t) => t.textContent)).toEqual(['Equipped', 'Backpack · 3/4', 'Stash · 0/2']);
     expect(slot('backpack', 0)).not.toBeNull();
     expect(host.querySelector('[data-c="equipment"]')).toBeNull();
     act(() => tabs[0]!.click());
@@ -125,6 +126,13 @@ describe('inventory screen on a phone (M2)', () => {
       { kind: 'quick', from: 'backpack', slot: 0 },
       { kind: 'bind', key: 4, item: 'cloth' },
     ]);
+  });
+
+  it('food has an Eat button that uses it (B16)', () => {
+    const { host, sent, slot } = mount(true);
+    tap(slot('backpack', 3));
+    act(() => button(host, 'Eat').click());
+    expect(sent).toEqual([{ kind: 'use', from: 'backpack', slot: 3 }]);
   });
 
   it('a long press is not a right-click on a phone', () => {

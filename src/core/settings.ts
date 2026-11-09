@@ -31,6 +31,8 @@ export interface Settings {
   graphics: GraphicsSetting;
   /** Menus pause the game during a night too. Off: the night keeps going behind them. */
   nightPause: boolean;
+  /** Hard mode (B16): zombie hits can infect; antibiotics cure. Off by default. */
+  infection: boolean;
   /** The first-launch content warning was answered. */
   contentWarningSeen: boolean;
   /** Parental lock (GAME_PLAN D3): a PIN hash that locks the blood setting, or "" when unlocked. */
@@ -65,6 +67,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   zoom: 16.5,
   graphics: 'auto',
   nightPause: true,
+  infection: false,
   contentWarningSeen: false,
   parentalPin: '',
   cameraTurn: 'snap',

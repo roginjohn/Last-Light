@@ -1,9 +1,7 @@
 import { effect, type ReadonlySignal } from '@preact/signals';
 import { render, type JSX } from 'preact';
 import { Hud } from './hud/Hud';
-import { ContentWarning } from './menus/ContentWarning';
-import { PauseMenu } from './menus/PauseMenu';
-import { InventoryScreen } from './inventory/InventoryScreen';
+import { lazyComponent } from './lazy';
 import { RotateCard } from './menus/RotateCard';
 import { TouchOverlay } from './touch/TouchOverlay';
 import type { HudStore, SettingsStore } from './store';
@@ -20,6 +18,11 @@ export interface UiOptions {
   reload(): void;
 }
 
+// Menus load on demand (B16): they're a separate chunk, fetched once the game is running.
+const Pause = lazyComponent(() => import('./menus/PauseMenu').then((m) => m.PauseMenu));
+const Warning = lazyComponent(() => import('./menus/ContentWarning').then((m) => m.ContentWarning));
+const Inventory = lazyComponent(() => import('./inventory/InventoryScreen').then((m) => m.InventoryScreen));
+
 function App(o: UiOptions): JSX.Element {
   const menu = o.hud.menu.value;
   const layout = o.hud.layout.value;
@@ -31,7 +34,7 @@ function App(o: UiOptions): JSX.Element {
       <TouchOverlay hud={o.hud} settings={o.settings} />
       <RotateCard hud={o.hud} />
       {menu === 'settings' && (
-        <PauseMenu
+        <Pause.Lazy
           store={o.settings}
           paused={o.paused.value}
           activeGraphics={o.activeGraphics}
@@ -41,8 +44,8 @@ function App(o: UiOptions): JSX.Element {
           onReload={o.reload}
         />
       )}
-      {menu === 'warning' && <ContentWarning store={o.settings} onDone={o.closeMenu} />}
-      {menu === 'inventory' && <InventoryScreen hud={o.hud} onClose={o.closeMenu} phone={layout.sizeClass.startsWith('phone')} />}
+      {menu === 'warning' && <Warning.Lazy store={o.settings} onDone={o.closeMenu} />}
+      {menu === 'inventory' && <Inventory.Lazy hud={o.hud} onClose={o.closeMenu} phone={layout.sizeClass.startsWith('phone')} />}
     </>
   );
 }
@@ -72,7 +75,10 @@ export function mountUi(parent: HTMLElement, o: UiOptions): () => void {
       root.style.setProperty(`--safe-${k}`, `${v}px`);
   });
   render(<App {...o} />, root);
+  // Fetch the menus in the background a moment after startup, so the first open is instant.
+  const preload = setTimeout(() => void Promise.all([Pause.preload(), Inventory.preload(), Warning.preload()]), 1500);
   return () => {
+    clearTimeout(preload);
     stopTheme();
     stopLayout();
     render(null, root);

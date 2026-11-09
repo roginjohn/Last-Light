@@ -28,6 +28,11 @@ function Actions({ s, r, send, stash, view }: ActionProps): JSX.Element {
   const free = s.count > 1 ? emptySlot(view, r) : -1;
   return (
     <div class="ll-pin ll-inv-actions">
+      {s.use && r.c !== 'equipment' && (
+        <button type="button" class="ll-btn primary" onClick={() => send({ kind: 'use', from: r.c, slot: r.slot })}>
+          {EN.needs[s.use]}
+        </button>
+      )}
       {wearable && (
         <button type="button" class="ll-btn primary" onClick={() => send({ kind: 'use', from: r.c, slot: r.slot })}>
           {r.c === 'equipment' ? I.takeOff : s.category === 'weapon' ? I.wield : I.wear}

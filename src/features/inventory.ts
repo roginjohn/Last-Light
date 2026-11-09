@@ -20,11 +20,16 @@ const SLOT_LABELS: Record<(typeof EQUIP_SLOTS)[number], string> = {
   back: 'Back',
 };
 
+/** What using an item is called (B16): eat, drink or use; null when it can't be used. */
+function useVerb(use: { food?: number | undefined; water?: number | undefined } | undefined): SlotView['use'] {
+  if (!use) return null;
+  return use.food ? 'eat' : use.water ? 'drink' : 'use';
+}
+
 /** One slot as the UI sees it (names, wear and weapon stats from content). */
 function slotView(content: Content, s: Stack | null, wear?: number): SlotView | null {
   if (!s) return null;
   const item = content.items.has(s.item) ? content.items.get(s.item) : null;
-  const weapon = content.weapons.has(s.item) ? content.weapons.get(s.item) : null;
   const dur = wear ?? s.durability;
   return {
     item: s.item,
@@ -33,9 +38,16 @@ function slotView(content: Content, s: Stack | null, wear?: number): SlotView | 
     description: item?.description ?? '',
     count: s.count,
     stack: item?.stack ?? 1,
-    wear: weapon ? Math.max(0, Math.min(1, dur / weapon.durability)) : -1,
-    stats: weapon ? weaponStats(weapon, dur) : [],
+    use: useVerb(item?.use),
+    ...weaponView(content, s.item, dur),
   };
+}
+
+/** A weapon's wear (0..1) and stats; −1 and none for everything else. */
+function weaponView(content: Content, id: string, durability: number): Pick<SlotView, 'wear' | 'stats'> {
+  if (!content.weapons.has(id)) return { wear: -1, stats: [] };
+  const w = content.weapons.get(id);
+  return { wear: Math.max(0, Math.min(1, durability / w.durability)), stats: weaponStats(w, durability) };
 }
 
 function weaponStats(w: Weapon, durability: number): SlotView['stats'] {
@@ -90,7 +102,10 @@ export const inventory: FeatureModule = {
     const feed = (text: string) => hud.pushFeed(text, '', performance.now() / 1000);
     sim.events.on('inventory/bagDropped', () => feed(EN.feed.bagDropped));
     sim.events.on('inventory/bagRecovered', (e) => feed(e.complete ? EN.feed.backpack : EN.feed.bagPartial));
-    sim.events.on('inventory/use', () => feed(EN.feed.cantUse));
+    // Items with a use (food, water, medicine) are survival's (B16); the rest can't be used yet.
+    sim.events.on('inventory/use', ({ item }) => {
+      if (!content.items.has(item) || !content.items.get(item).use) feed(EN.feed.cantUse);
+    });
     let seen = -1,
       reach = false,
       wear = -1;

@@ -54,16 +54,6 @@
 .ll-sheet header {
   align-items: center;
 }
-#ui .ll-close {
-  width: 44px;
-  height: 44px;
-  flex: none;
-  border: 0;
-  border-radius: 12px;
-  background: var(--ll-raised);
-  font-size: 26px;
-  line-height: 1;
-}
 .ll-field {
   display: grid;
   grid-template-columns: 1fr 2fr;
