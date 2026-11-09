@@ -28,6 +28,8 @@ export interface FrameInput {
   quick: number;
   /** Swap to the next weapon (X key / touch Swap button, M1). */
   swap: boolean;
+  /** Toggle the flashlight (L key, B15; the HUD button sends it directly). */
+  light: boolean;
   /** World-space direction from the focus entity toward the cursor on the ground, or 0,0. */
   aim: { x: number; z: number };
 }

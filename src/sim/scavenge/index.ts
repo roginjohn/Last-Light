@@ -166,7 +166,7 @@ export function registerScavenge(sim: Simulation, content: Content, player: Play
     if (holding !== target) [holding, held, nextNoise] = [target, 0, now];
     held += ctx.dt;
     if (now >= nextNoise) {
-      noise.emit(s.x, s.z, s.kind.noise, now);
+      noise.emit(s.x, s.z, s.kind.noise, now, true);
       nextNoise = now + rules.noiseEvery;
     }
     // An open container hands over what's left quickly; everything else takes the full hold.

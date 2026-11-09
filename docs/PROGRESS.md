@@ -4,8 +4,8 @@
 
 ## Current state
 - **Milestone:** M2 · The loop (B12–). M1 is complete.
-- **Last completed batch:** B14 · Scavenging
-- **Next batch:** **B15 · Noise, light and stealth** (BUILD_PLAN.md §6)
+- **Last completed batch:** B15 · Noise, light and stealth
+- **Next batch:** **B16 · Survival meters** (BUILD_PLAN.md §6)
 - **Mobile plan approved** (2026-11-08, `docs/MOBILE_PLAN.md`, mockups 36–43): landscape-only gameplay on phones, camera turning on both platforms, aim assist on for touch, iOS 17+, your test devices are the iPhone 13 Pro Max and 17 Pro Max. **M1** and **M2** are done: play and every menu work by touch. From now on, every batch must pass on desktop and mobile, and each PR carries an iPhone checklist and a QR code for its preview.
 - **Please try it on your iPhones:** open the live build in Safari in landscape on the iPhone 13 Pro Max and 17 Pro Max, and tell me anything that feels off (the checklists are in the M1 and M2 pull requests).
 - **Waiting on you:** **G1: is the fight fun?** Play the live build (the default page is now the full day/night loop; `?spawns=arena` for a close fight) and tell me what to fix. I'll fold it in as it comes.
@@ -15,7 +15,7 @@
 
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: crafting (B17) and the stash are where materials go.
-- The bundle is at 213 of 220 kB; the next big UI feature must check it.
+- **The bundle is at 216 of 220 kB.** B16 starts by splitting the menus (pause, inventory) into a lazy chunk before adding UI.
 - The mobile UI goldens use the system font. If CI's fonts render differently, the baselines are refreshed from CI's images.
 - The pause menu's Character page arrives with progression (B20); the inventory's Drop with crafting (B17); Use for food and medicine with survival (B16).
 - Real iPhone performance is unmeasured: the emulators run WebGL in software. The mobile tier is picked on iPhones automatically; G0 on your devices will tell.
@@ -26,6 +26,37 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B15 · Noise, light and stealth (2026-11-09)
+**Done**
+- **Footsteps make noise** (ADR 0018): walking a little (3 m), sprinting a lot (7 m), crouching none. A **noise ring** at Rook's feet shows how loud he is, including swings and looting.
+- **Darkness:** at night zombies see an unlit Rook from about half as far; at dusk and dawn from 80%.
+- **The flashlight** (worn in the tool slot):
+  - **L** or the new HUD button switches it, and the button shows the battery.
+  - It lights a cone ahead. Zombies caught in the beam slow to 60%, but it gives Rook away (seen at full range).
+  - One battery lasts 2½ minutes; a spare from the backpack goes in when it runs flat.
+- **Silent takedowns:** behind a zombie that hasn't noticed him, **E** takes it down without a sound (prompted "Takedown · Silent").
+  - Never Brutes or night hunters.
+  - Crouching lets Rook get close behind one; standing, it notices him up close.
+- **"?" and "!" markers** over zombies within 30 m: "?" when they heard something or lost sight of Rook, "!" when they see or hunt him.
+
+**Verified**
+- 297 unit and scenario tests, including:
+  - **hearing:** a zombie behind a wall hears Rook sprint past but not walk or creep
+  - footstep loudness by stance
+  - **takedown rules:** done from behind while crouched and silent (a nearby zombie stays unaware); never a Brute, one facing him, a night hunter, or one that noticed him
+  - the flashlight: cone, slowing, battery drain, the spare going in, going out when flat or taken off, no battery
+  - darkness at night, and being lit with the flashlight
+- 88 e2e tests (13 more skipped), new in B15:
+  - **the markers match what the AI knows** during a night wave
+  - the flashlight by L and by the button; walking loudness
+  - mobile: the flashlight button by touch, and the HUD audit with three top buttons at every iPhone size
+  - mobile HUD goldens refreshed for the new button
+- Perf: mobile crowd 96 draws (was 95), every tier within budget. Bundle 216 of 220 kB (see Known issues).
+
+**Decisions:** ADR 0018 (noise, light and stealth).
 
 ---
 

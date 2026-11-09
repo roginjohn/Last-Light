@@ -32,6 +32,11 @@ export interface Zombies {
 
 const modules = new WeakMap<Simulation, Zombies>();
 
+/** The zombie module if something created it (B15 stealth looks without creating one). */
+export function peekZombies(sim: Simulation): Zombies | undefined {
+  return modules.get(sim);
+}
+
 /** The simulation's zombie module (stores, AI and a spawner), created on first use. */
 export function getZombies(sim: Simulation, content: Content): Zombies {
   const existing = modules.get(sim);

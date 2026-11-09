@@ -167,10 +167,41 @@ const PauseIcon = (
   </svg>
 );
 
-/** Top-right buttons (M1, mockups 36/37): the Tab and Esc keys as buttons, on every device. */
+const LightIcon = (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="3" y="10" width="10" height="5" rx="1.5" fill="currentColor" />
+    <path d="M13 9 L18 6 V19 L13 16 Z" fill="currentColor" />
+    <path class="ll-beam" d="M19 8 L23 6 M19 12.5 H23 M19 17 L23 19" stroke="#f2c14b" stroke-width="1.6" stroke-linecap="round" />
+  </svg>
+);
+
+/** The flashlight button (B15, the L key): on or off, with the battery left as a bar. */
+function LightButton({ hud }: { hud: HudStore }): JSX.Element | null {
+  const l = hud.light.value;
+  if (!l) return null;
+  const label = `${EN.top.light}: ${l.on ? EN.top.on : EN.top.off}, ${EN.top.battery(Math.round(l.charge * 100), l.spares)}`;
+  return (
+    <button
+      type="button"
+      class={`ll-panel ll-ib ll-light${l.on ? ' on' : ''}`}
+      data-ui-control
+      aria-label={label}
+      aria-pressed={l.on}
+      onClick={() => hud.actions.light()}
+    >
+      {LightIcon}
+      <i class="ll-charge" aria-hidden="true">
+        <i style={{ width: `${Math.round(l.charge * 100)}%` }} />
+      </i>
+    </button>
+  );
+}
+
+/** Top-right buttons (M1, mockups 36/37): the Tab and Esc keys as buttons, on every device; the flashlight (B15). */
 function TopButtons({ hud }: { hud: HudStore }): JSX.Element {
   return (
     <div class="ll-top">
+      <LightButton hud={hud} />
       {hud.inventory.value && (
         <button
           type="button"

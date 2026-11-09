@@ -98,6 +98,14 @@ function base(): Record<string, unknown> {
       },
     ],
     'balance/scavenge.json': { site: 'street', reach: 1.8, noiseEvery: 0.5, nearHome: { radius: 20, amount: 0.5 } },
+    'balance/stealth.json': {
+      walkNoise: 3,
+      footstepEvery: 0.5,
+      crouchAware: 0.3,
+      darkness: { day: 1, dusk: 0.8, night: 0.55, dawn: 0.8 },
+      takedown: { reach: 1.7, behind: 70, time: 0.8 },
+      flashlight: { range: 14, angle: 40, slow: 0.6, battery: 'cloth' },
+    },
   };
 }
 const messages = (files: Record<string, unknown>) => buildContent(files).issues.map((i) => `${i.file} ${i.where}: ${i.message}`);

@@ -1,4 +1,4 @@
-import { query } from 'bitecs';
+import { hasComponent, query } from 'bitecs';
 import type { Content, Zombie as ZombieDef } from '../../content';
 import { SIM_STEP } from '../../core/fixedStep';
 import { getCombat, type StrikeStats } from '../combat';
@@ -6,7 +6,7 @@ import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation'
 import { createBlackboard, resetBlackboard, type Blackboard } from './blackboard';
 import { action, condition, selector, sequence, Status, type Node } from './bt';
 import { getNav } from './nav';
-import { canSee, chooseTarget, getNoise, type NoiseBoard, type SensedPoint } from './senses';
+import { canSee, chooseTarget, getNoise, getPerception, type NoiseBoard, type SensedPoint } from './senses';
 
 declare module '../../core/events' {
   interface GameEventMap {
@@ -59,6 +59,8 @@ export function registerZombieAI(
   stats: { stuck: number; flowBuilds: () => number };
   /** Makes a zombie hunt the prey from now on (night waves). */
   alert(e: number): void;
+  /** 0 unaware, 1 suspicious ("?"), 2 alerted ("!") (B15). */
+  awareness(e: number): 0 | 1 | 2;
   /** Clears a (possibly recycled) entity's blackboard; call on spawn. */
   reset(e: number): void;
 } {
@@ -87,8 +89,6 @@ export function registerZombieAI(
   }));
   const nearPeriod = Math.max(1, Math.round(1 / (ai.decisionHz * SIM_STEP)));
   const farPeriod = Math.max(1, Math.round(1 / (ai.farDecisionHz * SIM_STEP)));
-  const sprintSpeed = content.balance.player.walkSpeed * 1.15;
-  let lastFootstep = -Infinity;
   const nav = getNav(sim, { fieldSize: ai.flowFieldSize, wallCost: content.balance.base.wallCost });
   let fieldReady = false;
   const stats = { stuck: 0, flowBuilds: () => (fieldReady ? nav.field().builds : 0) };
@@ -101,13 +101,15 @@ export function registerZombieAI(
     bb.attackT.fill(-1);
     noise.clear();
   });
-  // Noise: swings that connect make noise at the target.
+  // Noise: swings that connect make noise at the target (a silent takedown makes none, B15).
   sim.events.on('combat/hit', (h) => {
-    const w = content.weapons.has(h.weapon) ? content.weapons.get(h.weapon).noise : 4;
-    noise.emit(h.x, h.z, w, sim.tick * SIM_STEP);
+    const w = content.weapons.has(h.weapon) ? content.weapons.get(h.weapon).noise : h.weapon === 'takedown' ? 0 : 4;
+    noise.emit(h.x, h.z, w, sim.tick * SIM_STEP, hasComponent(sim.world, h.attacker, Prey));
   });
 
+  const perception = () => getPerception(sim);
   const speedTo = (e: number, dx: number, dz: number, speed: number) => {
+    speed *= perception().slowAt(T.x[e]!, T.z[e]!); // caught in a light (B15)
     const len = Math.hypot(dx, dz);
     V.x[e] = len > 1e-6 ? (dx / len) * speed : 0;
     V.z[e] = len > 1e-6 ? (dz / len) * speed : 0;
@@ -281,6 +283,8 @@ export function registerZombieAI(
         T.x[a.prey]!,
         T.z[a.prey]!,
         Prey.crouched[a.prey] === 1,
+        perception().visibility(T.x[a.prey]!, T.z[a.prey]!),
+        content.balance.stealth.crouchAware,
       );
       if (seen) {
         bb.seenAt[e] = now;
@@ -326,12 +330,6 @@ export function registerZombieAI(
       if (prey >= 0) {
         nav.field().build(T.x[prey]!, T.z[prey]!);
         fieldReady = true;
-        // Sprinting is loud (crouching is silent).
-        const fast = Math.hypot(V.x[prey]!, V.z[prey]!) > sprintSpeed;
-        if (fast && !Prey.crouched[prey] && now - lastFootstep > 0.5) {
-          noise.emit(T.x[prey]!, T.z[prey]!, ai.sprintNoise, now);
-          lastFootstep = now;
-        }
       }
       for (const e of query(ctx.world, [Z, V, T])) stepZombie(ctx, e, prey, now);
     },
@@ -388,6 +386,12 @@ export function registerZombieAI(
     bb.hunter[e] = 1;
     bb.nextDecision[e] = 0;
   };
+  /** What a zombie knows (B15, the "?" and "!" markers): 0 unaware, 1 suspicious (a noise, or lost sight of Rook), 2 alerted (sees or hunts him). */
+  const awareness = (e: number): 0 | 1 | 2 => {
+    const t = bb.target[e];
+    if (t === TARGET_PLAYER) return bb.seeing[e] || bb.hunter[e] ? 2 : 1;
+    return t === TARGET_NOISE ? 1 : 0;
+  };
 
-  return { bb, noise, stats, alert, reset: (e) => resetBlackboard(bb, e) };
+  return { bb, noise, stats, alert, awareness, reset: (e) => resetBlackboard(bb, e) };
 }

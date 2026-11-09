@@ -747,6 +747,34 @@ kbd {
   width: 26px;
   height: 26px;
 }
+/* Flashlight button (B15): dim when off, the beam drawn when on, the battery as a bar along the bottom. */
+.ll-light {
+  position: relative;
+}
+.ll-light .ll-beam {
+  display: none;
+}
+.ll-light.on .ll-beam {
+  display: inline;
+}
+.ll-light:not(.on) svg {
+  opacity: 0.6;
+}
+.ll-charge {
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  bottom: 6px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ll-track);
+  overflow: hidden;
+}
+.ll-charge i {
+  display: block;
+  height: 100%;
+  background: #f2c14b;
+}
 
 /* ---- M1: compact phone HUD (mockup 37): 44 pt strip on top, thumbs at the bottom ---- */
 #ui[data-size='phone-landscape'],

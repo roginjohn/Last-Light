@@ -1,5 +1,6 @@
 import * as v from 'valibot';
 import { ScavengeBalanceSchema, TOOLS } from './scavenge';
+import { StealthBalanceSchema } from './stealth';
 
 /**
  * Content schemas (BUILD_PLAN.md §3, "content is data"). Every JSON file under `src/content/` is
@@ -31,6 +32,8 @@ export const ItemSchema = v.strictObject({
   equip: v.optional(v.picklist(['head', 'body', 'hands', 'feet', 'tool', 'back'])),
   /** What this item counts as for gathering (B14): carried anywhere, it opens what needs that tool. */
   tool: v.optional(v.picklist(TOOLS)),
+  /** Seconds one battery lasts (the flashlight, B15). The item's wear holds the charge left. */
+  charge: v.optional(Positive),
 });
 
 /** Combat stats for an item. `id` is the item's id, and that item must have category "weapon". */
@@ -189,6 +192,8 @@ export const NightSchema = v.strictObject({
 export const BALANCE_SCHEMAS = {
   /** Scavenging (B14). */
   scavenge: ScavengeBalanceSchema,
+  /** Noise, light and stealth (B15). */
+  stealth: StealthBalanceSchema,
   /** The day/night cycle (B12, GAME_PLAN §2). Phase lengths in real seconds at 1× speed. */
   time: v.strictObject({
     /** Day: scavenge (~7 min), 06:00 → 18:00 on the clock. */

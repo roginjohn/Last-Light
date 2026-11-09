@@ -8,6 +8,8 @@ export class NoiseBoard {
   private readonly z: Float32Array;
   private readonly radius: Float32Array;
   private readonly time: Float32Array;
+  /** 1 for noises Rook made (footsteps, swings, looting): the HUD's noise ring shows how loud he is (B15). */
+  private readonly player: Uint8Array;
   private next = 0;
 
   constructor(readonly capacity = 32) {
@@ -15,6 +17,7 @@ export class NoiseBoard {
     this.z = new Float32Array(capacity);
     this.radius = new Float32Array(capacity);
     this.time = new Float32Array(capacity).fill(-Infinity);
+    this.player = new Uint8Array(capacity);
   }
 
   /** Forgets every noise (e.g. when the player gets back up somewhere else). */
@@ -22,13 +25,25 @@ export class NoiseBoard {
     this.time.fill(-Infinity);
   }
 
-  emit(x: number, z: number, radius: number, time: number): void {
+  emit(x: number, z: number, radius: number, time: number, byPlayer = false): void {
+    if (radius <= 0) return;
     const i = this.next;
     this.next = (this.next + 1) % this.capacity;
     this.x[i] = x;
     this.z[i] = z;
     this.radius[i] = radius;
     this.time[i] = time;
+    this.player[i] = byPlayer ? 1 : 0;
+  }
+
+  /** How loud Rook has been lately: the biggest radius he made in the last `window` seconds (0 = silent). */
+  loudness(now: number, window: number): number {
+    let r = 0;
+    for (let i = 0; i < this.capacity; i++) {
+      const age = now - this.time[i]!;
+      if (this.player[i] && age >= 0 && age <= window) r = Math.max(r, this.radius[i]!);
+    }
+    return r;
   }
 
   /**
@@ -63,6 +78,25 @@ export function getNoise(sim: Simulation): NoiseBoard {
   return b;
 }
 
+/**
+ * How light and darkness change the senses (B15). The stealth module sets it; without one, sight is
+ * unchanged and nothing is slowed.
+ */
+export interface Perception {
+  /** Multiplier on a zombie's sight range for seeing the prey at (x, z): darkness lowers it, light raises it. */
+  visibility(x: number, z: number): number;
+  /** Speed multiplier for a zombie at (x, z): artificial light (the flashlight) slows them. */
+  slowAt(x: number, z: number): number;
+}
+const NO_PERCEPTION: Perception = { visibility: () => 1, slowAt: () => 1 };
+const perceptions = new WeakMap<Simulation, Perception>();
+export function setPerception(sim: Simulation, p: Perception): void {
+  perceptions.set(sim, p);
+}
+export function getPerception(sim: Simulation): Perception {
+  return perceptions.get(sim) ?? NO_PERCEPTION;
+}
+
 export interface SensedPoint {
   x: number;
   z: number;
@@ -72,8 +106,9 @@ export interface SensedPoint {
 }
 
 /**
- * Sight (B09): within range (shorter when the prey crouches), inside the cone (or close enough to
- * notice from any side), and not behind a wall.
+ * Sight (B09): within range (shorter when the prey crouches, and scaled by `visibility`: darkness and
+ * light, B15), inside the cone (or close enough to notice from any side: much closer for a crouching
+ * prey, so Rook can sneak up behind), and not behind a wall.
  */
 export function canSee(
   collision: CollisionWorld,
@@ -86,13 +121,15 @@ export function canSee(
   px: number,
   pz: number,
   crouched: boolean,
+  visibility = 1,
+  crouchAware = 1,
 ): boolean {
   const dx = px - x,
     dz = pz - z;
   const d = Math.hypot(dx, dz);
-  const range = sightRange * (crouched ? ai.crouchSightScale : 1);
+  const range = sightRange * (crouched ? ai.crouchSightScale : 1) * visibility;
   if (d > range) return false;
-  if (d > ai.awareRadius) {
+  if (d > ai.awareRadius * (crouched ? crouchAware : 1)) {
     const cos = (dx * Math.sin(facing) + dz * Math.cos(facing)) / Math.max(d, 1e-6);
     if (cos < Math.cos(sightAngleRad / 2)) return false;
   }
