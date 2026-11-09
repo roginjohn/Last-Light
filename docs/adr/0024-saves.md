@@ -38,5 +38,6 @@ The tests needed: round-trip equality, corruption falling back to the backup, an
 
 ## Consequences
 - Every change to a slice's shape bumps `SAVE_VERSION`, adds a migration step, and adds a fixture of the old version.
+  - B22 did the first: version 2 saves scavenging as tile deltas (ADR 0025), with `save-v2.json` beside `save-v1.json`.
 - The manual slot, several slots, and the profile store (settings and account-wide progress) come with the title screen and maps (B31+). Cloud saves are P08.
 - Saving zombies and mid-night state waits for outposts and the siege simulation (B38). Until then, nights always play out live.

@@ -7,7 +7,7 @@ import { extractColliders } from '../../src/render/colliders';
 import { buildStreet } from '../../src/render/scenes/street';
 import { capture, check, memoryBackend, restore, SAVE_VERSION, SaveStore, type SaveFile } from '../../src/save';
 import { decode, encode } from '../../src/save/codec';
-import { migrate, type Migration } from '../../src/save/migrations';
+import { migrate, scavengeToTiles, type Migration } from '../../src/save/migrations';
 import { registerBase } from '../../src/sim/base';
 import { registerBuilding } from '../../src/sim/base/build';
 import { registerCrafting } from '../../src/sim/crafting';
@@ -23,7 +23,8 @@ import { registerClock } from '../../src/sim/time';
 
 const NIGHT = 'first-night';
 const SEED = 7;
-const FIXTURE = join(import.meta.dirname, '../fixtures/saves/save-v1.json');
+const FIXTURES = join(import.meta.dirname, '../fixtures/saves');
+const fixture = (version: number) => join(FIXTURES, `save-v${version}.json`);
 
 /** The whole game's sim, registered in the game's order (as the features do). */
 function game(seed = SEED) {
@@ -70,6 +71,16 @@ function played() {
   inv.give('blueprint-batteries', 1);
   sim.commands.push('progress/debugXp', { amount: 400 });
   step();
+  // Loot the shop (the home tile's first site: a tile delta, B22).
+  const { Transform: T } = sim.c;
+  T.x[g.p.eid] = T.px[g.p.eid] = 25;
+  T.z[g.p.eid] = T.pz[g.p.eid] = -4.8;
+  const input = { move: { x: 0, z: 0 }, sprint: false, crouch: false, dodge: false, interact: true };
+  for (let t = 0; t < 400 && g.scavenge.sites[13]?.state === 'ready'; t++) {
+    sim.commands.push('player/input', input);
+    sim.step();
+  }
+  expect(g.scavenge.sites[13]?.state).not.toBe('ready');
   prog.take('quiet-hands');
   prog.take('deep-pockets');
   sim.commands.push('build/place', spot(g, 'sawhorse'));
@@ -83,7 +94,6 @@ function played() {
   sim.commands.push('craft/queue', { recipe: 'planks' });
   step(40);
   survival.set('food', 31);
-  const { Transform: T } = sim.c;
   T.x[g.p.eid] = T.px[g.p.eid] = 33;
   clock.jumpTo('dawn', 1);
   clock.jumpTo('day', 3); // day 2
@@ -188,27 +198,59 @@ describe('saves (B21): migrations', () => {
 });
 
 describe('saves (B21): fixtures', () => {
-  // The first released save format. Every later version must keep loading it (through migrations).
-  // Regenerate only when it's created: UPDATE_SAVE_FIXTURE=1 npx vitest run tests/scenarios/save.test.ts
-  it('the version 1 fixture loads into today’s game', () => {
-    if (process.env.UPDATE_SAVE_FIXTURE || !existsSync(FIXTURE)) {
-      const a = played();
-      writeFileSync(
-        FIXTURE,
-        `${JSON.stringify({ ...plain(capture(a.sim, { ...a.world, day: a.clock.day() })), savedAt: '2026-11-09T12:00:00.000Z' }, null, 1)}\n`,
-      );
-    }
-    const raw = JSON.parse(readFileSync(FIXTURE, 'utf8')) as SaveFile;
-    expect(raw.version).toBe(1);
-    expect(raw.day).toBe(2);
-    const g = game();
-    const r = check(g.sim, raw, g.world);
-    if (!('file' in r)) throw new Error(r.error);
-    restore(g.sim, r.file);
-    expect(g.clock.day()).toBe(2);
-    expect(g.prog.has('quiet-hands')).toBe(true);
-    expect(g.base.standingOf('sawhorse')).toBe(1);
-    g.step(20); // and it plays on
-    expect(g.clock.phase()).toBe('dusk');
+  // A fixture of each released save format. Every later version must keep loading them all (through
+  // migrations). Today's is written when it's missing: UPDATE_SAVE_FIXTURE=1 rewrites it.
+  const current = fixture(SAVE_VERSION);
+  if (process.env.UPDATE_SAVE_FIXTURE || !existsSync(current)) {
+    const a = played();
+    writeFileSync(
+      current,
+      `${JSON.stringify({ ...plain(capture(a.sim, { ...a.world, day: a.clock.day() })), savedAt: '2026-11-09T12:00:00.000Z' }, null, 1)}\n`,
+    );
+  }
+  for (let version = 1; version <= SAVE_VERSION; version++)
+    it(`the version ${version} fixture loads into today’s game`, () => {
+      const raw = JSON.parse(readFileSync(fixture(version), 'utf8')) as SaveFile;
+      expect(raw.version).toBe(version);
+      expect(raw.day).toBe(2);
+      const g = game();
+      const r = check(g.sim, raw, g.world);
+      if (!('file' in r)) throw new Error(r.error);
+      restore(g.sim, r.file);
+      expect(g.clock.day()).toBe(2);
+      expect(g.prog.has('quiet-hands')).toBe(true);
+      expect(g.base.standingOf('sawhorse')).toBe(1);
+      if (version >= 2) expect(g.scavenge.sites[13]?.state).not.toBe('ready'); // the shop, looted on day 1
+      g.step(20); // and it plays on
+      expect(g.clock.phase()).toBe('dusk');
+    }, 30_000);
+});
+
+describe('saves (B22): tile deltas', () => {
+  it('save only the sites that changed, by tile, and load them back', () => {
+    const a = played();
+    const slice = plain(capture(a.sim, { ...a.world, day: 2 })).game.scavenge as Record<string, { i: number; state: string }[]>;
+    expect(Object.keys(slice)).toEqual(['street-east']); // the shop is the home tile's first site
+    expect(slice['street-east']).toMatchObject([{ i: 0, opened: true }]);
+    const b = game();
+    restore(b.sim, capture(a.sim, { ...a.world, day: 2 }));
+    expect(b.scavenge.sites.map((s) => s.state)).toEqual(a.scavenge.sites.map((s) => s.state));
   }, 30_000);
+
+  it('v1 → v2: the street’s one list becomes deltas by tile (unchanged sites dropped)', () => {
+    const fresh = (uses = 1) => ({ state: 'ready', opened: false, contents: [], uses, readyAt: 0 });
+    const list = CONTENT.sites
+      .get('pinewood-street')
+      .lootables.slice(0, 33)
+      .map((l) => fresh(CONTENT.lootables.get(l.kind).uses ?? 1));
+    list[0] = { ...fresh(), state: 'open', opened: true, contents: [{ item: 'cloth', count: 2 }] as never[] }; // a car trunk on the street
+    list[13] = { ...fresh(), state: 'spent', opened: true, readyAt: 900 }; // the shop
+    const out = scavengeToTiles({ version: 1, game: { scavenge: list } });
+    expect(out.game).toEqual({
+      scavenge: {
+        street: [{ i: 0, state: 'open', opened: true, contents: [{ item: 'cloth', count: 2 }], uses: 1, readyAt: 0 }],
+        'street-east': [{ i: 0, state: 'spent', opened: true, contents: [], uses: 1, readyAt: 900 }],
+      },
+    });
+  });
 });

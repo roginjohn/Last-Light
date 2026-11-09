@@ -1,0 +1,11 @@
+{
+  "map": "pinewood",
+  "loadRadius": 1,
+  "unloadRadius": 2,
+  "checks": {
+    "overhang": 6,
+    "roadLane": 2.5,
+    "agent": 0.35,
+    "reach": 1.8
+  }
+}

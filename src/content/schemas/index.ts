@@ -6,6 +6,7 @@ import { ProgressionBalanceSchema } from './progression';
 import { ScavengeBalanceSchema, TOOLS } from './scavenge';
 import { StealthBalanceSchema } from './stealth';
 import { SurvivalBalanceSchema, UseEffectSchema } from './survival';
+import { WorldBalanceSchema } from './world';
 
 /**
  * Content schemas (BUILD_PLAN.md §3, "content is data"). Every JSON file under `src/content/` is
@@ -215,6 +216,8 @@ export const BALANCE_SCHEMAS = {
   stealth: StealthBalanceSchema,
   /** Survival meters (B16). */
   survival: SurvivalBalanceSchema,
+  /** The open world: the map played, tile streaming and the world checks (B22). */
+  world: WorldBalanceSchema,
   /** The day/night cycle (B12, GAME_PLAN §2). Phase lengths in real seconds at 1× speed. */
   time: v.strictObject({
     /** Day: scavenge (~7 min), 06:00 → 18:00 on the clock. */
@@ -380,3 +383,4 @@ export { LootableSchema, SiteSchema, type Lootable, type Site } from './scavenge
 export { StructureSchema, type Structure } from './build';
 export { RecipeSchema, TechSchema, type Recipe, type Tech } from './crafting';
 export { PerkSchema, type Perk, type Stat } from './progression';
+export { MapSchema, type MapDef, type TileDef, type Prop, type PropKind, type Road } from './world';

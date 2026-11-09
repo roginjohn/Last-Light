@@ -10,6 +10,7 @@ import { PlayerState, type PlayerHandle } from '../player';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
 import { rollLoot, type Found } from './loot';
 import { modifiersOf } from '../progression/modifiers';
+import { siteSlots } from '../../world';
 
 declare module '../../core/events' {
   interface GameEventMap {
@@ -23,6 +24,16 @@ declare module '../../core/events' {
 }
 
 type SiteState = 'ready' | 'open' | 'spent';
+
+/** One changed site in a save (B22): its index among its tile's sites, and its state. */
+const SiteDelta = v.object({
+  i: S.int,
+  state: v.picklist(['ready', 'open', 'spent']),
+  opened: v.boolean(),
+  contents: v.array(v.object({ item: v.string(), count: S.int })),
+  uses: S.int,
+  readyAt: S.num,
+});
 /** Why the target can't be worked: Rook lacks its tool, or the backpack can't take anything it gives. */
 type Blocked = 'tool' | 'full' | null;
 
@@ -201,33 +212,38 @@ export function registerScavenge(sim: Simulation, content: Content, player: Play
     MOVEMENT_ORDER - 4,
   );
 
-  // Saves (B21): each site's state, what's left in it, uses and when it restocks (sim time).
+  // Saves (B21; tile deltas, B22): only sites that changed, by tile and index within the tile: their
+  // state, what's left in them, uses and when they restock (sim time).
+  const slots = siteSlots(content);
+  const fresh = (x: SiteData) =>
+    x.state === 'ready' && !x.opened && x.contents.length === 0 && x.uses === (x.kind.uses ?? 1) && x.readyAt === 0;
   persist(sim, {
     key: 'scavenge',
-    schema: v.array(
-      v.object({
-        state: v.picklist(['ready', 'open', 'spent']),
-        opened: v.boolean(),
-        contents: v.array(v.object({ item: v.string(), count: S.int })),
-        uses: S.int,
-        readyAt: S.num,
-      }),
-    ),
-    save: () =>
-      sites.map((x) => ({
-        state: x.state,
-        opened: x.opened,
-        contents: x.contents.map((c) => ({ ...c })),
-        uses: x.uses,
-        readyAt: x.readyAt,
-      })),
-    load: (list) => {
-      if (list.length !== sites.length) return; // another street layout: keep it fresh
-      list.forEach((d, i) => {
-        const x = sites[i]!;
+    schema: v.record(v.string(), v.array(SiteDelta)),
+    save: () => {
+      const out: Record<string, v.InferOutput<typeof SiteDelta>[]> = {};
+      sites.forEach((x, n) => {
+        if (fresh(x)) return;
+        const { tile, i } = slots[n]!;
+        (out[tile] ??= []).push({
+          i,
+          state: x.state,
+          opened: x.opened,
+          contents: x.contents.map((c) => ({ ...c })),
+          uses: x.uses,
+          readyAt: x.readyAt,
+        });
+      });
+      return out;
+    },
+    load: (tiles) => {
+      sites.forEach((x, n) => {
+        const { tile, i } = slots[n]!;
+        const d = tiles[tile]?.find((e) => e.i === i);
+        if (!d) return;
         [x.opened, x.uses, x.readyAt] = [d.opened, d.uses, d.readyAt];
         x.contents = d.contents.filter((c) => content.items.has(c.item)).map((c) => ({ ...c }));
-        changed(i, d.state);
+        changed(n, d.state);
       });
     },
   });

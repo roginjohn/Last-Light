@@ -3,7 +3,7 @@ import { at, box, solid, shade, type BuildKit } from '../kit';
 import { PALETTE } from '../palette';
 import { debris } from './props';
 
-type WindowState = 'clean' | 'boarded' | 'broken' | 'lit';
+export type WindowState = 'clean' | 'boarded' | 'broken' | 'lit';
 
 export interface HouseOptions {
   w?: number;

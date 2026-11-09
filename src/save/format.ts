@@ -1,7 +1,7 @@
 import * as v from 'valibot';
 
 /** The save format's version (B21). Bump it with a migration in `migrations.ts` whenever a slice changes shape. */
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 /**
  * A save file (B21, ADR 0024): the envelope (version, when, the world's seed and night, the sim's

@@ -3,26 +3,29 @@
 > Read this first at the start of every session. Newest batch at the top.
 
 ## Current state
-- **Milestone:** Milestone M2 · The loop (B12–B21) is **built**; it closes when you pass gate **G2**. Next is Milestone M3 · Vertical slice (B22–B30). (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B21 · Save/load v1
-- **Next batch:** **B22 · Tiles and streaming** (BUILD_PLAN.md §6), when you say go
+- **Milestone:** Milestone M3 · Vertical slice (B22–B30) is under way. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
+- **Last completed batch:** B22 · Tiles and streaming
+- **Next batch:** **B23 · Power, traps and the Brute** (BUILD_PLAN.md §6), when you say go
 - **Waiting on you: G2, play 3–4 day/night cycles across reloads.** Play the live build normally: it saves at dusk, each morning, every two minutes and when you leave, and continues on reload. Tell me:
   - Did anything get lost or come back wrong after a reload?
   - How do the nights feel from night 2 to the first Big Night (night 7)? Too easy or too hard, and when?
   - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
   - Did crafting and building costs, and food and water, feel right?
-  I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) before B22, or alongside it.
+  I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) alongside the next batches.
+  - New in B22: the map is bigger (forest north, fields south, more street west and east). Does walking out there feel worth it, and does anything look wrong at a tile edge?
 - **Mobile plan approved** (2026-11-08, `docs/MOBILE_PLAN.md`, mockups 36–43): landscape-only gameplay on phones, camera turning on both platforms, aim assist on for touch, iOS 17+, your test devices are the iPhone 13 Pro Max and 17 Pro Max. **M1** and **M2** are done: play and every menu work by touch. From now on, every batch must pass on desktop and mobile, and each PR carries an iPhone checklist and a QR code for its preview.
 - **Please try it on your iPhones:** open the live build in Safari in landscape on the iPhone 13 Pro Max and 17 Pro Max, and tell me anything that feels off (the checklists are in the M1 and M2 pull requests).
 - **Waiting on you:** **G1: is the fight fun?** Play the live build (the default page is now the full day/night loop; `?spawns=arena` for a close fight) and tell me what to fix. I'll fold it in as it comes.
 - **Live build:** https://last-light-35i.pages.dev (Cloudflare Pages, production = `main`)
 - **Also open:** G0 whenever you have time (run `?bench=1` on your devices, tell me your lowest-end device: O3). Not blocking.
-- **Forecast** (re-forecast at the end of Milestone M2, B21): 62 batches to 1.0 (60 planned plus the two mobile batches); 23 done, 39 to go, plus 15–25% for gate feedback (G1 and G2 are both still open). Next re-forecast at the end of Milestone M3 (B30).
+- **Forecast** (re-forecast at the end of Milestone M2, B21): 62 batches to 1.0 (60 planned plus the two mobile batches); 24 done, 38 to go, plus 15–25% for gate feedback (G1 and G2 are both still open). Next re-forecast at the end of Milestone M3 (B30).
 
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- Startup JS is 218 of 240 kB (the budget was raised from 220 kB with your OK in B21); all JS 252 of 280 kB. A further split (the zombie AI, render features) is planned for slice polish (B30).
+- Startup JS is 224.8 of 240 kB (the budget was raised from 220 kB with your OK in B21); all JS 259 of 280 kB. The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play. Your call if you'd rather count it in all JS (that budget would need to be about 315 kB). A further split (the zombie AI, render features) is planned for slice polish (B30).
+- The map ends at invisible walls just inside its tree line (the roads run on out of reach). The full Pinewood Hollow comes in B31.
+- High has the least draw-call headroom with the bigger map: 229 of 250 at the street's centre (ADR 0025 has every tier).
 - The mobile UI goldens use the system font. If CI's fonts render differently, the baselines are refreshed from CI's images.
 - The inventory has no Drop (onto the ground) yet: spare materials go to the stash.
 - Real iPhone performance is unmeasured: the emulators run WebGL in software. The mobile tier is picked on iPhones automatically; G0 on your devices will tell.
@@ -32,6 +35,38 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B22 · Tiles and streaming (2026-11-09)
+**Done**
+- **Pinewood is a map of tiles** (ADR 0025): 3×3 tiles of 48 m, 144 m square, about four times the old street.
+  - The middle row is the street: the old street in the centre tile, unchanged, and new street west and east, with three houses, cars, a shop and the base in the home tile.
+  - Forest lies north, fields south, and the side road now runs south to the map's edge.
+  - Four new sites to loot: two houses, a car trunk and a crate.
+- **Each tile is assembled** from its kit's seeded scatter (trees, brush, rocks, debris; the same every time, different per tile) and its own hand-placed props. Roads and the ground belong to the map, so they cross tile edges.
+- **Terrain heightmaps:** gentle rolling ground, flat along the roads, in the base and at the map's edge. Neighbouring tiles share their edge samples, so the ground meets without seams.
+- **Tiles are built in a worker and streamed** around the camera: the 3×3 ring around you is loaded, tiles two away are disposed. Boot waits for the first ring, so the world appears whole.
+- **Past the edge:** flat ground, the roads running on, and a tree line. Invisible walls keep everyone on the map.
+- **Validators** check every tile: footprints stay near their tile, every road keeps a free lane, home is clear, every tile edge can be crossed from home, and every site and spawn point can be reached. They caught a fence that blocked the new east house's door.
+- **Saves are version 2:** scavenging saves only the sites that changed, by tile (tile deltas). Version 1 saves migrate.
+
+**Verified**
+- Scenario tests:
+  - the grid, shared heightmap edges, flat roads and edges, rolling ground elsewhere
+  - assembly is the same every time and differs per tile; scatter keeps off roads, clearings and edges
+  - the validators pass on Pinewood and catch a car across the road, an oversized prop, a walled-off row, an unreachable site and a blocked home
+  - a tile survives the worker format (pack → unpack) intact; colliders are the same whichever kit builds them
+  - streaming loads the ring nearest first and unloads two steps away
+  - **no leak across 50 load/unload cycles:** live geometries return to the baseline, including builds that land after their tile left the ring
+  - saves: only changed sites are saved, by tile, and load back; v1 → v2 migrates; both fixtures load
+- e2e: Rook walks along the street from the west tile through the centre into the home tile.
+  - Every tile came from the worker; the west column unloaded.
+  - He kept a straight line (nothing at the borders pushed him).
+  - The worst frame gap on CI's software GPU was 200 ms against a 67 ms median.
+- Budgets: every tier holds its draw and triangle budgets at home and at the street's centre (ADR 0025 has the numbers).
+
+**Decisions:** ADR 0025 (tiles and streaming); a separate 60 kB budget for the tile worker (flagged above).
 
 ---
 

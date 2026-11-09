@@ -1,0 +1,144 @@
+import * as v from 'valibot';
+
+/**
+ * The open world (B22, BUILD_PLAN §5.5): a map is a grid of square tiles. Each tile is assembled
+ * from a kit (its seeded scatter and grass) and its own hand-placed props; roads and the terrain's
+ * height belong to the map, so they run across tile edges without seams.
+ */
+
+const Id = v.pipe(v.string(), v.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'ids are lowercase-kebab, e.g. "street-east"'));
+const Positive = v.pipe(v.number(), v.gtValue(0));
+const NonNegative = v.pipe(v.number(), v.minValue(0));
+const Index = v.pipe(v.number(), v.integer(), v.minValue(0));
+const Point = v.strictObject({ x: v.number(), z: v.number() });
+
+/** Props a tile can place by hand; `render/world/kitProps.ts` builds each with the game's builders. */
+const PROP_KINDS = [
+  'house',
+  'shop',
+  'fence',
+  'power-line',
+  'car',
+  'crate',
+  'barrel',
+  'tire',
+  'trash',
+  'debris',
+  'sandbags',
+  'lamp-post',
+  'slab',
+  'pine',
+  'broadleaf',
+  'dead-tree',
+  'bush',
+  'rock',
+] as const;
+export type PropKind = (typeof PROP_KINDS)[number];
+/** Props a kit may scatter (nature only: scattered props never block a road, see the validators). */
+const SCATTER_KINDS = ['pine', 'broadleaf', 'dead-tree', 'bush', 'rock', 'debris', 'tire'] as const;
+
+/** Builder options: colours, sizes and flags, passed through to the builder as they are. */
+const PropOptions = v.record(v.string(), v.union([v.number(), v.string(), v.boolean(), v.array(v.union([v.number(), v.string()]))]));
+
+const PropSchema = v.strictObject({
+  kind: v.picklist(PROP_KINDS),
+  /** Anchor in world metres: it must lie inside the prop's tile (the tile owns, builds and streams it). */
+  x: v.number(),
+  z: v.number(),
+  /** Yaw in radians. */
+  rot: v.optional(v.number(), 0),
+  scale: v.optional(Positive, 1),
+  o: v.optional(PropOptions, {}),
+});
+export type Prop = v.InferOutput<typeof PropSchema>;
+
+const ScatterSchema = v.strictObject({
+  /** What to scatter, picked by weight. */
+  kinds: v.pipe(v.array(v.strictObject({ kind: v.picklist(SCATTER_KINDS), weight: Positive })), v.minLength(1)),
+  /** Least distance between two scattered props (Poisson disc), metres. */
+  spacing: Positive,
+  /** Most props this rule places in one tile. */
+  max: Index,
+  /** Tile-local area [x0, z0, x1, z1] from the tile's north-west corner; the whole tile by default. */
+  area: v.optional(v.tuple([NonNegative, NonNegative, Positive, Positive])),
+  scale: v.optional(v.tuple([Positive, Positive]), [0.9, 1.3]),
+  /** Metres kept free on each side of a road. */
+  roadMargin: v.optional(NonNegative, 2),
+});
+
+const KitSchema = v.strictObject({
+  id: Id,
+  /** Grass tufts per 100 m² at full grass density (the quality tier scales it). */
+  grass: NonNegative,
+  scatter: v.optional(v.array(ScatterSchema), []),
+});
+
+const TileSchema = v.strictObject({
+  id: Id,
+  col: Index,
+  row: Index,
+  kit: Id,
+  props: v.optional(v.array(PropSchema), []),
+});
+export type TileDef = v.InferOutput<typeof TileSchema>;
+
+const RoadSchema = v.strictObject({
+  /** Centre of the road. */
+  x: v.number(),
+  z: v.number(),
+  len: Positive,
+  width: Positive,
+  /** The direction it runs. */
+  axis: v.picklist(['x', 'z']),
+});
+export type Road = v.InferOutput<typeof RoadSchema>;
+
+export const MapSchema = v.strictObject({
+  id: Id,
+  /** Seeds every tile's variation (scatter, model details): the same map always looks the same. */
+  seed: v.string(),
+  /** Tile edge, metres. */
+  tileSize: Positive,
+  /** North-west corner of tile (0, 0). Columns run along +x, rows along +z. */
+  origin: Point,
+  cols: v.pipe(Index, v.minValue(1)),
+  rows: v.pipe(Index, v.minValue(1)),
+  /** The tile with Rook's home in it. */
+  home: Id,
+  /** Height samples per tile edge (the heightmap is `heightmap × heightmap`, shared along tile edges). */
+  heightmap: v.pipe(Index, v.minValue(2), v.maxValue(129)),
+  height: v.strictObject({
+    /** Peak-to-peak height of the rolling ground, metres. */
+    amplitude: NonNegative,
+    /** Noise frequency, per metre. */
+    frequency: Positive,
+    /** Ground eases from flat to rolling over this many metres beside roads and flat areas. */
+    blend: Positive,
+    /** Flat discs (yards, the base). */
+    flats: v.optional(v.array(v.strictObject({ x: v.number(), z: v.number(), r: Positive })), []),
+  }),
+  roads: v.optional(v.array(RoadSchema), []),
+  kits: v.pipe(v.array(KitSchema), v.minLength(1)),
+  tiles: v.pipe(v.array(TileSchema), v.minLength(1)),
+});
+export type MapDef = v.InferOutput<typeof MapSchema>;
+
+/** World streaming and the world checks (B22). */
+export const WorldBalanceSchema = v.strictObject({
+  /** The map played. */
+  map: Id,
+  /** Tiles within this many tiles of the camera's are loaded (Chebyshev distance: 1 = a 3×3 ring). */
+  loadRadius: v.pipe(v.number(), v.integer(), v.minValue(1)),
+  /** Tiles this far away or more are disposed (more than loadRadius, so a tile on the edge doesn't flicker). */
+  unloadRadius: v.pipe(v.number(), v.integer(), v.minValue(2)),
+  checks: v.strictObject({
+    /** How far a prop's footprint may reach past its tile, metres. */
+    overhang: NonNegative,
+    /** A road keeps at least this wide a free lane along its whole length, metres. */
+    roadLane: Positive,
+    /** Walker radius for the reachability check (Rook is about 0.35 m). */
+    agent: Positive,
+    /** Sites, spawn points and home must have open ground within this distance. */
+    reach: Positive,
+  }),
+});
