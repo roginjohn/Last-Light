@@ -98,6 +98,16 @@ function base(): Record<string, unknown> {
       },
     ],
     'balance/scavenge.json': { site: 'street', reach: 1.8, noiseEvery: 0.5, nearHome: { radius: 20, amount: 0.5 } },
+    'balance/survival.json': {
+      food: { max: 100, drain: 0.1, start: 100, emptyDamage: 0.3 },
+      water: { max: 100, drain: 0.1, start: 100, emptyDamage: 0.3 },
+      activeDrain: 1.5,
+      warnAt: 0.25,
+      staminaStopAt: 0.1,
+      regen: { rate: 0.5, needs: 0.5, calm: 8 },
+      respawnFloor: 0.3,
+      infection: { chance: 0.1, time: 300, damage: 0.3 },
+    },
     'balance/stealth.json': {
       walkNoise: 3,
       footstepEvery: 0.5,

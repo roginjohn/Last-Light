@@ -18,7 +18,7 @@
 | F11 | Items, inventory, equipment, quickbar, stash | 1.0 | B13 | Done |
 | F12 | Scavenging, tool tiers, drop tables, regrowth | 1.0 | B14 | Done |
 | F13 | Noise and light systems, stealth, takedowns, flashlight | 1.0 | B15 | Done |
-| F14 | Survival meters, graded consequences, infection (Hard) | 1.0 | B16 | Planned |
+| F14 | Survival meters, graded consequences, infection (Hard) | 1.0 | B16 | Done |
 | F15 | Building (grid, sockets, tiers, maze safety, defense rating) | 1.0 | B17 | Planned |
 | F16 | Crafting (tech tree, stations, atomic, queue) | 1.0 | B18 | Planned |
 | F17 | Night director, forecast, Big Nights, bell, breach cost | 1.0 | B19 | Planned |

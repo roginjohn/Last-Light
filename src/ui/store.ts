@@ -52,6 +52,19 @@ export interface HudStore {
   menu: Signal<Menu>;
   /** Rook's inventory (B13), or null without one. */
   inventory: Signal<InventoryView | null>;
+  /**
+   * Food and water (B16): values, maxima and how bad each is (0 fine, 1 warning, 2 stamina stopped,
+   * 3 empty), and seconds until an infection hurts (0 = hurting, −1 = none). Null without survival.
+   */
+  needs: Signal<{
+    food: number;
+    foodMax: number;
+    water: number;
+    waterMax: number;
+    foodLevel: number;
+    waterLevel: number;
+    infection: number;
+  } | null>;
   /** The worn flashlight (B15): on or off, battery charge 0..1 (5% steps) and spare batteries; null when none is worn. */
   light: Signal<{ on: boolean; charge: number; spares: number } | null>;
   /** Where UI actions go: inventory operations (to the sim), opening menus from on-screen buttons (M1), the flashlight (B15). */
@@ -91,6 +104,7 @@ export function createHudStore(): HudStore {
     menu: signal<Menu>('none'),
     inventory: signal<InventoryView | null>(null),
     light: signal(null),
+    needs: signal(null),
     actions: { inventory: () => {}, open: () => {}, light: () => {} },
     layout: signal<Layout>({
       sizeClass: 'desktop',

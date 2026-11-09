@@ -31,7 +31,38 @@ function Vitals({ hud }: { hud: HudStore }): JSX.Element {
       <div class="ll-name">{EN.rook}</div>
       <Bar label="Health" value={v.health} max={v.healthMax} color="var(--ll-health)" />
       <Bar label="Stamina" value={v.stamina} max={v.staminaMax} color="var(--ll-stamina)" />
+      <Needs hud={hud} />
     </section>
+  );
+}
+
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+/** Food and water (B16): two short bars that pulse when low; the infection chip in Hard mode. */
+function Needs({ hud }: { hud: HudStore }): JSX.Element | null {
+  const n = hud.needs.value;
+  if (!n) return null;
+  const N = EN.needs;
+  return (
+    <>
+      <div class="ll-needs">
+        {(
+          [
+            ['food', N.food, n.food, n.foodMax, n.foodLevel, 'var(--ll-food)'],
+            ['water', N.water, n.water, n.waterMax, n.waterLevel, 'var(--ll-water)'],
+          ] as const
+        ).map(([id, label, value, max, level, color]) => (
+          <span key={id} class={`ll-need ${id}${level ? ` lv${level}` : ''}`} title={level ? N.levels[level] : label}>
+            <Bar label={level ? `${label}: ${N.levels[level]}` : label} value={value} max={max} color={color} />
+          </span>
+        ))}
+      </div>
+      {n.infection >= 0 && (
+        <span class="ll-infection" role="status">
+          {n.infection > 0 ? N.infected(mmss(n.infection)) : N.infectedHurting}
+        </span>
+      )}
+    </>
   );
 }
 

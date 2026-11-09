@@ -12,6 +12,8 @@
   --ll-alpha: 0.85;
   --ll-panel-rgb: 30, 34, 32;
   --ll-panel: rgba(var(--ll-panel-rgb), var(--ll-alpha));
+  --ll-food: #8fbf5a;
+  --ll-water: #5fa8dc;
   --ll-raised: rgba(255, 255, 255, 0.07);
   --ll-line: rgba(255, 255, 255, 0.1);
   --ll-text: #f2efe6;
@@ -67,6 +69,44 @@
   background: var(--ll-track);
   overflow: hidden;
 }
+/* Food and water (B16): half-width bars under stamina; low ones pulse. */
+.ll-needs {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.ll-need .ll-bar {
+  height: 6px;
+}
+.ll-need.lv1 .ll-bar,
+.ll-need.lv2 .ll-bar {
+  animation: ll-pulse 1.6s ease-in-out infinite;
+}
+.ll-need.lv3 .ll-bar {
+  animation: ll-pulse 0.8s ease-in-out infinite;
+  outline: 2px solid var(--ll-health);
+}
+@keyframes ll-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+.ll-infection {
+  grid-column: 2;
+  justify-self: start;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #6f2b2b;
+  color: #ffd9d0;
+  font-size: 12px;
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ll-need .ll-bar {
+    animation: none !important;
+  }
+}
 .ll-bar > i {
   display: block;
   height: 100%;
@@ -87,7 +127,7 @@
   align-items: center;
 }
 .ll-avatar {
-  grid-row: span 3;
+  grid-row: span 4;
   width: 52px;
   height: 52px;
   border-radius: 50%;
@@ -337,6 +377,17 @@
   color: var(--ll-muted);
   font-weight: 500;
   font-size: 13px;
+}
+/* The 44 pt Close button every menu has (pause menu, inventory). */
+#ui .ll-close {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ll-raised);
+  font-size: 26px;
+  line-height: 1;
 }
 kbd {
   font: inherit;
@@ -791,6 +842,7 @@ kbd {
   border-radius: 999px;
 }
 #ui[data-size^='phone'] .ll-avatar {
+  grid-row: span 3;
   width: 34px;
   height: 34px;
   border-width: 3px;

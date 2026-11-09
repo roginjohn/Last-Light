@@ -5,7 +5,10 @@
     "category": "food",
     "stack": 10,
     "weight": 0.4,
-    "description": "Beans, mostly. Still good."
+    "description": "Beans, mostly. Still good.",
+    "use": {
+      "food": 45
+    }
   },
   {
     "id": "water-bottle",
@@ -13,7 +16,10 @@
     "category": "water",
     "stack": 10,
     "weight": 0.5,
-    "description": "Sealed, so it's safe to drink."
+    "description": "Sealed, so it's safe to drink.",
+    "use": {
+      "water": 40
+    }
   },
   {
     "id": "bandage",
@@ -21,7 +27,10 @@
     "category": "medical",
     "stack": 10,
     "weight": 0.05,
-    "description": "Stops bleeding and restores a little health."
+    "description": "Stops bleeding and restores a little health.",
+    "use": {
+      "health": 25
+    }
   },
   {
     "id": "flashlight",
@@ -32,5 +41,17 @@
     "description": "Lights a cone ahead: you see further and zombies in the beam slow down. One battery lasts 2½ minutes.",
     "equip": "tool",
     "charge": 150
+  },
+  {
+    "id": "antibiotics",
+    "name": "Antibiotics",
+    "category": "medical",
+    "stack": 5,
+    "weight": 0.05,
+    "description": "Cures an infected bite (Hard mode) and helps a little otherwise.",
+    "use": {
+      "health": 5,
+      "cures": true
+    }
   }
 ]

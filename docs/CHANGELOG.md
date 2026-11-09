@@ -4,6 +4,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 
 ## [Unreleased]
 ### Added
+- B16: survival: food and water meters that drain (faster when active) with graded warnings (warning, no stamina regen, slow health loss at empty; never an instant death), health regen when fed and calm, eating and drinking from the quickbar or the inventory (Eat, Drink, Use), antibiotics, and an optional Infection (Hard) setting.
 - B15: noise, light and stealth: footsteps (walking quiet, sprinting loud, crouching silent) with a noise ring at Rook's feet, darkness that hides an unlit Rook at night, the flashlight (L or the HUD button; slows zombies in the beam, drinks batteries), silent takedowns from behind on unaware zombies (not Brutes), and "?" / "!" markers over suspicious and alerted zombies.
 - B14: scavenging: 33 lootables on the street (car trunks and engines, crates, barrels, trash, houses, the shop, trees, brush, rocks) with weighted drop tables, tool tiers (crowbar, axe, pickaxe, wrench; found in the street), hold E to loot or gather with a progress bar, noise zombies hear, restocking and regrowth, scarcity near home; stumps and rubble for spent nodes; new items (logs, stone, plant fiber, wire, electronics, machine parts, pickaxe, wrench) with icons; a gate in the base wall that Rook can walk through.
 - M2: every menu works by touch: a pause menu with a rail (Resume, Settings, Touch controls, Help) on desktop and phones, touch-control settings, a phone inventory (Equipped · Backpack · Stash, tap then act, hold to drag, Split ½), a one-time Add to Home Screen tip, bigger touch targets everywhere, mobile visual goldens and mobile-tier perf budgets.
@@ -23,6 +24,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 - B01: project scaffold (Vite, TypeScript, Three.js r186), CI with all quality gates, Cloudflare Pages build config, and a "Hello, Last Light" test scene with a build label.
 
 ### Changed
+- B16: the menus load on demand (preloaded after startup); the size budget is split into startup JS (220 kB) and all JS (280 kB).
 - B15: crouching lets Rook get close behind a zombie unnoticed; footstep noise moved from the zombie AI to the stealth module; looting and Rook's swings count toward his loudness.
 - B14: the base has a gate (Rook walks through it, zombies must break it); the street's trees, brush and rocks are drawn by scavenging; the repair prompt only clears its own prompt.
 - M2: Esc opens the pause menu (quick settings are its Settings page); camera turn and battery saver are in Settings; the content warning's lock is a switch; a swipe that starts on an inventory item scrolls the grid; menus open in portrait.

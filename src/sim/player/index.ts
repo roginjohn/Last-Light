@@ -47,6 +47,8 @@ type PlayerStateId = (typeof PlayerState)[keyof typeof PlayerState];
 interface PlayerStores {
   state: Uint8Array;
   stamina: Float32Array;
+  /** Stamina regeneration multiplier: 1 normally, 0 when starving or parched (B16 survival sets it). */
+  regenScale: Float32Array;
   /** Seconds until stamina starts regenerating. */
   regenWait: Float32Array;
   /** 1 after stamina ran dry, until it's back above sprintMinStamina. */
@@ -103,6 +105,7 @@ export function registerPlayer(sim: Simulation, content: Content, spawn = { x: 0
   const Player: PlayerStores = {
     state: new Uint8Array(n),
     stamina: f32(),
+    regenScale: f32().fill(1),
     regenWait: f32(),
     exhausted: new Uint8Array(n),
     crouched: new Uint8Array(n),

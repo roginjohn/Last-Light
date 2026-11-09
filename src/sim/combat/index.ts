@@ -68,6 +68,11 @@ export interface Combat {
   strike(ctx: SimContext, attacker: number, dirX: number, dirZ: number, w: StrikeStats): number;
   /** Hits one target if it's alive, in reach and not immune (zombie claws). Returns whether it landed. */
   hitOne(ctx: SimContext, attacker: number, target: number, w: StrikeStats): boolean;
+  /**
+   * Quiet damage from inside (hunger, thirst, infection, B16): no hit event, no knockback. At 0 the
+   * target dies like any other (the player goes down and gets up at home).
+   */
+  hurt(ctx: SimContext, target: number, amount: number): void;
 }
 
 const combats = new WeakMap<Simulation, Combat>();
@@ -122,6 +127,11 @@ export function getCombat(sim: Simulation, content: Content): Combat {
       Knockback.time[eid] = Stagger.time[eid] = 0;
     },
     isDisabled: (e) => isDead(e) || Knockback.time[e]! > 0 || Stagger.time[e]! > 0,
+    hurt(ctx, t, amount) {
+      if (!hasComponent(ctx.world, t, Health) || isDead(t) || amount <= 0) return;
+      Health.hp[t] = Health.hp[t]! - amount;
+      if (Health.hp[t]! <= 0) die(ctx, t);
+    },
     hitOne(ctx, attacker, t, w) {
       if (!hasComponent(ctx.world, t, Health) || isDead(t) || Defense.immune[t]) return false;
       const dx = Transform.x[t]! - Transform.x[attacker]!,
@@ -153,6 +163,13 @@ export function getCombat(sim: Simulation, content: Content): Combat {
     },
   };
 
+  function die(ctx: SimContext, t: number): void {
+    Health.hp[t] = 0;
+    addComponent(ctx.world, t, Dead);
+    Dead.time[t] = 0;
+    removeComponent(ctx.world, t, Body); // bodies don't block
+  }
+
   function applyHit(ctx: SimContext, attacker: number, t: number, nx: number, nz: number, w: StrikeStats): void {
     // Damage pipeline (BUILD_PLAN.md §5.7): armor → damage type → crit → stagger → death.
     const armor = Defense.armor[t]! * (w.damageType === 'blunt' ? 1 - rules.bluntArmorPierce : 1);
@@ -168,12 +185,7 @@ export function getCombat(sim: Simulation, content: Content): Combat {
     Knockback.time[t] = push > 0 ? pushTime - 1e-6 : 0;
     Stagger.time[t] = Math.max(Stagger.time[t]!, w.stagger * (1 - resist * 0.5));
     const killed = Health.hp[t]! <= 0;
-    if (killed) {
-      Health.hp[t] = 0;
-      addComponent(ctx.world, t, Dead);
-      Dead.time[t] = 0;
-      removeComponent(ctx.world, t, Body); // bodies don't block
-    }
+    if (killed) die(ctx, t);
     hit.attacker = attacker;
     hit.target = t;
     hit.damage = damage;

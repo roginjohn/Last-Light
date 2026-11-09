@@ -121,6 +121,8 @@ export function QuickSettings(props: QuickSettingsProps): JSX.Element {
         <h3>{S.gameplay}</h3>
         <Switch label={S.nightPause} checked={s.nightPause} onChange={(nightPause) => set({ nightPause })} />
         <p class="ll-note">{S.nightPauseNote}</p>
+        <Switch label={S.infection} checked={s.infection} onChange={(infection) => set({ infection })} />
+        <p class="ll-note">{S.infectionNote}</p>
       </section>
     </>
   );

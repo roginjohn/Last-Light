@@ -141,3 +141,10 @@ test('the flashlight button switches the light by touch', async ({ page }) => {
   await button.tap();
   await expect(button).toHaveAttribute('aria-pressed', 'false');
 });
+
+test('survival by touch: tapping the canned food on the quickbar eats one', async ({ page }) => {
+  await open(page, '&flags=-zombies');
+  await expect(page.getByRole('meter', { name: 'Food' })).toBeVisible();
+  await page.locator('.ll-quickbar [data-touch-action=quick4]').tap();
+  await expect(page.locator('#ui .ll-feed')).toContainText('Used Canned food');
+});
