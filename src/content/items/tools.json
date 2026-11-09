@@ -1,0 +1,22 @@
+[
+  {
+    "id": "pickaxe",
+    "name": "Pickaxe",
+    "category": "tool",
+    "stack": 1,
+    "weight": 3.0,
+    "description": "Breaks rock and ore. Carry it to mine.",
+    "equip": "tool",
+    "tool": "pickaxe"
+  },
+  {
+    "id": "wrench",
+    "name": "Wrench",
+    "category": "tool",
+    "stack": 1,
+    "weight": 1.2,
+    "description": "Takes engines and machinery apart for parts. Carry it to use it.",
+    "equip": "tool",
+    "tool": "wrench"
+  }
+]

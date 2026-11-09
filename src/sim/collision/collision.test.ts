@@ -85,3 +85,15 @@ describe('line of sight (B09)', () => {
     expect(w.segmentClear(1, 1, 1, 1)).toBe(true); // zero length
   });
 });
+
+describe('gates (B14)', () => {
+  it('stop everyone but bodies that pass gates', () => {
+    const w = new CollisionWorld();
+    w.addBox({ x: 0, z: 0, hw: 0.2, hd: 1, rot: 0 }, 1, true);
+    const out = { x: 0, z: 0 };
+    w.move(-1, 0, 0.35, 2, 0, out);
+    expect(out.x).toBeLessThan(-0.5); // a zombie stops at it
+    w.move(-1, 0, 0.35, 2, 0, out, true);
+    expect(out.x).toBeCloseTo(1); // Rook walks through
+  });
+});

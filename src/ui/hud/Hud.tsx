@@ -198,6 +198,11 @@ function Prompt({ hud }: { hud: HudStore }): JSX.Element | null {
       <div>
         {p.text}
         <span>{p.detail}</span>
+        {p.progress !== undefined && p.progress > 0 && (
+          <i class="ll-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p.progress * 100)}>
+            <i style={{ width: `${Math.round(p.progress * 100)}%` }} />
+          </i>
+        )}
       </div>
     </div>
   );

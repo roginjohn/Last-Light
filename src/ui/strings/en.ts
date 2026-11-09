@@ -18,6 +18,19 @@ export const EN = {
     cantUse: 'Eating, drinking and healing come with survival',
   },
   repair: { key: 'E', text: 'Repair wall', hold: 'Hold to repair', busy: 'Repairing…' },
+  scavenge: {
+    key: 'E',
+    hold: 'Hold',
+    working: 'Keep holding…',
+    needs: { crowbar: 'Needs a crowbar', axe: 'Needs an axe', pickaxe: 'Needs a pickaxe', wrench: 'Needs a wrench' } as Record<
+      string,
+      string
+    >,
+    full: 'Backpack full',
+    got: (list: readonly string[]) => list.join(', '),
+    left: (n: number, what: string) => `Backpack full: ${n} left in the ${what}`,
+    nothing: (what: string) => `Nothing useful in the ${what}`,
+  },
   touch: {
     controls: 'Touch controls',
     attack: 'Attack',

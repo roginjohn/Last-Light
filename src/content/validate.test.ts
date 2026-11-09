@@ -84,6 +84,20 @@ function base(): Record<string, unknown> {
       { id: 'n1', base: 'home', gap: 2, waves: [{ timeout: 60, spawns: [{ zombie: 'walker', count: 3, point: 'road' }] }] },
     ],
     'balance/zombies.json': { wanderSpeedScale: 0.35, wanderTurn: 0.3 },
+    'lootables/a.json': [
+      { id: 'crate', name: 'Crate', verb: 'Pry', type: 'container', tool: 'crowbar', loot: 'drops', hold: 2, noise: 8, restock: 100 },
+      { id: 'bush', name: 'Brush', verb: 'Gather', type: 'node', loot: 'drops', hold: 1, noise: 2, restock: 100, uses: 2 },
+    ],
+    'sites/a.json': [
+      {
+        id: 'street',
+        lootables: [
+          { kind: 'crate', x: 1, z: 1, fixed: [{ item: 'cloth', count: 3 }] },
+          { kind: 'bush', x: 2, z: 2, model: 'bush' },
+        ],
+      },
+    ],
+    'balance/scavenge.json': { site: 'street', reach: 1.8, noiseEvery: 0.5, nearHome: { radius: 20, amount: 0.5 } },
   };
 }
 const messages = (files: Record<string, unknown>) => buildContent(files).issues.map((i) => `${i.file} ${i.where}: ${i.message}`);
@@ -195,6 +209,32 @@ describe('content validation', () => {
       'balance/inventory.json .worn[2]: two items worn in the head slot',
       'balance/inventory.json .quickbar[0]: unknown item "laser"',
       'items/a.json [1].equip: weapon "crowbar" is equipped by its class, not "equip"',
+    ]);
+  });
+
+  it('scavenging (B14): real loot tables, kinds and items; nodes need a model and uses; fixed finds only in containers', () => {
+    const files = base();
+    list(files, 'lootables/a.json').push(
+      { id: 'safe', name: 'Safe', verb: 'Crack', type: 'container', loot: 'gold', hold: 2, noise: 8, restock: 100 },
+      { id: 'tree', name: 'Tree', verb: 'Chop', type: 'node', tool: 'axe', loot: 'drops', hold: 2, noise: 8, restock: 100 },
+    );
+    const site = first(files, 'sites/a.json').lootables as Record<string, unknown>[];
+    site.push(
+      { kind: 'piano', x: 0, z: 0 },
+      { kind: 'bush', x: 0, z: 0 },
+      { kind: 'crate', x: 0, z: 0, model: 'rock', fixed: [{ item: 'cloth', count: 99 }] },
+      { kind: 'bush', x: 0, z: 0, model: 'bush', fixed: [{ item: 'cloth', count: 1 }] },
+    );
+    (files['balance/scavenge.json'] as Record<string, unknown>).site = 'mall';
+    expect(messages(files)).toEqual([
+      'balance/scavenge.json .site: unknown site "mall"',
+      'lootables/a.json [3]: nodes set "uses"; containers don’t',
+      'lootables/a.json [2].loot: unknown loot table "gold"',
+      'sites/a.json [0].lootables[2].kind: unknown lootable "piano"',
+      'sites/a.json [0].lootables[3]: a node needs a "model"',
+      'sites/a.json [0].lootables[4]: only nodes have a "model"',
+      'sites/a.json [0].lootables[4].fixed[0].count: more than one stack of "cloth"',
+      'sites/a.json [0].lootables[5].fixed: only containers have fixed items',
     ]);
   });
 

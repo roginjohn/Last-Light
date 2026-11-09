@@ -1,7 +1,8 @@
 import type { Balance } from '../../content';
 import type { CollisionWorld } from '../collision';
+import type { Simulation } from '../simulation';
 
-/** Recent noises (B09): swings that connect, sprinting footsteps; later gunshots, generators, bells. */
+/** Recent noises (B09): swings that connect, sprinting footsteps, looting (B14); later gunshots, generators, bells. */
 export class NoiseBoard {
   private readonly x: Float32Array;
   private readonly z: Float32Array;
@@ -51,6 +52,15 @@ export class NoiseBoard {
     out.range = Math.min(this.radius[best]!, hearing);
     return true;
   }
+}
+
+const boards = new WeakMap<Simulation, NoiseBoard>();
+
+/** The simulation's noise board, shared by everything that makes noise and the zombies that hear it. */
+export function getNoise(sim: Simulation): NoiseBoard {
+  let b = boards.get(sim);
+  if (!b) boards.set(sim, (b = new NoiseBoard()));
+  return b;
 }
 
 export interface SensedPoint {

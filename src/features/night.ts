@@ -42,10 +42,10 @@ export const night: FeatureModule = {
         repairing,
         backpack: (getInventory(sim)?.bags.length ?? 0) > 0,
       });
-      hud.set(
-        hud.prompt,
-        canRepair || repairing ? { key: EN.repair.key, text: EN.repair.text, detail: repairing ? EN.repair.busy : EN.repair.hold } : null,
-      );
+      // The repair prompt; cleared only if it's ours (scavenging shows its own, B14).
+      if (canRepair || repairing)
+        hud.set(hud.prompt, { key: EN.repair.key, text: EN.repair.text, detail: repairing ? EN.repair.busy : EN.repair.hold });
+      else if (hud.prompt.peek()?.text === EN.repair.text) hud.set(hud.prompt, null);
     });
     debugValue('night.phase', () => director.phase());
     debugValue('night.wave', () => director.wave());

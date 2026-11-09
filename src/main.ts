@@ -9,7 +9,7 @@ import { probeDevice } from './platform/device';
 import { isLightPreset, type LightPresetName } from './render/lighting';
 import { resolveTier, type QualityTier } from './render/quality';
 
-const CURRENT_BATCH = 'M2';
+const CURRENT_BATCH = 'B14';
 
 /**
  * Entry point. URL options (handy for testing):
@@ -62,7 +62,11 @@ function boot(): void {
 
   if (import.meta.env.DEV || params.has('debug')) {
     void import('./dev/debugOverlay').then((m) =>
-      m.attachDebugOverlay({ stats: () => game.getStats(), shake: (a) => game.addCameraTrauma(a) }),
+      m.attachDebugOverlay({
+        stats: () => game.getStats(),
+        shake: (a) => game.addCameraTrauma(a),
+        teleport: (x, z) => game.teleport(x, z),
+      }),
     );
   }
   document.body.dataset.ready = 'true';

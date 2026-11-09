@@ -20,6 +20,12 @@ for (const [w, h] of [
     await page.setViewportSize({ width: w, height: h });
     await open(page);
     expect(await auditTargets(page)).toEqual([]);
+    // Next to a lootable the context button joins the arc (B14): still no overlaps.
+    await page.evaluate(() =>
+      (window as unknown as { __lastLight: { teleport(x: number, z: number): void } }).__lastLight.teleport(9, -4.6),
+    );
+    await expect(page.locator('.ll-touch [data-touch-action=interact]')).toBeVisible();
+    expect(await auditTargets(page)).toEqual([]);
   });
 }
 

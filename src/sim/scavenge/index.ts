@@ -1,0 +1,204 @@
+import type { Content } from '../../content';
+import type { Lootable } from '../../content/schemas';
+import { getNoise } from '../ai/senses';
+import { getBase } from '../base';
+import { getCombat } from '../combat';
+import type { Inventory } from '../inventory';
+import { PlayerState, type PlayerHandle } from '../player';
+import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
+import { rollLoot, type Found } from './loot';
+
+declare module '../../core/events' {
+  interface GameEventMap {
+    /** Rook took `got` from a container or gathered it from a node; `left` items didn't fit (containers keep them). */
+    'scavenge/looted': { site: number; got: Found[]; left: number };
+    /** A container was emptied or a node is spent (the renderer swaps a tree for a stump). */
+    'scavenge/spent': { site: number };
+    /** A container restocked or a node grew back. */
+    'scavenge/restocked': { site: number };
+  }
+}
+
+type SiteState = 'ready' | 'open' | 'spent';
+/** Why the target can't be worked: Rook lacks its tool, or the backpack can't take anything it gives. */
+type Blocked = 'tool' | 'full' | null;
+
+interface SiteView {
+  kind: Lootable;
+  x: number;
+  z: number;
+  model: string | undefined;
+  scale: number;
+  state: SiteState;
+}
+
+export interface Scavenge {
+  readonly sites: readonly SiteView[];
+  /** The lootable Rook would act on now, or −1. */
+  target(): number;
+  /** 0..1 progress of the current hold. */
+  progress(): number;
+  /** Why the target can't be worked now (null = it can). */
+  blocked(): Blocked;
+  /** Bumps whenever a site's state changes (the renderer rebuilds then). */
+  version(): number;
+}
+
+interface SiteData extends SiteView {
+  fixed: Found[];
+  opened: boolean;
+  contents: Found[];
+  uses: number;
+  readyAt: number;
+  /** 0..1: 1 everywhere except near home (GAME_PLAN §9: scarcity pushes you outward). */
+  amount: number;
+}
+
+/**
+ * Scavenging (B14, GAME_PLAN §9): containers and gather nodes from `content/sites/`. Rook holds
+ * interact at the nearest one within reach: containers open once and give what fits (the rest
+ * waits), nodes give one roll per completed hold until spent. Each needs its tool (carried
+ * anywhere); working makes noise zombies hear. Emptied containers restock and spent nodes grow back
+ * after a while. A damaged wall in reach takes the key first (repair, B10).
+ */
+export function registerScavenge(sim: Simulation, content: Content, player: PlayerHandle, inventory: Inventory): Scavenge {
+  const rules = content.balance.scavenge;
+  const combat = getCombat(sim, content);
+  const noise = getNoise(sim);
+  const rng = sim.rng.fork('scavenge');
+  const { Transform: T, Velocity: V } = sim.c;
+  const e = player.eid;
+  const home = player.home;
+  const sites: SiteData[] = content.sites.get(rules.site).lootables.map((l) => {
+    const kind = content.lootables.get(l.kind);
+    const nearHome = Math.hypot(l.x - home.x, l.z - home.z) <= rules.nearHome.radius;
+    return {
+      kind,
+      x: l.x,
+      z: l.z,
+      model: l.model,
+      scale: l.scale ?? 1,
+      state: 'ready',
+      fixed: l.fixed.map((f) => ({ ...f })),
+      opened: false,
+      contents: [],
+      uses: kind.uses ?? 1,
+      readyAt: 0,
+      amount: nearHome ? rules.nearHome.amount : 1,
+    };
+  });
+  let target = -1,
+    holding = -1,
+    held = 0,
+    nextNoise = 0,
+    blocked: Blocked = null,
+    version = 0;
+
+  const changed = (i: number, state: SiteState) => {
+    sites[i]!.state = state;
+    version++;
+  };
+  /** Whether the backpack can take any of what a site could give. */
+  const room = (s: SiteData): boolean => {
+    const items = s.state === 'open' ? s.contents.map((c) => c.item) : content.loot.get(s.kind.loot).entries.map((x) => x.item);
+    return [...items, ...s.fixed.map((f) => f.item)].some((id) => inventory.backpack.room(id, inventory.rules) > 0);
+  };
+  const nearest = (): number => {
+    let best = -1,
+      bestD = rules.reach;
+    sites.forEach((s, i) => {
+      if (s.state === 'spent') return;
+      const d = Math.hypot(T.x[e]! - s.x, T.z[e]! - s.z);
+      if (d <= bestD) [best, bestD] = [i, d];
+    });
+    return best;
+  };
+  const give = (list: Found[]): { got: Found[]; left: Found[] } => {
+    const got: Found[] = [],
+      left: Found[] = [];
+    for (const f of list) {
+      const rest = inventory.give(f.item, f.count);
+      if (rest < f.count) got.push({ item: f.item, count: f.count - rest });
+      if (rest > 0) left.push({ item: f.item, count: rest });
+    }
+    return { got, left };
+  };
+  const complete = (ctx: SimContext, i: number) => {
+    const s = sites[i]!;
+    const now = sim.tick * ctx.dt;
+    if (s.kind.type === 'container') {
+      if (s.state === 'ready') {
+        s.contents = [...(s.opened ? [] : s.fixed), ...rollLoot(content.loot.get(s.kind.loot), rng, s.amount)];
+        s.opened = true;
+        changed(i, 'open');
+      }
+      const { got, left } = give(s.contents);
+      s.contents = left;
+      ctx.events.emit('scavenge/looted', { site: i, got, left: left.reduce((n, f) => n + f.count, 0) });
+      if (left.length === 0) spend(ctx, i, now);
+    } else {
+      const { got } = give(rollLoot(content.loot.get(s.kind.loot), rng, s.amount)); // what doesn't fit is left on the ground
+      ctx.events.emit('scavenge/looted', { site: i, got, left: 0 });
+      if (--s.uses <= 0) spend(ctx, i, now);
+    }
+  };
+  const spend = (ctx: SimContext, i: number, now: number) => {
+    const s = sites[i]!;
+    s.readyAt = now + s.kind.restock;
+    changed(i, 'spent');
+    ctx.events.emit('scavenge/spent', { site: i });
+  };
+  const restock = (ctx: SimContext, now: number) =>
+    sites.forEach((s, i) => {
+      if (s.state !== 'spent' || now < s.readyAt) return;
+      s.contents = [];
+      s.uses = s.kind.uses ?? 1;
+      changed(i, 'ready');
+      ctx.events.emit('scavenge/restocked', { site: i });
+    });
+  /** Holding interact at the target: progress, noise, and a completed open or gather. */
+  const work = (ctx: SimContext, now: number) => {
+    const s = sites[target]!;
+    // Rook stops, faces it and works (the same busy animation as repairing a wall).
+    player.Player.state[e] = PlayerState.Repair;
+    V.x[e] = V.z[e] = 0;
+    T.rot[e] = Math.atan2(s.x - T.x[e]!, s.z - T.z[e]!);
+    if (holding !== target) [holding, held, nextNoise] = [target, 0, now];
+    held += ctx.dt;
+    if (now >= nextNoise) {
+      noise.emit(s.x, s.z, s.kind.noise, now);
+      nextNoise = now + rules.noiseEvery;
+    }
+    // An open container hands over what's left quickly; everything else takes the full hold.
+    if (held >= (s.state === 'open' ? Math.min(0.4, s.kind.hold) : s.kind.hold)) {
+      complete(ctx, target);
+      held = 0;
+    }
+  };
+
+  // After the base (which repairs walls with the same key), before movement.
+  sim.addSystem(
+    'scavenge/player',
+    (ctx) => {
+      const now = sim.tick * ctx.dt;
+      restock(ctx, now);
+      const repairing = getBase(sim)?.repairable(T.x[e]!, T.z[e]!) ?? -1;
+      target = combat.isDead(e) || repairing >= 0 ? -1 : nearest();
+      const s = sites[target];
+      blocked = !s ? null : s.kind.tool && !inventory.hasTool(s.kind.tool) ? 'tool' : room(s) ? null : 'full';
+      const state = player.Player.state[e];
+      const busy = state === PlayerState.Dodge || state === PlayerState.Attack || state === PlayerState.Sprint;
+      if (s && !blocked && !busy && player.Player.interact[e]) work(ctx, now);
+      else [holding, held] = [-1, 0];
+    },
+    MOVEMENT_ORDER - 4,
+  );
+
+  return {
+    sites,
+    target: () => target,
+    progress: () => (target >= 0 && holding === target ? Math.min(1, held / sites[target]!.kind.hold) : 0),
+    blocked: () => blocked,
+    version: () => version,
+  };
+}

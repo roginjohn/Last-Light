@@ -10,6 +10,8 @@ import { ParticlePool } from '../vfx/particles';
 
 const SPLINTER = [0.66, 0.48, 0.32] as const;
 const DAMAGED = new THREE.Color('#5A4636');
+/** Gates are tinted warmer, so the way out reads at a glance (B14). */
+const GATE = new THREE.Color('#F2C38E');
 const WHITE = new THREE.Color('#ffffff');
 const SHAKE_TIME = 0.18;
 
@@ -127,6 +129,7 @@ export function createBaseVisuals(
     m.compose(p, q, s.set(b.hw, 1, 1));
     const health = (walls.hp[i] ?? 0) / (walls.max[i] ?? 1);
     c.copy(DAMAGED).lerp(WHITE, 0.35 + 0.65 * health);
+    if (walls.gate[i]) c.multiply(GATE);
     if (walls.active[i]) {
       standing.set(i, m, c);
       rubble.set(i, zero, WHITE);

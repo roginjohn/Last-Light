@@ -3,7 +3,9 @@ import { Registry } from './registry';
 import {
   BALANCE_SCHEMAS,
   BaseSchema,
+  LootableSchema,
   NightSchema,
+  SiteSchema,
   ItemSchema,
   LootTableSchema,
   SpawnGroupSchema,
@@ -11,7 +13,9 @@ import {
   ZombieSchema,
   type Balance,
   type Base,
+  type Lootable,
   type Night,
+  type Site,
   type Item,
   type LootTable,
   type SpawnGroup,
@@ -28,6 +32,8 @@ export interface Content {
   spawns: Registry<SpawnGroup>;
   bases: Registry<Base>;
   nights: Registry<Night>;
+  lootables: Registry<Lootable>;
+  sites: Registry<Site>;
   balance: Balance;
 }
 
@@ -48,6 +54,8 @@ const COLLECTIONS = {
   spawns: SpawnGroupSchema,
   bases: BaseSchema,
   nights: NightSchema,
+  lootables: LootableSchema,
+  sites: SiteSchema,
 } as const;
 type CollectionName = keyof typeof COLLECTIONS;
 type Collected = { [K in CollectionName]: { file: string; index: number; entry: v.InferOutput<(typeof COLLECTIONS)[K]> }[] };
@@ -59,7 +67,17 @@ type Collected = { [K in CollectionName]: { file: string; index: number; entry: 
  */
 export function buildContent(files: Readonly<Record<string, unknown>>): { content: Content | null; issues: ContentIssue[] } {
   const issues: ContentIssue[] = [];
-  const collected: Collected = { items: [], weapons: [], zombies: [], loot: [], spawns: [], bases: [], nights: [] };
+  const collected: Collected = {
+    items: [],
+    weapons: [],
+    zombies: [],
+    loot: [],
+    spawns: [],
+    bases: [],
+    nights: [],
+    lootables: [],
+    sites: [],
+  };
   const balance: Partial<Record<string, unknown>> = {};
 
   for (const file of Object.keys(files).sort()) {
@@ -101,6 +119,8 @@ export function buildContent(files: Readonly<Record<string, unknown>>): { conten
       spawns: reg('spawns'),
       bases: reg('bases'),
       nights: reg('nights'),
+      lootables: reg('lootables'),
+      sites: reg('sites'),
       balance: balance as Balance,
     },
     issues,
@@ -154,6 +174,32 @@ function checkBalanceReferences(balance: Partial<Record<string, unknown>>, c: Co
     issues.push({ file: 'balance/player.json', where: '.startWeapon', message: `unknown weapon "${startWeapon}"` });
   const inv = balance.inventory as Balance['inventory'] | undefined;
   if (inv) checkInventoryStart(inv, c, issues);
+  const site = (balance.scavenge as { site?: string } | undefined)?.site;
+  if (site && !c.sites.some((s) => s.entry.id === site))
+    issues.push({ file: 'balance/scavenge.json', where: '.site', message: `unknown site "${site}"` });
+}
+
+/** Scavenging (B14): lootables use real loot tables; sites use real kinds, nodes have a model, fixed items exist and fit. */
+function checkScavenge(c: Collected, items: Map<string, Item>, loot: Set<string>, issues: ContentIssue[]): void {
+  for (const { file, index, entry } of c.lootables)
+    if (!loot.has(entry.loot)) issues.push({ file, where: `[${index}].loot`, message: `unknown loot table "${entry.loot}"` });
+  const kinds = new Map(c.lootables.map((l) => [l.entry.id, l.entry]));
+  for (const { file, index, entry } of c.sites)
+    entry.lootables.forEach((l, i) => {
+      const where = `[${index}].lootables[${i}]`;
+      const kind = kinds.get(l.kind);
+      if (!kind) return issues.push({ file, where: `${where}.kind`, message: `unknown lootable "${l.kind}"` });
+      if ((kind.type === 'node') !== (l.model !== undefined))
+        issues.push({ file, where, message: kind.type === 'node' ? 'a node needs a "model"' : 'only nodes have a "model"' });
+      if (kind.type === 'node' && l.fixed.length > 0)
+        issues.push({ file, where: `${where}.fixed`, message: 'only containers have fixed items' });
+      l.fixed.forEach((f, fi) => {
+        const item = items.get(f.item);
+        if (!item) issues.push({ file, where: `${where}.fixed[${fi}].item`, message: `unknown item "${f.item}"` });
+        else if (f.count > item.stack)
+          issues.push({ file, where: `${where}.fixed[${fi}].count`, message: `more than one stack of "${f.item}"` });
+      });
+    });
 }
 
 /** Starting inventory (B13): items exist, stacks fit, worn items go in distinct slots, quickbar ids exist. */
@@ -214,6 +260,7 @@ function checkReferences(c: Collected, issues: ContentIssue[]): void {
   };
 
   checkWeaponItems(c, items, weapons, issues, ref);
+  checkScavenge(c, items, loot, issues);
   for (const { file, index, entry } of c.zombies) ref(file, index, 'loot', 'loot table', entry.loot, loot);
   for (const { file, index, entry } of c.loot)
     entry.entries.forEach((e, i) => ref(file, index, `entries[${i}].item`, 'item', e.item, items));

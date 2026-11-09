@@ -1,0 +1,9 @@
+{
+  "site": "pinewood-street",
+  "reach": 1.8,
+  "noiseEvery": 0.5,
+  "nearHome": {
+    "radius": 20,
+    "amount": 0.5
+  }
+}

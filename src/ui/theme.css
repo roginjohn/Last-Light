@@ -272,6 +272,20 @@
   font-size: 13px;
   display: block;
 }
+/* Hold progress (B14): fills while the interact key is held. */
+.ll-progress {
+  display: block;
+  height: 5px;
+  margin-top: 5px;
+  border-radius: 3px;
+  background: var(--ll-track);
+  overflow: hidden;
+}
+.ll-progress i {
+  display: block;
+  height: 100%;
+  background: var(--ll-accent);
+}
 .ll-down {
   position: absolute;
   left: 50%;

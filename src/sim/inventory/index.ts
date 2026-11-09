@@ -59,6 +59,10 @@ export interface Inventory {
   version(): number;
   /** Runs an operation now (tests; the game sends `inventory/op` commands). Returns whether anything changed. */
   apply(op: InventoryOp): boolean;
+  /** Puts found items in the backpack (B14 scavenging, inside the sim step). Returns how many didn't fit. */
+  give(item: string, count: number): number;
+  /** Whether Rook carries an item that counts as `tool` (B14), anywhere: equipped or in the backpack. */
+  hasTool(tool: string): boolean;
   rules: ItemRules;
 }
 
@@ -271,6 +275,12 @@ export function registerInventory(
     stashReachable,
     version: () => version,
     apply: run,
+    give: (item, count) => {
+      const left = backpack.add(item, count, rules, durabilityOf(item));
+      if (left < count) version++;
+      return left;
+    },
+    hasTool: (tool) => [backpack, equipment].some((c) => c.slots.some((s) => !!s && items.has(s.item) && items.get(s.item).tool === tool)),
     rules,
   };
   inventories.set(sim, inventory);
