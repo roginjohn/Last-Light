@@ -9,6 +9,15 @@ const giveXp = (page: Page, n: number) =>
   page.evaluate((x) => (window as unknown as { __lastLight: { giveXp(n: number): void } }).__lastLight.giveXp(x), n);
 const URL_ = '/?debug=1&seed=4&quality=low&flags=-zombies';
 
+/** Does something that restarts the game (New game, Import), and waits for the new page to be ready. */
+async function reloads(page: Page, act: () => Promise<unknown>): Promise<void> {
+  const navigated = page.waitForEvent('framenavigated', { timeout: 30_000 });
+  await act();
+  await navigated;
+  await expect(page.locator('body')).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
+  await expect(page.locator('#ui .ll-vitals')).toBeVisible();
+}
+
 async function savePage(page: Page) {
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Save', exact: true }).click({ timeout: 20_000 });
@@ -28,8 +37,7 @@ test('save, reload, continue; export, new game, import the file back', async ({ 
   await save.getByRole('button', { name: 'Save now' }).click();
   await expect(save).toContainText(/Saved on day 1 · just now/);
   // Reload: the save loads before the first tick.
-  await page.reload();
-  await expect(page.locator('#ui .ll-vitals')).toBeVisible();
+  await reloads(page, () => page.reload());
   await expect.poll(() => debug(page, 'progress.level')).toBe('2');
   await expect(page.locator('#ui .ll-lvl')).toHaveText('2');
   // Export it.
@@ -43,15 +51,11 @@ test('save, reload, continue; export, new game, import the file back', async ({ 
   expect(exported.game.progression.level).toBe(2);
   // New game (asks first): back to level 1.
   await save.getByRole('button', { name: 'New game' }).click();
-  await save.getByRole('button', { name: 'Delete and start over' }).click();
-  await page.waitForLoadState('load');
-  await expect(page.locator('#ui .ll-vitals')).toBeVisible();
+  await reloads(page, () => save.getByRole('button', { name: 'Delete and start over' }).click());
   await expect.poll(() => debug(page, 'progress.level')).toBe('1');
   // Import the exported file: the game restarts into it.
   save = await savePage(page);
-  await save.locator('input[type=file]').setInputFiles(file);
-  await page.waitForLoadState('load');
-  await expect(page.locator('#ui .ll-vitals')).toBeVisible();
+  await reloads(page, () => save.locator('input[type=file]').setInputFiles(file));
   await expect.poll(() => debug(page, 'progress.level')).toBe('2');
 });
 

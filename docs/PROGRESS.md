@@ -54,6 +54,8 @@
   - another night setup is refused
 - e2e: save, reload, continue (level kept); export a file (version 1); New game (asks first, back to level 1); import the file (level back); test pages show no Save page. Mobile: the Save page passes the hit-target audit at three phone sizes.
 
+**Caught during testing:** leaving the page after New game (or an import) could autosave the old game back over the new one: the "page hidden" save raced the reload. Once a New game or an import starts, that page no longer saves, and it waits for any save still being written. The single-core run found it.
+
 **Decisions:** ADR 0024 (saves); the startup budget is 240 kB.
 
 ---

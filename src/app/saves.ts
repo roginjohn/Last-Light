@@ -21,6 +21,10 @@ const EVERY = 120;
  */
 export class GameSaves {
   private last = 0;
+  /** New game or an import is replacing the save and reloading: no more writes from this page (leaving it would autosave). */
+  private closing = false;
+  /** The write under way, if any (a replace waits for it, so it can't land afterwards). */
+  private pending: Promise<unknown> = Promise.resolve();
   private readonly stop: (() => void)[] = [];
 
   private constructor(
@@ -62,10 +66,11 @@ export class GameSaves {
   }
 
   async save(): Promise<boolean> {
-    if (this.unsafe()) return false;
+    if (this.closing || this.unsafe()) return false;
     const day = getClock(this.sim)?.day() ?? 1;
     try {
-      await this.store.write(capture(this.sim, { night: this.night, seed: this.seed, day }));
+      this.pending = this.store.write(capture(this.sim, { night: this.night, seed: this.seed, day }));
+      await this.pending;
     } catch {
       this.status(S.failed);
       return false;
@@ -97,7 +102,7 @@ export class GameSaves {
       save: () => void this.save(),
       exportFile: () => this.exportFile(),
       importFile: (f) => void this.importFile(f),
-      newGame: () => void this.store.clear().then(() => location.reload()),
+      newGame: () => void this.replace(() => this.store.clear()),
     };
     this.status(null);
   }
@@ -129,11 +134,19 @@ export class GameSaves {
       const raw = await importBytes(new Uint8Array(await file.arrayBuffer()));
       const r = check(this.sim, raw, { night: this.night });
       if (!('file' in r)) return this.status(S.importBad(r.error));
-      await this.store.write(r.file);
-      location.reload();
+      await this.replace(() => this.store.write(r.file));
     } catch {
       this.status(S.importBad(S.notASave));
     }
+  }
+
+  /** Replaces the slot (new game, import) and restarts into it, with autosave off so leaving can't write the old game back. */
+  private async replace(change: () => Promise<void>): Promise<void> {
+    this.closing = true;
+    this.dispose();
+    await this.pending.catch(() => undefined);
+    await change();
+    location.reload();
   }
 
   dispose(): void {
