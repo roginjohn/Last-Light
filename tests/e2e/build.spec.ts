@@ -28,7 +28,8 @@ test('build mode: place a plank wall, upgrade it to scrap, demolish it for a ref
   await ticks(page, 3);
   const walls = Number(await debug(page, 'build.walls'));
   await page.keyboard.press('KeyB');
-  await expect(page.getByText('Build mode')).toBeVisible();
+  await expect.poll(() => debug(page, 'build.open')).toBe('true');
+  await expect(page.getByText('Build mode')).toBeVisible({ timeout: 20_000 }); // a lazy chunk on first open
   await expect(page.locator('#ui .ll-vitals')).toHaveCount(0); // the build panels replace the HUD
   await expect(page.getByRole('button', { name: /^Plank wall/ })).toHaveAttribute('aria-pressed', 'true');
   await aimAtYard(page);
@@ -40,14 +41,14 @@ test('build mode: place a plank wall, upgrade it to scrap, demolish it for a ref
   await page.mouse.down();
   await page.mouse.up();
   await expect.poll(async () => Number(await debug(page, 'build.walls'))).toBe(walls + 1);
-  await expect(page.locator('#ui .ll-feed')).toContainText('Built Plank wall');
+  await expect.poll(() => debug(page, 'build.last')).toBe('Built Plank wall');
   // The new wall is under the cursor now: upgrade it, then take it down.
   await expect.poll(() => debug(page, 'build.target')).toBe('wood-wall');
   await page.keyboard.press('KeyU');
   await expect.poll(() => debug(page, 'build.target')).toBe('scrap-wall');
-  await expect(page.locator('#ui .ll-feed')).toContainText('Upgraded to Scrap wall');
+  await expect.poll(() => debug(page, 'build.last')).toBe('Upgraded to Scrap wall');
   await page.keyboard.press('KeyX');
-  await expect(page.locator('#ui .ll-feed')).toContainText('Demolished · got back 4 scrap metal, 4 nails');
+  await expect.poll(() => debug(page, 'build.last')).toBe('Demolished · got back 4 scrap metal, 4 nails');
   await expect.poll(() => debug(page, 'build.walls')).toBe(String(walls)); // the count of standing segments is back
   await page.keyboard.press('Escape');
   await expect(page.locator('#ui .ll-vitals')).toBeVisible();

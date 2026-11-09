@@ -130,7 +130,11 @@ export const build: FeatureModule = {
     const half = content.balance.build.segment / 2;
     const thick = content.balance.base.wallThickness;
     const c: Controller = { open: false, selected: byTier(content)[0]?.id ?? '', rot: 0, piece: null, last: null, target: -1 };
-    const feed = (text: string) => hud.pushFeed(text, '', performance.now() / 1000);
+    let last = '';
+    const feed = (text: string) => {
+      last = text;
+      hud.pushFeed(text, '', performance.now() / 1000);
+    };
 
     const act = (a: 'place' | 'rotate' | 'upgrade' | 'demolish') => {
       if (!c.open) return;
@@ -195,6 +199,7 @@ export const build: FeatureModule = {
       });
     });
     debugValue('build.open', () => c.open);
+    debugValue('build.last', () => last); // the last build message (the feed line fades)
     debugValue('build.rating', () => base.rating());
     debugValue('build.target', () => (c.target >= 0 ? (base.walls.structure[c.target] ?? '') : 'none'));
     debugValue('build.walls', () => base.count());
