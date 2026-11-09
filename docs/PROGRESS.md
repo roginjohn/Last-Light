@@ -57,6 +57,8 @@
   - **mobile (Chromium and WebKit):** tap Ring the bell between waves, with the hit-target audit
 - Totals: 349 unit and scenario tests; 105 e2e tests. Startup JS 215 of 220 kB, all JS 238 of 280 kB.
 
+- CI: the e2e suite outgrew the 20-minute job limit (118 tests, about 18–20 minutes on one worker); the limit is 35 minutes now.
+
 **Decisions:** ADR 0022 (the night director).
 
 ---
