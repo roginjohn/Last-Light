@@ -94,5 +94,32 @@
     "stack": 20,
     "weight": 0.8,
     "description": "Bearings, gears and belts from engines and machinery."
+  },
+  {
+    "id": "blueprint-fire-axe",
+    "name": "Blueprint: fire axe",
+    "category": "blueprint",
+    "stack": 1,
+    "weight": 0.05,
+    "description": "How to forge an axe head from scrap. Learned when you pick it up.",
+    "blueprint": "fire-axe"
+  },
+  {
+    "id": "blueprint-batteries",
+    "name": "Blueprint: batteries",
+    "category": "blueprint",
+    "stack": 1,
+    "weight": 0.05,
+    "description": "Rebuilding cells from salvaged electronics. Learned when you pick it up.",
+    "blueprint": "batteries"
+  },
+  {
+    "id": "blueprint-antibiotics",
+    "name": "Blueprint: antibiotics",
+    "category": "blueprint",
+    "stack": 1,
+    "weight": 0.05,
+    "description": "A field recipe for crude antibiotics. Learned when you pick it up.",
+    "blueprint": "antibiotics"
   }
 ]

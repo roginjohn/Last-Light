@@ -1,0 +1,133 @@
+[
+  {
+    "id": "quiet-hands",
+    "name": "Quiet hands",
+    "tree": "scavenger",
+    "tier": 1,
+    "effect": "Looting is 30% quieter",
+    "modifiers": [{ "stat": "loot.noise", "op": "mul", "value": 0.7 }]
+  },
+  {
+    "id": "deep-pockets",
+    "name": "Deep pockets",
+    "tree": "scavenger",
+    "tier": 2,
+    "effect": "+2 backpack slots",
+    "modifiers": [{ "stat": "backpack.slots", "op": "add", "value": 2 }]
+  },
+  {
+    "id": "quick-hands",
+    "name": "Quick hands",
+    "tree": "scavenger",
+    "tier": 3,
+    "effect": "Loot and gather 25% faster",
+    "modifiers": [{ "stat": "loot.time", "op": "mul", "value": 0.75 }]
+  },
+  {
+    "id": "pack-mule",
+    "name": "Pack mule",
+    "tree": "scavenger",
+    "tier": 4,
+    "effect": "+4 slots, slower sprint",
+    "modifiers": [
+      { "stat": "backpack.slots", "op": "add", "value": 4 },
+      { "stat": "sprint.speed", "op": "mul", "value": 0.92 }
+    ]
+  },
+  {
+    "id": "steady-swing",
+    "name": "Steady swing",
+    "tree": "fighter",
+    "tier": 1,
+    "effect": "−15% stamina per swing",
+    "modifiers": [{ "stat": "swing.stamina", "op": "mul", "value": 0.85 }]
+  },
+  {
+    "id": "heavy-hitter",
+    "name": "Heavy hitter",
+    "tree": "fighter",
+    "tier": 2,
+    "effect": "+15% melee damage",
+    "modifiers": [{ "stat": "swing.damage", "op": "mul", "value": 1.15 }]
+  },
+  {
+    "id": "light-feet",
+    "name": "Light feet",
+    "tree": "fighter",
+    "tier": 3,
+    "effect": "Dodging costs 25% less stamina",
+    "modifiers": [{ "stat": "dodge.stamina", "op": "mul", "value": 0.75 }]
+  },
+  {
+    "id": "thick-skin",
+    "name": "Thick skin",
+    "tree": "fighter",
+    "tier": 4,
+    "effect": "Take 15% less damage",
+    "modifiers": [{ "stat": "armor", "op": "add", "value": 0.15 }]
+  },
+  {
+    "id": "quick-fix",
+    "name": "Quick fix",
+    "tree": "engineer",
+    "tier": 1,
+    "effect": "Repair 40% faster",
+    "modifiers": [{ "stat": "repair.rate", "op": "mul", "value": 1.4 }]
+  },
+  {
+    "id": "salvager",
+    "name": "Salvager",
+    "tree": "engineer",
+    "tier": 2,
+    "effect": "Demolishing gives back 75%",
+    "modifiers": [{ "stat": "build.refund", "op": "add", "value": 0.25 }]
+  },
+  {
+    "id": "bench-hand",
+    "name": "Bench hand",
+    "tree": "engineer",
+    "tier": 3,
+    "effect": "Craft 20% faster",
+    "modifiers": [{ "stat": "craft.time", "op": "mul", "value": 0.8 }]
+  },
+  {
+    "id": "hard-walls",
+    "name": "Hard walls",
+    "tree": "engineer",
+    "tier": 4,
+    "effect": "New walls have 15% more HP",
+    "modifiers": [{ "stat": "structure.hp", "op": "mul", "value": 1.15 }]
+  },
+  {
+    "id": "light-eater",
+    "name": "Light eater",
+    "tree": "survivor",
+    "tier": 1,
+    "effect": "Food lasts 20% longer",
+    "modifiers": [{ "stat": "food.drain", "op": "mul", "value": 0.8 }]
+  },
+  {
+    "id": "camel",
+    "name": "Camel",
+    "tree": "survivor",
+    "tier": 2,
+    "effect": "Water lasts 20% longer",
+    "modifiers": [{ "stat": "water.drain", "op": "mul", "value": 0.8 }]
+  },
+  {
+    "id": "field-medic",
+    "name": "Field medic",
+    "tree": "survivor",
+    "tier": 3,
+    "effect": "Healing items heal 50% more",
+    "modifiers": [{ "stat": "heal.amount", "op": "mul", "value": 1.5 }]
+  },
+  {
+    "id": "second-wind",
+    "name": "Second wind",
+    "tree": "survivor",
+    "tier": 4,
+    "effect": "Stamina recovers 25% faster",
+    "modifiers": [{ "stat": "stamina.regen", "op": "mul", "value": 1.25 }]
+  }
+]

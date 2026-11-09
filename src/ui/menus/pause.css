@@ -139,3 +139,20 @@
 #ui[data-size='phone-portrait'] .ll-row {
   grid-template-columns: 1fr;
 }
+
+/* The Character page (B20): level, points and the perks taken. */
+.ll-character {
+  display: grid;
+  gap: 10px;
+}
+.ll-character h3 {
+  margin: 8px 0 2px;
+  font-size: 15px;
+}
+.ll-character ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.ll-character small {
+  color: var(--ll-muted);
+}

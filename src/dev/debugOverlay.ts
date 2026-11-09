@@ -8,6 +8,10 @@ export interface DebugApi {
   teleport(x: number, z: number): void;
   /** Kills the current night wave (tests and manual checks of the gap and the bell, B19). */
   clearWave(): void;
+  /** Jumps the clock to a phase with 2 s left (tests and manual checks of the dawn report, B20). */
+  skipTo(phase: 'day' | 'dusk' | 'night' | 'dawn'): void;
+  /** XP as if earned (tests and manual checks of skills, B20). */
+  giveXp(amount: number): void;
 }
 
 /**

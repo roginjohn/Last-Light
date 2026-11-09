@@ -7,6 +7,7 @@ import type { Inventory } from '../inventory';
 import { PlayerState, type PlayerHandle } from '../player';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
 import { rollLoot, type Found } from './loot';
+import { modifiersOf } from '../progression/modifiers';
 
 declare module '../../core/events' {
   interface GameEventMap {
@@ -65,6 +66,7 @@ export function registerScavenge(sim: Simulation, content: Content, player: Play
   const rules = content.balance.scavenge;
   const combat = getCombat(sim, content);
   const noise = getNoise(sim);
+  const mods = modifiersOf(sim);
   const rng = sim.rng.fork('scavenge');
   const { Transform: T, Velocity: V } = sim.c;
   const e = player.eid;
@@ -156,6 +158,9 @@ export function registerScavenge(sim: Simulation, content: Content, player: Play
       changed(i, 'ready');
       ctx.events.emit('scavenge/restocked', { site: i });
     });
+  /** Seconds to open or gather (perks shorten it, B20); an open container hands over what's left quickly. */
+  const holdTime = (s: { state: string; kind: { hold: number } }) =>
+    mods.apply('loot.time', s.state === 'open' ? Math.min(0.4, s.kind.hold) : s.kind.hold);
   /** Holding interact at the target: progress, noise, and a completed open or gather. */
   const work = (ctx: SimContext, now: number) => {
     const s = sites[target]!;
@@ -166,11 +171,11 @@ export function registerScavenge(sim: Simulation, content: Content, player: Play
     if (holding !== target) [holding, held, nextNoise] = [target, 0, now];
     held += ctx.dt;
     if (now >= nextNoise) {
-      noise.emit(s.x, s.z, s.kind.noise, now, true);
+      noise.emit(s.x, s.z, mods.apply('loot.noise', s.kind.noise), now, true);
       nextNoise = now + rules.noiseEvery;
     }
     // An open container hands over what's left quickly; everything else takes the full hold.
-    if (held >= (s.state === 'open' ? Math.min(0.4, s.kind.hold) : s.kind.hold)) {
+    if (held >= holdTime(s)) {
       complete(ctx, target);
       held = 0;
     }
@@ -197,7 +202,7 @@ export function registerScavenge(sim: Simulation, content: Content, player: Play
   return {
     sites,
     target: () => target,
-    progress: () => (target >= 0 && holding === target ? Math.min(1, held / sites[target]!.kind.hold) : 0),
+    progress: () => (target >= 0 && holding === target ? Math.min(1, held / holdTime(sites[target]!)) : 0),
     blocked: () => blocked,
     version: () => version,
   };

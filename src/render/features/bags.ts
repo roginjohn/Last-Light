@@ -10,6 +10,8 @@ export function createBagVisuals(
   scene: THREE.Scene,
   bags: () => readonly { x: number; z: number }[],
   groundHeight: (x: number, z: number) => number,
+  /** Zombie drops (B20) are small pouches: the same model, smaller. */
+  scale = 1,
 ): { update(dt: number): void; dispose(): void } {
   const kit = new BuildKit('bag-visuals');
   const root = new THREE.Group();
@@ -23,6 +25,7 @@ export function createBagVisuals(
       const list = bags();
       while (pool.length < list.length) {
         const pack = backpack(kit);
+        pack.scale.setScalar(scale);
         root.add(pack);
         pool.push(pack);
       }

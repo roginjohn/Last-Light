@@ -4,8 +4,16 @@
     "name": "Bandage",
     "station": "hand",
     "time": 3,
-    "inputs": [{ "item": "cloth", "count": 2 }],
-    "output": { "item": "bandage", "count": 1 },
+    "inputs": [
+      {
+        "item": "cloth",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "bandage",
+      "count": 1
+    },
     "group": "medical"
   },
   {
@@ -13,8 +21,16 @@
     "name": "Cloth",
     "station": "hand",
     "time": 3,
-    "inputs": [{ "item": "fiber", "count": 4 }],
-    "output": { "item": "cloth", "count": 1 },
+    "inputs": [
+      {
+        "item": "fiber",
+        "count": 4
+      }
+    ],
+    "output": {
+      "item": "cloth",
+      "count": 1
+    },
     "group": "material"
   },
   {
@@ -22,8 +38,16 @@
     "name": "Planks (by hand)",
     "station": "hand",
     "time": 6,
-    "inputs": [{ "item": "logs", "count": 1 }],
-    "output": { "item": "planks", "count": 1 },
+    "inputs": [
+      {
+        "item": "logs",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "planks",
+      "count": 1
+    },
     "group": "material"
   },
   {
@@ -31,8 +55,16 @@
     "name": "Planks",
     "station": "sawhorse",
     "time": 5,
-    "inputs": [{ "item": "logs", "count": 1 }],
-    "output": { "item": "planks", "count": 3 },
+    "inputs": [
+      {
+        "item": "logs",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "planks",
+      "count": 3
+    },
     "group": "material"
   },
   {
@@ -41,11 +73,23 @@
     "station": "kitchen",
     "time": 10,
     "inputs": [
-      { "item": "canned-food", "count": 1 },
-      { "item": "water-bottle", "count": 1 },
-      { "item": "logs", "count": 1 }
+      {
+        "item": "canned-food",
+        "count": 1
+      },
+      {
+        "item": "water-bottle",
+        "count": 1
+      },
+      {
+        "item": "logs",
+        "count": 1
+      }
     ],
-    "output": { "item": "hot-stew", "count": 1 },
+    "output": {
+      "item": "hot-stew",
+      "count": 1
+    },
     "group": "food"
   },
   {
@@ -54,12 +98,27 @@
     "station": "workbench-1",
     "time": 8,
     "inputs": [
-      { "item": "baseball-bat", "count": 1 },
-      { "item": "nails", "count": 6 },
-      { "item": "cloth", "count": 1 },
-      { "item": "wire", "count": 1 }
+      {
+        "item": "baseball-bat",
+        "count": 1
+      },
+      {
+        "item": "nails",
+        "count": 6
+      },
+      {
+        "item": "cloth",
+        "count": 1
+      },
+      {
+        "item": "wire",
+        "count": 1
+      }
     ],
-    "output": { "item": "spiked-bat", "count": 1 },
+    "output": {
+      "item": "spiked-bat",
+      "count": 1
+    },
     "group": "weapon"
   },
   {
@@ -67,8 +126,16 @@
     "name": "Nails",
     "station": "workbench-1",
     "time": 4,
-    "inputs": [{ "item": "scrap-metal", "count": 1 }],
-    "output": { "item": "nails", "count": 6 },
+    "inputs": [
+      {
+        "item": "scrap-metal",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "nails",
+      "count": 6
+    },
     "group": "material"
   },
   {
@@ -78,11 +145,23 @@
     "tech": "metalworking",
     "time": 12,
     "inputs": [
-      { "item": "planks", "count": 2 },
-      { "item": "scrap-metal", "count": 5 },
-      { "item": "tape", "count": 1 }
+      {
+        "item": "planks",
+        "count": 2
+      },
+      {
+        "item": "scrap-metal",
+        "count": 5
+      },
+      {
+        "item": "tape",
+        "count": 1
+      }
     ],
-    "output": { "item": "pickaxe", "count": 1 },
+    "output": {
+      "item": "pickaxe",
+      "count": 1
+    },
     "group": "tool"
   },
   {
@@ -92,10 +171,93 @@
     "tech": "metalworking",
     "time": 10,
     "inputs": [
-      { "item": "scrap-metal", "count": 4 },
-      { "item": "machine-parts", "count": 1 }
+      {
+        "item": "scrap-metal",
+        "count": 4
+      },
+      {
+        "item": "machine-parts",
+        "count": 1
+      }
     ],
-    "output": { "item": "wrench", "count": 1 },
+    "output": {
+      "item": "wrench",
+      "count": 1
+    },
     "group": "tool"
+  },
+  {
+    "id": "fire-axe",
+    "name": "Fire axe",
+    "station": "workbench-1",
+    "blueprint": true,
+    "time": 14,
+    "inputs": [
+      {
+        "item": "scrap-metal",
+        "count": 6
+      },
+      {
+        "item": "planks",
+        "count": 2
+      },
+      {
+        "item": "machine-parts",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "fire-axe",
+      "count": 1
+    },
+    "group": "weapon"
+  },
+  {
+    "id": "batteries",
+    "name": "Batteries",
+    "station": "workbench-1",
+    "blueprint": true,
+    "time": 8,
+    "inputs": [
+      {
+        "item": "electronics",
+        "count": 1
+      },
+      {
+        "item": "scrap-metal",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "battery",
+      "count": 2
+    },
+    "group": "tool"
+  },
+  {
+    "id": "antibiotics",
+    "name": "Antibiotics",
+    "station": "kitchen",
+    "blueprint": true,
+    "time": 12,
+    "inputs": [
+      {
+        "item": "fiber",
+        "count": 4
+      },
+      {
+        "item": "water-bottle",
+        "count": 1
+      },
+      {
+        "item": "cloth",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "antibiotics",
+      "count": 1
+    },
+    "group": "medical"
   }
 ]

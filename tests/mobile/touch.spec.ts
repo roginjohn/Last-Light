@@ -186,3 +186,22 @@ test('the bell by touch (B19): between waves, tap Ring the bell for the next wav
   await expect.poll(async () => (await stats(page)).debug['night.bells']).toBe(1);
   expect((await stats(page)).debug['night.wave']).toBe(1);
 });
+
+test('the dawn report by touch (B20): report and skills pass the audit; tap a perk, then Start day', async ({ page }) => {
+  test.setTimeout(90_000);
+  await open(page, '&night=first-night&day=3&time=night&flags=-zombies');
+  await page.evaluate(() => (window as unknown as { __lastLight: { giveXp(n: number): void } }).__lastLight.giveXp(250));
+  await expect.poll(async () => (await stats(page)).debug['progress.points']).toBe(2);
+  await page.evaluate(() => (window as unknown as { __lastLight: { skipTo(p: string): void } }).__lastLight.skipTo('dawn'));
+  const report = page.getByRole('dialog', { name: 'Night 3 survived' });
+  await expect(report).toBeVisible({ timeout: 20_000 });
+  expect(await auditTargets(page)).toEqual([]);
+  await page.getByRole('tab', { name: /^Skills · 2/ }).tap();
+  await page.getByRole('button', { name: /^Quiet hands/ }).tap(); // Scavenger, the tree shown first
+  await expect.poll(async () => (await stats(page)).debug['progress.points']).toBe(1);
+  expect(await auditTargets(page)).toEqual([]);
+  await page.getByRole('tab', { name: 'Night 3 survived' }).tap();
+  await page.getByRole('button', { name: /^Start day 4/ }).tap();
+  await expect(report).toHaveCount(0);
+  await expect.poll(async () => (await stats(page)).paused).toBe(false);
+});

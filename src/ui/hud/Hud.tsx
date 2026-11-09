@@ -21,12 +21,27 @@ function Bar(props: { value: number; max: number; color: string; label: string }
   );
 }
 
+/** Rook's level on the avatar (B20); a dot when there are skill points to spend. */
+function LevelBadge({ hud }: { hud: HudStore }): JSX.Element | null {
+  const l = hud.level.value;
+  if (!l) return null;
+  return (
+    <b class={`ll-lvl${l.points ? ' points' : ''}`} title={EN.progress.levelShort(l.level)}>
+      {l.level}
+    </b>
+  );
+}
+
 function Vitals({ hud }: { hud: HudStore }): JSX.Element {
   const v = hud.vitals.value;
   return (
-    <section class="ll-panel ll-vitals" aria-label="Vitals">
+    <section
+      class="ll-panel ll-vitals"
+      aria-label={hud.level.value ? `Vitals · ${EN.progress.levelShort(hud.level.value.level)}` : 'Vitals'}
+    >
       <div class="ll-avatar" aria-hidden="true">
         R
+        <LevelBadge hud={hud} />
       </div>
       <div class="ll-name">{EN.rook}</div>
       <Bar label="Health" value={v.health} max={v.healthMax} color="var(--ll-health)" />

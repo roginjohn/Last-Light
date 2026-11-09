@@ -4,6 +4,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 
 ## [Unreleased]
 ### Added
+- B20: progression: XP (kills, the bell's bonus, crafting, blueprints, the dawn times the dawn bonus) and levels with skill points; 16 perks in four trees (the Skills tab) that change looting, the backpack, fighting, repairs, building, crafting and survival; blueprints learned on pickup (the Big Night boss always drops one) for the fire axe, batteries and antibiotics; zombie drops; the dawn report (pauses until Start day); a level badge and the pause menu's Character page.
 - B19: the night director: nights on a sawtooth (each week climbs to a Big Night every 7th, led by the new horde boss, then drops), 2–3 waves that grow through the night, a forecast at dusk that is exactly what comes (the wave card, and build mode's Tonight row), the horde massing at the weakest wall with Brutes at the gate, a pull from the defense rating and the day's noise, the next-wave card with Ring the bell (H or tap) between waves, breach costs (stations near a breach are damaged, the dawn bonus drops) and a dawn tally; `?day=` picks the night.
 - B18: crafting: recipes by hand (hold to craft; letting go pauses) and at stations built at home (sawhorse, kitchen, workbench I; queued, they keep working while you're away and wait for room in the stash), atomic crafts, a small tech tree (Basic tools → Workbench I → Metalworking) learned with materials, the Crafting tab (desktop and phone), Track for a missing part (a HUD chip with where to find it), the spiked bat and hot stew.
 - B17: build mode: walls and gates on a 1 m grid in tiers (plank, scrap, concrete, reinforced; gates plank, scrap, reinforced), a ghost that turns red with the reason where it can't go, costs from the backpack and stash, upgrade, demolish with a 50% refund, maze safety (home always keeps a way out), the defense rating and weakest wall, dusk at half speed while building; a Build button and touch building (drag the ghost, ↻, ✓).
@@ -27,6 +28,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 - B01: project scaffold (Vite, TypeScript, Three.js r186), CI with all quality gates, Cloudflare Pages build config, and a "Hello, Last Light" test scene with a build label.
 
 ### Changed
+- B20: menu view builders load in their own chunks after startup; the inventory has a Skills tab; segment switches are styled in the main theme.
 - B19: the first night is gentler (no Brute; Brutes come from night 3) and its waves leave time for a 40 s gap; the clock card names the night; the night module moved to `sim/director`.
 - B18: the inventory's tabs are real tabs (Backpack, Crafting); build mode has a Stations tab; stations don't count as walls (rating, weakest wall, the night card).
 - B17: the base's walls are structures you can upgrade and demolish; in build mode R rotates and X demolishes.
@@ -43,5 +45,6 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 - Mockup renderer moved from `docs/mockups/` to `tools/mockups/`.
 
 ### Fixed
+- B20 review: zombie loot tables were never rolled; segment tabs could be 27 pt on a screen loaded before the inventory; a lazy view importing a feature module hid most of the game from the startup size check.
 - B19 review: a station broken by zombies was announced as "Wall breached".
 - B17 review: the battery saver ran the game at half speed; Shift-click away from the stash ate food; eating from the stash used the backpack's copy; the nav grid could bake breakable walls in as permanent blocks; the touch context button's spoken name was only "Hold"; on a phone held upright, the flashlight (and Build) buttons showed over the "turn your phone" card while play is paused.

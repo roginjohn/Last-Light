@@ -1,4 +1,4 @@
-import type { Item, Recipe, Structure, Tech } from './schemas';
+import type { Item, Perk, Recipe, Structure, Tech } from './schemas';
 
 interface Entry<T> {
   file: string;
@@ -86,4 +86,34 @@ export function checkCrafting(
   const cycle = techCycle(c.tech.map((t) => t.entry));
   if (cycle.length) issues.push({ file: c.tech[0]?.file ?? 'tech', where: '', message: `tech tree has a cycle: ${cycle.join(' → ')}` });
   known?.forEach((id, i) => techRef('balance/crafting.json', `.known[${i}]`, id));
+}
+
+/**
+ * Progression content (B20): every tree's tiers run 1, 2, 3… with no gaps (tier n needs n − 1 perks
+ * of the tree); blueprints teach real blueprint recipes, and every blueprint recipe can be learned.
+ */
+export function checkProgression(c: { skills: Entry<Perk>[]; items: Entry<Item>[]; recipes: Entry<Recipe>[] }, issues: Issue[]): void {
+  const tiers = new Map<string, number[]>();
+  for (const { entry } of c.skills) tiers.set(entry.tree, [...(tiers.get(entry.tree) ?? []), entry.tier]);
+  for (const { file, index, entry } of c.skills) {
+    const below = tiers.get(entry.tree) ?? [];
+    for (let t = 1; t < entry.tier; t++)
+      if (!below.includes(t))
+        issues.push({ file, where: `[${index}].tier`, message: `tier ${entry.tier} in ${entry.tree} has no tier ${t} below it` });
+  }
+  const recipes = new Map(c.recipes.map((r) => [r.entry.id, r.entry]));
+  const taught = new Set<string>();
+  for (const { file, index, entry } of c.items) {
+    if (entry.blueprint === undefined) continue;
+    const r = recipes.get(entry.blueprint);
+    if (!r) issues.push({ file, where: `[${index}].blueprint`, message: `unknown recipe "${entry.blueprint}"` });
+    else if (!r.blueprint)
+      issues.push({ file, where: `[${index}].blueprint`, message: `recipe "${entry.blueprint}" doesn't need a blueprint` });
+    else taught.add(r.id);
+    if (entry.category !== 'blueprint')
+      issues.push({ file, where: `[${index}].category`, message: 'a blueprint item has category "blueprint"' });
+  }
+  for (const { file, index, entry } of c.recipes)
+    if (entry.blueprint && !taught.has(entry.id))
+      issues.push({ file, where: `[${index}].blueprint`, message: `no blueprint item teaches "${entry.id}"` });
 }

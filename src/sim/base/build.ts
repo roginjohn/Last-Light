@@ -6,6 +6,7 @@ import type { Inventory } from '../inventory';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
 import { getClock } from '../time';
 import { knowsTech } from '../crafting/tech';
+import { modifiersOf } from '../progression/modifiers';
 import { MAX_WALLS, wallBox, type BaseHandle } from './index';
 
 /** Where a piece goes: its structure and grid cell (centre in whole metres; rot 0 along x, 1 along z). */
@@ -83,8 +84,12 @@ export function registerBuilding(sim: Simulation, content: Content, base: BaseHa
     }
     inventory.bump();
   };
-  const refundOf = (s: Structure) =>
-    s.cost.map((c) => ({ item: c.item, count: Math.floor(c.count * rules.refund) })).filter((c) => c.count > 0);
+  const mods = modifiersOf(sim);
+  /** What demolishing gives back: `refund` of the cost (Salvager adds to it, B20), rounded down, at most all of it. */
+  const refundOf = (s: Structure) => {
+    const share = Math.min(1, mods.apply('build.refund', rules.refund));
+    return s.cost.map((c) => ({ item: c.item, count: Math.floor(c.count * share) })).filter((c) => c.count > 0);
+  };
   const night = () => getClock(sim)?.phase() === 'night';
   /** Half the depth of a structure's footprint (walls: the wall's thickness; stations are deeper, B18). */
   const halfDepth = (id: string) => (content.structures.has(id) ? (content.structures.get(id).depth ?? thickness) : thickness) / 2;

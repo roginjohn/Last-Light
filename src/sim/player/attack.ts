@@ -1,3 +1,4 @@
+import { modifiersOf, type Modifiers } from '../progression/modifiers';
 import type { Content } from '../../content';
 import { getCombat, weaponStats, type Combat, type StrikeStats } from '../combat';
 import { f32 } from '../components';
@@ -50,10 +51,13 @@ export class PlayerAttack {
   private readonly weapons: WeaponTiming[];
   private readonly unarmed: WeaponTiming;
 
+  private readonly mods: Modifiers;
+
   constructor(
     sim: Simulation,
     private readonly content: Content,
   ) {
+    this.mods = modifiersOf(sim);
     const n = f32().length;
     this.A = {
       weapon: new Int16Array(n).fill(-1),
@@ -136,9 +140,10 @@ export class PlayerAttack {
     const len = Math.hypot(input.aimX, input.aimZ);
     A.dirX[e] = len > 1e-3 ? input.aimX / len : Math.sin(facing);
     A.dirZ[e] = len > 1e-3 ? input.aimZ / len : Math.cos(facing);
-    const tired = P.stamina[e]! < w.staminaCost;
+    const cost = w.staminaCost * this.mods.factor('swing.stamina'); // perks (B20)
+    const tired = P.stamina[e]! < cost;
     A.scale[e] = tired ? this.content.balance.combat.tiredSwingScale : 1;
-    if (!tired) spend(e, P, tuning, w.staminaCost);
+    if (!tired) spend(e, P, tuning, cost);
     A.time[e] = 0;
     A.struck[e] = 0;
     A.buffer[e] = 0;
@@ -152,7 +157,8 @@ export class PlayerAttack {
     const scale = A.scale[e]!;
     if (!A.struck[e] && A.time[e]! >= w.windup * scale) {
       A.struck[e] = 1;
-      const hits = this.combat.strike(ctx, e, A.dirX[e]!, A.dirZ[e]!, w.stats);
+      const k = this.mods.factor('swing.damage'); // perks (B20)
+      const hits = this.combat.strike(ctx, e, A.dirX[e]!, A.dirZ[e]!, k === 1 ? w.stats : { ...w.stats, damage: w.stats.damage * k });
       if (hits > 0 && A.weapon[e]! >= 0) this.wear(ctx, e);
     }
     if (A.time[e]! >= w.cooldown * scale) A.time[e] = -1;

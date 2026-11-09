@@ -1,0 +1,28 @@
+import type { Content } from '../../content';
+import type { Weapon } from '../../content/schemas';
+import type { Progression } from '../../sim/progression';
+import type { SlotView } from '../../ui/inventory/types';
+import type { LevelView } from '../../ui/progress/types';
+
+/**
+ * Small view helpers shared by features and their lazily loaded view modules (B20). Kept apart so a
+ * view chunk never imports a feature module: that would pull most of the game into a shared chunk.
+ */
+
+/** A weapon's stats as the inventory and crafting show them. */
+export function weaponStats(w: Weapon, durability: number): SlotView['stats'] {
+  return [
+    { label: 'Damage', value: String(w.damage) },
+    { label: 'Durability', value: `${Math.ceil(durability)}/${w.durability}` },
+    { label: 'Swing noise', value: w.noise >= 8 ? 'High' : w.noise >= 5 ? 'Medium' : 'Low' },
+    { label: 'Stamina', value: String(w.staminaCost) },
+  ];
+}
+
+/** Rook's level, XP and points. */
+export const levelView = (p: Progression): LevelView => ({ level: p.level(), xp: p.xp(), need: p.need(), points: p.points() });
+
+const KIND_ORDER = { wall: 0, gate: 1, station: 2 } as const;
+/** Structures in carousel order: walls, gates, then stations, each by tier. */
+export const byTier = (content: Content) =>
+  [...content.structures.all].sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a.tier - b.tier);

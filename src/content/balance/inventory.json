@@ -3,6 +3,8 @@
   "stashSlots": 120,
   "stashReach": 4,
   "bagPickup": 1.2,
+  "dropMerge": 1.5,
+  "dropLife": 300,
   "backpack": [
     {
       "item": "bandage",

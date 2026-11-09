@@ -81,6 +81,6 @@
     "attackWindup": 0.75,
     "structureDamage": 60,
     "xp": 400,
-    "loot": "brute-drops"
+    "loot": "boss-drops"
   }
 ]

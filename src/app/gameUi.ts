@@ -20,12 +20,14 @@ export class GameUi {
   private readonly warningScreen: Screen;
   /** The inventory (B13): the game keeps running behind it (mockup 08). */
   private readonly inventoryScreen: Screen;
+  /** The dawn report (B20): the game waits until the day is started. */
+  private readonly dawnScreen: Screen;
   private readonly stop: (() => void)[] = [];
   /** True while the game is paused behind the open menu. */
   readonly paused = computed(() => {
     const menu = this.hud.menu.value;
     if (menu === 'none' || menu === 'inventory') return false;
-    if (menu === 'warning') return true;
+    if (menu === 'warning' || menu === 'dawn') return true;
     // Night pause off: a menu doesn't stop the night (nightfall to dawn), so the horde keeps coming.
     return this.settings.settings.value.nightPause || this.hud.clock.value?.phase !== 'night';
   });
@@ -60,6 +62,12 @@ export class GameUi {
       onEnter: () => (this.hud.menu.value = 'inventory'),
       onExit: () => (this.hud.menu.value = 'none'),
     };
+    this.dawnScreen = {
+      id: 'dawn',
+      pausesSim: true,
+      onEnter: () => (this.hud.menu.value = 'dawn'),
+      onExit: () => (this.hud.menu.value = 'none'),
+    };
     // Portrait on a phone pauses play behind the "turn sideways" card (M1). A base screen whose
     // pause follows the layout, so it never sits on top of a menu (menus work in portrait).
     const layout = this.hud.layout;
@@ -70,6 +78,16 @@ export class GameUi {
       },
     });
     this.hud.actions.open = (m) => (m === 'inventory' ? this.toggleInventory() : this.toggleSettings());
+    // The dawn report comes up over anything but the content warning; Start day (or Esc) closes it.
+    this.stop.push(
+      effect(() => {
+        const d = this.hud.dawn.value;
+        if (d && !this.screens.has('dawn') && !this.screens.has('warning')) {
+          for (const s of [this.inventoryScreen, this.settingsScreen]) if (this.screens.has(s.id)) this.screens.toggle(s);
+          this.screens.push(this.dawnScreen);
+        } else if (!d && this.screens.has('dawn')) this.screens.toggle(this.dawnScreen);
+      }),
+    );
     this.stop.push(
       effect(() => {
         const s = this.settings.settings.value;
@@ -97,24 +115,26 @@ export class GameUi {
   /** Esc / P: closes the inventory if it's open, otherwise opens or closes quick settings (the content warning can't be skipped). */
   toggleSettings(): void {
     if (this.screens.has('warning')) return;
+    if (this.screens.has('dawn')) return this.hud.actions.progress.startDay();
     if (this.screens.has('inventory')) return this.screens.toggle(this.inventoryScreen);
     this.screens.toggle(this.settingsScreen);
   }
 
   openSettings(): void {
-    if (this.screens.has('warning') || this.screens.has('settings')) return;
+    if (this.screens.has('warning') || this.screens.has('settings') || this.screens.has('dawn')) return; // the dawn report already pauses
     if (this.screens.has('inventory')) this.screens.toggle(this.inventoryScreen);
     this.screens.push(this.settingsScreen);
   }
 
   /** Tab / I: opens or closes the inventory (not over another menu, and only with an inventory). */
   toggleInventory(): void {
-    if (this.screens.has('warning') || this.screens.has('settings') || !this.hud.inventory.peek()) return;
+    if (this.screens.has('warning') || this.screens.has('settings') || this.screens.has('dawn') || !this.hud.inventory.peek()) return;
     this.screens.toggle(this.inventoryScreen);
   }
 
   private closeMenu(): void {
     const top = this.screens.top;
+    if (top === this.dawnScreen) return this.hud.actions.progress.startDay();
     if (top === this.settingsScreen || top === this.warningScreen || top === this.inventoryScreen) this.screens.pop();
   }
 

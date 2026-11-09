@@ -1,4 +1,5 @@
 import type { Content } from '../../content';
+import { modifiersOf } from '../progression/modifiers';
 import { getCombat } from '../combat';
 import type { Inventory } from '../inventory';
 import { PlayerState, type PlayerHandle } from '../player';
@@ -47,6 +48,7 @@ const LEVELS = ['ok', 'warn', 'stamina', 'empty'] as const;
 export function registerSurvival(sim: Simulation, content: Content, player: PlayerHandle, inventory: Inventory): Survival {
   const rules = content.balance.survival;
   const combat = getCombat(sim, content);
+  const mods = modifiersOf(sim); // Light eater, Camel, Field medic (B20)
   const rng = sim.rng.fork('survival');
   const e = player.eid;
   const value: Record<NeedId, number> = { food: rules.food.start, water: rules.water.start };
@@ -76,7 +78,8 @@ export function registerSurvival(sim: Simulation, content: Content, player: Play
     inventory.bump();
     if (effect.food) value.food = Math.min(rules.food.max, value.food + effect.food);
     if (effect.water) value.water = Math.min(rules.water.max, value.water + effect.water);
-    if (effect.health) combat.Health.hp[e] = Math.min(combat.Health.max[e]!, combat.Health.hp[e]! + effect.health);
+    if (effect.health)
+      combat.Health.hp[e] = Math.min(combat.Health.max[e]!, combat.Health.hp[e]! + mods.apply('heal.amount', effect.health));
     if (effect.cures && infected >= 0) {
       infected = -1;
       sim.events.emit('survival/cured', {});
@@ -102,7 +105,7 @@ export function registerSurvival(sim: Simulation, content: Content, player: Play
     const k = (active() ? rules.activeDrain : 1) * ctx.dt;
     let damage = 0;
     for (const n of ['food', 'water'] as const) {
-      value[n] = Math.max(0, value[n] - rules[n].drain * k);
+      value[n] = Math.max(0, value[n] - mods.apply(n === 'food' ? 'food.drain' : 'water.drain', rules[n].drain) * k);
       const l = levelOf(n);
       if (l !== level[n]) {
         if (l > level[n] || l === 0) ctx.events.emit('survival/need', { need: n, level: LEVELS[l]! });

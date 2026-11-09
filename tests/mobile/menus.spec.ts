@@ -31,7 +31,7 @@ for (const [w, h] of [
     test('pause menu: every page passes the audit', async ({ page }) => {
       await page.getByRole('button', { name: 'Pause menu' }).tap();
       await expect(pause(page)).toBeVisible();
-      for (const p of ['Settings', 'Touch controls', 'Help']) {
+      for (const p of ['Character', 'Settings', 'Touch controls', 'Help']) {
         await page.getByRole('button', { name: p, exact: true }).tap();
         expect(await auditTargets(page), p).toEqual([]);
       }
@@ -44,6 +44,16 @@ for (const [w, h] of [
         await page.getByRole('tab', { name: s }).tap();
         await page.locator('.ll-inv-slot:not(.empty)').first().tap(); // fills the action panel
         expect(await auditTargets(page), String(s)).toEqual([]);
+      }
+    });
+
+    test('skills (B20): every tree passes the audit', async ({ page }) => {
+      await page.getByRole('button', { name: 'Inventory' }).tap();
+      await page.getByRole('tab', { name: 'Skills', exact: true }).tap();
+      for (const tree of ['Scavenger', 'Fighter', 'Engineer', 'Survivor']) {
+        await page.getByRole('tab', { name: tree }).tap();
+        await expect(page.getByRole('region', { name: tree })).toBeVisible();
+        expect(await auditTargets(page), tree).toEqual([]);
       }
     });
 

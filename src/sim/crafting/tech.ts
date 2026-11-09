@@ -19,3 +19,12 @@ export function techOf(sim: Simulation, content: Content): Set<string> {
 export function knowsTech(sim: Simulation, content: Content, id: string): boolean {
   return techOf(sim, content).has(id);
 }
+
+const blueprints = new WeakMap<Simulation, Set<string>>();
+
+/** Recipes learned from blueprints in this game (B20): picked up from loot and zombie drops. */
+export function blueprintsOf(sim: Simulation): Set<string> {
+  let set = blueprints.get(sim);
+  if (!set) blueprints.set(sim, (set = new Set()));
+  return set;
+}
