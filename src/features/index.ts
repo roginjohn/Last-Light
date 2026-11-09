@@ -10,6 +10,7 @@ import { stealth } from './stealth';
 import { survival } from './survival';
 import { build } from './build';
 import { crafting } from './crafting';
+import { progression } from './progression';
 
 /**
  * Every feature module in the game, in install order (BUILD_PLAN.md §3.4). One file per feature.
@@ -27,4 +28,5 @@ export const FEATURES: readonly FeatureModule[] = [
   survival,
   build,
   crafting,
+  progression,
 ];

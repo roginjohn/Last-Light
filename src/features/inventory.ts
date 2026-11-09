@@ -1,6 +1,5 @@
 import type { FeatureModule } from '../app/featureModule';
 import type { Content } from '../content';
-import type { Weapon } from '../content/schemas';
 import { EQUIP_SLOTS } from '../content/schemas';
 import { createBagVisuals } from '../render/features/bags';
 import type { Container, Stack } from '../sim/inventory/containers';
@@ -8,6 +7,7 @@ import { registerInventory, type Inventory } from '../sim/inventory';
 import { playerOf } from '../sim/player';
 import type { InventoryView, SlotView } from '../ui/inventory/types';
 import { EN } from '../ui/strings/en';
+import { weaponStats } from './views/shared';
 
 const SLOT_LABELS: Record<(typeof EQUIP_SLOTS)[number], string> = {
   head: 'Head',
@@ -50,15 +50,6 @@ function weaponView(content: Content, id: string, durability: number): Pick<Slot
   return { wear: Math.max(0, Math.min(1, durability / w.durability)), stats: weaponStats(w, durability) };
 }
 
-export function weaponStats(w: Weapon, durability: number): SlotView['stats'] {
-  return [
-    { label: 'Damage', value: String(w.damage) },
-    { label: 'Durability', value: `${Math.ceil(durability)}/${w.durability}` },
-    { label: 'Swing noise', value: w.noise >= 8 ? 'High' : w.noise >= 5 ? 'Medium' : 'Low' },
-    { label: 'Stamina', value: String(w.staminaCost) },
-  ];
-}
-
 function buildView(content: Content, inv: Inventory, primaryWear: number): InventoryView {
   const slots = (c: Container) => c.slots.map((s) => slotView(content, s));
   const primary = EQUIP_SLOTS.indexOf('primary');
@@ -98,10 +89,20 @@ export const inventory: FeatureModule = {
     if (!player) return;
     const inv = registerInventory(sim, content, player, { stash: night !== null });
     const bags = createBagVisuals(scene, () => inv.bags, groundHeight);
+    const drops = createBagVisuals(scene, () => inv.drops, groundHeight, 0.55); // zombie drops (B20): small pouches
     hud.actions.inventory = (a) => sim.commands.push('inventory/op', a);
     const feed = (text: string) => hud.pushFeed(text, '', performance.now() / 1000);
     sim.events.on('inventory/bagDropped', () => feed(EN.feed.bagDropped));
     sim.events.on('inventory/bagRecovered', (e) => feed(e.complete ? EN.feed.backpack : EN.feed.bagPartial));
+    sim.events.on('inventory/pickedUp', (e) =>
+      feed(
+        EN.progress.feed.pickedUp(
+          e.items
+            .map((i) => `${i.count} ${(content.items.has(i.item) ? content.items.get(i.item).name : i.item).toLowerCase()}`)
+            .join(', '),
+        ),
+      ),
+    );
     // Items with a use (food, water, medicine) are survival's (B16); the rest can't be used yet.
     sim.events.on('inventory/use', ({ item }) => {
       if (!content.items.has(item) || !content.items.get(item).use) feed(EN.feed.cantUse);
@@ -111,6 +112,7 @@ export const inventory: FeatureModule = {
       wear = -1;
     onFrame((dt) => {
       bags.update(dt);
+      drops.update(dt);
       const w = player.Attack.durability[player.eid] ?? 0;
       if (inv.version() === seen && inv.stashReachable() === reach && Math.ceil(w) === wear) return;
       seen = inv.version();
@@ -121,6 +123,7 @@ export const inventory: FeatureModule = {
     debugValue('inventory.backpack', () => `${inv.backpack.used}/${inv.backpack.size}`);
     debugValue('inventory.stash', () => (inv.stash ? `${inv.stash.used}/${inv.stash.size}` : 'none'));
     debugValue('inventory.bags', () => inv.bags.length);
+    debugValue('inventory.drops', () => inv.drops.length);
   },
   onInput(input, sim) {
     if (input.quick) sim.commands.push('inventory/op', { kind: 'select', key: input.quick });

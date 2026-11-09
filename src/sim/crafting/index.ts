@@ -5,15 +5,16 @@ import type { BaseHandle } from '../base';
 import { Container } from '../inventory/containers';
 import type { Inventory } from '../inventory';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
-import { techOf } from './tech';
+import { blueprintsOf, techOf } from './tech';
+import { modifiersOf } from '../progression/modifiers';
 
 /**
  * Why a craft or a lesson isn't possible: unknown (no such recipe or tech), tech (not learned yet),
  * parents (learn the tech before it first), station (none standing at home), home (station work is
- * started at home), materials (missing inputs), room (the result wouldn't fit), queue (that
+ * started at home), blueprint (find its blueprint first, B20), materials (missing inputs), room (the result wouldn't fit), queue (that
  * station's queue is full), known (already learned).
  */
-export type CraftRefusal = 'unknown' | 'tech' | 'parents' | 'station' | 'home' | 'materials' | 'room' | 'queue' | 'known';
+export type CraftRefusal = 'unknown' | 'tech' | 'blueprint' | 'parents' | 'station' | 'home' | 'materials' | 'room' | 'queue' | 'known';
 
 /** A job waiting or working at a station. `progress` is seconds of work done; `blocked` waits for room in the stash. */
 interface Job {
@@ -81,6 +82,7 @@ export function registerCrafting(sim: Simulation, content: Content, inventory: I
   const known = techOf(sim, content);
   const queues = new Map<string, Job[]>();
   const noise = getNoise(sim);
+  const mods = modifiersOf(sim); // Bench hand (B20) speeds every craft up
   let hand: { recipe: string; progress: number; holding: boolean } | null = null;
   let version = 0;
 
@@ -123,6 +125,7 @@ export function registerCrafting(sim: Simulation, content: Content, inventory: I
     const r = recipeOf(id);
     if (!r) return 'unknown';
     if (r.tech && !known.has(r.tech)) return 'tech';
+    if (r.blueprint && !blueprintsOf(sim).has(r.id)) return 'blueprint';
     const at = r.station === 'hand' ? null : stationRefusal(r.station);
     if (at) return at;
     if (!r.inputs.every((k) => have(k.item) >= k.count)) return 'materials';
@@ -216,7 +219,7 @@ export function registerCrafting(sim: Simulation, content: Content, inventory: I
       version++;
       return refuse(ctx, why ?? 'unknown', hand.recipe);
     }
-    hand.progress = Math.min(r.time, hand.progress + ctx.dt);
+    hand.progress = Math.min(r.time, hand.progress + ctx.dt / mods.factor('craft.time'));
     if (hand.progress < r.time) return;
     const where = transact(r.inputs, r.output, false);
     if (where !== 'backpack' && where !== 'stash') return refuse(ctx, where, r.id);
@@ -241,7 +244,7 @@ export function registerCrafting(sim: Simulation, content: Content, inventory: I
         const job = q[i]!;
         const r = recipeOf(job.recipe);
         if (!r) continue;
-        job.progress = Math.min(r.time, job.progress + ctx.dt);
+        job.progress = Math.min(r.time, job.progress + ctx.dt / mods.factor('craft.time'));
         if (job.progress < r.time) continue;
         // Done: into the stash if it fits, else it waits (blocked) until there's room.
         const fits = stash.room(r.output.item, inventory.rules) >= r.output.count;

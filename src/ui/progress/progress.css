@@ -1,0 +1,262 @@
+/* Progression (B20, mockup 11): the dawn report and the skill trees, in the paper menu style. */
+.ll-dawn-backdrop {
+  background: rgba(40, 30, 10, 0.45);
+}
+.ll-dawn {
+  --ll-text: #262a27;
+  --ll-muted: #6a6f68;
+  --ll-raised: #ebe7dc;
+  --ll-line: rgba(0, 0, 0, 0.08);
+  color: var(--ll-text);
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  width: min(1180px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+}
+.ll-dawn:not(:has(.ll-skills)) {
+  grid-template-columns: minmax(300px, 420px);
+  justify-content: center;
+}
+.ll-dawn-card,
+.ll-skills {
+  background: #fbf9f4;
+  border-radius: 22px;
+  padding: 20px 24px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.3);
+  text-align: left;
+}
+.ll-eyebrow {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ll-muted);
+}
+.ll-dawn-card h2 {
+  margin: 4px 0;
+  font-size: 30px;
+}
+.ll-dawn-rows {
+  margin: 12px 0;
+  display: grid;
+}
+.ll-dawn-rows div {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--ll-line);
+}
+.ll-dawn-rows dt {
+  margin: 0;
+}
+.ll-dawn-rows dd {
+  margin: 0;
+  font-weight: 700;
+}
+.ll-dawn-rows dd.bad {
+  color: #c9452f;
+}
+.ll-dawn-rows dd.good {
+  color: #2f8a4e;
+}
+.ll-dawn-xp {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--ll-raised);
+}
+.ll-dawn-xp small {
+  color: var(--ll-muted);
+}
+.ll-level {
+  display: grid;
+  gap: 6px;
+}
+.ll-xp-chip {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #262a27;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+}
+.ll-xpbar {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  background: #e2ddd1;
+  overflow: hidden;
+}
+.ll-xpbar i {
+  display: block;
+  height: 100%;
+  background: var(--ll-accent);
+}
+.ll-points {
+  margin: 0;
+  color: var(--ll-accent);
+  font-weight: 700;
+}
+.ll-dawn-bp {
+  margin: 10px 0 0;
+}
+.ll-dawn-next {
+  margin: 12px 0;
+  padding: 2px 0 2px 12px;
+  border-left: 4px solid #e8b04a;
+  display: grid;
+}
+.ll-dawn-next.big {
+  border-color: #c9452f;
+}
+.ll-dawn-next span {
+  color: var(--ll-muted);
+}
+#ui .ll-start {
+  width: 100%;
+  min-height: 52px;
+  font-size: 18px;
+}
+
+/* The skill trees: four columns (mockup 11). */
+.ll-skills header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.ll-skills h2 {
+  margin: 0;
+  font-size: 26px;
+}
+.ll-trees {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.ll-tree {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--ll-raised);
+}
+.ll-tree h3 {
+  margin: 0;
+  font-size: 18px;
+}
+.ll-tree .ll-note {
+  margin: 2px 0 8px;
+  font-size: 13px;
+}
+.ll-tree ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+#ui .ll-perk {
+  width: 100%;
+  min-height: 52px;
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ll-text);
+  text-align: left;
+}
+#ui .ll-perk:disabled:not(.taken) {
+  opacity: 0.5;
+}
+.ll-perk i {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  font-style: normal;
+  font-weight: 700;
+  background: #fff;
+  color: var(--ll-muted);
+}
+.ll-perk.open i {
+  border: 2px solid var(--ll-accent);
+  color: var(--ll-accent);
+}
+.ll-perk.taken i {
+  background: var(--ll-accent);
+  color: #fff;
+}
+.ll-perk span {
+  display: grid;
+}
+.ll-perk small {
+  color: var(--ll-muted);
+}
+#ui .ll-perk.open:hover {
+  background: #fff;
+}
+
+/* Phones: one column; the skill trees one at a time. */
+.ll-dawn.phone {
+  position: absolute;
+  inset: calc(var(--safe-t) + 8px) calc(var(--safe-r) + 8px) calc(var(--safe-b) + 8px) calc(var(--safe-l) + 8px);
+  width: auto;
+  max-height: none;
+  grid-template-columns: 1fr;
+  align-content: start;
+  gap: 8px;
+}
+/* The card in two columns: the night on the left; XP, tonight and Start day on the right. */
+.ll-dawn.phone .ll-dawn-card {
+  padding: 12px 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 20px;
+  align-content: start;
+}
+.ll-dawn.phone .ll-dawn-card > * {
+  grid-column: 1;
+}
+.ll-dawn.phone .ll-dawn-card > .ll-dawn-xp {
+  grid-column: 2;
+  grid-row: 1 / span 4;
+  align-self: start;
+}
+.ll-dawn.phone .ll-dawn-card > .ll-dawn-next {
+  grid-column: 2;
+  grid-row: 5;
+  margin: 8px 0;
+}
+.ll-dawn.phone .ll-dawn-card > .ll-start {
+  grid-column: 2;
+  grid-row: 6;
+}
+.ll-dawn.phone .ll-dawn-card h2 {
+  font-size: 22px;
+}
+.ll-dawn.phone .ll-dawn-rows {
+  margin: 6px 0 0;
+  grid-row: 4 / span 3;
+}
+.ll-dawn.phone .ll-dawn-rows div {
+  padding: 4px 0;
+}
+.ll-skills.phone {
+  padding: 12px 14px;
+}
+.ll-skills.phone .ll-trees {
+  grid-template-columns: 1fr;
+  margin-top: 8px;
+}
+.ll-skills.phone .ll-tree ul {
+  grid-template-columns: 1fr 1fr;
+}

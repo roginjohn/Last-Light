@@ -60,6 +60,8 @@ export interface NightHandle {
   bonus(): number;
   /** Seconds Rook was loud since dawn (the noise the horde follows). */
   loudSeconds(): number;
+  /** The wave under way was called early by the bell (its kills give more XP, B20). */
+  bellWave(): boolean;
 }
 
 const nights = new WeakMap<Simulation, NightHandle>();
@@ -94,6 +96,7 @@ export function registerNight(sim: Simulation, content: Content, nightId: string
   let breaches = 0,
     bells = 0,
     loud = 0;
+  const rung = new Set<number>();
   const alive: number[] = [];
   /** Every zombie the night sent and where it came from, for the retreat at dawn. */
   const sent: { eid: number; x: number; z: number }[] = [];
@@ -185,6 +188,7 @@ export function registerNight(sim: Simulation, content: Content, nightId: string
     else if (e.phase === 'dawn' && phase !== 'waiting') standDown();
     else if (e.phase === 'day') {
       [plan, breaches, bells, loud] = [null, 0, 0, 0];
+      rung.clear();
       enter('waiting', 0, 0);
     }
   });
@@ -196,6 +200,7 @@ export function registerNight(sim: Simulation, content: Content, nightId: string
   const ring = (ctx: SimContext) => {
     if (phase !== 'gap' || !plan || wave + 1 >= plan.waves.length) return;
     bells++;
+    rung.add(wave + 1);
     ctx.events.emit('night/bell', { wave: wave + 1 });
     startWave(wave + 1);
   };
@@ -240,6 +245,7 @@ export function registerNight(sim: Simulation, content: Content, nightId: string
     bells: () => bells,
     bonus,
     loudSeconds: () => loud,
+    bellWave: () => phase === 'wave' && rung.has(wave),
   };
   nights.set(sim, handle);
   return handle;

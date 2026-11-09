@@ -2,6 +2,7 @@ import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { useFocusTrap } from '../controls';
 import { CraftingPanel } from '../crafting/CraftingPanel';
+import { SkillsPanel } from '../progress/SkillsPanel';
 import { EN } from '../strings/en';
 import type { HudStore } from '../store';
 import { ActionPanel, Details } from './Details';
@@ -20,6 +21,8 @@ interface Shared {
   setTab(t: Tab): void;
   /** The Crafting tab, when crafting exists (B18). */
   craft: JSX.Element | null;
+  /** The Skills tab, when there's progression (B20). */
+  skills: JSX.Element | null;
   send(a: InventoryAction): void;
   selected: Ref | null;
   held: Ref | null;
@@ -28,16 +31,13 @@ interface Shared {
   onClose(): void;
 }
 
-type Tab = 'backpack' | 'crafting';
+type Tab = 'backpack' | 'crafting' | 'skills';
 
-/** Backpack and Crafting (B18) switch the screen; Map, Skills and Journal come in later batches. */
-function Tabs({ tab, setTab, craft }: { tab: Tab; setTab(t: Tab): void; craft: boolean }): JSX.Element {
-  const tabs: [Tab, string][] = craft
-    ? [
-        ['backpack', I.backpack],
-        ['crafting', I.crafting],
-      ]
-    : [['backpack', I.backpack]];
+/** Backpack, Crafting (B18) and Skills (B20) switch the screen; Map and Journal come in later batches. */
+function Tabs({ tab, setTab, craft, skills }: { tab: Tab; setTab(t: Tab): void; craft: boolean; skills: boolean }): JSX.Element {
+  const tabs: [Tab, string][] = [['backpack', I.backpack]];
+  if (craft) tabs.push(['crafting', I.crafting]);
+  if (skills) tabs.push(['skills', I.skills]);
   return (
     <nav class="ll-tabs" role="tablist" aria-label={I.tabs}>
       {tabs.map(([t, label]) => (
@@ -110,7 +110,7 @@ function DesktopLayout({ p, sel }: { p: Shared; sel: SlotView | null }): JSX.Ele
     <>
       <header>
         <h2 id="ll-inv-title">{I.title}</h2>
-        <Tabs tab={p.tab} setTab={p.setTab} craft={!!p.craft} />
+        <Tabs tab={p.tab} setTab={p.setTab} craft={!!p.craft} skills={!!p.skills} />
         <span class="ll-note">
           <kbd>Esc</kbd>
           {I.close}
@@ -119,8 +119,12 @@ function DesktopLayout({ p, sel }: { p: Shared; sel: SlotView | null }): JSX.Ele
           {I.done}
         </button>
       </header>
-      {p.tab === 'crafting' && p.craft ? (
-        p.craft
+      {p.tab !== 'backpack' && (p.tab === 'crafting' ? p.craft : p.skills) ? (
+        p.tab === 'crafting' ? (
+          p.craft
+        ) : (
+          p.skills
+        )
       ) : (
         <div class="ll-inv-cols">
           <section class="ll-inv-card" aria-label={I.equipped}>
@@ -176,13 +180,17 @@ function PhoneLayout({
         <h2 id="ll-inv-title" class="ll-sr">
           {I.title}
         </h2>
-        <Tabs tab={p.tab} setTab={p.setTab} craft={!!p.craft} />
+        <Tabs tab={p.tab} setTab={p.setTab} craft={!!p.craft} skills={!!p.skills} />
         <button type="button" class="ll-close" aria-label={I.close2} onClick={p.onClose}>
           ×
         </button>
       </header>
-      {p.tab === 'crafting' && p.craft ? (
-        p.craft
+      {p.tab !== 'backpack' && (p.tab === 'crafting' ? p.craft : p.skills) ? (
+        p.tab === 'crafting' ? (
+          p.craft
+        ) : (
+          p.skills
+        )
       ) : (
         <div class="ll-inv-phone">
           <section class="ll-inv-card ll-inv-main" aria-label={I.backpack}>
@@ -308,7 +316,9 @@ export function InventoryScreen({ hud, onClose, phone = false }: { hud: HudStore
   };
 
   const craft = craftView ? <CraftingPanel v={craftView} a={hud.actions.craft} phone={phone} /> : null;
-  const shared: Shared = { view, send, selected, held, focus, stashOpen, onClose, tab, setTab, craft };
+  const skillsView = hud.skills.value;
+  const skills = skillsView ? <SkillsPanel v={skillsView} take={hud.actions.progress.perk} phone={phone} /> : null;
+  const shared: Shared = { view, send, selected, held, focus, stashOpen, onClose, tab, setTab, craft, skills };
   const sel = selected && slotAt(selected);
   const ghost = drag.ghost;
   return (

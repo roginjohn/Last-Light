@@ -4,28 +4,64 @@
 
 ## Current state
 - **Milestone:** Milestone M2 · The loop (B12–B21). Milestone M1 (core fight) is complete. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B19 · Night director
-- **Next batch:** **B20 · Dawn report and progression** (BUILD_PLAN.md §6)
+- **Last completed batch:** B20 · Dawn report and progression
+- **Next batch:** **B21 · Save/load v1**, the end of Milestone M2 with gate **G2: play 3–4 cycles across reloads** (BUILD_PLAN.md §6)
 - **Mobile plan approved** (2026-11-08, `docs/MOBILE_PLAN.md`, mockups 36–43): landscape-only gameplay on phones, camera turning on both platforms, aim assist on for touch, iOS 17+, your test devices are the iPhone 13 Pro Max and 17 Pro Max. **M1** and **M2** are done: play and every menu work by touch. From now on, every batch must pass on desktop and mobile, and each PR carries an iPhone checklist and a QR code for its preview.
 - **Please try it on your iPhones:** open the live build in Safari in landscape on the iPhone 13 Pro Max and 17 Pro Max, and tell me anything that feels off (the checklists are in the M1 and M2 pull requests).
 - **Waiting on you:** **G1: is the fight fun?** Play the live build (the default page is now the full day/night loop; `?spawns=arena` for a close fight) and tell me what to fix. I'll fold it in as it comes.
 - **Live build:** https://last-light-35i.pages.dev (Cloudflare Pages, production = `main`)
 - **Also open:** G0 whenever you have time (run `?bench=1` on your devices, tell me your lowest-end device: O3). Not blocking.
-- **Forecast** (re-forecast at B17): 62 batches to 1.0 (60 planned plus the two mobile batches); 21 done, 41 to go, plus 15–25% for gate feedback. Next re-forecast at the end of Milestone M2 (B21).
+- **Forecast** (re-forecast at B17): 62 batches to 1.0 (60 planned plus the two mobile batches); 22 done, 40 to go, plus 15–25% for gate feedback. Next re-forecast at the end of Milestone M2 (B21).
 
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- **Startup JS is 215 of 220 kB** (all JS 238 of 280 kB). B20 must make room before adding more: the dawn report and skills screen will be lazy chunks, and the crafting and build view builders move out of startup.
+- **Startup JS is 218.7 of 220 kB** (all JS 246 of 280 kB), even after B20 moved every menu's view builder into lazy chunks. B21 (save/load) needs more room: either a further split (the zombie AI and the render features are the big startup pieces) or a raised budget with your OK. I'll bring a proposal with B21.
 - The mobile UI goldens use the system font. If CI's fonts render differently, the baselines are refreshed from CI's images.
-- The pause menu's Character page arrives with progression (B20). The inventory has no Drop (onto the ground) yet: spare materials go to the stash.
+- The inventory has no Drop (onto the ground) yet: spare materials go to the stash.
 - Real iPhone performance is unmeasured: the emulators run WebGL in software. The mobile tier is picked on iPhones automatically; G0 on your devices will tell.
-- The night director's curve is untuned (ADR 0022 has the numbers). G2 at the end of B21 is where it gets tuned; everything is in `balance/director.json`. The bell's +20% XP and the dawn bonus are counted now and paid with XP in B20.
+- The night director's curve and the XP curve are untuned (ADR 0022 and 0023 have the numbers). G2 at the end of B21 is where they get tuned; everything is in `balance/director.json` and `balance/progression.json`.
 - Zombies overlap a little at the front of a big crowd (soft separation); sidesteps (`ai.stuck` in the overlay) sort it out.
-- Kills show in the feed without XP until progression (B20). The Big Night boss drops normal Brute loot until blueprints (B20).
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B20 · Dawn report and progression (2026-11-09)
+**Done**
+- **XP and levels** (ADR 0023). Rook earns XP from:
+  - kills: each zombie's XP, +20% in a wave you called early with the bell
+  - crafting: 2 per item
+  - blueprints: 25 each
+  - the dawn: surviving, plus the night's number and your defense rating, all times the dawn bonus, so breaches cost XP
+  Every level gives a **skill point**. His level shows on the avatar (orange when there are points to spend).
+- **Skills:** four trees of four perks (Scavenger, Fighter, Engineer, Survivor; mockup 11), in the inventory's new **Skills** tab. Tier n opens once you have n − 1 perks in that tree. Each perk really changes the game:
+  - **Scavenger:** quieter looting, +2 backpack slots, looting 25% faster, +4 slots with a slower sprint
+  - **Fighter:** −15% stamina per swing, +15% damage, cheaper dodges, −15% damage taken
+  - **Engineer:** repair 40% faster, demolish refunds 75%, crafting 20% faster, new walls +15% HP
+  - **Survivor:** food and water last 20% longer, healing items heal 50% more, stamina recovers 25% faster
+- **The dawn report** (mockup 11): at dawn the game pauses on how the night went (zombies stopped, walls damaged, the bell, the dawn bonus), the XP it earned, your level, new blueprints and tonight's number. With points to spend, the skill trees sit beside it. **Start day** carries on.
+- **Blueprints:** three recipes now need one (the fire axe and batteries at the workbench, antibiotics at the kitchen). You learn a blueprint by picking it up. The **Big Night boss always drops one**; shops, houses and car engines rarely have one.
+- **Zombies drop things now.** Their loot tables existed since B04 but were never used: a Brute always drops scrap, a walker sometimes some cloth. Drops are small pouches you walk over.
+- The pause menu's **Character** page: level, XP, points and the perks taken.
+
+**Fixed in the review**
+- Zombie loot tables were never rolled (kills dropped nothing). Now they drop, with a chance per kind so the street doesn't fill up.
+- The shared segment-switch style lived in the inventory's chunk: a screen that loaded before it (the dawn report on iPhone Safari) had 27 pt tabs. It's in the main theme now.
+- The startup size check could be fooled: a lazy view importing a feature module made the build move most of the game into a shared chunk the check didn't count. The views import only leaf modules now; ADR 0023 has the rule.
+
+**Verified**
+- New scenario tests:
+  - **perks apply and stack:** `(base + Σadd) × Πmul` in any order; every perk moves its stats; Deep pockets + Pack mule grow the backpack 12 → 18; the swing's stamina, refunds, repair and food drain change in the running game
+  - tiers and points; XP from kills and the level curve; a blueprint learned on pickup; drops on the ground (Brutes always), joined and picked up; the dawn XP and report
+- Content checks: tier gaps, blueprints that teach real blueprint recipes, every blueprint recipe learnable.
+- e2e:
+  - **desktop:** the dawn report pauses the game; take a perk in it; Start day resumes; Deep pockets from the Skills tab grows the backpack
+  - **mobile (Chromium and WebKit):** the dawn report and its Skills pane pass the hit-target audit, with a perk tapped and Start day; every skill tree in the inventory at three phone sizes; the pause menu's Character page
+- Totals: 358 unit and scenario tests; 114 e2e tests. Startup JS 218.7 of 220 kB, all JS 246 of 280 kB.
+
+**Decisions:** ADR 0023 (progression).
 
 ---
 

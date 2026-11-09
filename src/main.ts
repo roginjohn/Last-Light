@@ -1,4 +1,5 @@
 import type { TimeStart } from './app/featureModule';
+import { getClock } from './sim/time';
 import { Game, type GameOptions } from './app/game';
 import { loadSettings, saveSettings } from './core/settings';
 import { buildInfo, formatBuildLabel } from './core/buildInfo';
@@ -9,7 +10,7 @@ import { probeDevice } from './platform/device';
 import { isLightPreset, type LightPresetName } from './render/lighting';
 import { resolveTier, type QualityTier } from './render/quality';
 
-const CURRENT_BATCH = 'B19';
+const CURRENT_BATCH = 'B20';
 
 /**
  * Entry point. URL options (handy for testing):
@@ -67,6 +68,8 @@ function boot(): void {
         shake: (a) => game.addCameraTrauma(a),
         teleport: (x, z) => game.teleport(x, z),
         clearWave: () => game.sim.commands.push('night/clearWave', {}),
+        skipTo: (phase) => getClock(game.sim)?.jumpTo(phase, 2),
+        giveXp: (amount) => game.sim.commands.push('progress/debugXp', { amount }),
       }),
     );
   }

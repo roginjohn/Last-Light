@@ -17,6 +17,8 @@ export const RecipeSchema = v.strictObject({
   station: Id,
   /** A tech node that must be known first (stations themselves are gated by their structure's `tech`). */
   tech: v.optional(Id),
+  /** Needs its blueprint first (B20): an item whose `blueprint` is this recipe, found or dropped. */
+  blueprint: v.optional(v.boolean()),
   /** Seconds of work (held by hand; at a station, sim time). */
   time: Positive,
   inputs: v.pipe(v.array(Stack), v.minLength(1)),

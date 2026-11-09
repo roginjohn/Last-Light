@@ -33,6 +33,11 @@ export class Container {
     return this.slots.length;
   }
 
+  /** Adds empty slots at the end (a bigger backpack, B20). Never shrinks. */
+  grow(size: number): void {
+    while (this.slots.length < size) this.slots.push(null);
+  }
+
   /** Slots in use. */
   get used(): number {
     return this.slots.reduce((n, s) => n + (s ? 1 : 0), 0);

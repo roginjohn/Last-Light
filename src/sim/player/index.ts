@@ -1,6 +1,7 @@
 import { addComponent, query } from 'bitecs';
 import type { Balance, Content } from '../../content';
 import { f32 } from '../components';
+import { modifiersOf } from '../progression/modifiers';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
 import { PlayerAttack, type AttackStores } from './attack';
 import { regen, spend } from './stamina';
@@ -142,6 +143,22 @@ export function registerPlayer(sim: Simulation, content: Content, spawn = { x: 0
     Player.interact[e] = 0;
     Player.dodgeLeft[e] = 0;
   };
+  // Perks (B20) change sprint speed, dodge cost, stamina regen and armor: a tuned copy, rebuilt when they change.
+  const mods = modifiersOf(sim);
+  let tuned = tuning,
+    seen = -1;
+  const effective = (e: number): Tuning => {
+    if (mods.version === seen) return tuned;
+    seen = mods.version;
+    tuned = {
+      ...tuning,
+      sprintSpeed: mods.apply('sprint.speed', tuning.sprintSpeed),
+      dodgeCost: mods.apply('dodge.stamina', tuning.dodgeCost),
+      staminaRegen: mods.apply('stamina.regen', tuning.staminaRegen),
+    };
+    combat.Defense.armor[e] = Math.min(0.9, mods.bonus('armor'));
+    return tuned;
+  };
   // Held input carries over ticks that get no command (e.g. several ticks in one slow frame).
   const held: Input = { mx: 0, mz: 0, sprint: false, crouchPresses: 0, dodge: false, attack: false, aimX: 0, aimZ: 0, interact: false };
   sim.addSystem(
@@ -166,7 +183,7 @@ export function registerPlayer(sim: Simulation, content: Content, spawn = { x: 0
           continue;
         }
         Player.interact[e] = input.interact ? 1 : 0;
-        stepPlayer(ctx, e, input, Player, tuning, attack);
+        stepPlayer(ctx, e, input, Player, effective(e), attack);
         // Dodge invulnerability frames make hits miss; crouching makes Rook harder to see.
         grace = Math.max(0, grace - ctx.dt);
         const iframes = Player.dodgeLeft[e]! > 0 && tuning.dodgeDuration - Player.dodgeLeft[e]! < tuning.dodgeIframes - 1e-6;

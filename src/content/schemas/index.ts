@@ -2,6 +2,7 @@ import * as v from 'valibot';
 import { BuildBalanceSchema } from './build';
 import { CraftingBalanceSchema } from './crafting';
 import { DirectorBalanceSchema } from './director';
+import { ProgressionBalanceSchema } from './progression';
 import { ScavengeBalanceSchema, TOOLS } from './scavenge';
 import { StealthBalanceSchema } from './stealth';
 import { SurvivalBalanceSchema, UseEffectSchema } from './survival';
@@ -19,7 +20,7 @@ const Positive = v.pipe(v.number(), v.gtValue(0));
 const Count = v.pipe(v.number(), v.integer(), v.minValue(1));
 const Chance = v.pipe(v.number(), v.minValue(0), v.maxValue(1));
 
-const ITEM_CATEGORIES = ['material', 'food', 'water', 'medical', 'tool', 'weapon', 'ammo', 'part', 'clothing'] as const;
+const ITEM_CATEGORIES = ['material', 'food', 'water', 'medical', 'tool', 'weapon', 'ammo', 'part', 'clothing', 'blueprint'] as const;
 /** Equipment slots (GAME_PLAN §9). Weapons go to primary (melee) or ranged by their weapon class. */
 export const EQUIP_SLOTS = ['head', 'body', 'hands', 'feet', 'primary', 'ranged', 'tool', 'back'] as const;
 
@@ -40,6 +41,8 @@ export const ItemSchema = v.strictObject({
   charge: v.optional(Positive),
   /** What using it does (B16): eat, drink, heal, cure. Items without it can't be used yet. */
   use: v.optional(UseEffectSchema),
+  /** Blueprints (B20): the recipe it teaches, learned the moment Rook picks it up. */
+  blueprint: v.optional(Id),
 });
 
 /** Combat stats for an item. `id` is the item's id, and that item must have category "weapon". */
@@ -110,6 +113,8 @@ export const ZombieSchema = v.strictObject({
 
 export const LootTableSchema = v.strictObject({
   id: Id,
+  /** Chance the table gives anything at all (zombie drops, B20); 1 when left out. */
+  chance: v.optional(Chance),
   /** How many times the table is rolled. */
   rolls: v.pipe(v.number(), v.integer(), v.minValue(0)),
   entries: v.pipe(
@@ -202,6 +207,8 @@ export const BALANCE_SCHEMAS = {
   crafting: CraftingBalanceSchema,
   /** The night director (B19). */
   director: DirectorBalanceSchema,
+  /** XP, levels and the dawn (B20). */
+  progression: ProgressionBalanceSchema,
   /** Scavenging (B14). */
   scavenge: ScavengeBalanceSchema,
   /** Noise, light and stealth (B15). */
@@ -267,6 +274,9 @@ export const BALANCE_SCHEMAS = {
     stashReach: Positive,
     /** Walk this close to a dropped bag to pick it up, metres. */
     bagPickup: Positive,
+    /** Zombie drops (B20): a drop this close to another joins it; drops vanish after `dropLife` seconds. */
+    dropMerge: Positive,
+    dropLife: Positive,
     /** Starting backpack contents. */
     backpack: v.array(v.strictObject({ item: Id, count: Count })),
     /** Worn from the start (one item per slot; the start weapon is equipped separately). */
@@ -369,3 +379,4 @@ export type Balance = { [K in keyof typeof BALANCE_SCHEMAS]: v.InferOutput<(type
 export { LootableSchema, SiteSchema, type Lootable, type Site } from './scavenge';
 export { StructureSchema, type Structure } from './build';
 export { RecipeSchema, TechSchema, type Recipe, type Tech } from './crafting';
+export { PerkSchema, type Perk, type Stat } from './progression';

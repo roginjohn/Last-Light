@@ -2,11 +2,12 @@
 
 > How the code fits together **today**. The target design is in [BUILD_PLAN.md §3–§5](BUILD_PLAN.md). This file is updated whenever the structure changes.
 
-## Current state (after B19)
+## Current state (after B20)
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
-├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, crafting); index.ts = FEATURES
+├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, crafting, progression); index.ts = FEATURES;
+│                        views/ (craftingView, buildView, progressView: lazy view builders; shared.ts: leaf helpers only, ADR 0023)
 ├─ app/
 │  ├─ game.ts            composes sim + renderer + input + screens + features; runs the loop; layout watcher,
 │  │                     dynamic resolution, battery saver
@@ -31,7 +32,7 @@ src/
 │  ├─ time.ts            clampDelta
 │  └─ buildInfo.ts       build label
 ├─ content/              DATA ONLY: JSON + valibot schemas (imports nothing but core and valibot)
-│  ├─ items/ weapons/ zombies/ loot/ spawns/ bases/ nights/ lootables/ sites/ structures/ recipes/ tech/ balance/   *.json data files
+│  ├─ items/ weapons/ zombies/ loot/ spawns/ bases/ nights/ lootables/ sites/ structures/ recipes/ tech/ skills/ balance/   *.json data files
 │  │                     (balance/director.json: the night director, B19)
 │  ├─ schemas/           one schema per collection + one per balance section (scavenge.ts: lootables, sites, tools; build.ts: structures;
 │  │                     crafting.ts: recipes, tech)
@@ -79,6 +80,8 @@ src/
 │  ├─ director/          the night director (ADR 0022): plan.ts (planNight: sawtooth budget, roster, Big Nights, waves,
 │  │                     spawn points by direction; pure, so the dusk forecast is what spawns); index.ts (registerNight,
 │  │                     getNight: plans at dusk, runs waves and gaps, the bell, breach costs, the dawn tally)
+│  ├─ progression/       registerProgression: XP, levels, skill points, perks, blueprints on pickup, zombie drops, the dawn
+│  │                     report; modifiers.ts: stat modifiers per simulation, (base + Σadd) × Πmul (ADR 0023)
 │  ├─ crafting/          registerCrafting: recipes by hand (held) and at stations (queued at home, run while away),
 │  │                     atomic crafts, learning tech; tech.ts: the tech known per simulation (ADR 0021)
 │  └─ zombies/           getZombies(sim): stores, AI and spawn(); registerZombies places content spawn groups
@@ -122,6 +125,7 @@ src/
 │  │                     (+ the Add to Home Screen tip), pause.css; ParentalLock.tsx, ContentWarning.tsx, RotateCard.tsx
 │  ├─ touch/             TouchOverlay.tsx: the floating stick and the action arc (drawings + data-touch-action hit areas)
 │  ├─ build/             BuildMode.tsx (mockups 07 and 40: keys, defense, piece or wall card, carousel), types.ts, build.css
+│  ├─ progress/          SkillsPanel.tsx (the Skills tab, LevelBox), DawnReport.tsx (lazy; mockup 11), types.ts, progress.css
 │  ├─ crafting/          CraftingPanel.tsx (the inventory's Crafting tab, mockups 08 and 39: chips, recipes, hold to craft,
 │  │                     queues, tech, Track), types.ts, crafting.css
 │  ├─ inventory/         InventoryScreen.tsx (desktop mockup 08 / phone mockup 38 layouts, Backpack and Crafting tabs, keyboard), Slot.tsx,

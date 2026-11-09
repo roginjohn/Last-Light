@@ -1,6 +1,7 @@
 import type { Content } from '../../content';
 import type { Structure } from '../../content/schemas';
 import { getNav } from '../ai/nav';
+import { modifiersOf } from '../progression/modifiers';
 import type { BoxCollider } from '../collision';
 import { getCombat } from '../combat';
 import { PlayerState, type PlayerHandle } from '../player';
@@ -108,6 +109,7 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
   /** A structure's footprint: 2 m long, a wall's thickness deep (stations are deeper, B18). */
   const boxOf = (s: Structure, x: number, z: number, rot: 0 | 1) => wallBox(x, z, rot, build.segment, s.depth ?? rules.wallThickness);
   const colliders: number[] = [];
+  const mods = modifiersOf(sim);
 
   const raise = (i: number) => {
     colliders[i] = sim.collision.addBox(walls.box[i]!, WALL_TAG, walls.gate[i] === 1);
@@ -202,7 +204,7 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
     const b = walls.box[best]!;
     T.rot[e] = Math.atan2(b.x - T.x[e]!, b.z - T.z[e]!);
     const threshold = walls.max[best]! * rules.rebuildFraction;
-    const hp = Math.min(walls.max[best]!, walls.hp[best]! + rules.repairRate * ctx.dt);
+    const hp = Math.min(walls.max[best]!, walls.hp[best]! + mods.apply('repair.rate', rules.repairRate) * ctx.dt);
     if (walls.active[best]) walls.hp[best] = hp;
     else if (hp < threshold) walls.hp[best] = hp;
     else if (clear(best)) {
@@ -256,12 +258,13 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
     edit: {
       add(ctx, s, x, z, rot) {
         const i = add(s, x, z, rot);
+        walls.hp[i] = walls.max[i] = mods.apply('structure.hp', s.hp); // Hard walls (B20): built from now on
         ctx.events.emit('base/changed', { wall: i, what: 'built' });
         return i;
       },
       upgrade(ctx, i, s) {
         walls.structure[i] = s.id;
-        walls.hp[i] = walls.max[i] = s.hp; // rebuilt in the better material: full health
+        walls.hp[i] = walls.max[i] = mods.apply('structure.hp', s.hp); // rebuilt in the better material: full health
         walls.gate[i] = s.kind === 'gate' ? 1 : 0;
         if (walls.active[i]) lower(i);
         raise(i);

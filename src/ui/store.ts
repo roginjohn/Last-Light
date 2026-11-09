@@ -4,6 +4,7 @@ import type { ClockStatus, NightStatus } from './hud/clockText';
 import type { BuildView } from './build/types';
 import type { CraftActions, CraftView, TrackView } from './crafting/types';
 import type { WaveCardView } from './hud/waveTypes';
+import type { DawnView, LevelView, ProgressActions, SkillsView } from './progress/types';
 import type { InventoryAction, InventoryView } from './inventory/types';
 import type { Layout } from '../platform/device';
 import type { InputMode } from '../platform/input';
@@ -41,7 +42,7 @@ interface FeedItem {
 }
 
 /** Which menu is open over the game, if any. */
-type Menu = 'none' | 'settings' | 'warning' | 'inventory';
+type Menu = 'none' | 'settings' | 'warning' | 'inventory' | 'dawn';
 
 /** Build mode's buttons and keys (B17). `available` is false without a base (the sandbox). */
 interface BuildActions {
@@ -89,6 +90,12 @@ export interface HudStore {
   tracking: Signal<TrackView | null>;
   /** Tonight's forecast at dusk, or the next wave during a gap (B19); null otherwise. */
   waves: Signal<WaveCardView | null>;
+  /** Rook's level and XP (B20), or null without progression. */
+  level: Signal<LevelView | null>;
+  /** The skill trees (B20), rebuilt only while the inventory is open. */
+  skills: Signal<SkillsView | null>;
+  /** The dawn report (B20): shown (and the game paused) while not null. */
+  dawn: Signal<DawnView | null>;
   /** Where UI actions go: inventory operations (to the sim), opening menus from on-screen buttons (M1), the flashlight (B15), build mode (B17), crafting (B18). */
   actions: {
     inventory: (a: InventoryAction) => void;
@@ -98,6 +105,7 @@ export interface HudStore {
     craft: CraftActions;
     /** Ring the bell (B19): the next wave now. */
     bell: () => void;
+    progress: ProgressActions;
   };
   /** Screen size class, orientation and safe areas (M1). */
   layout: Signal<Layout>;
@@ -139,6 +147,9 @@ export function createHudStore(): HudStore {
     craft: signal<CraftView | null>(null),
     tracking: signal<TrackView | null>(null),
     waves: signal<WaveCardView | null>(null),
+    level: signal<LevelView | null>(null),
+    skills: signal<SkillsView | null>(null),
+    dawn: signal<DawnView | null>(null),
     actions: {
       inventory: () => {},
       open: () => {},
@@ -154,6 +165,7 @@ export function createHudStore(): HudStore {
       },
       craft: { hold: () => {}, queue: () => {}, cancel: () => {}, learn: () => {}, track: () => {} },
       bell: () => {},
+      progress: { perk: () => {}, startDay: () => {} },
     },
     layout: signal<Layout>({
       sizeClass: 'desktop',

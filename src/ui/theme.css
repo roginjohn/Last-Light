@@ -344,6 +344,27 @@
   margin: 0;
   font-size: 12px;
 }
+.ll-avatar {
+  position: relative;
+}
+/* Rook's level on the avatar (B20); orange with points to spend. */
+.ll-lvl {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: #262a27;
+  color: #fff;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+.ll-lvl.points {
+  background: var(--ll-accent);
+}
 .ll-feed {
   position: absolute;
   left: calc(var(--ll-edge) + var(--safe-l));
@@ -1218,4 +1239,35 @@ kbd {
 }
 #ui[data-size='phone-portrait'] .ll-hud > :not(.ll-top) {
   visibility: hidden;
+}
+
+/* Segmented switches (M2; shared by the inventory, crafting, skills and the dawn report). */
+.ll-seg {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--ll-raised);
+}
+#ui .ll-seg button {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font-size: 14px;
+  white-space: nowrap;
+  color: var(--ll-muted);
+}
+#ui .ll-seg button[aria-selected='true'] {
+  background: #fff;
+  color: var(--ll-text);
+  font-weight: 700;
+}
+#ui[data-size='phone-portrait'] .ll-seg button {
+  white-space: normal;
+  font-size: 13px;
+  line-height: 1.2;
 }

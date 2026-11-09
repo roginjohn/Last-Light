@@ -1,6 +1,7 @@
 import type { Content } from '../../content';
 import { EQUIP_SLOTS } from '../../content/schemas';
 import type { PlayerHandle } from '../player';
+import { modifiersOf } from '../progression/modifiers';
 import { MOVEMENT_ORDER, type Simulation } from '../simulation';
 import { Container, moveStack, quickMove, type ItemRules, type Stack } from './containers';
 
@@ -34,6 +35,8 @@ declare module '../../core/events' {
     /** Going down left a bag of Rook's things at (x, z). */
     'inventory/bagDropped': { x: number; z: number };
     'inventory/bagRecovered': { x: number; z: number; complete: boolean };
+    /** Walking over a zombie's drop (B20) picked these up. */
+    'inventory/pickedUp': { items: { item: string; count: number }[] };
   }
 }
 
@@ -41,6 +44,11 @@ interface DroppedBag {
   x: number;
   z: number;
   items: Container;
+}
+
+/** A zombie's drop on the ground (B20): picked up by walking over it, gone after `dropLife` seconds. */
+interface Drop extends DroppedBag {
+  age: number;
 }
 
 export interface Inventory {
@@ -53,6 +61,10 @@ export interface Inventory {
   readonly quickbar: readonly string[];
   /** Bags left where Rook went down, not yet recovered. */
   readonly bags: readonly DroppedBag[];
+  /** Zombie drops on the ground (B20). */
+  readonly drops: readonly Drop[];
+  /** Leaves items on the ground at (x, z) (a zombie's drop, B20); joins a drop already there. */
+  drop(x: number, z: number, items: readonly { item: string; count: number }[]): void;
   /** Whether Rook is close enough to home to use the stash. */
   stashReachable(): boolean;
   /** Bumps on every change, so views can skip rebuilding when nothing changed. */
@@ -104,6 +116,13 @@ export function registerInventory(
   const equipment = new Container('equipment', EQUIP_SLOTS.length, (id, slot) => slotOf(id) === EQUIP_SLOTS[slot]);
   const quickbar = [...cfg.quickbar, '', '', '', '', ''].slice(0, 5);
   const bags: DroppedBag[] = [];
+  const drops: Drop[] = [];
+  const mods = modifiersOf(sim);
+  // Deep pockets and Pack mule (B20): the backpack grows when a perk adds slots.
+  sim.events.on('progress/modifiers', () => {
+    backpack.grow(cfg.backpackSlots + Math.round(mods.bonus('backpack.slots')));
+    version++;
+  });
   const { Transform: T } = sim.c;
   const A = player.Attack;
   const e = player.eid;
@@ -261,11 +280,35 @@ export function registerInventory(
     return complete;
   };
 
+  /** Drops age out; walking over one takes what fits. */
+  const collect = (dt: number) => {
+    for (let i = drops.length - 1; i >= 0; i--) {
+      const d = drops[i]!;
+      d.age += dt;
+      if (d.age > cfg.dropLife) {
+        drops.splice(i, 1);
+        continue;
+      }
+      if (Math.hypot(T.x[e]! - d.x, T.z[e]! - d.z) > cfg.bagPickup) continue;
+      const got: { item: string; count: number }[] = [];
+      d.items.slots.forEach((s, k) => {
+        if (!s) return;
+        const n = quickMove(d.items, k, backpack, rules);
+        if (n > 0) got.push({ item: s.item, count: n });
+      });
+      if (got.length === 0) continue;
+      version++;
+      sim.events.emit('inventory/pickedUp', { items: got });
+      if (d.items.used === 0) drops.splice(i, 1);
+    }
+  };
+
   sim.addSystem(
     'inventory/player',
     (ctx) => {
       for (const c of ctx.commands) if (c.type === 'inventory/op') run(c.payload);
       if (player.attack.combat.isDead(e)) return;
+      collect(ctx.dt);
       for (let i = bags.length - 1; i >= 0; i--) {
         const bag = bags[i]!;
         if (Math.hypot(T.x[e]! - bag.x, T.z[e]! - bag.z) > cfg.bagPickup) continue;
@@ -282,6 +325,15 @@ export function registerInventory(
     quickbar,
     bags,
     stashReachable,
+    drops,
+    drop: (x, z, items) => {
+      if (items.length === 0) return;
+      let d = drops.find((o) => Math.hypot(o.x - x, o.z - z) <= cfg.dropMerge);
+      if (!d) drops.push((d = { x, z, items: new Container('drop', 0), age: 0 }));
+      d.age = 0;
+      d.items.grow(d.items.used + items.length);
+      for (const f of items) d.items.add(f.item, f.count, rules, durabilityOf(f.item));
+    },
     version: () => version,
     apply: run,
     give: (item, count) => {

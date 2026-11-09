@@ -74,6 +74,12 @@
         "weight": 1,
         "min": 1,
         "max": 1
+      },
+      {
+        "item": "blueprint-fire-axe",
+        "weight": 1,
+        "min": 1,
+        "max": 1
       }
     ]
   },
@@ -218,6 +224,12 @@
         "weight": 1,
         "min": 1,
         "max": 1
+      },
+      {
+        "item": "blueprint-antibiotics",
+        "weight": 1,
+        "min": 1,
+        "max": 1
       }
     ]
   },
@@ -263,6 +275,12 @@
       },
       {
         "item": "antibiotics",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "blueprint-batteries",
         "weight": 1,
         "min": 1,
         "max": 1

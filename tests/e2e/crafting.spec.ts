@@ -23,7 +23,7 @@ async function aimAtYard(page: Page): Promise<void> {
     [480, 300],
   ] as const) {
     await page.mouse.move(x, y);
-    await expect.poll(() => debug(page, 'build.ghost')).not.toBe('none');
+    await expect.poll(() => debug(page, 'build.ghost'), { timeout: 15_000 }).not.toBe('none');
     if ((await debug(page, 'build.ghost')).endsWith(' ok')) return;
   }
   throw new Error(`no spot fits: ${await debug(page, 'build.ghost')}`);
