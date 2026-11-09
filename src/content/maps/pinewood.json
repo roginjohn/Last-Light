@@ -10,7 +10,7 @@
     "cols": 3,
     "rows": 3,
     "home": "street-east",
-    "heightmap": 49,
+    "heightmap": 25,
     "height": {
       "amplitude": 0.5,
       "frequency": 0.06,

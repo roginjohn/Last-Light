@@ -33,7 +33,7 @@ The tests needed: the validators, and no leak across 50 load/unload cycles. It's
    Every prop is built from its **own seed**, so it comes out identical wherever it's built and in any order.
 3. **Terrain heightmaps:**
    - The height is one function: gentle noise, eased flat along roads, in flat areas (the base) and at the map's edge.
-   - Each tile samples it into a 49×49 heightmap (1 m). Neighbours share their edge samples, so terrain meets without seams.
+   - Each tile samples it into a 25×25 heightmap (2 m; 1 m cost the Low tier its triangle budget with the crowd zoomed out). Neighbours share their edge samples, so terrain meets without seams.
    - `heightAt` interpolates the heightmaps, so what's set on the ground sits on the drawn ground.
 4. **The sim never waits on streaming.**
    - At boot the main thread builds every tile's props once, for their **colliders** only (about 230 boxes), and drops the geometry.
