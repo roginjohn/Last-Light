@@ -47,7 +47,7 @@ test('save, reload, continue; export, new game, import the file back', async ({ 
   await save.getByRole('button', { name: 'Export save' }).click();
   const file = await (await download).path();
   const exported = JSON.parse(readFileSync(file, 'utf8')) as { version: number; game: { progression: { level: number } } };
-  expect(exported.version).toBe(1);
+  expect(exported.version).toBe(2);
   expect(exported.game.progression.level).toBe(2);
   // New game (asks first): back to level 1.
   await save.getByRole('button', { name: 'New game' }).click();
