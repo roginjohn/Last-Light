@@ -42,8 +42,13 @@ const NO_GRASS: [number, number, number, number][] = [
  * The mockup-16 street (Pinewood Hollow test area): road with a side street, three houses (one
  * ruined), a shop, fences, power line, wrecked cars, clutter, trees and grass. Unbaked; callers
  * pass the result through `bakeStatic`. Grass density comes from the quality tier.
+ *
+ * Trees, brush and rocks are gather nodes (B14): they're grouped as `gather-nodes`, and left out
+ * with `{ nodes: false }` when scavenging draws them itself (they're still built, so the seeded
+ * builders produce the same street either way). `content/sites/pinewood-street.json` lists them in
+ * the same order and places.
  */
-export function buildStreet(k: BuildKit, grassDensity: number): THREE.Group {
+export function buildStreet(k: BuildKit, grassDensity: number, o: { nodes?: boolean } = {}): THREE.Group {
   const g = new THREE.Group();
   g.name = 'street';
   g.add(terrain(k, { size: 160, segments: 120, height: streetHeight }));
@@ -112,7 +117,9 @@ export function buildStreet(k: BuildKit, grassDensity: number): THREE.Group {
     [-24, 10],
     [30, 6],
   ];
-  trees.forEach(([x, z], i) => g.add((i % 3 ? pine : broadleaf)(k, x, z, 1.2 + (i % 4) * 0.12)));
+  const nodes = new THREE.Group();
+  nodes.name = 'gather-nodes';
+  trees.forEach(([x, z], i) => nodes.add((i % 3 ? pine : broadleaf)(k, x, z, 1.2 + (i % 4) * 0.12)));
   for (const [x, z] of [
     [-16, -8],
     [-5, -7.6],
@@ -121,8 +128,9 @@ export function buildStreet(k: BuildKit, grassDensity: number): THREE.Group {
     [3, 9],
     [-14, 9.5],
   ] as const)
-    g.add(bush(k, x, z, 1.1));
-  g.add(rock(k, -2, 10, 1.2), rock(k, 24, 7, 0.9), deadTree(k, 8, 12, 1.1));
+    nodes.add(bush(k, x, z, 1.1));
+  nodes.add(rock(k, -2, 10, 1.2), rock(k, 24, 7, 0.9), deadTree(k, 8, 12, 1.1));
+  if (o.nodes !== false) g.add(nodes);
   if (grassDensity > 0) {
     g.add(
       grassField(k, [-45, -30, 45, 30], Math.round(6500 * grassDensity), {

@@ -42,6 +42,65 @@ const ITEM: Record<string, Draw | undefined> = {
       <path d="M16 11 V21 M11 16 H21" stroke="#d6453c" stroke-width="3.4" stroke-linecap="round" />
     </svg>
   ),
+  logs: (s) => (
+    <svg width={s} height={s} viewBox="0 0 32 32" aria-hidden="true">
+      {[11, 21].map((y) => (
+        <g key={y}>
+          <rect x="5" y={y - 4} width="20" height="8" rx="4" fill="#8a5b34" />
+          <circle cx="25" cy={y} r="4" fill="#d9b17a" stroke="#8a5b34" stroke-width="1.5" />
+        </g>
+      ))}
+    </svg>
+  ),
+  stone: (s) => (
+    <svg width={s} height={s} viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M5 23 L9 13 L17 9 L25 13 L27 22 L18 26 Z" fill="#9aa1a5" />
+      <path d="M9 13 L15 17 L17 9 M15 17 L18 26" fill="none" stroke="#7b8286" stroke-width="1.4" />
+    </svg>
+  ),
+  fiber: (s) => (
+    <svg width={s} height={s} viewBox="0 0 32 32" aria-hidden="true">
+      <path
+        d="M10 27 Q11 15 7 6 M16 27 Q16 14 16 5 M22 27 Q21 15 25 6"
+        fill="none"
+        stroke="#7d9a4a"
+        stroke-width="2.4"
+        stroke-linecap="round"
+      />
+      <path d="M8 21 H24" stroke="#c9b27a" stroke-width="3" stroke-linecap="round" />
+    </svg>
+  ),
+  wire: (s) => (
+    <svg width={s} height={s} viewBox="0 0 32 32" aria-hidden="true">
+      <ellipse cx="16" cy="16" rx="10" ry="8" fill="none" stroke="#c4773c" stroke-width="2.4" />
+      <ellipse cx="16" cy="16" rx="6" ry="4.5" fill="none" stroke="#c4773c" stroke-width="2.4" />
+    </svg>
+  ),
+  electronics: (s) => (
+    <svg width={s} height={s} viewBox="0 0 32 32" aria-hidden="true">
+      <rect x="6" y="8" width="20" height="16" rx="2" fill="#3f7a55" />
+      <rect x="12" y="12" width="8" height="8" fill="#2b2f31" />
+      <path d="M9 11 H11 M9 21 H11 M21 11 H23 M21 21 H23" stroke="#d8c26a" stroke-width="1.8" />
+    </svg>
+  ),
+  'machine-parts': (s) => (
+    <svg width={s} height={s} viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="16" cy="16" r="7" fill="none" stroke="#7d878d" stroke-width="5" stroke-dasharray="3.5 2" />
+      <circle cx="16" cy="16" r="3" fill="#7d878d" />
+    </svg>
+  ),
+  pickaxe: (s) => (
+    <svg width={s} height={s} viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M9 27 L20 10" stroke="#7a4f2b" stroke-width="3" stroke-linecap="round" />
+      <path d="M8 9 Q19 3 28 12 Q19 8 8 9 Z" fill="#8f979b" stroke="#6b7377" stroke-width="1.2" />
+    </svg>
+  ),
+  wrench: (s) => (
+    <svg width={s} height={s} viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M8 25 L19 14" stroke="#8f979b" stroke-width="4.2" stroke-linecap="round" />
+      <path d="M18 9 A6 6 0 1 0 24 15 L21 15 L18 12 Z" fill="#8f979b" />
+    </svg>
+  ),
   flashlight: (s) => (
     <svg width={s} height={s} viewBox="0 0 32 32" aria-hidden="true">
       <rect x="5" y="13" width="14" height="6" rx="2" fill="#4e5559" />

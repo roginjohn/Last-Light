@@ -70,3 +70,34 @@ export function rock(k: BuildKit, x: number, z: number, s = 1, color: string = P
   geo.scale(1, k.rr(0.5, 0.8), k.rr(0.8, 1.2));
   return solid(at(k.mesh(geo, color), x, 0.15 * s, z, k.rr(0, Math.PI * 2)), 0.5 * s, 0.45 * s);
 }
+
+/**
+ * What's left of a gather node once it's spent (B14): a stump for trees, cut stems for brush,
+ * rubble for rocks. Same footprint as the living version, so colliders don't change.
+ */
+export function spentNode(
+  k: BuildKit,
+  model: 'pine' | 'broadleaf' | 'dead-tree' | 'bush' | 'rock',
+  x: number,
+  z: number,
+  s = 1,
+): THREE.Group {
+  const g = new THREE.Group();
+  if (model === 'rock') {
+    for (let i = 0; i < 4; i++) {
+      const geo = k.jitter(new THREE.DodecahedronGeometry(k.rr(0.12, 0.2) * s, 0), 0.03 * s);
+      g.add(at(k.mesh(geo, PALETTE.rock), k.rr(-0.4, 0.4) * s, 0.08 * s, k.rr(-0.4, 0.4) * s, k.rr(0, 3)));
+    }
+  } else if (model === 'bush') {
+    for (let i = 0; i < 5; i++)
+      g.add(
+        at(k.mesh(new THREE.ConeGeometry(0.04 * s, 0.25 * s, 4), PALETTE.deadwood), k.rr(-0.3, 0.3) * s, 0.12 * s, k.rr(-0.3, 0.3) * s),
+      );
+  } else {
+    const r = (model === 'dead-tree' ? 0.16 : 0.2) * s;
+    const wood = model === 'dead-tree' ? PALETTE.deadwood : PALETTE.bark;
+    g.add(at(k.mesh(new THREE.CylinderGeometry(r * 0.95, r * 1.1, 0.35 * s, 7), wood), 0, 0.17 * s, 0));
+    g.add(at(k.mesh(new THREE.CylinderGeometry(r * 0.85, r * 0.85, 0.02, 7), '#C9A877'), 0, 0.35 * s + 0.01, 0)); // the cut
+  }
+  return at(g, x, 0, z, k.rr(0, Math.PI * 2));
+}

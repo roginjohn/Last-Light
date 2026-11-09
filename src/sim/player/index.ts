@@ -122,6 +122,7 @@ export function registerPlayer(sim: Simulation, content: Content, spawn = { x: 0
   addComponent(sim.world, eid, Prey); // zombies hunt Rook
   Visual.kind[eid] = PLAYER_VISUAL;
   Body.radius[eid] = tuning.radius;
+  Body.gates[eid] = 1; // Rook opens the base's gate (zombies have to break it)
   Player.stamina[eid] = tuning.staminaMax;
   attack.equip(eid, tuning.startWeapon);
   const combat = attack.combat;

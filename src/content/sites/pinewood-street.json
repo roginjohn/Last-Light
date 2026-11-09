@@ -1,0 +1,228 @@
+[
+  {
+    "id": "pinewood-street",
+    "lootables": [
+      {
+        "kind": "car-trunk",
+        "x": -5.6,
+        "z": -1.25,
+        "fixed": [
+          {
+            "item": "wrench",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "kind": "car-engine",
+        "x": -0.4,
+        "z": -1.55
+      },
+      {
+        "kind": "car-trunk",
+        "x": 12.1,
+        "z": 1.4
+      },
+      {
+        "kind": "car-engine",
+        "x": 6.9,
+        "z": 2.0
+      },
+      {
+        "kind": "car-trunk",
+        "x": 19.8,
+        "z": 11.5
+      },
+      {
+        "kind": "car-engine",
+        "x": 18.2,
+        "z": 6.5
+      },
+      {
+        "kind": "crate",
+        "x": 9.0,
+        "z": -5.5,
+        "fixed": [
+          {
+            "item": "fire-axe",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "kind": "barrel",
+        "x": 11.0,
+        "z": -5.6
+      },
+      {
+        "kind": "trash",
+        "x": 21,
+        "z": -4.4
+      },
+      {
+        "kind": "trash",
+        "x": -16,
+        "z": -4.0
+      },
+      {
+        "kind": "house",
+        "x": -10,
+        "z": -7.4
+      },
+      {
+        "kind": "house",
+        "x": 1.5,
+        "z": -8.4,
+        "fixed": [
+          {
+            "item": "pickaxe",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "kind": "house",
+        "x": -24,
+        "z": -7.8
+      },
+      {
+        "kind": "shop",
+        "x": 25,
+        "z": -5.4
+      },
+      {
+        "kind": "tree",
+        "x": -18,
+        "z": -20,
+        "model": "broadleaf",
+        "scale": 1.2
+      },
+      {
+        "kind": "tree",
+        "x": -6,
+        "z": -21,
+        "model": "pine",
+        "scale": 1.32
+      },
+      {
+        "kind": "tree",
+        "x": 6,
+        "z": -20,
+        "model": "pine",
+        "scale": 1.44
+      },
+      {
+        "kind": "tree",
+        "x": -30,
+        "z": -19,
+        "model": "broadleaf",
+        "scale": 1.56
+      },
+      {
+        "kind": "tree",
+        "x": 14,
+        "z": -19,
+        "model": "pine",
+        "scale": 1.2
+      },
+      {
+        "kind": "tree",
+        "x": 32,
+        "z": -20,
+        "model": "pine",
+        "scale": 1.32
+      },
+      {
+        "kind": "tree",
+        "x": -12,
+        "z": 13,
+        "model": "broadleaf",
+        "scale": 1.44
+      },
+      {
+        "kind": "tree",
+        "x": 2,
+        "z": 15,
+        "model": "pine",
+        "scale": 1.56
+      },
+      {
+        "kind": "tree",
+        "x": -24,
+        "z": 10,
+        "model": "pine",
+        "scale": 1.2
+      },
+      {
+        "kind": "tree",
+        "x": 30,
+        "z": 6,
+        "model": "broadleaf",
+        "scale": 1.32
+      },
+      {
+        "kind": "bush",
+        "x": -16,
+        "z": -8,
+        "model": "bush",
+        "scale": 1.1
+      },
+      {
+        "kind": "bush",
+        "x": -5,
+        "z": -7.6,
+        "model": "bush",
+        "scale": 1.1
+      },
+      {
+        "kind": "bush",
+        "x": 6.4,
+        "z": -8.5,
+        "model": "bush",
+        "scale": 1.1
+      },
+      {
+        "kind": "bush",
+        "x": -28,
+        "z": -7.5,
+        "model": "bush",
+        "scale": 1.1
+      },
+      {
+        "kind": "bush",
+        "x": 3,
+        "z": 9,
+        "model": "bush",
+        "scale": 1.1
+      },
+      {
+        "kind": "bush",
+        "x": -14,
+        "z": 9.5,
+        "model": "bush",
+        "scale": 1.1
+      },
+      {
+        "kind": "rock",
+        "x": -2,
+        "z": 10,
+        "model": "rock",
+        "scale": 1.2
+      },
+      {
+        "kind": "rock",
+        "x": 24,
+        "z": 7,
+        "model": "rock",
+        "scale": 0.9
+      },
+      {
+        "kind": "dead-tree",
+        "x": 8,
+        "z": 12,
+        "model": "dead-tree",
+        "scale": 1.1
+      }
+    ]
+  }
+]

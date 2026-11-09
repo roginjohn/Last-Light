@@ -4,8 +4,8 @@
 
 ## Current state
 - **Milestone:** M2 · The loop (B12–). M1 is complete.
-- **Last completed batch:** M2 · Mobile menus and gates
-- **Next batch:** **B14 · Scavenging** (BUILD_PLAN.md §6)
+- **Last completed batch:** B14 · Scavenging
+- **Next batch:** **B15 · Noise, light and stealth** (BUILD_PLAN.md §6)
 - **Mobile plan approved** (2026-11-08, `docs/MOBILE_PLAN.md`, mockups 36–43): landscape-only gameplay on phones, camera turning on both platforms, aim assist on for touch, iOS 17+, your test devices are the iPhone 13 Pro Max and 17 Pro Max. **M1** and **M2** are done: play and every menu work by touch. From now on, every batch must pass on desktop and mobile, and each PR carries an iPhone checklist and a QR code for its preview.
 - **Please try it on your iPhones:** open the live build in Safari in landscape on the iPhone 13 Pro Max and 17 Pro Max, and tell me anything that feels off (the checklists are in the M1 and M2 pull requests).
 - **Waiting on you:** **G1: is the fight fun?** Play the live build (the default page is now the full day/night loop; `?spawns=arena` for a close fight) and tell me what to fix. I'll fold it in as it comes.
@@ -14,8 +14,10 @@
 - **Forecast:** 60 batches to 1.0. Re-forecast at the end of M1
 
 ## Known issues
+- Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: crafting (B17) and the stash are where materials go.
+- The bundle is at 213 of 220 kB; the next big UI feature must check it.
 - The mobile UI goldens use the system font. If CI's fonts render differently, the baselines are refreshed from CI's images.
-- The pause menu's Character page arrives with progression (B20); the inventory's Drop with scavenging (B14); Use for food and medicine with survival (B16).
+- The pause menu's Character page arrives with progression (B20); the inventory's Drop with crafting (B17); Use for food and medicine with survival (B16).
 - Real iPhone performance is unmeasured: the emulators run WebGL in software. The mobile tier is picked on iPhones automatically; G0 on your devices will tell.
 - Going down is still simple: Rook gets up (at the base's home on a night) after 4 s with 3 s of invulnerability, and drops a backpack with his weapon. Full death rules arrive with survival in B14.
 - Every night is the first night (two waves) until the night director proper in B19 scales them. Balance is untuned: a Rook who just stands and swings loses walls in both waves. That's for G1.
@@ -24,6 +26,40 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B14 · Scavenging (2026-11-09)
+**Done**
+- **The street is lootable** (ADR 0017): 33 lootables from content.
+  - **Containers:** three car trunks and three engines, crates, barrels, two trash piles, three houses and the shop.
+  - **Gather nodes:** 10 trees, 6 bushes, 2 rocks and a dead tree.
+- **Hold E** (or the context button on touch) at the nearest one: Rook stops, faces it and works.
+  - The prompt says what it is ("Chop tree"), what's missing ("Needs a pickaxe", "Backpack full"), and fills a bar while held.
+  - Finds go to the feed ("+3 Logs").
+- **Tool tiers:** crowbar (trunks, crates, barrels), axe (trees), pickaxe (rocks), wrench (engines); fists for brush, trash, houses and the shop.
+  - Carrying the tool anywhere counts.
+  - The tools are in the street: **a fire axe in the crates, a pickaxe in the ruined house, a wrench in the open car trunk.**
+- **Drop tables** are weighted, with counts in ranges. Containers give what fits and keep the rest; nodes give a roll per hold and are spent after a few.
+- **Looting makes noise** zombies hear: chopping and prying are loud, rummaging is quiet.
+- **Restock and regrowth:** emptied containers refill after one to three days, and spent trees, rocks and brush grow back. Spent nodes leave stumps, rubble or cut stems.
+- **Scarcity near home:** within 20 m of home, finds are halved.
+- **New items:** logs, stone, plant fiber, wire, electronics, machine parts, pickaxe, wrench, all with icons.
+- **The base has a gate** (west wall, warmer wood). Rook walks through it; zombies have to break it. The home was a closed ring, so this is how Rook leaves to scavenge in the day/night loop.
+
+**Verified**
+- 289 unit and scenario tests, including:
+  - **drop-table distribution** (weights within ±1.5% over 21,000 rolls), count ranges, scarcity, determinism
+  - **tool gating for every lootable kind**, with and without its tool
+  - hold to open, letting go resets, a full backpack leaves the rest inside, noise is heard, restock and regrowth, determinism
+  - **every lootable reachable on foot from home through the gate** (a flood fill over the street's colliders)
+  - the content's nodes match the street's trees, brush and rocks; gates collide for zombies but not for Rook; content validation of the new rules
+- 84 e2e tests (13 more skipped), new in B14:
+  - desktop: pry the crate (the fire axe inside), "Needs a pickaxe" at a rock, chop a tree with the axe
+  - mobile (Chromium and WebKit): the context button appears at a crate, and holding it pries it open; the HUD audit passes with the context button showing
+- Perf: the mobile crowd scene is 95 draws (was 92) and the street 86 (was 84); every tier is within budget.
+
+**Decisions:** ADR 0017 (scavenging).
 
 ---
 

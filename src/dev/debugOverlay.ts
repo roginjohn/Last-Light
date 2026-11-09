@@ -4,6 +4,8 @@ export interface DebugApi {
   stats(): Readonly<GameStats>;
   /** Adds camera trauma (0..1) to test screen shake. */
   shake(amount: number): void;
+  /** Puts Rook at (x, z) (tests and manual checks, B14). */
+  teleport(x: number, z: number): void;
 }
 
 /**

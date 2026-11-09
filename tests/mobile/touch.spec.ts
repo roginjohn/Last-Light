@@ -63,12 +63,12 @@ test('a drag on the right side turns the camera and it snaps to 45°; pinch zoom
   await open(page);
   const f = await Fingers.on(page);
   const vw = viewport(page);
-  const yaw0 = (await stats(page)).camera.yaw;
+  const yaw0 = (await stats(page)).camera.yawGoal;
   const y = vw.height * 0.35;
   await f.drag([vw.width * 0.5, y], [vw.width * 0.5 + 110, y]);
   await f.send('touchEnd', []);
-  await expect.poll(async () => (await stats(page)).camera.yaw).not.toBe(yaw0);
-  await expect.poll(async () => (await stats(page)).camera.yaw % 45).toBe(0); // snapped
+  await expect.poll(async () => (await stats(page)).camera.yawGoal).not.toBe(yaw0);
+  await expect.poll(async () => (await stats(page)).camera.yawGoal % 45).toBe(0); // snapped
   const d0 = (await stats(page)).camera.distance;
   const cx = vw.width * 0.62;
   await f.send('touchStart', [
@@ -101,4 +101,34 @@ test('the Inventory and Pause buttons open their screens; the touch controls hid
   await expect(page.locator('#ui .ll-touch')).toBeVisible();
   await page.getByRole('button', { name: 'Pause menu' }).tap();
   await expect.poll(async () => (await stats(page)).paused).toBe(true);
+});
+
+test('scavenging by touch: the context button appears at a crate; holding it pries the crate open', async ({ page }) => {
+  await open(page, '&flags=-zombies');
+  await page.evaluate(() => (window as unknown as { __lastLight: { teleport(x: number, z: number): void } }).__lastLight.teleport(9, -4.6));
+  const button = page.locator('.ll-touch [data-touch-action=interact]');
+  await expect(button).toBeVisible();
+  await expect(button).toContainText('Pry');
+  // Hold the button (a pointer held down, as a thumb would; works on both engines).
+  const [x, y] = await centre(page, '.ll-touch [data-touch-action=interact]');
+  const send = (type: string) =>
+    page.evaluate(
+      ([type, x, y]) => {
+        document.elementFromPoint(x as number, y as number)?.dispatchEvent(
+          new PointerEvent(type as string, {
+            bubbles: true,
+            cancelable: true,
+            pointerId: 7,
+            pointerType: 'touch',
+            clientX: x as number,
+            clientY: y as number,
+            isPrimary: true,
+          }),
+        );
+      },
+      [type, x, y],
+    );
+  await send('pointerdown');
+  await expect(page.locator('#ui .ll-feed')).toContainText('Fire axe', { timeout: 10_000 });
+  await send('pointerup');
 });

@@ -1,0 +1,314 @@
+[
+  {
+    "id": "car-trunk-loot",
+    "rolls": 2,
+    "entries": [
+      {
+        "item": "scrap-metal",
+        "weight": 4,
+        "min": 1,
+        "max": 3
+      },
+      {
+        "item": "wire",
+        "weight": 2,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "item": "cloth",
+        "weight": 2,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "item": "tape",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "battery",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "water-bottle",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      }
+    ]
+  },
+  {
+    "id": "car-engine-loot",
+    "rolls": 2,
+    "entries": [
+      {
+        "item": "machine-parts",
+        "weight": 3,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "item": "scrap-metal",
+        "weight": 2,
+        "min": 2,
+        "max": 4
+      },
+      {
+        "item": "wire",
+        "weight": 2,
+        "min": 1,
+        "max": 3
+      },
+      {
+        "item": "battery",
+        "weight": 2,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "electronics",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      }
+    ]
+  },
+  {
+    "id": "crate-loot",
+    "rolls": 2,
+    "entries": [
+      {
+        "item": "nails",
+        "weight": 3,
+        "min": 5,
+        "max": 15
+      },
+      {
+        "item": "planks",
+        "weight": 3,
+        "min": 2,
+        "max": 4
+      },
+      {
+        "item": "scrap-metal",
+        "weight": 2,
+        "min": 1,
+        "max": 3
+      },
+      {
+        "item": "tape",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      }
+    ]
+  },
+  {
+    "id": "barrel-loot",
+    "rolls": 1,
+    "entries": [
+      {
+        "item": "scrap-metal",
+        "weight": 3,
+        "min": 2,
+        "max": 4
+      },
+      {
+        "item": "wire",
+        "weight": 1,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "item": "nails",
+        "weight": 1,
+        "min": 3,
+        "max": 8
+      }
+    ]
+  },
+  {
+    "id": "trash-loot",
+    "rolls": 1,
+    "entries": [
+      {
+        "item": "cloth",
+        "weight": 3,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "item": "nails",
+        "weight": 2,
+        "min": 2,
+        "max": 6
+      },
+      {
+        "item": "canned-food",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "water-bottle",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "tape",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      }
+    ]
+  },
+  {
+    "id": "house-loot",
+    "rolls": 3,
+    "entries": [
+      {
+        "item": "canned-food",
+        "weight": 3,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "item": "water-bottle",
+        "weight": 3,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "item": "cloth",
+        "weight": 3,
+        "min": 1,
+        "max": 3
+      },
+      {
+        "item": "bandage",
+        "weight": 2,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "nails",
+        "weight": 1,
+        "min": 3,
+        "max": 8
+      },
+      {
+        "item": "battery",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "tape",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      }
+    ]
+  },
+  {
+    "id": "shop-loot",
+    "rolls": 3,
+    "entries": [
+      {
+        "item": "canned-food",
+        "weight": 4,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "item": "water-bottle",
+        "weight": 4,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "item": "battery",
+        "weight": 2,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "item": "tape",
+        "weight": 2,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "bandage",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "electronics",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      }
+    ]
+  },
+  {
+    "id": "tree-loot",
+    "rolls": 1,
+    "entries": [
+      {
+        "item": "logs",
+        "weight": 1,
+        "min": 2,
+        "max": 3
+      }
+    ]
+  },
+  {
+    "id": "dead-tree-loot",
+    "rolls": 1,
+    "entries": [
+      {
+        "item": "logs",
+        "weight": 1,
+        "min": 1,
+        "max": 2
+      }
+    ]
+  },
+  {
+    "id": "rock-loot",
+    "rolls": 1,
+    "entries": [
+      {
+        "item": "stone",
+        "weight": 4,
+        "min": 2,
+        "max": 4
+      },
+      {
+        "item": "scrap-metal",
+        "weight": 1,
+        "min": 1,
+        "max": 2
+      }
+    ]
+  },
+  {
+    "id": "bush-loot",
+    "rolls": 1,
+    "entries": [
+      {
+        "item": "fiber",
+        "weight": 1,
+        "min": 1,
+        "max": 3
+      }
+    ]
+  }
+]

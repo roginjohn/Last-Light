@@ -1,4 +1,5 @@
 import * as v from 'valibot';
+import { ScavengeBalanceSchema, TOOLS } from './scavenge';
 
 /**
  * Content schemas (BUILD_PLAN.md §3, "content is data"). Every JSON file under `src/content/` is
@@ -28,6 +29,8 @@ export const ItemSchema = v.strictObject({
   description: v.pipe(v.string(), v.maxLength(160)),
   /** Equipment slot this item is worn in (clothing, tools). Weapons don't set it: their class decides. */
   equip: v.optional(v.picklist(['head', 'body', 'hands', 'feet', 'tool', 'back'])),
+  /** What this item counts as for gathering (B14): carried anywhere, it opens what needs that tool. */
+  tool: v.optional(v.picklist(TOOLS)),
 });
 
 /** Combat stats for an item. `id` is the item's id, and that item must have category "weapon". */
@@ -155,6 +158,8 @@ export const BaseSchema = v.strictObject({
         rot: v.number(),
         length: Positive,
         hp: Positive,
+        /** A gate (B14): Rook walks through it; zombies have to break it like any wall. */
+        gate: v.optional(v.boolean(), false),
       }),
     ),
     v.minLength(1),
@@ -182,6 +187,8 @@ export const NightSchema = v.strictObject({
 
 /** One schema per file in `balance/` (file name = section name). */
 export const BALANCE_SCHEMAS = {
+  /** Scavenging (B14). */
+  scavenge: ScavengeBalanceSchema,
   /** The day/night cycle (B12, GAME_PLAN §2). Phase lengths in real seconds at 1× speed. */
   time: v.strictObject({
     /** Day: scavenge (~7 min), 06:00 → 18:00 on the clock. */
@@ -340,3 +347,4 @@ export type SpawnGroup = v.InferOutput<typeof SpawnGroupSchema>;
 export type Base = v.InferOutput<typeof BaseSchema>;
 export type Night = v.InferOutput<typeof NightSchema>;
 export type Balance = { [K in keyof typeof BALANCE_SCHEMAS]: v.InferOutput<(typeof BALANCE_SCHEMAS)[K]> };
+export { LootableSchema, SiteSchema, type Lootable, type Site } from './scavenge';

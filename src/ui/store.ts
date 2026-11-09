@@ -47,8 +47,8 @@ export interface HudStore {
   clock: Signal<ClockStatus | null>;
   night: Signal<NightStatus | null>;
   feed: Signal<FeedItem[]>;
-  /** Context prompt: key and text (e.g. E · Repair wall), or null. */
-  prompt: Signal<{ key: string; text: string; detail: string } | null>;
+  /** Context prompt: key and text (e.g. E · Repair wall), or null; `progress` 0..1 fills a bar while holding (B14). */
+  prompt: Signal<{ key: string; text: string; detail: string; progress?: number } | null>;
   menu: Signal<Menu>;
   /** Rook's inventory (B13), or null without one. */
   inventory: Signal<InventoryView | null>;

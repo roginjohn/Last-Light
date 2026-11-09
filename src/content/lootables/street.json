@@ -1,0 +1,123 @@
+[
+  {
+    "id": "car-trunk",
+    "name": "Car trunk",
+    "verb": "Pry",
+    "type": "container",
+    "tool": "crowbar",
+    "loot": "car-trunk-loot",
+    "hold": 2.5,
+    "noise": 10,
+    "restock": 1620
+  },
+  {
+    "id": "car-engine",
+    "name": "Engine",
+    "verb": "Strip",
+    "type": "container",
+    "tool": "wrench",
+    "loot": "car-engine-loot",
+    "hold": 3.5,
+    "noise": 12,
+    "restock": 2430
+  },
+  {
+    "id": "crate",
+    "name": "Crate",
+    "verb": "Pry",
+    "type": "container",
+    "tool": "crowbar",
+    "loot": "crate-loot",
+    "hold": 2,
+    "noise": 9,
+    "restock": 1620
+  },
+  {
+    "id": "barrel",
+    "name": "Barrels",
+    "verb": "Pry",
+    "type": "container",
+    "tool": "crowbar",
+    "loot": "barrel-loot",
+    "hold": 1.5,
+    "noise": 9,
+    "restock": 1620
+  },
+  {
+    "id": "trash",
+    "name": "Trash",
+    "verb": "Rummage",
+    "type": "container",
+    "loot": "trash-loot",
+    "hold": 1.5,
+    "noise": 4,
+    "restock": 810
+  },
+  {
+    "id": "house",
+    "name": "House",
+    "verb": "Search",
+    "type": "container",
+    "loot": "house-loot",
+    "hold": 3,
+    "noise": 5,
+    "restock": 2430
+  },
+  {
+    "id": "shop",
+    "name": "Shop",
+    "verb": "Search",
+    "type": "container",
+    "loot": "shop-loot",
+    "hold": 3,
+    "noise": 5,
+    "restock": 2430
+  },
+  {
+    "id": "tree",
+    "name": "Tree",
+    "verb": "Chop",
+    "type": "node",
+    "tool": "axe",
+    "loot": "tree-loot",
+    "hold": 2.5,
+    "noise": 14,
+    "restock": 1620,
+    "uses": 3
+  },
+  {
+    "id": "dead-tree",
+    "name": "Dead tree",
+    "verb": "Chop",
+    "type": "node",
+    "tool": "axe",
+    "loot": "dead-tree-loot",
+    "hold": 2,
+    "noise": 12,
+    "restock": 2430,
+    "uses": 2
+  },
+  {
+    "id": "rock",
+    "name": "Rock",
+    "verb": "Mine",
+    "type": "node",
+    "tool": "pickaxe",
+    "loot": "rock-loot",
+    "hold": 3,
+    "noise": 12,
+    "restock": 2430,
+    "uses": 4
+  },
+  {
+    "id": "bush",
+    "name": "Brush",
+    "verb": "Gather",
+    "type": "node",
+    "loot": "bush-loot",
+    "hold": 1.2,
+    "noise": 2,
+    "restock": 540,
+    "uses": 2
+  }
+]

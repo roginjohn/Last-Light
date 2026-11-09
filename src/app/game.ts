@@ -60,7 +60,8 @@ export interface GameStats {
   tier: QualityTier;
   light: LightPresetName;
   /** Yaw in degrees (45 = the default view; M1 lets the player turn it). */
-  camera: { mode: CameraMode; distance: number; yaw: number };
+  /** `yaw` is where the camera points now (degrees, eased); `yawGoal` where it's turning to. */
+  camera: { mode: CameraMode; distance: number; yaw: number; yawGoal: number };
   postProcessing: boolean;
   seed: string;
   paused: boolean;
@@ -105,7 +106,6 @@ export class Game {
     const preset = QUALITY_PRESETS[opts.tier];
     this.renderer = createRenderer(canvas, preset);
     this.view = new WorldView(this.renderer, preset, opts.light);
-    const street = buildStreet(new BuildKit('pinewood-street'), preset.grassDensity);
     this.sim = new Simulation(opts.seed);
     this.driver = new SimDriver(this.sim);
     this.screens = new ScreenStack(() => this.driver.clock.reset());
@@ -125,14 +125,19 @@ export class Game {
     });
     this.pixelRatioCap = preset.pixelRatioCap;
     this.governor = preset.dynamicResolution ? new ResolutionGovernor(1000 / 60) : null;
+    this.flags = new FeatureFlags(Object.fromEntries(modules.map((m) => [m.id, m.defaultEnabled])));
+    this.flags.applyOverrides(opts.flagOverrides);
+    this.features = modules.filter((m) => this.flags.isEnabled(m.id));
+
+    // With scavenging on, it draws the street's trees, brush and rocks itself (they can be spent, B14).
+    const street = buildStreet(new BuildKit('pinewood-street'), preset.grassDensity, {
+      nodes: !this.features.some((m) => m.id === 'scavenge'),
+    });
     this.sim.collision.addBoxes(extractColliders(street));
     this.debugReaders.set('world.colliders', () => this.sim.collision.size);
     this.view.scene.add(bakeStatic(street));
     this.bridge = new RenderBridge(this.view.scene, this.sim);
 
-    this.flags = new FeatureFlags(Object.fromEntries(modules.map((m) => [m.id, m.defaultEnabled])));
-    this.flags.applyOverrides(opts.flagOverrides);
-    this.features = modules.filter((m) => this.flags.isEnabled(m.id));
     for (const m of this.features)
       m.install({
         sim: this.sim,
@@ -170,7 +175,7 @@ export class Game {
       visuals: { live: 0, created: 0, free: 0, instances: 0, instancesVisible: 0 },
       tier: opts.tier,
       light: opts.light,
-      camera: { mode: this.view.rig.mode, distance: this.view.rig.distance, yaw: 45 },
+      camera: { mode: this.view.rig.mode, distance: this.view.rig.distance, yaw: 45, yawGoal: 45 },
       postProcessing: false,
       seed: String(opts.seed),
       paused: false,
@@ -208,6 +213,16 @@ export class Game {
     if (this.focusEntity >= 0) this.view.rig.snapTo(T.x[this.focusEntity] ?? 0, T.z[this.focusEntity] ?? 0);
     void this.view.initPost();
     this.renderer.setAnimationLoop(() => this.frame());
+  }
+
+  /** Debug (`?debug=1`, tests): puts the focus entity (Rook) at (x, z) and the camera with him. */
+  teleport(x: number, z: number): void {
+    const e = this.focusEntity;
+    if (e < 0) return;
+    const T = this.sim.c.Transform;
+    T.x[e] = T.px[e] = x;
+    T.z[e] = T.pz[e] = z;
+    this.view.rig.snapTo(x, z);
   }
 
   getStats(): Readonly<GameStats> {
@@ -314,6 +329,7 @@ export class Game {
     s.camera.mode = this.view.rig.mode;
     s.camera.distance = this.view.rig.distance;
     s.camera.yaw = Math.round((this.view.rig.settings.yaw * 180) / Math.PI);
+    s.camera.yawGoal = Math.round((this.view.rig.yawGoal * 180) / Math.PI);
     s.postProcessing = this.view.hasPost;
     if (this.focusEntity >= 0) {
       s.focus.x = this.sim.c.Transform.x[this.focusEntity] ?? 0;

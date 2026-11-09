@@ -17,6 +17,8 @@ export interface BoxCollider {
 interface StoredBox extends BoxCollider {
   /** 0 = static world; other values mark breakable structures (walls), which nav treats separately. */
   tag: number;
+  /** A gate (B14): blocks everyone but bodies that pass gates (Rook). */
+  gate: boolean;
   id: number;
   cos: number;
   sin: number;
@@ -36,14 +38,14 @@ export class CollisionWorld {
   private readonly seenSeg = new Set<number>();
 
   /** Adds a box; returns an id for `remove`. */
-  addBox(b: BoxCollider, tag = 0): number {
+  addBox(b: BoxCollider, tag = 0, gate = false): number {
     const id = this.nextId++;
     const cos = Math.cos(b.rot),
       sin = Math.sin(b.rot);
     // World-space half-size of the rotated box's bounds.
     const ex = Math.abs(cos) * b.hw + Math.abs(sin) * b.hd,
       ez = Math.abs(sin) * b.hw + Math.abs(cos) * b.hd;
-    const stored: StoredBox = { x: b.x, z: b.z, hw: b.hw, hd: b.hd, rot: b.rot, tag, id, cos, sin, cells: [] };
+    const stored: StoredBox = { x: b.x, z: b.z, hw: b.hw, hd: b.hd, rot: b.rot, tag, gate, id, cos, sin, cells: [] };
     for (let cz = Math.floor((b.z - ez) / CELL); cz <= Math.floor((b.z + ez) / CELL); cz++) {
       for (let cx = Math.floor((b.x - ex) / CELL); cx <= Math.floor((b.x + ex) / CELL); cx++) {
         const key = cellKey(cx, cz);
@@ -102,12 +104,12 @@ export class CollisionWorld {
    * Pushes a circle out of every overlapping box (a few relaxation passes for corners).
    * Writes the result into `out` and returns whether anything was hit.
    */
-  resolve(x: number, z: number, r: number, out: { x: number; z: number }, staticOnly = false): boolean {
+  resolve(x: number, z: number, r: number, out: { x: number; z: number }, staticOnly = false, throughGates = false): boolean {
     let hit = false;
     for (let pass = 0; pass < 4; pass++) {
       let moved = false;
       for (const b of this.query(x, z, r) as readonly StoredBox[]) {
-        if (staticOnly && b.tag !== 0) continue;
+        if ((staticOnly && b.tag !== 0) || (throughGates && b.gate)) continue;
         // Circle centre in box space.
         const dx = x - b.x,
           dz = z - b.z;
@@ -172,13 +174,14 @@ export class CollisionWorld {
 
   /**
    * Moves a circle by (dx, dz), sliding along boxes. The move is split into steps no longer than
-   * half the radius, so even a dodge at full speed can't skip through a thin wall.
+   * half the radius, so even a dodge at full speed can't skip through a thin wall. `throughGates`
+   * lets the body pass gates (Rook).
    */
-  move(x: number, z: number, r: number, dx: number, dz: number, out: { x: number; z: number }): boolean {
+  move(x: number, z: number, r: number, dx: number, dz: number, out: { x: number; z: number }, throughGates = false): boolean {
     const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / (r * 0.5)));
     let hit = false;
     for (let i = 0; i < steps; i++) {
-      hit = this.resolve(x + dx / steps, z + dz / steps, r, out) || hit;
+      hit = this.resolve(x + dx / steps, z + dz / steps, r, out, false, throughGates) || hit;
       x = out.x;
       z = out.z;
     }

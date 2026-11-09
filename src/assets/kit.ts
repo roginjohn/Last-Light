@@ -39,12 +39,21 @@ function resolveMat(o: MatOptions): Required<MatOptions> {
  * so a seed always produces the same models and materials are shared (fewer draw calls once batched).
  */
 export class BuildKit {
-  readonly rng: Rng;
+  rng: Rng;
   private readonly materials = new Map<string, THREE.MeshStandardMaterial>();
   private grain: THREE.Texture | null | undefined;
 
   constructor(seed: number | string) {
     this.rng = new Rng(seed);
+  }
+
+  /**
+   * Restarts the random stream from `seed` but keeps the materials (and grain texture), so models
+   * built one by one stay the same each time yet still batch together (B14 gather nodes).
+   */
+  reseed(seed: number | string): this {
+    this.rng = new Rng(seed);
+    return this;
   }
 
   rr(min: number, max: number): number {

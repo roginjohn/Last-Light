@@ -6,7 +6,7 @@ import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation'
 import { createBlackboard, resetBlackboard, type Blackboard } from './blackboard';
 import { action, condition, selector, sequence, Status, type Node } from './bt';
 import { getNav } from './nav';
-import { canSee, chooseTarget, NoiseBoard, type SensedPoint } from './senses';
+import { canSee, chooseTarget, getNoise, type NoiseBoard, type SensedPoint } from './senses';
 
 declare module '../../core/events' {
   interface GameEventMap {
@@ -69,7 +69,7 @@ export function registerZombieAI(
   const { Transform: T, Velocity: V, Body, Prey } = sim.c;
   const bb = createBlackboard();
 
-  const noise = new NoiseBoard();
+  const noise = getNoise(sim);
   const heard: SensedPoint = { x: 0, z: 0, time: 0, dist: 0, range: 0 };
   const dir = { x: 0, z: 0 };
   const attackEvent: { eid: number; start: boolean; kind: 'claw' | 'bang' } = { eid: 0, start: false, kind: 'claw' };

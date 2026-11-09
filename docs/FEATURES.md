@@ -16,7 +16,7 @@
 | F09 | HUD (dark/light/auto/opacity), quick settings, pause | 1.0 | B11 | Done |
 | F10 | Day/night phases | 1.0 | B12 | Done |
 | F11 | Items, inventory, equipment, quickbar, stash | 1.0 | B13 | Done |
-| F12 | Scavenging, tool tiers, drop tables, regrowth | 1.0 | B14 | Planned |
+| F12 | Scavenging, tool tiers, drop tables, regrowth | 1.0 | B14 | Done |
 | F13 | Noise and light systems, stealth, takedowns, flashlight | 1.0 | B15 | Planned |
 | F14 | Survival meters, graded consequences, infection (Hard) | 1.0 | B16 | Planned |
 | F15 | Building (grid, sockets, tiers, maze safety, defense rating) | 1.0 | B17 | Planned |

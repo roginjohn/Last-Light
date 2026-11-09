@@ -6,7 +6,7 @@ export interface Stats {
   paused: boolean;
   tier: string;
   focus: { x: number; z: number };
-  camera: { mode: string; distance: number; yaw: number };
+  camera: { mode: string; distance: number; yaw: number; yawGoal: number };
   debug: Record<string, number | string | boolean>;
 }
 

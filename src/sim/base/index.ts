@@ -25,6 +25,8 @@ interface Walls {
   max: Float32Array;
   /** 1 while standing. */
   active: Uint8Array;
+  /** 1 for gates: Rook walks through, zombies must break them (B14). */
+  gate: Uint8Array;
 }
 
 export interface BaseHandle {
@@ -44,6 +46,13 @@ export interface BaseHandle {
  * interact next to a wall repairs it; a breached one stands again at `rebuildFraction` of its HP.
  * Rook gets up here after going down (his dropped bag is the inventory's business, B13).
  */
+const bases = new WeakMap<Simulation, BaseHandle>();
+
+/** The simulation's base, if one was registered (scavenging gives way to wall repair, B14). */
+export function getBase(sim: Simulation): BaseHandle | undefined {
+  return bases.get(sim);
+}
+
 export function registerBase(sim: Simulation, content: Content, baseId: string, player: PlayerHandle): BaseHandle {
   const def = content.bases.get(baseId);
   const rules = content.balance.base;
@@ -56,10 +65,11 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
     hp: Float32Array.from(def.walls.map((w) => w.hp)),
     max: Float32Array.from(def.walls.map((w) => w.hp)),
     active: new Uint8Array(count),
+    gate: Uint8Array.from(def.walls.map((w) => (w.gate ? 1 : 0))),
   };
   const colliders = new Int32Array(count);
   const raise = (i: number) => {
-    colliders[i] = sim.collision.addBox(walls.box[i]!, WALL_TAG);
+    colliders[i] = sim.collision.addBox(walls.box[i]!, WALL_TAG, walls.gate[i] === 1);
     walls.active[i] = 1;
     nav.setWall(i, walls.box[i]!, true);
   };
@@ -156,7 +166,7 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
     MOVEMENT_ORDER - 5,
   );
 
-  return {
+  const handle: BaseHandle = {
     id: def.id,
     home: def.home,
     walls,
@@ -164,4 +174,6 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
     repairable,
     standing: () => walls.active.reduce((n, a) => n + a, 0),
   };
+  bases.set(sim, handle);
+  return handle;
 }

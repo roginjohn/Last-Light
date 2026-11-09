@@ -48,7 +48,7 @@ function integrateMovement(ctx: SimContext): void {
       z = Transform.z[e]!;
     const r = Body.radius[e]!;
     if (r > 0 && ctx.collision.size > 0) {
-      if (ctx.collision.move(x, z, r, vx * ctx.dt, vz * ctx.dt, moved)) {
+      if (ctx.collision.move(x, z, r, vx * ctx.dt, vz * ctx.dt, moved, Body.gates[e] === 1)) {
         Velocity.x[e] = (moved.x - x) / ctx.dt;
         Velocity.z[e] = (moved.z - z) / ctx.dt;
       }
