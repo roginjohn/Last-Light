@@ -4,6 +4,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 
 ## [Unreleased]
 ### Added
+- B18: crafting: recipes by hand (hold to craft; letting go pauses) and at stations built at home (sawhorse, kitchen, workbench I; queued, they keep working while you're away and wait for room in the stash), atomic crafts, a small tech tree (Basic tools → Workbench I → Metalworking) learned with materials, the Crafting tab (desktop and phone), Track for a missing part (a HUD chip with where to find it), the spiked bat and hot stew.
 - B17: build mode: walls and gates on a 1 m grid in tiers (plank, scrap, concrete, reinforced; gates plank, scrap, reinforced), a ghost that turns red with the reason where it can't go, costs from the backpack and stash, upgrade, demolish with a 50% refund, maze safety (home always keeps a way out), the defense rating and weakest wall, dusk at half speed while building; a Build button and touch building (drag the ghost, ↻, ✓).
 - B16: survival: food and water meters that drain (faster when active) with graded warnings (warning, no stamina regen, slow health loss at empty; never an instant death), health regen when fed and calm, eating and drinking from the quickbar or the inventory (Eat, Drink, Use), antibiotics, and an optional Infection (Hard) setting.
 - B15: noise, light and stealth: footsteps (walking quiet, sprinting loud, crouching silent) with a noise ring at Rook's feet, darkness that hides an unlit Rook at night, the flashlight (L or the HUD button; slows zombies in the beam, drinks batteries), silent takedowns from behind on unaware zombies (not Brutes), and "?" / "!" markers over suspicious and alerted zombies.
@@ -25,6 +26,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 - B01: project scaffold (Vite, TypeScript, Three.js r186), CI with all quality gates, Cloudflare Pages build config, and a "Hello, Last Light" test scene with a build label.
 
 ### Changed
+- B18: the inventory's tabs are real tabs (Backpack, Crafting); build mode has a Stations tab; stations don't count as walls (rating, weakest wall, the night card).
 - B17: the base's walls are structures you can upgrade and demolish; in build mode R rotates and X demolishes.
 - B16: the menus load on demand (preloaded after startup); the size budget is split into startup JS (220 kB) and all JS (280 kB).
 - B15: crouching lets Rook get close behind a zombie unnoticed; footstep noise moved from the zombie AI to the stealth module; looting and Rook's swings count toward his loudness.

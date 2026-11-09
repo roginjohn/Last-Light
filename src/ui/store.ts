@@ -2,6 +2,7 @@ import { signal, type Signal } from '@preact/signals';
 import { hashPin, type Settings } from '../core/settings';
 import type { ClockStatus, NightStatus } from './hud/clockText';
 import type { BuildView } from './build/types';
+import type { CraftActions, CraftView, TrackView } from './crafting/types';
 import type { InventoryAction, InventoryView } from './inventory/types';
 import type { Layout } from '../platform/device';
 import type { InputMode } from '../platform/input';
@@ -81,12 +82,17 @@ export interface HudStore {
   light: Signal<{ on: boolean; charge: number; spares: number } | null>;
   /** Build mode (B17): open while not null. */
   build: Signal<BuildView | null>;
-  /** Where UI actions go: inventory operations (to the sim), opening menus from on-screen buttons (M1), the flashlight (B15), build mode (B17). */
+  /** The Crafting tab (B18), or null without crafting. Rebuilt only while the inventory is open. */
+  craft: Signal<CraftView | null>;
+  /** The item pinned with "Track" (B18), shown in the HUD until found or dropped. */
+  tracking: Signal<TrackView | null>;
+  /** Where UI actions go: inventory operations (to the sim), opening menus from on-screen buttons (M1), the flashlight (B15), build mode (B17), crafting (B18). */
   actions: {
     inventory: (a: InventoryAction) => void;
     open: (m: 'inventory' | 'settings') => void;
     light: () => void;
     build: BuildActions;
+    craft: CraftActions;
   };
   /** Screen size class, orientation and safe areas (M1). */
   layout: Signal<Layout>;
@@ -125,6 +131,8 @@ export function createHudStore(): HudStore {
     light: signal(null),
     needs: signal(null),
     build: signal<BuildView | null>(null),
+    craft: signal<CraftView | null>(null),
+    tracking: signal<TrackView | null>(null),
     actions: {
       inventory: () => {},
       open: () => {},
@@ -138,6 +146,7 @@ export function createHudStore(): HudStore {
         upgrade: () => {},
         demolish: () => {},
       },
+      craft: { hold: () => {}, queue: () => {}, cancel: () => {}, learn: () => {}, track: () => {} },
     },
     layout: signal<Layout>({
       sizeClass: 'desktop',

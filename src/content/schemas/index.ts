@@ -1,5 +1,6 @@
 import * as v from 'valibot';
 import { BuildBalanceSchema } from './build';
+import { CraftingBalanceSchema } from './crafting';
 import { ScavengeBalanceSchema, TOOLS } from './scavenge';
 import { StealthBalanceSchema } from './stealth';
 import { SurvivalBalanceSchema, UseEffectSchema } from './survival';
@@ -195,6 +196,8 @@ export const NightSchema = v.strictObject({
 export const BALANCE_SCHEMAS = {
   /** Building (B17). */
   build: BuildBalanceSchema,
+  /** Crafting (B18). */
+  crafting: CraftingBalanceSchema,
   /** Scavenging (B14). */
   scavenge: ScavengeBalanceSchema,
   /** Noise, light and stealth (B15). */
@@ -361,3 +364,4 @@ export type Night = v.InferOutput<typeof NightSchema>;
 export type Balance = { [K in keyof typeof BALANCE_SCHEMAS]: v.InferOutput<(typeof BALANCE_SCHEMAS)[K]> };
 export { LootableSchema, SiteSchema, type Lootable, type Site } from './scavenge';
 export { StructureSchema, type Structure } from './build';
+export { RecipeSchema, TechSchema, type Recipe, type Tech } from './crafting';

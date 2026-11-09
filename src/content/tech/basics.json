@@ -1,0 +1,30 @@
+[
+  {
+    "id": "basic-tools",
+    "name": "Basic tools",
+    "requires": [],
+    "cost": [],
+    "description": "What Rook knows already: bandages, rope, a sawhorse and a kitchen."
+  },
+  {
+    "id": "workbench-1",
+    "name": "Workbench I",
+    "requires": ["basic-tools"],
+    "cost": [
+      { "item": "planks", "count": 6 },
+      { "item": "nails", "count": 10 },
+      { "item": "wire", "count": 1 }
+    ],
+    "description": "A proper bench with a vise: weapon mods, nails from scrap, simple tools."
+  },
+  {
+    "id": "metalworking",
+    "name": "Metalworking",
+    "requires": ["workbench-1"],
+    "cost": [
+      { "item": "scrap-metal", "count": 10 },
+      { "item": "machine-parts", "count": 1 }
+    ],
+    "description": "Cutting and bending scrap into tool heads: the pickaxe and the wrench."
+  }
+]

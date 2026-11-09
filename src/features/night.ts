@@ -18,7 +18,10 @@ export const night: FeatureModule = {
     const base = registerBase(sim, content, nightDef.base, player);
     const director = registerNight(sim, content, night);
     const tints = Object.fromEntries(content.structures.all.map((s) => [s.id, s.tint]));
-    const visuals = createBaseVisuals(scene, sim, base, groundHeight, tints);
+    const stations = Object.fromEntries(
+      content.structures.all.flatMap((s) => (s.model ? [[s.id, { model: s.model, depth: s.depth ?? 1 }]] : [])),
+    );
+    const visuals = createBaseVisuals(scene, sim, base, groundHeight, tints, stations);
     const feed = (text: string) => hud.pushFeed(text, '', performance.now() / 1000);
     sim.events.on('base/wallBroken', (e) => {
       const f = cameraFocus();

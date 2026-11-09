@@ -9,14 +9,15 @@ const Hex = v.pipe(v.string(), v.regex(/^#[0-9a-fA-F]{6}$/));
 
 /**
  * A buildable structure (B17, GAME_PLAN §8.1): a 2 m wall or gate segment of one tier. `next` is
- * the tier it upgrades to (wood → scrap → concrete → reinforced). Traps, lights, stations and the
+ * the tier it upgrades to (wood → scrap → concrete → reinforced). Crafting stations (B18) are
+ * structures too: placed on the same grid, with a model and a deeper footprint. Traps, lights and the
  * rest of the build menu join this collection in their batches.
  */
 export const StructureSchema = v.strictObject({
   id: Id,
   name: Name,
-  /** Walls block everyone; gates let Rook through (zombies must break them). */
-  kind: v.picklist(['wall', 'gate']),
+  /** Walls block everyone; gates let Rook through (zombies must break them); stations craft (B18). */
+  kind: v.picklist(['wall', 'gate', 'station']),
   /** 1 = wood … 4 = reinforced. */
   tier: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(4)),
   hp: Positive,
@@ -24,8 +25,13 @@ export const StructureSchema = v.strictObject({
   cost: v.pipe(v.array(v.strictObject({ item: Id, count: Count })), v.minLength(1)),
   /** The structure this upgrades to (same kind, next tier), paying that one's cost. */
   next: v.optional(Id),
-  /** Tint of the barricade model for this tier. */
+  /** Tint of the barricade model for this tier (stations: the accent colour). */
   tint: Hex,
+  /** Stations only (B18): the model drawn, and the footprint's depth across the 2 m length, metres. */
+  model: v.optional(v.picklist(['workbench', 'sawhorse', 'kitchen'])),
+  depth: v.optional(v.pipe(v.number(), v.gtValue(0), v.maxValue(2))),
+  /** A tech node that must be known to build it (B18). */
+  tech: v.optional(Id),
   description: v.pipe(v.string(), v.maxLength(160)),
 });
 

@@ -11,6 +11,18 @@
     }
   },
   {
+    "id": "hot-stew",
+    "name": "Hot stew",
+    "category": "food",
+    "stack": 5,
+    "weight": 0.6,
+    "description": "Beans, water and whatever else, cooked over a fire. Fills you up for a long time.",
+    "use": {
+      "food": 80,
+      "water": 15
+    }
+  },
+  {
     "id": "water-bottle",
     "name": "Water bottle",
     "category": "water",
@@ -38,7 +50,7 @@
     "category": "tool",
     "stack": 1,
     "weight": 0.3,
-    "description": "Lights a cone ahead: you see further and zombies in the beam slow down. One battery lasts 2½ minutes.",
+    "description": "Lights a cone ahead: you see further and zombies in the beam slow down. One battery lasts 2\u00bd minutes.",
     "equip": "tool",
     "charge": 150
   },

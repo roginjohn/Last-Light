@@ -278,7 +278,7 @@ You asked for touch-based camera rotation. Today the camera yaw is fixed at 45°
 | **Pause and settings** | B11 (quick settings sheet) | Esc opens the rail + sheet (unifies today's sheet with the new rail) | Pause button opens a left rail (48 pt rows) + right sheet; sliders with 28 pt thumbs on 44 pt rows; a new **Touch controls** section | 42 |
 | **Content warning and parental lock** | B11 | Unchanged | Larger choices; numeric keypad for the PIN (`inputmode=numeric`); scrolls in portrait | – |
 | **Inventory** | B13 | Today's 3-column screen | Segmented switch Equipped · Backpack · Stash; 62 pt cells; **tap-then-act panel** (Wield, To stash, Split, Drop, Bind 1–5); long-press to drag | 38 |
-| **Crafting** | B17 | 3 columns (mockup 08) | List and details; station chips; **hold to craft**; Track | 39 |
+| **Crafting** | B18 | 3 columns (mockup 08) | List and details; station chips; **hold to craft** (by hand; station recipes queue); Track | 39 |
 | **Base building** | B17 | Mockup 07 | Ghost drag, carousel, ↻ and ✓, two-finger camera | 40 |
 | **Farming / fishing** | B27 / B28 | Mockups 27, 28 | Context-button schemes (§4.5); plot and spot cards as bottom sheets | – |
 | **Vehicles / shipyard** | B33–B38 | Mockups 25, 26 | Vehicle controls (§4.5); garage and shipyard use the list + detail pattern of mockup 39 | – |

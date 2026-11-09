@@ -50,7 +50,7 @@ function weaponView(content: Content, id: string, durability: number): Pick<Slot
   return { wear: Math.max(0, Math.min(1, durability / w.durability)), stats: weaponStats(w, durability) };
 }
 
-function weaponStats(w: Weapon, durability: number): SlotView['stats'] {
+export function weaponStats(w: Weapon, durability: number): SlotView['stats'] {
   return [
     { label: 'Damage', value: String(w.damage) },
     { label: 'Durability', value: `${Math.ceil(durability)}/${w.durability}` },

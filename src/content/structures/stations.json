@@ -1,0 +1,52 @@
+[
+  {
+    "id": "sawhorse",
+    "name": "Sawhorse",
+    "kind": "station",
+    "tier": 1,
+    "hp": 90,
+    "cost": [
+      { "item": "planks", "count": 4 },
+      { "item": "nails", "count": 6 }
+    ],
+    "tint": "#c58a4f",
+    "model": "sawhorse",
+    "depth": 0.8,
+    "tech": "basic-tools",
+    "description": "Two trestles and a bow saw. Turns one log into three planks."
+  },
+  {
+    "id": "kitchen",
+    "name": "Kitchen",
+    "kind": "station",
+    "tier": 1,
+    "hp": 110,
+    "cost": [
+      { "item": "stone", "count": 6 },
+      { "item": "scrap-metal", "count": 4 },
+      { "item": "planks", "count": 2 }
+    ],
+    "tint": "#d0643c",
+    "model": "kitchen",
+    "depth": 1,
+    "tech": "basic-tools",
+    "description": "A stone hearth with a grill. Cooks meals that fill you up for longer."
+  },
+  {
+    "id": "workbench-1",
+    "name": "Workbench I",
+    "kind": "station",
+    "tier": 1,
+    "hp": 140,
+    "cost": [
+      { "item": "planks", "count": 6 },
+      { "item": "nails", "count": 12 },
+      { "item": "scrap-metal", "count": 4 }
+    ],
+    "tint": "#8b6a45",
+    "model": "workbench",
+    "depth": 1,
+    "tech": "workbench-1",
+    "description": "Vise, pegboard and a heavy top. Weapon mods, nails from scrap and tools."
+  }
+]

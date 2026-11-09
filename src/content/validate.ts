@@ -1,5 +1,6 @@
 import * as v from 'valibot';
 import { Registry } from './registry';
+import { checkCrafting } from './validateCrafting';
 import {
   BALANCE_SCHEMAS,
   BaseSchema,
@@ -7,6 +8,8 @@ import {
   NightSchema,
   SiteSchema,
   StructureSchema,
+  RecipeSchema,
+  TechSchema,
   ItemSchema,
   LootTableSchema,
   SpawnGroupSchema,
@@ -18,6 +21,8 @@ import {
   type Night,
   type Site,
   type Structure,
+  type Recipe,
+  type Tech,
   type Item,
   type LootTable,
   type SpawnGroup,
@@ -37,6 +42,8 @@ export interface Content {
   lootables: Registry<Lootable>;
   sites: Registry<Site>;
   structures: Registry<Structure>;
+  recipes: Registry<Recipe>;
+  tech: Registry<Tech>;
   balance: Balance;
 }
 
@@ -60,6 +67,8 @@ const COLLECTIONS = {
   lootables: LootableSchema,
   sites: SiteSchema,
   structures: StructureSchema,
+  recipes: RecipeSchema,
+  tech: TechSchema,
 } as const;
 type CollectionName = keyof typeof COLLECTIONS;
 type Collected = { [K in CollectionName]: { file: string; index: number; entry: v.InferOutput<(typeof COLLECTIONS)[K]> }[] };
@@ -82,6 +91,8 @@ export function buildContent(files: Readonly<Record<string, unknown>>): { conten
     lootables: [],
     sites: [],
     structures: [],
+    recipes: [],
+    tech: [],
   };
   const balance: Partial<Record<string, unknown>> = {};
 
@@ -107,6 +118,12 @@ export function buildContent(files: Readonly<Record<string, unknown>>): { conten
   for (const name of Object.keys(collected) as CollectionName[]) checkUniqueIds(name, collected, issues);
   checkReferences(collected, issues);
   checkBalanceReferences(balance, collected, issues);
+  checkCrafting(
+    collected,
+    new Map(collected.items.map((e) => [e.entry.id, e.entry])),
+    (balance.crafting as Balance['crafting'] | undefined)?.known,
+    issues,
+  );
 
   // Stable sort: grouped by file, in the order each check found them.
   if (issues.length > 0) return { content: null, issues: issues.sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0)) };
@@ -127,6 +144,8 @@ export function buildContent(files: Readonly<Record<string, unknown>>): { conten
       lootables: reg('lootables'),
       sites: reg('sites'),
       structures: reg('structures'),
+      recipes: reg('recipes'),
+      tech: reg('tech'),
       balance: balance as Balance,
     },
     issues,

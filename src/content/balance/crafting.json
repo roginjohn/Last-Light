@@ -1,0 +1,5 @@
+{
+  "known": ["basic-tools"],
+  "queue": 5,
+  "noise": 5
+}
