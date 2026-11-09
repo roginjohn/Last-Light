@@ -6,6 +6,8 @@ export interface DebugApi {
   shake(amount: number): void;
   /** Puts Rook at (x, z) (tests and manual checks, B14). */
   teleport(x: number, z: number): void;
+  /** Kills the current night wave (tests and manual checks of the gap and the bell, B19). */
+  clearWave(): void;
 }
 
 /**

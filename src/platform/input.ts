@@ -28,7 +28,8 @@ export type Action =
   | 'swapWeapon'
   | 'flashlight'
   | 'build'
-  | 'upgrade';
+  | 'upgrade'
+  | 'bell';
 
 /** Which kind of input the player used last (button hints and the touch controls follow it). */
 export type InputMode = 'keyboard' | 'touch';
@@ -62,6 +63,8 @@ const DEFAULT_BINDINGS: Bindings = {
   /** Build mode (B17); inside it R rotates, X demolishes, U upgrades, Shift chains. */
   build: ['KeyB'],
   upgrade: ['KeyU'],
+  /** Ring the bell (B19): the next wave now. */
+  bell: ['KeyH'],
 };
 
 export class InputState {

@@ -10,7 +10,7 @@ export const clock: FeatureModule = {
   install({ sim, content, time, setHour, onFrame, hud, debugValue }) {
     if (!time) return; // sandbox: fixed lighting
     const clock = registerClock(sim, content);
-    if (time.phase !== 'day' || time.left !== undefined) clock.jumpTo(time.phase, time.left);
+    if (time.phase !== 'day' || time.left !== undefined || time.day !== undefined) clock.jumpTo(time.phase, time.left, time.day);
     const total = clock.lengths.reduce((a, b) => a + b, 0);
     const segments = clock.lengths.map((l) => l / total);
     onFrame(() => {

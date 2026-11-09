@@ -40,8 +40,8 @@ export interface Clock {
   slowdown(key: string, on: boolean): void;
   /** Current speed multiplier (1, or `buildSlowdown` at dusk while slowed). */
   speed(): number;
-  /** Jumps to a phase with `left` seconds remaining (testing and `?time=`). Emits the phase event. */
-  jumpTo(phase: DayPhase, left?: number): void;
+  /** Jumps to a phase with `left` seconds remaining, optionally on day `day` (testing, `?time=` and `?day=`). Emits the phase event. */
+  jumpTo(phase: DayPhase, left?: number, day?: number): void;
 }
 
 const clocks = new WeakMap<Simulation, Clock>();
@@ -92,8 +92,9 @@ export function registerClock(sim: Simulation, content: Content): Clock {
       else slowers.delete(key);
     },
     speed,
-    jumpTo(phase, left) {
+    jumpTo(phase, left, onDay) {
       const i = SPANS.findIndex((s) => s.phase === phase);
+      if (onDay !== undefined && Number.isInteger(onDay) && onDay >= 1) [day, index] = [onDay, i]; // set first: no day++ on the way
       t = Math.max(0, lengths[i]! - (left ?? lengths[i]!));
       enter(i);
     },

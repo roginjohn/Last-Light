@@ -9,7 +9,7 @@ import { probeDevice } from './platform/device';
 import { isLightPreset, type LightPresetName } from './render/lighting';
 import { resolveTier, type QualityTier } from './render/quality';
 
-const CURRENT_BATCH = 'B18';
+const CURRENT_BATCH = 'B19';
 
 /**
  * Entry point. URL options (handy for testing):
@@ -66,6 +66,7 @@ function boot(): void {
         stats: () => game.getStats(),
         shake: (a) => game.addCameraTrauma(a),
         teleport: (x, z) => game.teleport(x, z),
+        clearWave: () => game.sim.commands.push('night/clearWave', {}),
       }),
     );
   }
@@ -116,19 +117,22 @@ function worldOptions(params: URLSearchParams, bench: boolean): Pick<GameOptions
   return {
     seed: params.get('seed') ?? String(Math.floor(Math.random() * 1e9)),
     night,
-    time: readTime(params.get('time'), night !== null, params.has('spawns') || bench),
+    time: readTime(params.get('time'), night !== null, params.has('spawns') || bench, params.get('day')),
     ...(spawnGroups.length ? { spawnGroups } : {}),
   };
 }
 
 /**
- * Where the day/night clock starts: `?time=day|dusk|night|dawn`; a `?night=` playtest starts 15 s
- * before nightfall; the sandbox (`?spawns=`, the benchmark) has no clock and keeps fixed lighting.
+ * Where the day/night clock starts: `?time=day|dusk|night|dawn` and `?day=7` (B19: which night
+ * comes); a `?night=` playtest starts 15 s before nightfall; the sandbox (`?spawns=`, the benchmark)
+ * has no clock and keeps fixed lighting.
  */
-function readTime(param: string | null, night: boolean, sandbox: boolean): TimeStart | null {
-  if (param === 'day' || param === 'dusk' || param === 'night' || param === 'dawn') return { phase: param };
-  if (night) return { phase: 'dusk', left: 15 };
-  return sandbox ? null : { phase: 'day' };
+function readTime(param: string | null, night: boolean, sandbox: boolean, dayParam: string | null): TimeStart | null {
+  const n = Number(dayParam);
+  const day = dayParam && Number.isInteger(n) && n >= 1 && n <= 999 ? { day: n } : {};
+  if (param === 'day' || param === 'dusk' || param === 'night' || param === 'dawn') return { phase: param, ...day };
+  if (night) return { phase: 'dusk', left: 15, ...day };
+  return sandbox ? null : { phase: 'day', ...day };
 }
 
 function readNight(id: string | null): string | null {

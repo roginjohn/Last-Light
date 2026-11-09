@@ -22,6 +22,8 @@ export interface PieceView {
 }
 
 export interface BuildView {
+  /** Tonight's forecast in one line (B19), or null before dusk. */
+  tonight: string | null;
   pieces: readonly PieceView[];
   selected: string;
   /** 0 along x, 1 along z. */

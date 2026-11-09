@@ -172,3 +172,17 @@ test('build mode by touch: Build, drag the ghost, ✓ places, Done leaves; every
   await page.getByRole('button', { name: 'Done' }).tap();
   await expect(page.locator('#ui .ll-touch')).toBeVisible();
 });
+
+test('the bell by touch (B19): between waves, tap Ring the bell for the next wave; the strip passes the audit', async ({ page }) => {
+  test.setTimeout(120_000);
+  await open(page, '&night=first-night&day=2');
+  await expect.poll(async () => (await stats(page)).debug['night.phase'], { timeout: 100_000 }).toBe('wave');
+  await page.evaluate(() => (window as unknown as { __lastLight: { clearWave(): void } }).__lastLight.clearWave());
+  await expect.poll(async () => (await stats(page)).debug['night.phase']).toBe('gap');
+  const bell = page.getByRole('button', { name: /Ring the bell/ });
+  await expect(bell).toBeVisible();
+  expect(await auditTargets(page)).toEqual([]);
+  await bell.tap();
+  await expect.poll(async () => (await stats(page)).debug['night.bells']).toBe(1);
+  expect((await stats(page)).debug['night.wave']).toBe(1);
+});

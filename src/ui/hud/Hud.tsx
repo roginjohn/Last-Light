@@ -100,6 +100,7 @@ function ClockCard({ hud }: { hud: HudStore }): JSX.Element | null {
         <strong>
           <PhaseIcon phase={c.phase} />
           {t.title}
+          {c.phase === 'night' && n?.big && <em class="ll-bigtag">{EN.night.big}</em>}
         </strong>
       )}
       <span>{t.detail}</span>
@@ -295,6 +296,45 @@ function Down({ hud }: { hud: HudStore }): JSX.Element | null {
   );
 }
 
+/**
+ * The wave card (B19, mockup 14): tonight's forecast at dusk, the next wave during a gap, each
+ * kind with its count and where it comes from; in a gap, Ring the bell (H) calls it early.
+ * Phones show the counts on one line with the bell beside them.
+ */
+function WaveCard({ hud }: { hud: HudStore }): JSX.Element | null {
+  const w = hud.waves.value;
+  if (!w) return null;
+  const N = EN.night;
+  const title = w.kind === 'next' ? `${N.nextWave} · ${mmss(w.seconds)}` : `${N.tonight} · ${w.big ? N.big : N.waves(w.waves)}`;
+  return (
+    <section class={`ll-panel ll-waves${w.big ? ' big' : ''}`} aria-label={title} data-ui-control>
+      <h3>{title}</h3>
+      {w.kind === 'tonight' && w.big && <p class="ll-waves-big">{N.bigLead}</p>}
+      <ul>
+        {w.rows.map((r) => (
+          <li key={r.zombie} data-zombie={r.zombie}>
+            <i aria-hidden="true" />
+            <span>
+              {r.name}
+              {r.note && <small>{` · ${r.note}`}</small>}
+            </span>
+            <b>{`×${r.count}`}</b>
+          </li>
+        ))}
+      </ul>
+      {w.bell && (
+        <button type="button" class="ll-btn ll-bell" onClick={() => hud.actions.bell()}>
+          <kbd>{N.bellKey}</kbd>
+          <span>
+            {N.bell}
+            <small>{`: ${N.bellHint(w.bellBonus)}`}</small>
+          </span>
+        </button>
+      )}
+    </section>
+  );
+}
+
 /** The item pinned with Track (B18): where it can be found, with a button to stop. */
 function Tracking({ hud }: { hud: HudStore }): JSX.Element | null {
   const t = hud.tracking.value;
@@ -326,7 +366,10 @@ export function Hud({ hud }: { hud: HudStore }): JSX.Element {
       <WeaponAndQuickbar hud={hud} />
       <Actions hud={hud} />
       <TopButtons hud={hud} />
-      <Tracking hud={hud} />
+      <div class="ll-right">
+        <Tracking hud={hud} />
+        <WaveCard hud={hud} />
+      </div>
     </div>
   );
 }

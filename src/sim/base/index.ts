@@ -14,7 +14,7 @@ declare module '../../core/events' {
     /** A breached wall stands again. */
     'base/wallRebuilt': { wall: number };
     /** Walls were built, upgraded or demolished (B17): views rebuild. */
-    'base/changed': { wall: number; what: 'built' | 'upgraded' | 'demolished' };
+    'base/changed': { wall: number; what: 'built' | 'upgraded' | 'demolished' | 'damaged' };
   }
 }
 
@@ -66,6 +66,11 @@ export interface BaseHandle {
   standingOf(structure: string): number;
   /** The wall whose box (x, z) is on or nearest within `reach`, or −1. */
   wallAt(x: number, z: number, reach?: number): number;
+  /**
+   * Damage that isn't a zombie's blow (a breach wrecking stations, B19): HP drops, and at 0 the piece
+   * stops standing (repair it as usual). Emits `base/changed` ("damaged"), never `base/wallBroken`.
+   */
+  damage(wall: number, amount: number): void;
   /** Building's hands on the walls (B17, `sim/base/build`). */
   edit: {
     add(ctx: SimContext, s: Structure, x: number, z: number, rot: 0 | 1): number;
@@ -242,6 +247,12 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
     },
     standingOf: (id) => existing().filter((i) => walls.active[i] && walls.structure[i] === id).length,
     wallAt: (x, z, reach = 1) => nearest(x, z, reach, () => true),
+    damage: (i, amount) => {
+      if (!walls.exists[i] || !walls.active[i] || amount <= 0) return;
+      walls.hp[i] = Math.max(0, walls.hp[i]! - amount);
+      if (walls.hp[i] === 0) lower(i);
+      sim.events.emit('base/changed', { wall: i, what: 'damaged' });
+    },
     edit: {
       add(ctx, s, x, z, rot) {
         const i = add(s, x, z, rot);
