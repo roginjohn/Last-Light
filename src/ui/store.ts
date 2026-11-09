@@ -3,6 +3,7 @@ import { hashPin, type Settings } from '../core/settings';
 import type { ClockStatus, NightStatus } from './hud/clockText';
 import type { BuildView } from './build/types';
 import type { CraftActions, CraftView, TrackView } from './crafting/types';
+import type { WaveCardView } from './hud/waveTypes';
 import type { InventoryAction, InventoryView } from './inventory/types';
 import type { Layout } from '../platform/device';
 import type { InputMode } from '../platform/input';
@@ -86,6 +87,8 @@ export interface HudStore {
   craft: Signal<CraftView | null>;
   /** The item pinned with "Track" (B18), shown in the HUD until found or dropped. */
   tracking: Signal<TrackView | null>;
+  /** Tonight's forecast at dusk, or the next wave during a gap (B19); null otherwise. */
+  waves: Signal<WaveCardView | null>;
   /** Where UI actions go: inventory operations (to the sim), opening menus from on-screen buttons (M1), the flashlight (B15), build mode (B17), crafting (B18). */
   actions: {
     inventory: (a: InventoryAction) => void;
@@ -93,6 +96,8 @@ export interface HudStore {
     light: () => void;
     build: BuildActions;
     craft: CraftActions;
+    /** Ring the bell (B19): the next wave now. */
+    bell: () => void;
   };
   /** Screen size class, orientation and safe areas (M1). */
   layout: Signal<Layout>;
@@ -133,6 +138,7 @@ export function createHudStore(): HudStore {
     build: signal<BuildView | null>(null),
     craft: signal<CraftView | null>(null),
     tracking: signal<TrackView | null>(null),
+    waves: signal<WaveCardView | null>(null),
     actions: {
       inventory: () => {},
       open: () => {},
@@ -147,6 +153,7 @@ export function createHudStore(): HudStore {
         demolish: () => {},
       },
       craft: { hold: () => {}, queue: () => {}, cancel: () => {}, learn: () => {}, track: () => {} },
+      bell: () => {},
     },
     layout: signal<Layout>({
       sizeClass: 'desktop',

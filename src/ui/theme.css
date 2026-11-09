@@ -189,11 +189,22 @@
   font-weight: 500;
   font-size: 14px;
 }
-/* Track (B18): the pinned item and where to find it, under the top-right buttons. */
-.ll-track {
+/* The right-hand column under the top buttons: Track (B18), then the wave card (B19). */
+.ll-right {
   position: absolute;
   top: calc(var(--ll-edge) + var(--safe-t) + 64px);
   right: calc(var(--ll-edge) + var(--safe-r));
+  display: grid;
+  justify-items: end;
+  gap: 10px;
+  pointer-events: none;
+}
+#ui[data-size^='phone'] .ll-right {
+  top: calc(var(--ll-edge) + var(--safe-t) + 52px);
+  gap: 6px;
+}
+/* Track (B18): the pinned item and where to find it. */
+.ll-track {
   max-width: 280px;
   display: flex;
   align-items: center;
@@ -215,8 +226,122 @@
   padding: 0;
 }
 #ui[data-size^='phone'] .ll-track {
-  top: calc(var(--ll-edge) + var(--safe-t) + 56px);
   max-width: 220px;
+  font-size: 12px;
+}
+/* The wave card (B19, mockup 14): forecast at dusk, the next wave and the bell in a gap. */
+.ll-waves {
+  width: 300px;
+  padding: 12px 16px;
+  display: grid;
+  gap: 6px;
+}
+.ll-waves h3 {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ll-muted);
+}
+.ll-bigtag {
+  font-style: normal;
+  font-size: 13px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(201, 69, 47, 0.85);
+  color: #fff;
+}
+#ui[data-size^='phone'] .ll-bigtag {
+  display: none;
+}
+.ll-waves.big h3,
+.ll-waves-big {
+  color: #ff8a73;
+}
+.ll-waves-big {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.ll-waves ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.ll-waves li {
+  display: grid;
+  grid-template-columns: 12px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+.ll-waves li i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #8fae6b;
+}
+.ll-waves li[data-zombie='runner'] i {
+  background: #d9b44a;
+}
+.ll-waves li[data-zombie='brute'] i,
+.ll-waves li[data-zombie='horde-boss'] i {
+  background: #c9452f;
+}
+.ll-waves li small {
+  color: var(--ll-muted);
+}
+#ui .ll-bell {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 6px 10px;
+  text-align: left;
+  font-size: 13px;
+}
+.ll-bell small {
+  color: var(--ll-muted);
+}
+/* Phones: one line of counts, the bell beside them; notes and the hint drop. */
+#ui[data-size^='phone'] .ll-waves {
+  width: max-content;
+  padding: 4px 4px 4px 12px;
+  grid-template-columns: auto auto auto;
+  align-items: center;
+  gap: 8px;
+}
+#ui[data-size^='phone'] .ll-waves h3 {
+  font-size: 11px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+#ui[data-size^='phone'] .ll-bell span {
+  white-space: nowrap;
+}
+#ui[data-input='touch'] .ll-bell kbd {
+  display: none;
+}
+#ui[data-size^='phone'] .ll-waves ul {
+  display: flex;
+  gap: 8px;
+}
+#ui[data-size^='phone'] .ll-waves li {
+  display: flex;
+  gap: 4px;
+  font-size: 12px;
+}
+#ui[data-size^='phone'] .ll-waves li span,
+#ui[data-size^='phone'] .ll-waves-big,
+#ui[data-size^='phone'] .ll-bell small {
+  display: none;
+}
+#ui[data-size^='phone'] .ll-bell {
+  margin: 0;
   font-size: 12px;
 }
 .ll-feed {

@@ -2,10 +2,9 @@
   {
     "id": "first-night",
     "base": "pinewood-home",
-    "gap": 8,
     "waves": [
       {
-        "timeout": 100,
+        "timeout": 90,
         "spawns": [
           {
             "zombie": "walker",
@@ -20,27 +19,22 @@
         ]
       },
       {
-        "timeout": 130,
+        "timeout": 110,
         "spawns": [
           {
             "zombie": "walker",
-            "count": 8,
+            "count": 6,
             "point": "west-road"
           },
           {
             "zombie": "walker",
-            "count": 4,
+            "count": 2,
             "point": "south-field"
           },
           {
             "zombie": "runner",
-            "count": 3,
+            "count": 2,
             "point": "north-lot"
-          },
-          {
-            "zombie": "brute",
-            "count": 1,
-            "point": "east-road"
           }
         ]
       }

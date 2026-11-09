@@ -6,7 +6,7 @@ import { extractColliders } from '../../src/render/colliders';
 import { buildStreet } from '../../src/render/scenes/street';
 import { AiState } from '../../src/sim/ai/brain';
 import { registerBase } from '../../src/sim/base';
-import { registerNight } from '../../src/sim/base/night';
+import { registerNight } from '../../src/sim/director';
 import { registerInventory } from '../../src/sim/inventory';
 import { registerClock } from '../../src/sim/time';
 import { getCombat } from '../../src/sim/combat';
@@ -143,7 +143,9 @@ describe('base defence (B10)', () => {
     const def = CONTENT.nights.get('first-night');
     const total = def.waves.reduce((n, w) => n + w.spawns.reduce((m, s) => m + s.count, 0), 0);
     // The waves fit inside the night, leaving a quiet spell before dawn.
-    expect(def.waves.reduce((t, w) => t + w.timeout, 0) + def.gap * (def.waves.length - 1)).toBeLessThan(CONTENT.balance.time.night);
+    expect(def.waves.reduce((t, w) => t + w.timeout, 0) + CONTENT.balance.director.gap * (def.waves.length - 1)).toBeLessThan(
+      CONTENT.balance.time.night,
+    );
     expect(run(CONTENT.balance.time.night + 5, () => clock.phase() === 'dawn')).toBe(true);
     expect(phases).toEqual(['wave0', 'gap0', 'wave1', 'clear1', 'dawn']);
     expect(night.spawned()).toBe(total);

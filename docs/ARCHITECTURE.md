@@ -2,7 +2,7 @@
 
 > How the code fits together **today**. The target design is in [BUILD_PLAN.md §3–§5](BUILD_PLAN.md). This file is updated whenever the structure changes.
 
-## Current state (after B18)
+## Current state (after B19)
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
@@ -32,6 +32,7 @@ src/
 │  └─ buildInfo.ts       build label
 ├─ content/              DATA ONLY: JSON + valibot schemas (imports nothing but core and valibot)
 │  ├─ items/ weapons/ zombies/ loot/ spawns/ bases/ nights/ lootables/ sites/ structures/ recipes/ tech/ balance/   *.json data files
+│  │                     (balance/director.json: the night director, B19)
 │  ├─ schemas/           one schema per collection + one per balance section (scavenge.ts: lootables, sites, tools; build.ts: structures;
 │  │                     crafting.ts: recipes, tech)
 │  ├─ validate.ts        buildContent(): schemas, unique ids, cross-references → registries + issues
@@ -74,8 +75,10 @@ src/
 │  ├─ base/              index.ts: walls and gates as structures with HP (growable, stable ids), breach, repair, gates
 │  │                     Rook walks through, defense rating, weakest wall, getBase (ADR 0011, 0020);
 │  │                     build.ts: building commands, placement checks, maze safety, upgrade, demolish and refund;
-│  │                     night.ts: the night director
-│  │                     (waves at nightfall, stand down at dawn); stations are structures too (B18), outside the defenses
+│  │                     damage() (breaches wreck stations); stations are structures too (B18), outside the defenses
+│  ├─ director/          the night director (ADR 0022): plan.ts (planNight: sawtooth budget, roster, Big Nights, waves,
+│  │                     spawn points by direction; pure, so the dusk forecast is what spawns); index.ts (registerNight,
+│  │                     getNight: plans at dusk, runs waves and gaps, the bell, breach costs, the dawn tally)
 │  ├─ crafting/          registerCrafting: recipes by hand (held) and at stations (queued at home, run while away),
 │  │                     atomic crafts, learning tech; tech.ts: the tech known per simulation (ADR 0021)
 │  └─ zombies/           getZombies(sim): stores, AI and spawn(); registerZombies places content spawn groups
@@ -113,7 +116,8 @@ src/
 │  ├─ store.ts           HudStore (vitals, weapon, night, feed, prompt, menu) and SettingsStore (save, parental lock)
 │  ├─ theme.css          theme tokens (Dark/Light, --ll-alpha) and component styles
 │  ├─ controls.tsx       Choice (radio group), Switch, Slider (44 pt hit areas), useFocusTrap
-│  ├─ hud/               Hud.tsx (vitals, clock card, feed, weapon + quickbar, actions, prompt, tracked item), clockText.ts
+│  ├─ hud/               Hud.tsx (vitals, clock card, feed, weapon + quickbar, actions, prompt, tracked item, wave card), clockText.ts,
+│  │                     waveTypes.ts
 │  ├─ menus/             PauseMenu.tsx (rail + sheet, ADR 0016) with QuickSettings.tsx, TouchSettings.tsx, Help.tsx
 │  │                     (+ the Add to Home Screen tip), pause.css; ParentalLock.tsx, ContentWarning.tsx, RotateCard.tsx
 │  ├─ touch/             TouchOverlay.tsx: the floating stick and the action arc (drawings + data-touch-action hit areas)

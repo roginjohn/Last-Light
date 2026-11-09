@@ -1,0 +1,246 @@
+import { entityExists } from 'bitecs';
+import type { Content } from '../../content';
+import { getNoise } from '../ai/senses';
+import { getBase, type BaseHandle } from '../base';
+import { getCombat } from '../combat';
+import type { SimContext, Simulation } from '../simulation';
+import { registerClock } from '../time';
+import { getZombies } from '../zombies';
+import { planNight, type NightPlan, type PlannedWave } from './plan';
+
+export type { PlannedWave } from './plan';
+
+/** waiting (day/dusk) → wave ⇄ gap → clear (all waves done, night goes on) → dawn → waiting… */
+type NightState = 'waiting' | 'wave' | 'gap' | 'clear' | 'dawn';
+
+declare module '../../core/commands' {
+  interface GameCommandMap {
+    /** Ring the bell (B19): during a gap, the next wave comes now, for more XP. */
+    'night/bell': Record<string, never>;
+    /** Debug only (`?debug=1`, tests): kills the current wave. */
+    'night/clearWave': Record<string, never>;
+  }
+}
+
+declare module '../../core/events' {
+  interface GameEventMap {
+    /** The night moved on: `wave` is 0-based (the wave starting, or the one just survived during a gap). */
+    'night/phase': { phase: NightState; wave: number; waves: number };
+    /** Tonight's plan is set (at dusk): the forecast. */
+    'night/forecast': { night: number; big: boolean };
+    /** The bell was rung: wave `wave` (0-based) comes early. */
+    'night/bell': { wave: number };
+    /** A wall or gate broke during the night (stations don't count): the second cost of a breach is the dawn bonus. */
+    'night/breach': { breaches: number; stationsHit: number };
+    /** Dawn: how the night went. `bonus` is the dawn bonus share (1 = full) left after breaches. */
+    'night/dawn': { night: number; big: boolean; killed: number; sent: number; breaches: number; bells: number; bonus: number };
+  }
+}
+
+export interface NightHandle {
+  id: string;
+  phase(): NightState;
+  /** Current (or last) wave, 0-based. */
+  wave(): number;
+  /** Waves tonight (from the plan; the hand-made night's count before one is set). */
+  waves(): number;
+  /** Seconds left in a wave (its timeout) or a gap; 0 otherwise. */
+  timeLeft(): number;
+  /** Zombies from the current wave still standing. */
+  alive(): number;
+  /** Total zombies the night has sent so far. */
+  spawned(): number;
+  /** Tonight's plan (the forecast), from dusk until the next morning; null during the day. */
+  plan(): NightPlan | null;
+  /** The wave the next-wave card shows: during a gap, the one coming. */
+  next(): PlannedWave | null;
+  breaches(): number;
+  bells(): number;
+  /** The dawn bonus share left (1 minus `dawnPenalty` per breach). */
+  bonus(): number;
+  /** Seconds Rook was loud since dawn (the noise the horde follows). */
+  loudSeconds(): number;
+}
+
+const nights = new WeakMap<Simulation, NightHandle>();
+
+/** The simulation's night director, if there's a base to defend (build mode shows the forecast, B19). */
+export function getNight(sim: Simulation): NightHandle | undefined {
+  return nights.get(sim);
+}
+
+/**
+ * The night director (B10; the clock drives it since B12; plans each night since B19, BUILD_PLAN
+ * §5.9 and GAME_PLAN §7). At dusk it plans tonight from the night number, the defense rating, the
+ * weakest wall and the day's noise (`planNight`): that plan is the forecast, and exactly what spawns.
+ * At nightfall each wave spawns and hunts Rook; a wave ends when it's all dead or after its timeout,
+ * then a gap (the next-wave card), then the next. Ringing the bell in a gap brings the next wave now.
+ * A breach costs twice: stations near it take damage and the dawn bonus drops. At dawn the
+ * leftovers shamble back where they came from and the night's tally goes out (`night/dawn`).
+ */
+export function registerNight(sim: Simulation, content: Content, nightId: string): NightHandle {
+  const def = content.nights.get(nightId);
+  const baseDef = content.bases.get(def.base);
+  const rules = content.balance.director;
+  const zombies = getZombies(sim, content);
+  const combat = getCombat(sim, content);
+  const noise = getNoise(sim);
+  const clock = registerClock(sim, content); // the clock drives the night (time/phase events)
+  let phase: NightState = 'waiting';
+  let wave = 0;
+  let left = 0;
+  let total = 0;
+  let plan: NightPlan | null = null;
+  let breaches = 0,
+    bells = 0,
+    loud = 0;
+  const alive: number[] = [];
+  /** Every zombie the night sent and where it came from, for the retreat at dawn. */
+  const sent: { eid: number; x: number; z: number }[] = [];
+
+  const enter = (p: NightState, w: number, seconds: number) => {
+    phase = p;
+    wave = w;
+    left = seconds;
+    sim.events.emit('night/phase', { phase: p, wave: w, waves: plan?.waves.length ?? def.waves.length });
+  };
+
+  /** Where the base's weakest wall and its gate are now (the director's targets). */
+  const targets = (base: BaseHandle | undefined) => {
+    if (!base) return { weakest: null, gate: null };
+    const box = (i: number) => (i >= 0 ? (base.walls.box[i] ?? null) : null);
+    const gate = base.walls.gate.findIndex((g, i) => g === 1 && base.walls.exists[i] === 1);
+    return { weakest: box(base.weakest()), gate: box(gate) };
+  };
+  const forecast = () => {
+    const base = getBase(sim);
+    plan = planNight(content, nightId, { night: clock.day(), rating: base?.rating() ?? 0, loudSeconds: loud, ...targets(base) });
+    sim.events.emit('night/forecast', { night: plan.night, big: plan.big });
+  };
+
+  const startWave = (w: number) => {
+    if (!plan) forecast();
+    const planned = plan!.waves[w]!;
+    alive.length = 0;
+    for (const s of planned.spawns) {
+      const point = baseDef.spawnPoints.find((p) => p.id === s.point)!;
+      for (let i = 0; i < s.count; i++) {
+        const a = sim.rng.range(-Math.PI, Math.PI),
+          r = Math.sqrt(sim.rng.next()) * point.radius;
+        const eid = zombies.spawn(s.zombie, point.x + Math.sin(a) * r, point.z + Math.cos(a) * r, point.radius);
+        combat.Health.max[eid] = combat.Health.hp[eid] = combat.Health.max[eid]! * plan!.health; // tougher as the nights go on
+        zombies.brain.alert(eid);
+        alive.push(eid);
+        sent.push({ eid, x: point.x, z: point.z });
+        total++;
+      }
+    }
+    enter('wave', w, planned.timeout);
+  };
+
+  const standDown = () => {
+    let killed = 0;
+    for (const s of sent) {
+      if (!entityExists(sim.world, s.eid) || combat.isDead(s.eid)) {
+        killed++;
+        continue;
+      }
+      zombies.brain.reset(s.eid);
+      zombies.Zombie.homeX[s.eid] = s.x;
+      zombies.Zombie.homeZ[s.eid] = s.z;
+    }
+    sim.events.emit('night/dawn', {
+      night: plan?.night ?? clock.day(),
+      big: plan?.big ?? false,
+      killed,
+      sent: sent.length,
+      breaches,
+      bells,
+      bonus: bonus(),
+    });
+    sent.length = 0;
+    alive.length = 0;
+    enter('dawn', wave, 0);
+  };
+  const bonus = () => Math.max(0, 1 - breaches * rules.breach.dawnPenalty);
+
+  /** A breach costs twice: stations near it are wrecked a bit, and the dawn bonus drops. */
+  sim.events.on('base/wallBroken', (e) => {
+    const base = getBase(sim);
+    if (!base || base.walls.station[e.wall] || (phase !== 'wave' && phase !== 'gap' && phase !== 'clear')) return;
+    breaches++;
+    let hit = 0;
+    base.walls.station.forEach((s, i) => {
+      const b = base.walls.box[i];
+      if (!s || !b || !base.walls.exists[i] || !base.walls.active[i] || Math.hypot(b.x - e.x, b.z - e.z) > rules.breach.radius) return;
+      base.damage(i, (base.walls.max[i] ?? 0) * rules.breach.stationDamage);
+      hit++;
+    });
+    sim.events.emit('night/breach', { breaches, stationsHit: hit });
+  });
+
+  sim.events.on('time/phase', (e) => {
+    if (e.phase === 'dusk') forecast();
+    else if (e.phase === 'night' && phase === 'waiting') startWave(0);
+    else if (e.phase === 'dawn' && phase !== 'waiting') standDown();
+    else if (e.phase === 'day') {
+      [plan, breaches, bells, loud] = [null, 0, 0, 0];
+      enter('waiting', 0, 0);
+    }
+  });
+
+  // Registered later in the day (e.g. `?time=dusk` or `?time=night`): plan now; at night the waves start now.
+  if (clock.phase() === 'dusk') forecast();
+  if (clock.phase() === 'night') startWave(0);
+
+  const ring = (ctx: SimContext) => {
+    if (phase !== 'gap' || !plan || wave + 1 >= plan.waves.length) return;
+    bells++;
+    ctx.events.emit('night/bell', { wave: wave + 1 });
+    startWave(wave + 1);
+  };
+
+  /** The day's noise draws the horde: seconds Rook was loud, until nightfall. */
+  const listen = (ctx: SimContext) => {
+    const p = clock.phase();
+    if ((p === 'day' || p === 'dusk') && noise.loudness(sim.tick * ctx.dt, 1) >= rules.noise.loud) loud += ctx.dt;
+  };
+  /** A wave ends when it's all dead or times out; then a gap, or the night is clear. */
+  const runWave = () => {
+    // Forget the dead as soon as they fall (their ids get recycled once the corpse is cleared).
+    for (let i = alive.length - 1; i >= 0; i--) if (combat.isDead(alive[i]!)) alive.splice(i, 1);
+    if (alive.length > 0 && left > 0) return;
+    if (wave + 1 >= (plan?.waves.length ?? 0)) enter('clear', wave, 0);
+    else enter('gap', wave, rules.gap);
+  };
+
+  sim.addSystem('night/director', (ctx) => {
+    for (const c of ctx.commands) {
+      if (c.type === 'night/bell') ring(ctx);
+      else if (c.type === 'night/clearWave') for (const e of alive) combat.hurt(ctx, e, Infinity);
+    }
+    listen(ctx);
+    if (phase !== 'wave' && phase !== 'gap') return;
+    left -= ctx.dt;
+    if (phase === 'wave') runWave();
+    else if (left <= 1e-6) startWave(wave + 1);
+  });
+
+  const handle: NightHandle = {
+    id: def.id,
+    phase: () => phase,
+    wave: () => wave,
+    waves: () => plan?.waves.length ?? def.waves.length,
+    timeLeft: () => Math.max(0, left),
+    alive: () => alive.length,
+    spawned: () => total,
+    plan: () => plan,
+    next: () => (phase === 'gap' && plan ? (plan.waves[wave + 1] ?? null) : null),
+    breaches: () => breaches,
+    bells: () => bells,
+    bonus,
+    loudSeconds: () => loud,
+  };
+  nights.set(sim, handle);
+  return handle;
+}

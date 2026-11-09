@@ -18,6 +18,9 @@ export interface ClockStatus {
 /** The night's state at the base, if there's a base to defend. */
 export interface NightStatus {
   phase: 'waiting' | 'wave' | 'gap' | 'clear' | 'dawn';
+  /** Tonight's number (B19) and whether it's a Big Night. */
+  night: number;
+  big: boolean;
   wave: number;
   waves: number;
   timeLeft: number;
@@ -50,7 +53,8 @@ function detailFor(c: ClockStatus | null, n: NightStatus | null): string {
 
 /** The clock card's lines for a status (pure, so it's unit-tested). */
 export function clockText(c: ClockStatus | null, n: NightStatus | null): { title: string; detail: string; hint: string } {
-  const title = c ? `Day ${c.day} · ${c.time}` : '';
+  const atNight = c?.phase === 'night' && n;
+  const title = !c ? '' : atNight ? `Night ${n.night} · ${c.time}` : `Day ${c.day} · ${c.time}`;
   const walls = n ? ` · Walls ${n.wallsStanding}/${n.wallsTotal}` : '';
   const hint = n?.backpack ? 'Your backpack is where you fell' : '';
   return { title, detail: detailFor(c, n) + walls, hint };

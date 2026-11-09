@@ -12,6 +12,8 @@ const clock = (o: Partial<ClockStatus>): ClockStatus => ({
 });
 const night = (o: Partial<NightStatus>): NightStatus => ({
   phase: 'waiting',
+  night: 3,
+  big: false,
   wave: 0,
   waves: 2,
   timeLeft: 0,
@@ -25,6 +27,13 @@ const night = (o: Partial<NightStatus>): NightStatus => ({
 });
 
 describe('clock card text (B12)', () => {
+  it('names the night at night (B19; the card tags Big Nights)', () => {
+    expect(clockText(clock({ phase: 'night', time: '22:10' }), night({ phase: 'wave', night: 7, big: true })).title).toBe(
+      'Night 7 · 22:10',
+    );
+    expect(clockText(clock({ phase: 'night', time: '22:10' }), night({ phase: 'wave' })).title).toBe('Night 3 · 22:10');
+  });
+
   it('counts down to the next phase', () => {
     expect(clockText(clock({}), null)).toEqual({ title: 'Day 3 · 15:40', detail: 'Dusk in 3:12', hint: '' });
     expect(clockText(clock({ phase: 'dusk', phaseLeft: 65 }), night({})).detail).toBe('Night falls in 1:05 · Walls 18/18');

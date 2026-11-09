@@ -61,5 +61,26 @@
     "structureDamage": 30,
     "xp": 120,
     "loot": "brute-drops"
+  },
+  {
+    "id": "horde-boss",
+    "name": "Horde boss",
+    "visual": "brute",
+    "behavior": "brute",
+    "health": 900,
+    "radius": 0.5,
+    "armor": 0.3,
+    "knockbackResist": 0.95,
+    "speed": 1.5,
+    "damage": 34,
+    "attackInterval": 2.0,
+    "sightRange": 18,
+    "sightAngle": 130,
+    "hearingRange": 28,
+    "attackRange": 1.0,
+    "attackWindup": 0.75,
+    "structureDamage": 60,
+    "xp": 400,
+    "loot": "brute-drops"
   }
 ]

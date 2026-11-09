@@ -4,28 +4,62 @@
 
 ## Current state
 - **Milestone:** Milestone M2 · The loop (B12–B21). Milestone M1 (core fight) is complete. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B18 · Crafting v1
-- **Next batch:** **B19 · Night director** (BUILD_PLAN.md §6)
+- **Last completed batch:** B19 · Night director
+- **Next batch:** **B20 · Dawn report and progression** (BUILD_PLAN.md §6)
 - **Mobile plan approved** (2026-11-08, `docs/MOBILE_PLAN.md`, mockups 36–43): landscape-only gameplay on phones, camera turning on both platforms, aim assist on for touch, iOS 17+, your test devices are the iPhone 13 Pro Max and 17 Pro Max. **M1** and **M2** are done: play and every menu work by touch. From now on, every batch must pass on desktop and mobile, and each PR carries an iPhone checklist and a QR code for its preview.
 - **Please try it on your iPhones:** open the live build in Safari in landscape on the iPhone 13 Pro Max and 17 Pro Max, and tell me anything that feels off (the checklists are in the M1 and M2 pull requests).
 - **Waiting on you:** **G1: is the fight fun?** Play the live build (the default page is now the full day/night loop; `?spawns=arena` for a close fight) and tell me what to fix. I'll fold it in as it comes.
 - **Live build:** https://last-light-35i.pages.dev (Cloudflare Pages, production = `main`)
 - **Also open:** G0 whenever you have time (run `?bench=1` on your devices, tell me your lowest-end device: O3). Not blocking.
-- **Forecast** (re-forecast at B17): 62 batches to 1.0 (60 planned plus the two mobile batches); 20 done, 42 to go, plus 15–25% for gate feedback. Next re-forecast at the end of Milestone M2 (B21).
+- **Forecast** (re-forecast at B17): 62 batches to 1.0 (60 planned plus the two mobile batches); 21 done, 41 to go, plus 15–25% for gate feedback. Next re-forecast at the end of Milestone M2 (B21).
 
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- Startup JS is 212 of 220 kB (all JS 235 of 280 kB): new screens should be lazy chunks, and B19–B21 should move feature view code (the crafting and build views) into them if the budget gets tight.
+- **Startup JS is 215 of 220 kB** (all JS 238 of 280 kB). B20 must make room before adding more: the dawn report and skills screen will be lazy chunks, and the crafting and build view builders move out of startup.
 - The mobile UI goldens use the system font. If CI's fonts render differently, the baselines are refreshed from CI's images.
 - The pause menu's Character page arrives with progression (B20). The inventory has no Drop (onto the ground) yet: spare materials go to the stash.
 - Real iPhone performance is unmeasured: the emulators run WebGL in software. The mobile tier is picked on iPhones automatically; G0 on your devices will tell.
-- Every night is the first night (two waves) until the night director proper in B19 scales them. Balance is untuned: a Rook who just stands and swings loses walls in both waves. That's for G1.
+- The night director's curve is untuned (ADR 0022 has the numbers). G2 at the end of B21 is where it gets tuned; everything is in `balance/director.json`. The bell's +20% XP and the dawn bonus are counted now and paid with XP in B20.
 - Zombies overlap a little at the front of a big crowd (soft separation); sidesteps (`ai.stuck` in the overlay) sort it out.
-- Kills show in the feed without XP until progression (B20).
+- Kills show in the feed without XP until progression (B20). The Big Night boss drops normal Brute loot until blueprints (B20).
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B19 · Night director (2026-11-09)
+**Done**
+- **Nights with shape** (ADR 0022). Night 1 is still the hand-made first night (now gentler: no Brute). From night 2 the director builds each night:
+  - **a sawtooth:** each week climbs to a **Big Night every 7th night**, led by the new **horde boss**, then drops back; the trend grows night by night
+  - **2–3 waves** that grow through the night (3 from night 5 and on Big Nights)
+  - specials join on their nights: runners from night 2, Brutes from night 3
+  - zombies get a little tougher each night (up to ×1.6 health)
+- **The forecast at dusk is exactly what comes.** The wave card (top right, mockup 14) lists tonight's zombies, how many, and where from (massing at a side, flanking, at the gate). Build mode shows "Tonight" too.
+- **The horde reads the base:** most walkers come at the **weakest wall**, Brutes and the boss at the **gate**, runners from the flanks. A strong base and a **noisy day** draw a bigger horde (up to +30% and +25%).
+- **Between waves**, the card shows the next wave and its countdown. **Ring the bell** (H, or tap it on a phone) brings it now, for +20% XP once XP exists (B20).
+- **A breach costs twice:** stations near it are damaged (a wrecked station stops until repaired), and the **dawn bonus** drops 15% per breach. Dawn sums the night up in the feed: killed, breaches, dawn bonus.
+- The clock card names the night ("Night 7 · 20:02", with a Big Night tag on desktop). **`?day=7`** starts on any day to try any night.
+
+**Fixed in the review**
+- A station broken by zombies said "Wall breached". It says "Sawhorse wrecked: repair it" now.
+- The first night was harder than nights 2–4 would have been (it had a Brute). It's the gentlest night now, and its waves leave room for the 40 s gap between them.
+
+**Verified**
+- New scenario tests:
+  - **nights 1–30 stay within bands:** 2–3 waves that fit in the night; never more than 80 in a wave; Big Nights every 7th with exactly one boss in the last wave; the sawtooth climbs each week and drops after each Big Night; budgets, totals and health within bounds; specials only from their nights
+  - **the forecast is what spawns:** night 7's dusk plan against what each wave actually spawned, with scaled health
+  - the bell (only in a gap); breach costs (station damage, dawn bonus) and the dawn tally; rating and noise pulls; massing at the weakest wall and Brutes at the gate; determinism
+- HUD unit test: the wave card (forecast, next wave, the bell).
+- e2e:
+  - **desktop:** night 7: the forecast card and build mode's Tonight row, wave 1 equals the forecast, clear it, the next-wave card, H rings the bell
+  - **mobile (Chromium and WebKit):** tap Ring the bell between waves, with the hit-target audit
+- Totals: 349 unit and scenario tests; 105 e2e tests. Startup JS 215 of 220 kB, all JS 238 of 280 kB.
+
+- CI: the e2e suite outgrew the 20-minute job limit (118 tests, about 18–20 minutes on one worker); the limit is 35 minutes now.
+
+**Decisions:** ADR 0022 (the night director).
 
 ---
 

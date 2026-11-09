@@ -10,6 +10,8 @@ import type { HudStore } from '../ui/store';
 export interface TimeStart {
   phase: 'day' | 'dusk' | 'night' | 'dawn';
   left?: number;
+  /** Which day (and so which night) to start on, from `?day=` (B19: e.g. 7 for the first Big Night). */
+  day?: number;
 }
 
 /** Per-frame input as the game sees it (already mapped to world space). */
@@ -30,6 +32,8 @@ export interface FrameInput {
   swap: boolean;
   /** Toggle the flashlight (L key, B15; the HUD button sends it directly). */
   light: boolean;
+  /** Ring the bell (H key, B19; the wave card's button sends it directly). */
+  bell: boolean;
   /**
    * Build mode only (B17): where the ghost is (cursor or dragging finger on the ground, or null)
    * and this frame's build keys. In build mode `attack` and `swap` are off (the click places, X demolishes).

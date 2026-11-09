@@ -167,6 +167,12 @@ export function BuildMode({ hud, phone }: { hud: HudStore; phone: boolean }): JS
         ))}
       </div>
       <div class="ll-panel ll-build-side" data-ui-control>
+        {v.tonight && (
+          <div class="ll-kv">
+            <span>{EN.night.tonight}</span>
+            <b>{v.tonight}</b>
+          </div>
+        )}
         <div class="ll-kv">
           <span>{B.rating}</span>
           <b>{v.rating}</b>

@@ -202,6 +202,15 @@ function checkBalanceReferences(balance: Partial<Record<string, unknown>>, c: Co
   const battery = (balance.stealth as { flashlight?: { battery?: string } } | undefined)?.flashlight?.battery;
   if (battery && !c.items.some((i) => i.entry.id === battery))
     issues.push({ file: 'balance/stealth.json', where: '.flashlight.battery', message: `unknown item "${battery}"` });
+  const director = balance.director as Balance['director'] | undefined;
+  if (director) {
+    const zombies = new Set(c.zombies.map((z) => z.entry.id));
+    const file = 'balance/director.json';
+    if (!zombies.has(director.boss)) issues.push({ file, where: '.boss', message: `unknown zombie "${director.boss}"` });
+    director.roster.forEach((r, i) => {
+      if (!zombies.has(r.zombie)) issues.push({ file, where: `.roster[${i}].zombie`, message: `unknown zombie "${r.zombie}"` });
+    });
+  }
   const site = (balance.scavenge as { site?: string } | undefined)?.site;
   if (site && !c.sites.some((s) => s.entry.id === site))
     issues.push({ file: 'balance/scavenge.json', where: '.site', message: `unknown site "${site}"` });

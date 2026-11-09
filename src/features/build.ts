@@ -5,6 +5,7 @@ import { getBase, wallBox, type BaseHandle } from '../sim/base';
 import { registerBuilding, type Building, type Piece, type Refusal } from '../sim/base/build';
 import { getInventory } from '../sim/inventory';
 import type { Simulation } from '../sim/simulation';
+import { getNight } from '../sim/director';
 import { getClock } from '../sim/time';
 import type { BuildView, CostView } from '../ui/build/types';
 import { EN } from '../ui/strings/en';
@@ -82,13 +83,24 @@ function targetView(content: Content, base: BaseHandle, b: Building, t: number):
   };
 }
 
-function view(content: Content, base: BaseHandle, b: Building, c: Controller, speed: number): BuildView {
+/** Tonight's forecast in one line: "Night 3 · 31 zombies · 3 waves" (B19). */
+function tonight(sim: Simulation): string | null {
+  const plan = getNight(sim)?.plan();
+  if (!plan) return null;
+  const n = plan.waves.reduce((t, w) => t + w.spawns.reduce((m, s) => m + s.count, 0), 0);
+  return [`Night ${plan.night}`, plan.big ? EN.night.big : '', EN.night.total(n), EN.night.waves(plan.waves.length)]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+function view(sim: Simulation, content: Content, base: BaseHandle, b: Building, c: Controller, speed: number): BuildView {
   const W = base.walls;
   const why = (r: Refusal | null) => (r ? (B.reasons[r] ?? r) : null);
   const items = [...new Set(content.structures.all.flatMap((s) => s.cost.map((k) => k.item)))];
   const weak = base.weakest();
   const check = c.piece ? b.check(c.piece) : null;
   return {
+    tonight: tonight(sim),
     pieces: byTier(content).map((s) => ({
       id: s.id,
       name: s.name,
@@ -187,7 +199,7 @@ export const build: FeatureModule = {
       // Build mode closes at nightfall: night is for holding the walls.
       if (c.open && getClock(sim)?.phase() === 'night') setOpen(false);
       const speed = getClock(sim)?.speed() ?? 1;
-      hud.set(hud.build, c.open ? view(content, base, b, c, speed) : null);
+      hud.set(hud.build, c.open ? view(sim, content, base, b, c, speed) : null);
       const p = c.piece;
       visuals.update({
         open: c.open,

@@ -6,6 +6,33 @@ import { createHudStore } from '../store';
 import { Hud } from './Hud';
 
 describe('HUD', () => {
+  it('the wave card (B19): the dusk forecast with the Big Night lead, the next wave with the bell', () => {
+    const hud = createHudStore();
+    let rung = 0;
+    hud.actions.bell = () => rung++;
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    act(() => render(<Hud hud={hud} />, host));
+    const rows = [
+      { zombie: 'walker', name: 'Walkers', count: 18, note: 'massing west side' },
+      { zombie: 'horde-boss', name: 'Horde boss', count: 1, note: 'at the gate' },
+    ];
+    act(() =>
+      hud.set(hud.waves, { kind: 'tonight', night: 7, big: true, seconds: 40, rows, total: 19, waves: 3, bell: false, bellBonus: 20 }),
+    );
+    const card = host.querySelector('.ll-waves');
+    expect(card?.getAttribute('aria-label')).toBe('Tonight · Big Night');
+    expect(card?.textContent).toContain('The horde boss leads it');
+    expect(card?.textContent).toContain('×18');
+    expect(host.querySelector('.ll-bell')).toBeNull();
+    act(() => hud.set(hud.waves, { kind: 'next', night: 7, big: true, seconds: 48, rows, total: 19, waves: 3, bell: true, bellBonus: 20 }));
+    expect(host.querySelector('.ll-waves')?.getAttribute('aria-label')).toBe('Next wave · 0:48');
+    act(() => (host.querySelector('.ll-bell') as HTMLButtonElement).click());
+    expect(rung).toBe(1);
+    act(() => hud.set(hud.waves, null));
+    expect(host.querySelector('.ll-waves')).toBeNull();
+  });
+
   it('shows vitals, weapon, the night card, the feed and prompts, and follows the store', () => {
     const hud = createHudStore();
     const host = document.createElement('div');
@@ -23,6 +50,8 @@ describe('HUD', () => {
     act(() =>
       hud.set(hud.night, {
         phase: 'wave',
+        night: 2,
+        big: false,
         wave: 1,
         waves: 2,
         timeLeft: 90,
@@ -37,7 +66,7 @@ describe('HUD', () => {
     expect(host.querySelector('[aria-label=Clock]')?.textContent).toBe('Wave 2 of 2 · 5 left · Walls 16/18');
     act(() => hud.set(hud.clock, { day: 2, time: '21:30', phase: 'night', phaseLeft: 200, cycle: 0.6, segments: [0.5, 0.1, 0.35, 0.05] }));
     const card = host.querySelector('[aria-label=Clock]');
-    expect(card?.querySelector('strong')?.textContent).toBe('Day 2 · 21:30');
+    expect(card?.querySelector('strong')?.textContent).toBe('Night 2 · 21:30');
     expect(card?.querySelectorAll('.ll-cycle i')).toHaveLength(4);
     expect((card?.querySelector('.ll-cycle b') as HTMLElement).style.left).toBe('60.00%');
     act(() => hud.set(hud.prompt, { key: 'E', text: 'Repair wall', detail: 'Hold to repair' }));

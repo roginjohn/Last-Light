@@ -1,0 +1,22 @@
+{
+  "gap": 40,
+  "margin": 15,
+  "budget": { "first": 30, "growth": 1.12, "cap": 240 },
+  "period": 7,
+  "floor": 0.7,
+  "bigNight": 1.5,
+  "boss": "horde-boss",
+  "roster": [
+    { "zombie": "walker", "from": 1, "share": 0.6, "cost": 1 },
+    { "zombie": "runner", "from": 2, "share": 0.25, "cost": 2 },
+    { "zombie": "brute", "from": 3, "share": 0.15, "cost": 8 }
+  ],
+  "waves": { "normal": 2, "late": 3, "lateFrom": 5 },
+  "maxPerWave": 80,
+  "focus": 0.6,
+  "health": { "growth": 1.02, "cap": 1.6 },
+  "rating": { "per100": 0.04, "max": 0.3 },
+  "noise": { "loud": 7, "perSecond": 0.004, "max": 0.25 },
+  "bell": { "xpBonus": 0.2 },
+  "breach": { "stationDamage": 0.4, "radius": 16, "dawnPenalty": 0.15 }
+}

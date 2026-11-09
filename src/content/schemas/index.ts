@@ -1,6 +1,7 @@
 import * as v from 'valibot';
 import { BuildBalanceSchema } from './build';
 import { CraftingBalanceSchema } from './crafting';
+import { DirectorBalanceSchema } from './director';
 import { ScavengeBalanceSchema, TOOLS } from './scavenge';
 import { StealthBalanceSchema } from './stealth';
 import { SurvivalBalanceSchema, UseEffectSchema } from './survival';
@@ -174,12 +175,13 @@ export const BaseSchema = v.strictObject({
   spawnPoints: v.pipe(v.array(v.strictObject({ id: Id, x: v.number(), z: v.number(), radius: Positive })), v.minLength(1)),
 });
 
-/** A night (B10): waves from the base's spawn points, started by the clock at nightfall (B12). */
+/**
+ * A night setup (B10): the base defended and night 1's hand-made waves from its spawn points,
+ * started by the clock at nightfall (B12). From night 2 the director builds the waves (B19).
+ */
 export const NightSchema = v.strictObject({
   id: Id,
   base: Id,
-  /** Seconds between one wave ending and the next starting. */
-  gap: NonNegative,
   waves: v.pipe(
     v.array(
       v.strictObject({
@@ -198,6 +200,8 @@ export const BALANCE_SCHEMAS = {
   build: BuildBalanceSchema,
   /** Crafting (B18). */
   crafting: CraftingBalanceSchema,
+  /** The night director (B19). */
+  director: DirectorBalanceSchema,
   /** Scavenging (B14). */
   scavenge: ScavengeBalanceSchema,
   /** Noise, light and stealth (B15). */

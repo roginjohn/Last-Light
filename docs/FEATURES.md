@@ -21,7 +21,7 @@
 | F14 | Survival meters, graded consequences, infection (Hard) | 1.0 | B16 | Done |
 | F15 | Building (grid, sockets, tiers, maze safety, defense rating) | 1.0 | B17 | Done |
 | F16 | Crafting (tech tree, stations, atomic, queue) | 1.0 | B18 | Done |
-| F17 | Night director, forecast, Big Nights, bell, breach cost | 1.0 | B19 | Planned |
+| F17 | Night director, forecast, Big Nights, bell, breach cost | 1.0 | B19 | Done |
 | F18 | Dawn report, XP, 4 skill trees, blueprints | 1.0 | B20 | Planned |
 | F19 | Save/load (versioned, atomic, backup, export) | 1.0 | B21 | Planned |
 | F20 | Tiles, streaming, seeded variation and validation | 1.0 | B22 | Planned |

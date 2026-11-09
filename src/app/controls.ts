@@ -112,6 +112,7 @@ export class GameControls {
       quick: play ? QUICK_KEYS.findIndex((k) => i.wasPressed(k)) + 1 : 0,
       swap: play && i.wasPressed('swapWeapon'),
       light: !menu && i.wasPressed('flashlight'),
+      bell: !menu && i.wasPressed('bell'),
     };
   }
 
