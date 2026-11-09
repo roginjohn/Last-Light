@@ -1,4 +1,6 @@
 import type { Content } from '../../content';
+import * as v from 'valibot';
+import { persist, S } from '../persist';
 import type { Recipe } from '../../content/schemas';
 import { getNoise } from '../ai/senses';
 import type { BaseHandle } from '../base';
@@ -276,6 +278,33 @@ export function registerCrafting(sim: Simulation, content: Content, inventory: I
     },
     MOVEMENT_ORDER - 9,
   );
+
+  // Saves (B21): the tech and blueprints learned, and every station's queue (a craft held by hand isn't kept).
+  persist(sim, {
+    key: 'crafting',
+    schema: v.object({
+      tech: v.array(v.string()),
+      blueprints: v.array(v.string()),
+      queues: v.record(v.string(), v.array(v.object({ recipe: v.string(), progress: S.num, blocked: v.boolean() }))),
+    }),
+    save: () => ({
+      tech: [...known],
+      blueprints: [...blueprintsOf(sim)],
+      queues: Object.fromEntries([...queues].map(([k, q]) => [k, q.map((j) => ({ ...j }))])),
+    }),
+    load: (d) => {
+      for (const t of d.tech) if (content.tech.has(t)) known.add(t);
+      const bp = blueprintsOf(sim);
+      for (const r of d.blueprints) if (content.recipes.has(r)) bp.add(r);
+      queues.clear();
+      for (const [k, q] of Object.entries(d.queues))
+        queues.set(
+          k,
+          q.filter((j) => content.recipes.has(j.recipe)).map((j) => ({ ...j })),
+        );
+      version++;
+    },
+  });
 
   const crafting: Crafting = {
     check,

@@ -1,4 +1,6 @@
 import type { Content } from '../../content';
+import * as v from 'valibot';
+import { persist, S } from '../persist';
 import { modifiersOf } from '../progression/modifiers';
 import { getCombat } from '../combat';
 import type { Inventory } from '../inventory';
@@ -134,10 +136,22 @@ export function registerSurvival(sim: Simulation, content: Content, player: Play
     MOVEMENT_ORDER - 3,
   );
 
+  // Saves (B21): the two meters and an infection's countdown.
+  persist(sim, {
+    key: 'survival',
+    schema: v.object({ food: S.num, water: S.num, infected: S.num }),
+    save: () => ({ food: value.food, water: value.water, infected }),
+    load: (d) => {
+      value.food = Math.max(0, Math.min(rules.food.max, d.food));
+      value.water = Math.max(0, Math.min(rules.water.max, d.water));
+      infected = d.infected;
+      for (const n of ['food', 'water'] as const) level[n] = levelOf(n);
+    },
+  });
   return {
     need: (n) => value[n],
     max: (n) => rules[n].max,
     infection: () => infected,
-    set: (n, v) => void (value[n] = Math.max(0, Math.min(rules[n].max, v))),
+    set: (n, x) => void (value[n] = Math.max(0, Math.min(rules[n].max, x))),
   };
 }

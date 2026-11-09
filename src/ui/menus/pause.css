@@ -156,3 +156,46 @@
 .ll-character small {
   color: var(--ll-muted);
 }
+
+/* The Save page (B21): status, Save now, Export / Import, New game (asks first). */
+.ll-save {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.ll-save p {
+  margin: 0;
+}
+.ll-save-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.ll-save-problem {
+  color: #ff8a73;
+  font-weight: 600;
+}
+#ui .ll-file {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+.ll-file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+#ui .ll-btn.danger {
+  background: #b23a22;
+  color: #fff;
+}
+.ll-save-confirm {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(178, 58, 34, 0.18);
+}

@@ -1,4 +1,6 @@
 import type { Content } from '../../content';
+import * as v from 'valibot';
+import { persist, S } from '../persist';
 import type { Structure } from '../../content/schemas';
 import { getNav } from '../ai/nav';
 import { modifiersOf } from '../progression/modifiers';
@@ -15,7 +17,7 @@ declare module '../../core/events' {
     /** A breached wall stands again. */
     'base/wallRebuilt': { wall: number };
     /** Walls were built, upgraded or demolished (B17): views rebuild. */
-    'base/changed': { wall: number; what: 'built' | 'upgraded' | 'demolished' | 'damaged' };
+    'base/changed': { wall: number; what: 'built' | 'upgraded' | 'demolished' | 'damaged' | 'loaded' };
   }
 }
 
@@ -276,6 +278,52 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
         ctx.events.emit('base/changed', { wall: i, what: 'demolished' });
       },
     },
+  };
+  // Saves (B21): every segment in id order (built, upgraded, breached or demolished since the start).
+  persist(sim, {
+    key: 'base',
+    schema: v.array(
+      v.object({
+        x: S.int,
+        z: S.int,
+        rot: v.picklist([0, 1]),
+        structure: v.string(),
+        hp: S.num,
+        max: S.num,
+        active: v.boolean(),
+        exists: v.boolean(),
+      }),
+    ),
+    save: () =>
+      walls.box.map((_, i) => ({
+        ...walls.cell[i]!,
+        structure: walls.structure[i]!,
+        hp: walls.hp[i]!,
+        max: walls.max[i]!,
+        active: walls.active[i] === 1,
+        exists: walls.exists[i] === 1,
+      })),
+    load: (list) => list.forEach((w, i) => restore(i, w)),
+  });
+  /** One saved segment back in place: added if new, rebuilt if its structure changed, standing or not. */
+  const restore = (
+    i: number,
+    w: { x: number; z: number; rot: 0 | 1; structure: string; hp: number; max: number; active: boolean; exists: boolean },
+  ) => {
+    if (!content.structures.has(w.structure) || i > walls.box.length) return;
+    const s = content.structures.get(w.structure);
+    if (i === walls.box.length) add(s, w.x, w.z, w.rot);
+    if (walls.active[i]) lower(i);
+    walls.box[i] = boxOf(s, w.x, w.z, w.rot);
+    walls.cell[i] = { x: w.x, z: w.z, rot: w.rot };
+    walls.structure[i] = s.id;
+    walls.gate[i] = s.kind === 'gate' ? 1 : 0;
+    walls.station[i] = s.kind === 'station' ? 1 : 0;
+    walls.max[i] = w.max;
+    walls.hp[i] = Math.min(w.max, w.hp);
+    walls.exists[i] = w.exists ? 1 : 0;
+    if (w.exists && w.active) raise(i);
+    sim.events.emit('base/changed', { wall: i, what: 'loaded' });
   };
   bases.set(sim, handle);
   return handle;

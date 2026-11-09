@@ -7,10 +7,12 @@ import { Help, HomeScreenTip } from './Help';
 import { QuickSettings } from './QuickSettings';
 import { TouchSettings } from './TouchSettings';
 import { Character } from './Character';
+import { SavePage } from './SavePage';
+import type { HudStore } from '../store';
 import type { SkillsView } from '../progress/types';
 import './pause.css';
 
-type Page = 'settings' | 'touch' | 'help' | 'character';
+type Page = 'settings' | 'touch' | 'help' | 'character' | 'save';
 
 export interface PauseMenuProps {
   store: SettingsStore;
@@ -26,10 +28,18 @@ export interface PauseMenuProps {
   onReload(): void;
   /** Rook's level and skills (B20), for the Character page; null without progression. */
   skills?: SkillsView | null;
+  /** Saves (B21), for the Save page; null on test pages (no saves). */
+  saves?: { v: NonNullable<HudStore['saves']['value']>; a: HudStore['actions']['saves'] } | null;
 }
 
 const P = EN.pause;
-const TITLES: Record<Page, string> = { settings: EN.settings.title, touch: P.touch, help: P.help, character: P.character };
+const TITLES: Record<Page, string> = {
+  settings: EN.settings.title,
+  touch: P.touch,
+  help: P.help,
+  character: P.character,
+  save: EN.saves.title,
+};
 
 /**
  * The pause menu (M2, mockup 42), the same on desktop and phones: a rail (Resume, Settings, Touch
@@ -44,9 +54,10 @@ export function PauseMenu(props: PauseMenuProps): JSX.Element {
     'settings',
     ...(props.touch ? (['touch'] as const) : []),
     'help',
+    ...(props.saves ? (['save'] as const) : []),
   ];
   const shown = pages.includes(page) ? page : 'settings';
-  const label: Record<Page, string> = { settings: P.settings, touch: P.touch, help: P.help, character: P.character };
+  const label: Record<Page, string> = { settings: P.settings, touch: P.touch, help: P.help, character: P.character, save: EN.saves.title };
   return (
     <div class="ll-pause-backdrop" data-ui-control>
       <div
@@ -85,6 +96,7 @@ export function PauseMenu(props: PauseMenuProps): JSX.Element {
             {shown === 'touch' && <TouchSettings store={props.store} />}
             {shown === 'help' && <Help touch={props.touch} />}
             {shown === 'character' && props.skills && <Character v={props.skills} />}
+            {shown === 'save' && props.saves && <SavePage v={props.saves.v} a={props.saves.a} />}
           </div>
         </div>
       </div>

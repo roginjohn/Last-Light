@@ -1,4 +1,6 @@
 import { entityExists } from 'bitecs';
+import * as v from 'valibot';
+import { persist, S } from '../persist';
 import type { Content } from '../../content';
 import { getNoise } from '../ai/senses';
 import { getBase, type BaseHandle } from '../base';
@@ -231,6 +233,22 @@ export function registerNight(sim: Simulation, content: Content, nightId: string
     else if (left <= 1e-6) startWave(wave + 1);
   });
 
+  // Saves (B21; never at night): the day's noise so far, and tonight's plan once it's set at dusk.
+  const Wave = v.object({ timeout: S.num, spawns: v.array(v.object({ zombie: v.string(), count: S.int, point: v.string() })) });
+  persist(sim, {
+    key: 'night',
+    schema: v.object({
+      loud: S.num,
+      plan: v.nullable(v.object({ night: S.int, big: v.boolean(), budget: S.num, health: S.num, waves: v.array(Wave) })),
+    }),
+    save: () => ({ loud, plan }),
+    load: (d) => {
+      loud = d.loud;
+      // The forecast stays what it was at dusk (the rating may have changed since).
+      if (d.plan && clock.phase() === 'dusk' && d.plan.waves.every((w) => w.spawns.every((s) => content.zombies.has(s.zombie))))
+        plan = d.plan;
+    },
+  });
   const handle: NightHandle = {
     id: def.id,
     phase: () => phase,

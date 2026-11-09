@@ -1,4 +1,6 @@
 import type { Content } from '../../content';
+import * as v from 'valibot';
+import { persist, S } from '../persist';
 import type { Lootable } from '../../content/schemas';
 import { getNoise } from '../ai/senses';
 import { getBase } from '../base';
@@ -199,6 +201,36 @@ export function registerScavenge(sim: Simulation, content: Content, player: Play
     MOVEMENT_ORDER - 4,
   );
 
+  // Saves (B21): each site's state, what's left in it, uses and when it restocks (sim time).
+  persist(sim, {
+    key: 'scavenge',
+    schema: v.array(
+      v.object({
+        state: v.picklist(['ready', 'open', 'spent']),
+        opened: v.boolean(),
+        contents: v.array(v.object({ item: v.string(), count: S.int })),
+        uses: S.int,
+        readyAt: S.num,
+      }),
+    ),
+    save: () =>
+      sites.map((x) => ({
+        state: x.state,
+        opened: x.opened,
+        contents: x.contents.map((c) => ({ ...c })),
+        uses: x.uses,
+        readyAt: x.readyAt,
+      })),
+    load: (list) => {
+      if (list.length !== sites.length) return; // another street layout: keep it fresh
+      list.forEach((d, i) => {
+        const x = sites[i]!;
+        [x.opened, x.uses, x.readyAt] = [d.opened, d.uses, d.readyAt];
+        x.contents = d.contents.filter((c) => content.items.has(c.item)).map((c) => ({ ...c }));
+        changed(i, d.state);
+      });
+    },
+  });
   return {
     sites,
     target: () => target,

@@ -23,7 +23,7 @@
 | F16 | Crafting (tech tree, stations, atomic, queue) | 1.0 | B18 | Done |
 | F17 | Night director, forecast, Big Nights, bell, breach cost | 1.0 | B19 | Done |
 | F18 | Dawn report, XP, 4 skill trees, blueprints | 1.0 | B20 | Done |
-| F19 | Save/load (versioned, atomic, backup, export) | 1.0 | B21 | Planned |
+| F19 | Save/load (versioned, atomic, backup, export) | 1.0 | B21 | Done |
 | F20 | Tiles, streaming, seeded variation and validation | 1.0 | B22 | Planned |
 | F21 | Power (generator, solar, cables, budget, floodlights), traps, Brute | 1.0 | B23 | Planned |
 | F22 | Scout the dog | 1.0 | B24 | Planned |

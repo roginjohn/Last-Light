@@ -1,4 +1,6 @@
 import { addComponent, query } from 'bitecs';
+import * as v from 'valibot';
+import { persist, S } from '../persist';
 import type { Balance, Content } from '../../content';
 import { f32 } from '../components';
 import { modifiersOf } from '../progression/modifiers';
@@ -101,7 +103,7 @@ export function playerOf(sim: Simulation): PlayerHandle | undefined {
 export function registerPlayer(sim: Simulation, content: Content, spawn = { x: 0, z: 0 }): PlayerHandle {
   const tuning = content.balance.player;
   const attack = new PlayerAttack(sim, content);
-  const { Velocity, Visual, Body, Prey } = sim.c;
+  const { Velocity, Visual, Body, Prey, Transform } = sim.c;
   const n = f32().length;
   const Player: PlayerStores = {
     state: new Uint8Array(n),
@@ -212,6 +214,25 @@ export function registerPlayer(sim: Simulation, content: Content, spawn = { x: 0
     home,
     isInvulnerable: (e) => Player.dodgeLeft[e]! > 0 && tuning.dodgeDuration - Player.dodgeLeft[e]! < tuning.dodgeIframes - 1e-6,
   };
+  // Saves (B21): where Rook stands, his health and stamina (the weapon's wear is the inventory's).
+  persist(sim, {
+    key: 'player',
+    schema: v.object({ x: S.num, z: S.num, rot: S.num, health: S.num, stamina: S.num }),
+    save: () => ({
+      x: Transform.x[eid]!,
+      z: Transform.z[eid]!,
+      rot: Transform.rot[eid]!,
+      health: combat.Health.hp[eid]!,
+      stamina: Player.stamina[eid]!,
+    }),
+    load: (d) => {
+      Transform.x[eid] = Transform.px[eid] = d.x;
+      Transform.z[eid] = Transform.pz[eid] = d.z;
+      Transform.rot[eid] = d.rot;
+      combat.Health.hp[eid] = Math.max(1, Math.min(combat.Health.max[eid]!, d.health));
+      Player.stamina[eid] = Math.max(0, Math.min(tuning.staminaMax, d.stamina));
+    },
+  });
   players.set(sim, handle);
   return handle;
 }

@@ -3,28 +3,60 @@
 > Read this first at the start of every session. Newest batch at the top.
 
 ## Current state
-- **Milestone:** Milestone M2 · The loop (B12–B21). Milestone M1 (core fight) is complete. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B20 · Dawn report and progression
-- **Next batch:** **B21 · Save/load v1**, the end of Milestone M2 with gate **G2: play 3–4 cycles across reloads** (BUILD_PLAN.md §6)
+- **Milestone:** Milestone M2 · The loop (B12–B21) is **built**; it closes when you pass gate **G2**. Next is Milestone M3 · Vertical slice (B22–B30). (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
+- **Last completed batch:** B21 · Save/load v1
+- **Next batch:** **B22 · Tiles and streaming** (BUILD_PLAN.md §6), when you say go
+- **Waiting on you: G2, play 3–4 day/night cycles across reloads.** Play the live build normally: it saves at dusk, each morning, every two minutes and when you leave, and continues on reload. Tell me:
+  - Did anything get lost or come back wrong after a reload?
+  - How do the nights feel from night 2 to the first Big Night (night 7)? Too easy or too hard, and when?
+  - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
+  - Did crafting and building costs, and food and water, feel right?
+  I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) before B22, or alongside it.
 - **Mobile plan approved** (2026-11-08, `docs/MOBILE_PLAN.md`, mockups 36–43): landscape-only gameplay on phones, camera turning on both platforms, aim assist on for touch, iOS 17+, your test devices are the iPhone 13 Pro Max and 17 Pro Max. **M1** and **M2** are done: play and every menu work by touch. From now on, every batch must pass on desktop and mobile, and each PR carries an iPhone checklist and a QR code for its preview.
 - **Please try it on your iPhones:** open the live build in Safari in landscape on the iPhone 13 Pro Max and 17 Pro Max, and tell me anything that feels off (the checklists are in the M1 and M2 pull requests).
 - **Waiting on you:** **G1: is the fight fun?** Play the live build (the default page is now the full day/night loop; `?spawns=arena` for a close fight) and tell me what to fix. I'll fold it in as it comes.
 - **Live build:** https://last-light-35i.pages.dev (Cloudflare Pages, production = `main`)
 - **Also open:** G0 whenever you have time (run `?bench=1` on your devices, tell me your lowest-end device: O3). Not blocking.
-- **Forecast** (re-forecast at B17): 62 batches to 1.0 (60 planned plus the two mobile batches); 22 done, 40 to go, plus 15–25% for gate feedback. Next re-forecast at the end of Milestone M2 (B21).
+- **Forecast** (re-forecast at the end of Milestone M2, B21): 62 batches to 1.0 (60 planned plus the two mobile batches); 23 done, 39 to go, plus 15–25% for gate feedback (G1 and G2 are both still open). Next re-forecast at the end of Milestone M3 (B30).
 
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- **Startup JS is 218.7 of 220 kB** (all JS 246 of 280 kB), even after B20 moved every menu's view builder into lazy chunks. B21 (save/load) needs more room: either a further split (the zombie AI and the render features are the big startup pieces) or a raised budget with your OK. I'll bring a proposal with B21.
+- Startup JS is 218 of 240 kB (the budget was raised from 220 kB with your OK in B21); all JS 252 of 280 kB. A further split (the zombie AI, render features) is planned for slice polish (B30).
 - The mobile UI goldens use the system font. If CI's fonts render differently, the baselines are refreshed from CI's images.
 - The inventory has no Drop (onto the ground) yet: spare materials go to the stash.
 - Real iPhone performance is unmeasured: the emulators run WebGL in software. The mobile tier is picked on iPhones automatically; G0 on your devices will tell.
-- The night director's curve and the XP curve are untuned (ADR 0022 and 0023 have the numbers). G2 at the end of B21 is where they get tuned; everything is in `balance/director.json` and `balance/progression.json`.
+- The night director's curve and the XP curve are untuned (ADR 0022 and 0023 have the numbers). G2 is where they get tuned; everything is in `balance/director.json` and `balance/progression.json`.
+- Saves never happen at night or dawn (a save is a quiet moment): closing the game mid-night continues from that evening's dusk save. Zombies aren't saved (the street's wanderers come back). Only one save slot so far.
 - Zombies overlap a little at the front of a big crowd (soft separation); sidesteps (`ai.stuck` in the overlay) sort it out.
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B21 · Save/load v1 (2026-11-09)
+**Done**
+- **The game saves and continues** (ADR 0024). Reload the page and you're back where you were: the day and time, Rook's position, health, food and water, the backpack and stash, your walls, gates and stations, crafting queues and tech, blueprints, level, XP and perks, looted sites, and tonight's forecast if it's dusk.
+- **Autosave at quiet moments:** when dusk falls, when a new day starts (after the dawn report), every two minutes of day or dusk, and when you leave the page. **Never at night or while Rook is down**: a save is always a calm moment to come back to.
+- **Safe saves:** each save is written in one step that keeps the previous one as a **backup**. If a save is damaged or fails its checks, the backup loads and the game says so. Everything is checked before the game is touched.
+- **The pause menu's Save page:** when it last saved, **Save now** (greyed at night, with the reason), **Export** (a file to keep or move to another browser), **Import**, and **New game** (it asks first).
+- **Versioned saves:** a migration chain for future changes, and the first save fixture, which every later version must keep loading.
+- Test pages (`?night=`, `?time=`, `?day=`, `?spawns=`) never load or write saves, so trying a Big Night can't overwrite your game.
+- The startup budget is 240 kB (your call); the save code loads in its own chunk.
+
+**Verified**
+- Scenario tests:
+  - **round-trip equality:** a game two days in, with walls built, upgraded and demolished, a sawhorse at work, perks, a blueprint and a looted site, at dusk, saves, loads into a fresh game, and saves again identically. In play: the day, the walls, the stations, the bigger backpack, the perks, the blueprint, the queue, food, tonight's plan, the tick and the random state all match.
+  - **corruption → backup:** a damaged main save loads the backup (and says why); so does one that reads but fails its checks; the next write keeps the good backup; with both bad, a new game starts
+  - **migrations:** steps run in order; newer versions and gaps are refused
+  - **the v1 fixture loads** and plays on
+  - another night setup is refused
+- e2e: save, reload, continue (level kept); export a file (version 1); New game (asks first, back to level 1); import the file (level back); test pages show no Save page. Mobile: the Save page passes the hit-target audit at three phone sizes.
+
+**Caught during testing:** leaving the page after New game (or an import) could autosave the old game back over the new one: the "page hidden" save raced the reload. Once a New game or an import starts, that page no longer saves, and it waits for any save still being written. The single-core run found it.
+
+**Decisions:** ADR 0024 (saves); the startup budget is 240 kB.
 
 ---
 

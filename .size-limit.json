@@ -2,7 +2,7 @@
   {
     "name": "Startup JS (loaded before play, brotli)",
     "path": ["dist/assets/index-*.js", "dist/assets/three.core-*.js"],
-    "limit": "220 kB"
+    "limit": "240 kB"
   },
   { "name": "All JS incl. lazy chunks (menus, High-tier post, dev tools; brotli)", "path": "dist/assets/*.js", "limit": "280 kB" }
 ]

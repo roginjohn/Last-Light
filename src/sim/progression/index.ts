@@ -1,4 +1,6 @@
 import type { Content } from '../../content';
+import * as v from 'valibot';
+import { persist, S } from '../persist';
 import { getBase } from '../base';
 import { blueprintsOf } from '../crafting/tech';
 import { getNight } from '../director';
@@ -199,6 +201,25 @@ export function registerProgression(sim: Simulation, content: Content, player: P
       if (c.type === 'progress/debugXp') gain(c.payload.amount, 'kill');
     }
     readBlueprints(ctx);
+  });
+
+  // Saves (B21): level, XP, points and the perks (their modifiers are rebuilt from them).
+  persist(sim, {
+    key: 'progression',
+    schema: v.object({ level: v.pipe(v.number(), v.integer(), v.minValue(1)), xp: S.num, points: S.int, perks: v.array(v.string()) }),
+    save: () => ({ level, xp, points, perks: [...perks] }),
+    load: (d) => {
+      [level, xp, points] = [Math.min(d.level, rules.levels.max), Math.max(0, d.xp), Math.max(0, d.points)];
+      for (const id of perks) mods.remove(`perk:${id}`);
+      perks.clear();
+      for (const id of d.perks) {
+        if (!content.skills.has(id)) continue;
+        perks.add(id);
+        mods.set(`perk:${id}`, content.skills.get(id).modifiers);
+      }
+      version++;
+      sim.events.emit('progress/modifiers', {});
+    },
   });
 
   const handle: Progression = {

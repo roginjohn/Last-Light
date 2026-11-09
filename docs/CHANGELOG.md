@@ -4,6 +4,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 
 ## [Unreleased]
 ### Added
+- B21: saves: the game saves itself at quiet moments (dusk, each morning, every two minutes, leaving the page; never at night) and continues on reload; a backup of the previous save with automatic fallback; the pause menu's Save page (Save now, Export, Import, New game); versioned saves with migrations and a v1 fixture.
 - B20: progression: XP (kills, the bell's bonus, crafting, blueprints, the dawn times the dawn bonus) and levels with skill points; 16 perks in four trees (the Skills tab) that change looting, the backpack, fighting, repairs, building, crafting and survival; blueprints learned on pickup (the Big Night boss always drops one) for the fire axe, batteries and antibiotics; zombie drops; the dawn report (pauses until Start day); a level badge and the pause menu's Character page.
 - B19: the night director: nights on a sawtooth (each week climbs to a Big Night every 7th, led by the new horde boss, then drops), 2–3 waves that grow through the night, a forecast at dusk that is exactly what comes (the wave card, and build mode's Tonight row), the horde massing at the weakest wall with Brutes at the gate, a pull from the defense rating and the day's noise, the next-wave card with Ring the bell (H or tap) between waves, breach costs (stations near a breach are damaged, the dawn bonus drops) and a dawn tally; `?day=` picks the night.
 - B18: crafting: recipes by hand (hold to craft; letting go pauses) and at stations built at home (sawhorse, kitchen, workbench I; queued, they keep working while you're away and wait for room in the stash), atomic crafts, a small tech tree (Basic tools → Workbench I → Metalworking) learned with materials, the Crafting tab (desktop and phone), Track for a missing part (a HUD chip with where to find it), the spiked bat and hot stew.
@@ -28,6 +29,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 - B01: project scaffold (Vite, TypeScript, Three.js r186), CI with all quality gates, Cloudflare Pages build config, and a "Hello, Last Light" test scene with a build label.
 
 ### Changed
+- B21: the startup JS budget is 240 kB (was 220 kB); UI strings for B18–B21 live in `strings/enLoop.ts`.
 - B20: menu view builders load in their own chunks after startup; the inventory has a Skills tab; segment switches are styled in the main theme.
 - B19: the first night is gentler (no Brute; Brutes come from night 3) and its waves leave time for a 40 s gap; the clock card names the night; the night module moved to `sim/director`.
 - B18: the inventory's tabs are real tabs (Backpack, Crafting); build mode has a Stations tab; stations don't count as walls (rating, weakest wall, the night card).

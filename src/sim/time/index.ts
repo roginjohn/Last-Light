@@ -1,4 +1,6 @@
 import type { Content } from '../../content';
+import * as v from 'valibot';
+import { persist, S } from '../persist';
 import type { Simulation } from '../simulation';
 
 /** The four phases of a day (GAME_PLAN §2): scavenge, build, defend, recover. */
@@ -99,6 +101,16 @@ export function registerClock(sim: Simulation, content: Content): Clock {
       enter(i);
     },
   };
+  // Saves (B21): the day, the phase and how far into it.
+  persist(sim, {
+    key: 'clock',
+    schema: v.object({ day: v.pipe(v.number(), v.integer(), v.minValue(1)), phase: v.picklist(SPANS.map((x) => x.phase)), t: S.num }),
+    save: () => ({ day, phase: span().phase, t }),
+    load: (d) => {
+      [day, index, t] = [d.day, SPANS.findIndex((x) => x.phase === d.phase), Math.max(0, d.t)];
+      sim.events.emit('time/phase', { phase: span().phase, day });
+    },
+  });
   sim.addSystem(
     'time/clock',
     (ctx) => {

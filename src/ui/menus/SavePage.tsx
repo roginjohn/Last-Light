@@ -1,0 +1,67 @@
+import type { JSX } from 'preact';
+import { useState } from 'preact/hooks';
+import { EN } from '../strings/en';
+import type { HudStore } from '../store';
+
+const S = EN.saves;
+
+type SavesView = NonNullable<HudStore['saves']['value']>;
+type SaveActions = HudStore['actions']['saves'];
+
+/**
+ * The pause menu's Save page (B21): when the game last saved, Save now (only at quiet moments),
+ * Export and Import a save file, and New game (asks first).
+ */
+export function SavePage({ v, a }: { v: SavesView; a: SaveActions }): JSX.Element {
+  const [confirm, setConfirm] = useState(false);
+  const ago = v.savedAt ? Math.floor((Date.now() - v.savedAt) / 60_000) : 0;
+  return (
+    <div class="ll-save">
+      <p role="status">
+        <strong>{v.savedAt ? S.saved(v.day, S.ago(ago)) : S.never}</strong>
+      </p>
+      {v.problem && <p class="ll-save-problem">{v.problem}</p>}
+      <p class="ll-note">{S.auto}</p>
+      <div class="ll-save-row">
+        <button type="button" class="ll-btn primary" disabled={!!v.blocked} onClick={a.save}>
+          {S.saveNow}
+        </button>
+        {v.blocked && <span class="ll-note">{v.blocked}</span>}
+      </div>
+      <div class="ll-save-row">
+        <button type="button" class="ll-btn" onClick={a.exportFile}>
+          {S.exportFile}
+        </button>
+        <label class="ll-btn ll-file">
+          {S.importFile}
+          <input
+            type="file"
+            accept=".json,application/json"
+            onChange={(e) => {
+              const f = (e.currentTarget as HTMLInputElement).files?.[0];
+              if (f) a.importFile(f);
+            }}
+          />
+        </label>
+      </div>
+      <p class="ll-note">{S.exportHelp}</p>
+      {confirm ? (
+        <div class="ll-save-confirm" role="alert">
+          <p>{S.newGameConfirm}</p>
+          <div class="ll-save-row">
+            <button type="button" class="ll-btn danger" onClick={a.newGame}>
+              {S.confirm}
+            </button>
+            <button type="button" class="ll-btn" onClick={() => setConfirm(false)}>
+              {S.cancel}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button type="button" class="ll-btn" onClick={() => setConfirm(true)}>
+          {S.newGame}
+        </button>
+      )}
+    </div>
+  );
+}

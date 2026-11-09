@@ -96,6 +96,8 @@ export interface HudStore {
   skills: Signal<SkillsView | null>;
   /** The dawn report (B20): shown (and the game paused) while not null. */
   dawn: Signal<DawnView | null>;
+  /** Saves (B21): when it last saved (ms since 1970), why it can't save now, a problem to show; null without saves (test pages). */
+  saves: Signal<{ savedAt: number | null; day: number; blocked: string | null; problem: string | null } | null>;
   /** Where UI actions go: inventory operations (to the sim), opening menus from on-screen buttons (M1), the flashlight (B15), build mode (B17), crafting (B18). */
   actions: {
     inventory: (a: InventoryAction) => void;
@@ -106,6 +108,7 @@ export interface HudStore {
     /** Ring the bell (B19): the next wave now. */
     bell: () => void;
     progress: ProgressActions;
+    saves: { save(): void; exportFile(): void; importFile(file: File): void; newGame(): void };
   };
   /** Screen size class, orientation and safe areas (M1). */
   layout: Signal<Layout>;
@@ -150,6 +153,7 @@ export function createHudStore(): HudStore {
     level: signal<LevelView | null>(null),
     skills: signal<SkillsView | null>(null),
     dawn: signal<DawnView | null>(null),
+    saves: signal(null),
     actions: {
       inventory: () => {},
       open: () => {},
@@ -166,6 +170,7 @@ export function createHudStore(): HudStore {
       craft: { hold: () => {}, queue: () => {}, cancel: () => {}, learn: () => {}, track: () => {} },
       bell: () => {},
       progress: { perk: () => {}, startDay: () => {} },
+      saves: { save: () => {}, exportFile: () => {}, importFile: () => {}, newGame: () => {} },
     },
     layout: signal<Layout>({
       sizeClass: 'desktop',

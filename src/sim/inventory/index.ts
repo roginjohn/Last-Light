@@ -1,4 +1,6 @@
 import type { Content } from '../../content';
+import * as v from 'valibot';
+import { persist, S } from '../persist';
 import { EQUIP_SLOTS } from '../../content/schemas';
 import type { PlayerHandle } from '../player';
 import { modifiersOf } from '../progression/modifiers';
@@ -346,6 +348,50 @@ export function registerInventory(
     hasTool: (tool) => [backpack, equipment].some((c) => c.slots.some((s) => !!s && items.has(s.item) && items.get(s.item).tool === tool)),
     rules,
   };
+  // Saves (B21): every container's slots (the backpack may have grown), the quickbar, bags and drops.
+  const slots = (c: Container) => c.slots.map((x) => (x ? { ...x } : null));
+  const fill = (c: Container, list: readonly (Stack | null)[]) => {
+    c.grow(list.length);
+    c.slots.forEach((_, i) => (c.slots[i] = list[i] ? { ...list[i] } : null));
+  };
+  const bagOf = (x: number, z: number, list: readonly (Stack | null)[]) => {
+    const items = new Container('bag', list.length);
+    fill(items, list);
+    return { x, z, items };
+  };
+  const Bag = v.object({ x: S.num, z: S.num, items: v.array(S.slot) });
+  persist(sim, {
+    key: 'inventory',
+    schema: v.object({
+      backpack: v.array(S.slot),
+      stash: v.nullable(v.array(S.slot)),
+      equipment: v.array(S.slot),
+      quickbar: v.array(v.string()),
+      bags: v.array(Bag),
+      drops: v.array(v.object({ ...Bag.entries, age: S.num })),
+    }),
+    save: () => {
+      syncWear();
+      return {
+        backpack: slots(backpack),
+        stash: stash ? slots(stash) : null,
+        equipment: slots(equipment),
+        quickbar: [...quickbar],
+        bags: bags.map((b) => ({ x: b.x, z: b.z, items: slots(b.items) })),
+        drops: drops.map((d) => ({ x: d.x, z: d.z, age: d.age, items: slots(d.items) })),
+      };
+    },
+    load: (d) => {
+      fill(backpack, d.backpack);
+      if (stash && d.stash) fill(stash, d.stash);
+      equipment.slots.forEach((_, i) => (equipment.slots[i] = d.equipment[i] ? { ...d.equipment[i] } : null));
+      d.quickbar.slice(0, 5).forEach((id, i) => (quickbar[i] = id));
+      bags.splice(0, bags.length, ...d.bags.map((b) => bagOf(b.x, b.z, b.items)));
+      drops.splice(0, drops.length, ...d.drops.map((b) => ({ ...bagOf(b.x, b.z, b.items), age: b.age })));
+      wield();
+      version++;
+    },
+  });
   inventories.set(sim, inventory);
   return inventory;
 }
