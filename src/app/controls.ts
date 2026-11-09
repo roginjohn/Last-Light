@@ -93,6 +93,7 @@ export class GameControls {
       interact: !menu && i.isHeld('interact'),
       quick: menu ? 0 : QUICK_KEYS.findIndex((k) => i.wasPressed(k)) + 1,
       swap: !menu && i.wasPressed('swapWeapon'),
+      light: !menu && i.wasPressed('flashlight'),
       aim: touch ? this.touchAim(yaw) : this.cursorAim(),
     };
   }

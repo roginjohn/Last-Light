@@ -25,7 +25,8 @@ export type Action =
   | 'toggleCamera'
   | 'turnLeft'
   | 'turnRight'
-  | 'swapWeapon';
+  | 'swapWeapon'
+  | 'flashlight';
 
 /** Which kind of input the player used last (button hints and the touch controls follow it). */
 export type InputMode = 'keyboard' | 'touch';
@@ -55,6 +56,7 @@ const DEFAULT_BINDINGS: Bindings = {
   turnLeft: ['KeyQ'],
   turnRight: ['KeyR'],
   swapWeapon: ['KeyX'],
+  flashlight: ['KeyL'],
 };
 
 export class InputState {

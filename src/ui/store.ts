@@ -52,8 +52,10 @@ export interface HudStore {
   menu: Signal<Menu>;
   /** Rook's inventory (B13), or null without one. */
   inventory: Signal<InventoryView | null>;
-  /** Where UI actions go: inventory operations (to the sim) and opening menus from on-screen buttons (M1). */
-  actions: { inventory: (a: InventoryAction) => void; open: (m: 'inventory' | 'settings') => void };
+  /** The worn flashlight (B15): on or off, battery charge 0..1 (5% steps) and spare batteries; null when none is worn. */
+  light: Signal<{ on: boolean; charge: number; spares: number } | null>;
+  /** Where UI actions go: inventory operations (to the sim), opening menus from on-screen buttons (M1), the flashlight (B15). */
+  actions: { inventory: (a: InventoryAction) => void; open: (m: 'inventory' | 'settings') => void; light: () => void };
   /** Screen size class, orientation and safe areas (M1). */
   layout: Signal<Layout>;
   /** The last input used: touch shows the touch controls (M1). */
@@ -88,7 +90,8 @@ export function createHudStore(): HudStore {
     prompt: signal(null),
     menu: signal<Menu>('none'),
     inventory: signal<InventoryView | null>(null),
-    actions: { inventory: () => {}, open: () => {} },
+    light: signal(null),
+    actions: { inventory: () => {}, open: () => {}, light: () => {} },
     layout: signal<Layout>({
       sizeClass: 'desktop',
       width: 1280,

@@ -132,3 +132,12 @@ test('scavenging by touch: the context button appears at a crate; holding it pri
   await expect(page.locator('#ui .ll-feed')).toContainText('Fire axe', { timeout: 10_000 });
   await send('pointerup');
 });
+
+test('the flashlight button switches the light by touch', async ({ page }) => {
+  await open(page, '&flags=-zombies');
+  const button = page.getByRole('button', { name: /^Flashlight/ });
+  await button.tap();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await button.tap();
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+});

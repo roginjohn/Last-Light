@@ -2,11 +2,11 @@
 
 > How the code fits together **today**. The target design is in [BUILD_PLAN.md §3–§5](BUILD_PLAN.md). This file is updated whenever the structure changes.
 
-## Current state (after B14)
+## Current state (after B15)
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
-├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge); index.ts = FEATURES
+├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth); index.ts = FEATURES
 ├─ app/
 │  ├─ game.ts            composes sim + renderer + input + screens + features; runs the loop; layout watcher,
 │  │                     dynamic resolution, battery saver
@@ -57,11 +57,13 @@ src/
 │  ├─ combat/            getCombat(sim): Health/Defense/Knockback/Stagger/Dead, strike() arc sweeps, damage pipeline (ADR 0009)
 │  ├─ player/            Rook controller: walk/sprint/crouch/dodge, stamina, i-frames, input buffering, down/get up at home;
 │  │                     attack.ts (swings, durability); playerOf(sim)
-│  ├─ ai/                zombie AI (ADR 0010): bt.ts (behavior trees), senses.ts (sight, the shared noise board getNoise, utility),
+│  ├─ ai/                zombie AI (ADR 0010): bt.ts (behavior trees), senses.ts (sight, the shared noise board getNoise, Perception for light and darkness, utility),
 │  │                     nav.ts (NavGrid, FlowField, getNav: breakable wall cells), blackboard.ts, brain.ts (trees, steering,
 │  │                     attacks, breaching, hunters, LOD)
 │  ├─ inventory/         containers.ts (atomic slot operations), index.ts (backpack, stash, equipment, quickbar,
 │  │                     inventory/op commands, weapon wear, death bag; ADR 0014)
+│  ├─ stealth/           registerStealth: footsteps, darkness and the flashlight (Perception), batteries, silent
+│  │                     takedowns (ADR 0018)
 │  ├─ scavenge/          registerScavenge: containers and gather nodes, hold-to-interact, tools, noise, restock (ADR 0017);
 │  │                     loot.ts (rollLoot: weighted drop tables, scarcity near home)
 │  ├─ time/              registerClock/getClock: the day/night clock (phases, hours, days, dusk slow-down hook; ADR 0013)
@@ -94,7 +96,8 @@ src/
 │  ├─ vfx/               pooled effects: particles.ts, decals.ts (shader fade), damageNumbers.ts (DOM pool)
 │  └─ features/          player.ts (Rook + crowbar, Animator), zombies.ts (hero crowds), combatFx.ts (gore tiers),
 │                        base.ts (instanced barricades and rubble, splinters, gates), bags.ts (dropped bags),
-│                        scavenge.ts (gather nodes: one baked batch, rebuilt when a node is spent or grows back)
+│                        scavenge.ts (gather nodes: one baked batch, rebuilt when a node is spent or grows back),
+│                        stealth.ts (flashlight spot light and beam, noise ring, ? and ! markers as instanced billboards)
 ├─ ui/                  Preact + signals (ADR 0012; never imports sim/render/three)
 │  ├─ mount.tsx          mountUi(): HUD + menus over the game, theme from settings; data-size/data-input/data-menu, --safe-*
 │  ├─ store.ts           HudStore (vitals, weapon, night, feed, prompt, menu) and SettingsStore (save, parental lock)

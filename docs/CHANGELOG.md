@@ -4,6 +4,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 
 ## [Unreleased]
 ### Added
+- B15: noise, light and stealth: footsteps (walking quiet, sprinting loud, crouching silent) with a noise ring at Rook's feet, darkness that hides an unlit Rook at night, the flashlight (L or the HUD button; slows zombies in the beam, drinks batteries), silent takedowns from behind on unaware zombies (not Brutes), and "?" / "!" markers over suspicious and alerted zombies.
 - B14: scavenging: 33 lootables on the street (car trunks and engines, crates, barrels, trash, houses, the shop, trees, brush, rocks) with weighted drop tables, tool tiers (crowbar, axe, pickaxe, wrench; found in the street), hold E to loot or gather with a progress bar, noise zombies hear, restocking and regrowth, scarcity near home; stumps and rubble for spent nodes; new items (logs, stone, plant fiber, wire, electronics, machine parts, pickaxe, wrench) with icons; a gate in the base wall that Rook can walk through.
 - M2: every menu works by touch: a pause menu with a rail (Resume, Settings, Touch controls, Help) on desktop and phones, touch-control settings, a phone inventory (Equipped · Backpack · Stash, tap then act, hold to drag, Split ½), a one-time Add to Home Screen tip, bigger touch targets everywhere, mobile visual goldens and mobile-tier perf budgets.
 - M1: mobile foundations: touch controls on phones (floating stick with sprint, an action arc with Attack, Dodge, Crouch, Swap and the context action, camera drag and pinch zoom, tappable quickbar), aim assist for touch, a compact phone HUD inside the safe areas, a rotate card in portrait, a mobile graphics tier with dynamic resolution and an optional battery saver, Add to Home Screen support; on desktop Q/R and right-drag turn the camera (snapping to 45°), X swaps weapons and the HUD buttons are clickable; mobile tests on Chromium and WebKit.
@@ -22,6 +23,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 - B01: project scaffold (Vite, TypeScript, Three.js r186), CI with all quality gates, Cloudflare Pages build config, and a "Hello, Last Light" test scene with a build label.
 
 ### Changed
+- B15: crouching lets Rook get close behind a zombie unnoticed; footstep noise moved from the zombie AI to the stealth module; looting and Rook's swings count toward his loudness.
 - B14: the base has a gate (Rook walks through it, zombies must break it); the street's trees, brush and rocks are drawn by scavenging; the repair prompt only clears its own prompt.
 - M2: Esc opens the pause menu (quick settings are its Settings page); camera turn and battery saver are in Settings; the content warning's lock is a switch; a swipe that starts on an inventory item scrolls the grid; menus open in portrait.
 - M1: the camera can turn (movement follows it); settings gained camera turn, aim assist, touch size, left-handed, touch opacity, sprint lock and battery saver.

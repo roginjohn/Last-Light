@@ -174,6 +174,9 @@ function checkBalanceReferences(balance: Partial<Record<string, unknown>>, c: Co
     issues.push({ file: 'balance/player.json', where: '.startWeapon', message: `unknown weapon "${startWeapon}"` });
   const inv = balance.inventory as Balance['inventory'] | undefined;
   if (inv) checkInventoryStart(inv, c, issues);
+  const battery = (balance.stealth as { flashlight?: { battery?: string } } | undefined)?.flashlight?.battery;
+  if (battery && !c.items.some((i) => i.entry.id === battery))
+    issues.push({ file: 'balance/stealth.json', where: '.flashlight.battery', message: `unknown item "${battery}"` });
   const site = (balance.scavenge as { site?: string } | undefined)?.site;
   if (site && !c.sites.some((s) => s.entry.id === site))
     issues.push({ file: 'balance/scavenge.json', where: '.site', message: `unknown site "${site}"` });

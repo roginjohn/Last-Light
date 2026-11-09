@@ -63,6 +63,8 @@ export interface Inventory {
   give(item: string, count: number): number;
   /** Whether Rook carries an item that counts as `tool` (B14), anywhere: equipped or in the backpack. */
   hasTool(tool: string): boolean;
+  /** Another module changed the containers directly (a battery used, B15): views refresh. */
+  bump(): void;
   rules: ItemRules;
 }
 
@@ -112,8 +114,10 @@ export function registerInventory(
   const start = player.attack.weaponId(e);
   if (start) equipment.slots[PRIMARY] = { item: start, count: 1, durability: A.durability[e]! };
 
+  /** A fresh item's wear: a weapon's durability, a flashlight's charge (one battery, B15), else 0. */
   function durabilityOf(id: string): number {
-    return content.weapons.has(id) ? content.weapons.get(id).durability : 0;
+    if (content.weapons.has(id)) return content.weapons.get(id).durability;
+    return items.has(id) ? (items.get(id).charge ?? 0) : 0;
   }
   const container = (id: ContainerId): Container | null => (id === 'backpack' ? backpack : id === 'equipment' ? equipment : stash);
   const stashReachable = () => !!stash && Math.hypot(T.x[e]! - player.home.x, T.z[e]! - player.home.z) <= cfg.stashReach;
@@ -280,6 +284,7 @@ export function registerInventory(
       if (left < count) version++;
       return left;
     },
+    bump: () => void version++,
     hasTool: (tool) => [backpack, equipment].some((c) => c.slots.some((s) => !!s && items.has(s.item) && items.get(s.item).tool === tool)),
     rules,
   };
