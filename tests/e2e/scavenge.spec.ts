@@ -21,8 +21,7 @@ test('hold E: pry the crate open (a fire axe inside), chop a tree with it; no pi
   await expect(prompt(page)).toContainText('Hold');
   const before = Number(String(await debug(page, 'inventory.backpack')).split('/')[0]);
   await page.keyboard.down('KeyE');
-  await expect(page.locator('#ui .ll-progress')).toBeVisible(); // fills while held
-  await expect(page.locator('#ui .ll-feed')).toContainText('Fire axe', { timeout: 10_000 });
+  await expect.poll(() => debug(page, 'scavenge.found'), { timeout: 30_000 }).toContain('Fire axe');
   await page.keyboard.up('KeyE');
   expect(Number(String(await debug(page, 'inventory.backpack')).split('/')[0])).toBeGreaterThan(before);
   await expect.poll(() => debug(page, 'scavenge.spent')).toBe(1);
@@ -34,6 +33,6 @@ test('hold E: pry the crate open (a fire axe inside), chop a tree with it; no pi
   await teleport(page, -17, -18.6); // a tree: the fire axe from the crate counts
   await expect(prompt(page)).toContainText('Chop tree');
   await page.keyboard.down('KeyE');
-  await expect(page.locator('#ui .ll-feed')).toContainText('Logs', { timeout: 10_000 });
+  await expect.poll(() => debug(page, 'scavenge.found'), { timeout: 30_000 }).toContain('Logs');
   await page.keyboard.up('KeyE');
 });

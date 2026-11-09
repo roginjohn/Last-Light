@@ -90,7 +90,7 @@ describe('base defence (B10)', () => {
     // Break it (as the horde would), then rebuild.
     sim.events.emit('ai/wallHit', { eid: p.eid, wall: i, damage: 1000 });
     expect(base.walls.active[i]).toBe(0);
-    const need = (BASE.walls[i]!.hp * CONTENT.balance.base.rebuildFraction) / CONTENT.balance.base.repairRate;
+    const need = (base.walls.max[i]! * CONTENT.balance.base.rebuildFraction) / CONTENT.balance.base.repairRate;
     run(need + 0.2);
     expect(base.walls.active[i]).toBe(1);
     expect(sim.collision.resolve(30, -4, 0.2, { x: 0, z: 0 })).toBe(true);
@@ -153,4 +153,17 @@ describe('base defence (B10)', () => {
     expect(night.phase()).toBe('waiting');
     expect(clock.day()).toBe(2);
   }, 30_000);
+});
+
+describe('nav grid and breakable walls (B17 review fix)', () => {
+  it('a wall off the cell lines is stamped as a breakable wall, never baked in as blocked', async () => {
+    const { getNav } = await import('../../src/sim/ai/nav');
+    const sim = new Simulation(1);
+    sim.collision.addBox({ x: 10.5, z: 10.5, hw: 1, hd: 0.15, rot: 0 }, 1); // a wall through a cell centre
+    const nav = getNav(sim, { fieldSize: 32, wallCost: 10 });
+    nav.setWall(0, { x: 10.5, z: 10.5, hw: 1, hd: 0.15, rot: 0 }, true);
+    const g = nav.grid();
+    expect(g.isBlocked(g.cellX(10.5), g.cellZ(10.5))).toBe(false);
+    expect(g.wallAt(10.5, 10.5)).toBe(0);
+  });
 });

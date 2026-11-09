@@ -19,7 +19,7 @@
 | F12 | Scavenging, tool tiers, drop tables, regrowth | 1.0 | B14 | Done |
 | F13 | Noise and light systems, stealth, takedowns, flashlight | 1.0 | B15 | Done |
 | F14 | Survival meters, graded consequences, infection (Hard) | 1.0 | B16 | Done |
-| F15 | Building (grid, sockets, tiers, maze safety, defense rating) | 1.0 | B17 | Planned |
+| F15 | Building (grid, sockets, tiers, maze safety, defense rating) | 1.0 | B17 | Done |
 | F16 | Crafting (tech tree, stations, atomic, queue) | 1.0 | B18 | Planned |
 | F17 | Night director, forecast, Big Nights, bell, breach cost | 1.0 | B19 | Planned |
 | F18 | Dawn report, XP, 4 skill trees, blueprints | 1.0 | B20 | Planned |

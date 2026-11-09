@@ -116,7 +116,8 @@ function ClockCard({ hud }: { hud: HudStore }): JSX.Element | null {
   );
 }
 
-function Feed({ hud }: { hud: HudStore }): JSX.Element {
+/** The kill and event feed (also shown in build mode, B17). */
+export function Feed({ hud }: { hud: HudStore }): JSX.Element {
   return (
     <div class="ll-feed" aria-live="polite">
       {hud.feed.value.map((f) => (
@@ -229,10 +230,24 @@ function LightButton({ hud }: { hud: HudStore }): JSX.Element | null {
 }
 
 /** Top-right buttons (M1, mockups 36/37): the Tab and Esc keys as buttons, on every device; the flashlight (B15). */
+const BuildIcon = (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 20 L13 11" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+    <path d="M11 5 L18 3 L21 6 L19 13 L15 9 Z" fill="currentColor" />
+  </svg>
+);
+
 function TopButtons({ hud }: { hud: HudStore }): JSX.Element {
+  // In portrait the game is paused behind the rotate card: only the menus (bag, pause) stay.
+  const play = hud.layout.value.sizeClass !== 'phone-portrait';
   return (
     <div class="ll-top">
-      <LightButton hud={hud} />
+      {play && hud.actions.build.available() && (
+        <button type="button" class="ll-panel ll-ib" data-ui-control aria-label={EN.build.open} onClick={() => hud.actions.build.toggle()}>
+          {BuildIcon}
+        </button>
+      )}
+      {play && <LightButton hud={hud} />}
       {hud.inventory.value && (
         <button
           type="button"

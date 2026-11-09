@@ -29,7 +29,11 @@ export const scavenge: FeatureModule = {
     const nodes = createNodeVisuals(scene, sc.sites, sc.version);
     sim.collision.addBoxes(nodes.colliders);
     const name = (id: string) => (content.items.has(id) ? content.items.get(id).name : id);
-    const feed = (text: string) => hud.pushFeed(text, '', performance.now() / 1000);
+    let found = '';
+    const feed = (text: string) => {
+      found = text;
+      hud.pushFeed(text, '', performance.now() / 1000);
+    };
     sim.events.on('scavenge/looted', ({ site, got, left }) => {
       const what = sc.sites[site]?.kind.name.toLowerCase() ?? '';
       if (got.length) feed(S.got(got.map((g) => `+${g.count} ${name(g.item)}`)));
@@ -60,5 +64,6 @@ export const scavenge: FeatureModule = {
       return s ? `${s.kind.id} ${s.state}` : 'none';
     });
     debugValue('scavenge.spent', () => sc.sites.filter((s) => s.state === 'spent').length);
+    debugValue('scavenge.found', () => found); // the last find (the feed line fades after a few seconds)
   },
 };

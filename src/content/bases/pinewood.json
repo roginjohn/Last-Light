@@ -10,128 +10,109 @@
         "x": 26,
         "z": -4,
         "rot": 0,
-        "length": 2,
-        "hp": 120
+        "structure": "wood-wall"
       },
       {
         "x": 26,
         "z": 4,
         "rot": 0,
-        "length": 2,
-        "hp": 120
+        "structure": "wood-wall"
       },
       {
         "x": 28,
         "z": -4,
         "rot": 0,
-        "length": 2,
-        "hp": 120
+        "structure": "wood-wall"
       },
       {
         "x": 28,
         "z": 4,
         "rot": 0,
-        "length": 2,
-        "hp": 120
+        "structure": "wood-wall"
       },
       {
         "x": 30,
         "z": -4,
         "rot": 0,
-        "length": 2,
-        "hp": 120
+        "structure": "wood-wall"
       },
       {
         "x": 30,
         "z": 4,
         "rot": 0,
-        "length": 2,
-        "hp": 120
+        "structure": "wood-wall"
       },
       {
         "x": 32,
         "z": -4,
         "rot": 0,
-        "length": 2,
-        "hp": 120
+        "structure": "wood-wall"
       },
       {
         "x": 32,
         "z": 4,
         "rot": 0,
-        "length": 2,
-        "hp": 120
+        "structure": "wood-wall"
       },
       {
         "x": 34,
         "z": -4,
         "rot": 0,
-        "length": 2,
-        "hp": 120
+        "structure": "wood-wall"
       },
       {
         "x": 34,
         "z": 4,
         "rot": 0,
-        "length": 2,
-        "hp": 120
+        "structure": "wood-wall"
       },
       {
         "x": 25,
         "z": -3,
-        "rot": 1.5708,
-        "length": 2,
-        "hp": 120
+        "rot": 1,
+        "structure": "wood-wall"
       },
       {
         "x": 35,
         "z": -3,
-        "rot": 1.5708,
-        "length": 2,
-        "hp": 120
+        "rot": 1,
+        "structure": "wood-wall"
       },
       {
         "x": 25,
         "z": -1,
-        "rot": 1.5708,
-        "length": 2,
-        "hp": 120,
-        "gate": true
+        "rot": 1,
+        "structure": "wood-gate"
       },
       {
         "x": 35,
         "z": -1,
-        "rot": 1.5708,
-        "length": 2,
-        "hp": 120
+        "rot": 1,
+        "structure": "wood-wall"
       },
       {
         "x": 25,
         "z": 1,
-        "rot": 1.5708,
-        "length": 2,
-        "hp": 120
+        "rot": 1,
+        "structure": "wood-wall"
       },
       {
         "x": 35,
         "z": 1,
-        "rot": 1.5708,
-        "length": 2,
-        "hp": 120
+        "rot": 1,
+        "structure": "wood-wall"
       },
       {
         "x": 25,
         "z": 3,
-        "rot": 1.5708,
-        "length": 2,
-        "hp": 120
+        "rot": 1,
+        "structure": "wood-wall"
       },
       {
         "x": 35,
         "z": 3,
-        "rot": 1.5708,
-        "length": 2,
-        "hp": 120
+        "rot": 1,
+        "structure": "wood-wall"
       }
     ],
     "spawnPoints": [

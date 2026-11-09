@@ -17,7 +17,8 @@ export const night: FeatureModule = {
     const nightDef = content.nights.get(night);
     const base = registerBase(sim, content, nightDef.base, player);
     const director = registerNight(sim, content, night);
-    const visuals = createBaseVisuals(scene, sim, base, groundHeight);
+    const tints = Object.fromEntries(content.structures.all.map((s) => [s.id, s.tint]));
+    const visuals = createBaseVisuals(scene, sim, base, groundHeight, tints);
     const feed = (text: string) => hud.pushFeed(text, '', performance.now() / 1000);
     sim.events.on('base/wallBroken', (e) => {
       const f = cameraFocus();
@@ -37,7 +38,7 @@ export const night: FeatureModule = {
         timeLeft: Math.ceil(director.timeLeft()), // whole seconds: the card re-renders once a second
         alive: director.alive(),
         wallsStanding: base.standing(),
-        wallsTotal: base.walls.box.length,
+        wallsTotal: base.count(),
         canRepair,
         repairing,
         backpack: (getInventory(sim)?.bags.length ?? 0) > 0,

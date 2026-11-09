@@ -13,6 +13,7 @@ import { QUALITY_PRESETS, type QualityTier } from '../render/quality';
 import { createRenderer } from '../render/renderer';
 import { buildStreet, streetHeight } from '../render/scenes/street';
 import { bakeStatic } from '../render/staticBatch';
+import { FramePacer } from './framePacer';
 import { WorldView } from '../render/worldView';
 import { Simulation } from '../sim/simulation';
 import { getCombat } from '../sim/combat';
@@ -91,7 +92,7 @@ export class Game {
   private readonly controls: GameControls;
   private readonly governor: ResolutionGovernor | null;
   private readonly pixelRatioCap: number;
-  private lastRender = 0;
+  private readonly pacer = new FramePacer();
   private readonly features: FeatureModule[];
   private readonly detach: (() => void)[] = [];
   private focusEntity = -1;
@@ -238,17 +239,16 @@ export class Game {
   private frame(): void {
     const t0 = performance.now();
     this.timer.update();
-    const dt = clampDelta(this.timer.getDelta());
-
-    // Battery saver: at most 30 rendered frames a second (the sim still runs on its fixed clock).
-    if (this.ui.live.batterySaver && t0 - this.lastRender < 1000 / 30 - 4) return;
-    this.lastRender = t0;
+    // Battery saver: at most 30 rendered frames a second, without slowing the game (FramePacer).
+    const paced = this.pacer.frame(t0, this.timer.getDelta(), this.ui.live.batterySaver);
+    if (paced === null) return;
+    const dt = clampDelta(paced);
     const menu = this.uiInput();
 
     let ticks = 0;
     let simMs = 0;
     if (!this.screens.simPaused) {
-      const frameInput = this.controls.read(menu);
+      const frameInput = this.controls.read(menu, this.ui.hud.build.peek() !== null);
       for (const m of this.features) m.onInput?.(frameInput, this.sim);
       const s0 = performance.now();
       ticks = this.driver.advance(dt);
@@ -273,15 +273,24 @@ export class Game {
   /** Menu keys, camera mode, zoom and turning; returns whether a menu is open (game input held back). */
   private uiInput(): boolean {
     const input = this.controls.input;
-    if (input.wasPressed('pause')) this.ui.toggleSettings();
+    const build = this.ui.hud.actions.build;
+    const building = this.ui.hud.build.peek() !== null;
+    // Esc leaves build mode before it opens the pause menu (B17).
+    if (input.wasPressed('pause')) {
+      if (building) build.toggle();
+      else this.ui.toggleSettings();
+    }
     if (input.wasPressed('inventory')) this.ui.toggleInventory();
+    if (input.wasPressed('build') && !this.ui.menuOpen && build.available()) build.toggle();
     const menu = this.ui.menuOpen;
+    // Build mode on touch: a finger on the game drags the ghost instead of the stick.
+    this.controls.touch.placing = this.ui.hud.build.peek() !== null && !menu;
     if (menu) this.controls.touch.reset(); // fingers on the game lift when a menu opens
     this.ui.hud.inputMode.value = input.mode;
     if (!menu && input.wasPressed('toggleCamera')) this.ui.toggleCamera();
     const zoom = input.zoomSteps();
     if (zoom && !menu) this.ui.zoom(zoom);
-    this.controls.updateCamera(menu);
+    this.controls.updateCamera(menu, this.ui.hud.build.peek() !== null);
     return menu;
   }
 

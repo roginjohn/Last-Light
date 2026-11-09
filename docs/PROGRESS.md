@@ -3,28 +3,69 @@
 > Read this first at the start of every session. Newest batch at the top.
 
 ## Current state
-- **Milestone:** M2 · The loop (B12–). M1 is complete.
-- **Last completed batch:** B16 · Survival meters
-- **Next batch:** **B17 · Building v1** (BUILD_PLAN.md §6)
+- **Milestone:** Milestone M2 · The loop (B12–B21). Milestone M1 (core fight) is complete. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
+- **Last completed batch:** B17 · Building v1
+- **Next batch:** **B18 · Crafting v1** (BUILD_PLAN.md §6)
 - **Mobile plan approved** (2026-11-08, `docs/MOBILE_PLAN.md`, mockups 36–43): landscape-only gameplay on phones, camera turning on both platforms, aim assist on for touch, iOS 17+, your test devices are the iPhone 13 Pro Max and 17 Pro Max. **M1** and **M2** are done: play and every menu work by touch. From now on, every batch must pass on desktop and mobile, and each PR carries an iPhone checklist and a QR code for its preview.
 - **Please try it on your iPhones:** open the live build in Safari in landscape on the iPhone 13 Pro Max and 17 Pro Max, and tell me anything that feels off (the checklists are in the M1 and M2 pull requests).
 - **Waiting on you:** **G1: is the fight fun?** Play the live build (the default page is now the full day/night loop; `?spawns=arena` for a close fight) and tell me what to fix. I'll fold it in as it comes.
 - **Live build:** https://last-light-35i.pages.dev (Cloudflare Pages, production = `main`)
 - **Also open:** G0 whenever you have time (run `?bench=1` on your devices, tell me your lowest-end device: O3). Not blocking.
-- **Forecast:** 60 batches to 1.0. Re-forecast at the end of M1
+- **Forecast** (re-forecast at B17): 62 batches to 1.0 (60 planned plus the two mobile batches); 19 done, 43 to go, plus 15–25% for gate feedback. Next re-forecast at the end of Milestone M2 (B21).
 
 ## Known issues
-- Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: crafting (B17) and the stash are where materials go.
-- Startup JS is 201 of 220 kB (all JS 221 of 280 kB): new screens should be lazy chunks.
+- Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building (B17) and crafting (B18) are where materials go.
+- Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts until crafting makes their real materials (B18).
+- Startup JS is 207 of 220 kB (all JS 228 of 280 kB): new screens should be lazy chunks.
 - The mobile UI goldens use the system font. If CI's fonts render differently, the baselines are refreshed from CI's images.
-- The pause menu's Character page arrives with progression (B20); the inventory's Drop with crafting (B17); Use for food and medicine with survival (B16).
+- The pause menu's Character page arrives with progression (B20). The inventory has no Drop (onto the ground) yet: spare materials go to the stash.
 - Real iPhone performance is unmeasured: the emulators run WebGL in software. The mobile tier is picked on iPhones automatically; G0 on your devices will tell.
 - Every night is the first night (two waves) until the night director proper in B19 scales them. Balance is untuned: a Rook who just stands and swings loses walls in both waves. That's for G1.
 - Zombies overlap a little at the front of a big crowd (soft separation); sidesteps (`ai.stuck` in the overlay) sort it out.
-- The HUD's quickbar has one slot filled (the crowbar) until items and inventory in B13; Food/Water arrive with survival (B15), the clock with B12. Kills show in the feed without XP until progression exists.
+- Kills show in the feed without XP until progression (B20).
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B17 · Building v1 (2026-11-09)
+**Done**
+- **Build mode** (ADR 0020, mockups 07 and 40).
+  - **Desktop:** press **B**. A ghost wall follows the mouse on a 1 m grid: green where it fits, red with the reason where it doesn't. **Click** places, **R** rotates, **Shift** chains from the last piece, **U** upgrades and **X** demolishes the wall under the cursor, hold **E** repairs. **Esc**, **B** or **Done** leave.
+  - **Phones:** the **Build** button (top right). Walking stops; drag the ghost with one finger; **↻** and **✓** sit by the carousel; two fingers turn and zoom the camera.
+- **Walls and gates in tiers:** plank → scrap → concrete → reinforced walls, and plank → scrap → reinforced gates. The base's 18 starting segments and its gate are now plank pieces you can upgrade or take down.
+- **Costs** come from the backpack, then the stash; the cards show what's missing. **Demolishing gives back half**, rounded down.
+- **Maze safety:** nothing can seal home in. There's always a way out through a gate.
+- **Placement checks:** no building at night, beyond 14 m from home, over another wall, into buildings, cars, trees or rocks, or on someone.
+- **Defense rating** and the **weakest wall** (named by side, outlined) show in build mode.
+- **Dusk runs at half speed** while building. Building makes noise.
+
+**Fixed in the review of earlier batches**
+- **The battery saver ran the whole game at half speed** (time from skipped frames was thrown away). It's now a tested `FramePacer`.
+- **Shift-click on food away from the stash ate it.** Away from the stash, Shift-click now only wears or wields.
+- **Eating from the stash used the backpack's tin.** Use now takes from the stack that was clicked.
+- **The nav grid could bake breakable walls in as permanent blocks** when it was built after the walls; walls only escaped it by lining up with cell edges. It now reads only the static world.
+- The touch context button was announced to screen readers as just "Hold". It now says what it does ("Chop tree, Hold").
+- On a phone held upright, the flashlight button (and now Build) showed over the "turn your phone" card while play is paused. Only the menu buttons stay there now. CI caught it: its slower runner ticks the game once before the pause.
+- Docs: MOBILE_PLAN put build mode in B16 (it's B17). PROGRESS had stale notes (crafting is B18, survival is done, the forecast). GAME_PLAN's build keys clashed with keys added since (now resolved: R and X mean rotate and demolish only in build mode).
+
+**Verified**
+- 322 unit and scenario tests, including:
+  - **placement validity:** every refusal reason, and a valid piece being paid for and making noise
+  - **maze safety:** the gate can be replaced by a gate, never by a wall
+  - **refund math:** half of each item, rounded down, for a plank wall and a scrap gate
+  - upgrades through the tiers; breached walls refused; the top tier
+  - the defense rating and the weakest wall
+  - a built wall is a breakable nav wall
+  - dusk slowing in build mode
+  - the review fixes (frame pacing, Shift-click, using from the stash, the nav grid)
+- 94 e2e tests (13 more skipped), new in B17:
+  - desktop: place, rotate, upgrade, demolish with the refund, leave by Esc and B
+  - mobile (Chromium and WebKit): Build, drag the ghost, ✓ places, Done, and **the hit-target audit in build mode**
+- Perf: every tier within budget (mobile crowd 96 draws). Startup JS 207 of 220 kB, all JS 228 of 280 kB.
+
+**Decisions:** ADR 0020 (building v1).
 
 ---
 

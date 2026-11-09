@@ -34,7 +34,7 @@ export interface Clock {
   /** Phase lengths in seconds, in cycle order (day, dusk, night, dawn). */
   readonly lengths: readonly number[];
   /**
-   * Dusk build slow-down hook (B16's build mode turns it on): while any key is on and it's dusk,
+   * Dusk build slow-down hook (B17's build mode turns it on, through a sim command): while any key is on and it's dusk,
    * time runs at `buildSlowdown`. Other phases run at full speed.
    */
   slowdown(key: string, on: boolean): void;

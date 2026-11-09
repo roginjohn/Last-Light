@@ -230,7 +230,7 @@ flowchart LR
 - A **1 m grid** with **2 m wall segments** that **snap to sockets.** Placement is checked before any cost is taken.
 - **Maze safety:** you can't seal the base off from its own gate.
 - The game shows your **defense rating** and **weakest wall**.
-- **Keys:** B build, R rotate, Shift chain, X demolish (50% refund), F repair.
+- **Keys:** B build mode (Esc or Done leaves); click or ✓ places, R rotates, Shift chains, U upgrades, X demolishes (50% refund), hold E repairs. R and X mean rotate and demolish only in build mode. On phones: the Build button, drag the ghost, ↻ and ✓ (mockup 40).
 - **Categories:**
   - **walls:** wood → scrap → concrete → reinforced, plus firing slits, spiked walls and wall walks
   - **gates**

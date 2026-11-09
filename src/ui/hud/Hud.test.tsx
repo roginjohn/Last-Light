@@ -50,4 +50,28 @@ describe('HUD', () => {
     act(() => render(null, host));
     host.remove();
   });
+
+  it('a held prompt fills a progress bar (B14); food and water show with warnings (B16); the Build button needs a base (B17)', () => {
+    const hud = createHudStore();
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    act(() => render(<Hud hud={hud} />, host));
+    act(() => hud.set(hud.prompt, { key: 'E', text: 'Pry crate', detail: 'Keep holding…', progress: 0.4 }));
+    expect(host.querySelector('[role=progressbar]')?.getAttribute('aria-valuenow')).toBe('40');
+    act(() => hud.set(hud.prompt, { key: 'E', text: 'Pry crate', detail: 'Hold', progress: 0 }));
+    expect(host.querySelector('[role=progressbar]')).toBeNull();
+    act(() => hud.set(hud.needs, { food: 20, foodMax: 100, water: 0, waterMax: 100, foodLevel: 1, waterLevel: 3, infection: -1 }));
+    expect(host.querySelector('[role=meter][aria-label="Food: low"]')).not.toBeNull();
+    expect(host.querySelector('[role=meter][aria-label="Water: empty: losing health"]')).not.toBeNull();
+    expect(host.querySelector('[aria-label=Build]')).toBeNull(); // no base, no building
+    // The game sets build actions up before the UI mounts (features install first).
+    hud.actions.build = { ...hud.actions.build, available: () => true };
+    const again = document.createElement('div');
+    act(() => render(<Hud hud={hud} />, again));
+    expect(again.querySelector('[aria-label=Build]')).not.toBeNull();
+    // Portrait pauses play behind the rotate card: Build and the flashlight go, the menus stay.
+    act(() => hud.set(hud.layout, { ...hud.layout.value, sizeClass: 'phone-portrait' }));
+    expect(again.querySelector('[aria-label=Build]')).toBeNull();
+    expect(again.querySelector('[aria-label="Pause menu"]')).not.toBeNull();
+  });
 });

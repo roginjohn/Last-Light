@@ -47,6 +47,8 @@ interface ArcButtonProps {
   right: boolean;
   held: boolean;
   label: string;
+  /** Screen-reader name when it differs from the caption (the context button: "Chop tree, Hold"). */
+  name?: string;
   children?: JSX.Element | JSX.Element[] | false | null;
   primary?: boolean;
   ring?: boolean;
@@ -61,7 +63,7 @@ function ArcButton(p: ArcButtonProps): JSX.Element {
       type="button"
       class={`ll-tbtn${p.primary ? ' primary' : ''}${p.ring ? ' ring' : ''}${p.held ? ' down' : ''}`}
       data-touch-action={p.action}
-      aria-label={p.label}
+      aria-label={p.name ?? p.label}
       style={{ ...pos, bottom: `calc(var(--safe-b) + ${(a.y * p.k - size / 2).toFixed(1)}px)`, width: `${size}px`, height: `${size}px` }}
     >
       {p.children}
@@ -78,7 +80,8 @@ function ArcButton(p: ArcButtonProps): JSX.Element {
  */
 export function TouchOverlay({ hud, settings }: { hud: HudStore; settings: SettingsStore }): JSX.Element | null {
   const s = settings.settings.value;
-  if (hud.inputMode.value !== 'touch' || hud.menu.value !== 'none' || hud.layout.value.sizeClass === 'phone-portrait') return null;
+  if (hud.inputMode.value !== 'touch' || hud.menu.value !== 'none' || hud.layout.value.sizeClass === 'phone-portrait' || hud.build.value)
+    return null;
   const k = SCALE[s.touchSize];
   const right = !s.leftHanded;
   const view = hud.touch.value;
@@ -122,7 +125,15 @@ export function TouchOverlay({ hud, settings }: { hud: HudStore; settings: Setti
         {weapon ? <ItemIcon item={weapon.item} category="weapon" size={24} /> : null}
       </ArcButton>
       {prompt && (
-        <ArcButton action="interact" k={k} right={right} held={held.has('interact')} label={prompt.detail} ring>
+        <ArcButton
+          action="interact"
+          k={k}
+          right={right}
+          held={held.has('interact')}
+          label={prompt.detail}
+          name={`${prompt.text}, ${prompt.detail}`}
+          ring
+        >
           <b>{prompt.text.split(' ')[0]}</b>
         </ArcButton>
       )}

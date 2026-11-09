@@ -4,6 +4,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 
 ## [Unreleased]
 ### Added
+- B17: build mode: walls and gates on a 1 m grid in tiers (plank, scrap, concrete, reinforced; gates plank, scrap, reinforced), a ghost that turns red with the reason where it can't go, costs from the backpack and stash, upgrade, demolish with a 50% refund, maze safety (home always keeps a way out), the defense rating and weakest wall, dusk at half speed while building; a Build button and touch building (drag the ghost, ↻, ✓).
 - B16: survival: food and water meters that drain (faster when active) with graded warnings (warning, no stamina regen, slow health loss at empty; never an instant death), health regen when fed and calm, eating and drinking from the quickbar or the inventory (Eat, Drink, Use), antibiotics, and an optional Infection (Hard) setting.
 - B15: noise, light and stealth: footsteps (walking quiet, sprinting loud, crouching silent) with a noise ring at Rook's feet, darkness that hides an unlit Rook at night, the flashlight (L or the HUD button; slows zombies in the beam, drinks batteries), silent takedowns from behind on unaware zombies (not Brutes), and "?" / "!" markers over suspicious and alerted zombies.
 - B14: scavenging: 33 lootables on the street (car trunks and engines, crates, barrels, trash, houses, the shop, trees, brush, rocks) with weighted drop tables, tool tiers (crowbar, axe, pickaxe, wrench; found in the street), hold E to loot or gather with a progress bar, noise zombies hear, restocking and regrowth, scarcity near home; stumps and rubble for spent nodes; new items (logs, stone, plant fiber, wire, electronics, machine parts, pickaxe, wrench) with icons; a gate in the base wall that Rook can walk through.
@@ -24,6 +25,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 - B01: project scaffold (Vite, TypeScript, Three.js r186), CI with all quality gates, Cloudflare Pages build config, and a "Hello, Last Light" test scene with a build label.
 
 ### Changed
+- B17: the base's walls are structures you can upgrade and demolish; in build mode R rotates and X demolishes.
 - B16: the menus load on demand (preloaded after startup); the size budget is split into startup JS (220 kB) and all JS (280 kB).
 - B15: crouching lets Rook get close behind a zombie unnoticed; footstep noise moved from the zombie AI to the stealth module; looting and Rook's swings count toward his loudness.
 - B14: the base has a gate (Rook walks through it, zombies must break it); the street's trees, brush and rocks are drawn by scavenging; the repair prompt only clears its own prompt.
@@ -35,3 +37,6 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 - B06: the sandbox test probe is gone; Rook is the player. CI actions moved to their Node 24 versions.
 - B03: Rook replaces the orange test probe. Keyboard: V camera mode, mouse wheel or +/− zoom.
 - Mockup renderer moved from `docs/mockups/` to `tools/mockups/`.
+
+### Fixed
+- B17 review: the battery saver ran the game at half speed; Shift-click away from the stash ate food; eating from the stash used the backpack's copy; the nav grid could bake breakable walls in as permanent blocks; the touch context button's spoken name was only "Hold"; on a phone held upright, the flashlight (and Build) buttons showed over the "turn your phone" card while play is paused.

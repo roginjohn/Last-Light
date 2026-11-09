@@ -184,3 +184,30 @@ describe('survival meters (B16)', () => {
     expect(events.some((x) => x.endsWith(':empty'))).toBe(false);
   });
 });
+
+describe('item use from the right place (B17 review fixes)', () => {
+  it('Shift-click away from the stash never eats; using from the stash takes the stash’s one', () => {
+    const sim = new Simulation(4);
+    const p = registerPlayer(sim, CONTENT, { x: 0, z: 0 });
+    p.home.x = 0;
+    p.home.z = 0;
+    const inv = registerInventory(sim, CONTENT, p, { stash: true });
+    const sv = registerSurvival(sim, CONTENT, p, inv);
+    sv.set('food', 10);
+    const food = inv.backpack.slots.findIndex((s) => s?.item === 'canned-food');
+    const count = inv.backpack.count('canned-food');
+    // Away from home, Shift-click (quick) has nowhere to send food: it must not eat it.
+    sim.c.Transform.x[p.eid] = 50;
+    expect(inv.apply({ kind: 'quick', from: 'backpack', slot: food })).toBe(false);
+    expect(inv.backpack.count('canned-food')).toBe(count);
+    expect(sv.need('food')).toBe(10);
+    // At home, eating the stash's tin leaves the backpack's alone.
+    sim.c.Transform.x[p.eid] = 0;
+    inv.stash!.add('canned-food', 2, inv.rules);
+    const slot = inv.stash!.slots.findIndex((s) => s?.item === 'canned-food');
+    inv.apply({ kind: 'use', from: 'stash', slot });
+    expect(inv.stash!.count('canned-food')).toBe(1);
+    expect(inv.backpack.count('canned-food')).toBe(count);
+    expect(sv.need('food')).toBeGreaterThan(10);
+  });
+});

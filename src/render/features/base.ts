@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { barricade, barricadeRubble, BuildKit } from '../../assets';
 import { Rng } from '../../core/rng';
-import type { BaseHandle } from '../../sim/base';
+import { MAX_WALLS, type BaseHandle } from '../../sim/base';
 import type { BoxCollider } from '../../sim/collision';
 import type { Simulation } from '../../sim/simulation';
 import { disposeObject } from '../dispose';
@@ -40,6 +40,11 @@ class SegmentBatch {
     }
   }
 
+  /** Draw only the first `n` instances (the walls that exist so far). */
+  setCount(n: number): void {
+    for (const m of this.meshes) m.count = n;
+  }
+
   flush(): void {
     for (const m of this.meshes) {
       m.instanceMatrix.needsUpdate = true;
@@ -64,12 +69,15 @@ export function createBaseVisuals(
   sim: Simulation,
   base: BaseHandle,
   groundHeight: (x: number, z: number) => number,
+  /** Tint per structure id (the tier's colour, B17). */
+  tints: Readonly<Record<string, string>> = {},
 ): BaseVisuals {
   const kit = new BuildKit('base-visuals');
   const { walls } = base;
-  const n = walls.box.length;
+  const n = MAX_WALLS;
   const standing = new SegmentBatch(barricade(kit, 2), n);
   const rubble = new SegmentBatch(barricadeRubble(kit, 2), n);
+  const tint = new Map(Object.entries(tints).map(([id, hex]) => [id, new THREE.Color(hex)]));
   const splinters = new ParticlePool(160, groundHeight);
   const root = new THREE.Group();
   root.name = 'base';
@@ -120,6 +128,7 @@ export function createBaseVisuals(
     dirty = true;
   });
   sim.events.on('base/wallRebuilt', () => (dirty = true));
+  sim.events.on('base/changed', () => (dirty = true));
 
   const place = (i: number, b: BoxCollider) => {
     const t = shake[i] ?? 0;
@@ -129,8 +138,11 @@ export function createBaseVisuals(
     m.compose(p, q, s.set(b.hw, 1, 1));
     const health = (walls.hp[i] ?? 0) / (walls.max[i] ?? 1);
     c.copy(DAMAGED).lerp(WHITE, 0.35 + 0.65 * health);
-    if (walls.gate[i]) c.multiply(GATE);
-    if (walls.active[i]) {
+    c.multiply(tint.get(walls.structure[i] ?? '') ?? (walls.gate[i] ? GATE : WHITE));
+    if (!walls.exists[i]) {
+      standing.set(i, zero, WHITE);
+      rubble.set(i, zero, WHITE);
+    } else if (walls.active[i]) {
       standing.set(i, m, c);
       rubble.set(i, zero, WHITE);
     } else {
@@ -141,15 +153,18 @@ export function createBaseVisuals(
 
   return {
     update(dt) {
-      for (let i = 0; i < n; i++) {
+      for (let i = 0; i < walls.box.length; i++) {
         const t = shake[i] ?? 0;
         if (t <= 0) continue;
         shake[i] = Math.max(0, t - dt);
         dirty = true;
       }
-      // Repair raises HP every tick: cheap enough to re-place all 18 segments while it happens.
+      // Repair raises HP every tick: cheap enough to re-place every segment while it happens.
       if (dirty || base.repairing() >= 0) {
-        walls.box.forEach((b, i) => place(i, b));
+        const count = Math.min(walls.box.length, MAX_WALLS);
+        walls.box.slice(0, count).forEach((b, i) => place(i, b));
+        standing.setCount(count);
+        rubble.setCount(count);
         standing.flush();
         rubble.flush();
         dirty = false;

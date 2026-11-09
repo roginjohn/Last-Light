@@ -149,7 +149,7 @@ export function registerPlayer(sim: Simulation, content: Content, spawn = { x: 0
     (ctx) => {
       const input = readInput(ctx, held);
       for (const e of query(ctx.world, [Player, Velocity])) {
-        // Down (placeholder until survival rules in B14): lie still, then get up at home.
+        // Down (GAME_PLAN §5 death rule): lie still, then wake at home; the inventory drops the bag, survival lifts low needs.
         if (combat.isDead(e)) {
           P_down(ctx, e);
           if ((downFor += ctx.dt) >= tuning.respawnTime) {

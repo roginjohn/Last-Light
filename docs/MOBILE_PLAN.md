@@ -232,7 +232,7 @@ You asked for touch-based camera rotation. Today the camera yaw is fixed at 45°
 
 | Mode | Touch scheme |
 |---|---|
-| **Build** (B16) | Walking stops. One finger drags the ghost piece (it snaps; red = blocked), Rotate ↻ and Place ✓ sit at the bottom-right, the piece carousel at the bottom, and two fingers move the camera. Dusk slows while building (the B12 hook). *Mockup 40* |
+| **Build** (B17) | Walking stops. One finger drags the ghost piece (it snaps; red = blocked), Rotate ↻ and Place ✓ sit at the bottom-right, the piece carousel at the bottom, and two fingers move the camera. Dusk slows while building (the B12 hook). *Mockup 40* |
 | **Fishing** (B28) | Cast = drag back and release on the context button; reel = hold the button; tension = the same button's ring (one thumb) |
 | **Farming** (B27) | Context button: Plant, Water or Harvest; tap a plot to target it |
 | **Vehicles** (B33+) | The left stick steers; Gas and Brake replace Attack and Dodge; Horn and Lights sit in the arc; Exit is the context button |
@@ -279,7 +279,7 @@ You asked for touch-based camera rotation. Today the camera yaw is fixed at 45°
 | **Content warning and parental lock** | B11 | Unchanged | Larger choices; numeric keypad for the PIN (`inputmode=numeric`); scrolls in portrait | – |
 | **Inventory** | B13 | Today's 3-column screen | Segmented switch Equipped · Backpack · Stash; 62 pt cells; **tap-then-act panel** (Wield, To stash, Split, Drop, Bind 1–5); long-press to drag | 38 |
 | **Crafting** | B17 | 3 columns (mockup 08) | List and details; station chips; **hold to craft**; Track | 39 |
-| **Base building** | B16 | Mockup 07 | Ghost drag, carousel, ↻ and ✓, two-finger camera | 40 |
+| **Base building** | B17 | Mockup 07 | Ghost drag, carousel, ↻ and ✓, two-finger camera | 40 |
 | **Farming / fishing** | B27 / B28 | Mockups 27, 28 | Context-button schemes (§4.5); plot and spot cards as bottom sheets | – |
 | **Vehicles / shipyard** | B33–B38 | Mockups 25, 26 | Vehicle controls (§4.5); garage and shipyard use the list + detail pattern of mockup 39 | – |
 | **World map** | B31 | Mockup 05 | Full screen; pinch/pan; pin card on the right; zoom, recentre and layer toggles at the bottom-left | 41 |

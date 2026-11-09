@@ -26,7 +26,9 @@ export type Action =
   | 'turnLeft'
   | 'turnRight'
   | 'swapWeapon'
-  | 'flashlight';
+  | 'flashlight'
+  | 'build'
+  | 'upgrade';
 
 /** Which kind of input the player used last (button hints and the touch controls follow it). */
 export type InputMode = 'keyboard' | 'touch';
@@ -57,6 +59,9 @@ const DEFAULT_BINDINGS: Bindings = {
   turnRight: ['KeyR'],
   swapWeapon: ['KeyX'],
   flashlight: ['KeyL'],
+  /** Build mode (B17); inside it R rotates, X demolishes, U upgrades, Shift chains. */
+  build: ['KeyB'],
+  upgrade: ['KeyU'],
 };
 
 export class InputState {

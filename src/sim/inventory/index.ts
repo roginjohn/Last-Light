@@ -30,7 +30,7 @@ declare module '../../core/commands' {
 declare module '../../core/events' {
   interface GameEventMap {
     /** A quickbar item that isn't wielded was picked (eating, drinking and healing arrive with survival, B16). */
-    'inventory/use': { item: string };
+    'inventory/use': { item: string; from: ContainerId; slot: number };
     /** Going down left a bag of Rook's things at (x, z). */
     'inventory/bagDropped': { x: number; z: number };
     'inventory/bagRecovered': { x: number; z: number; complete: boolean };
@@ -167,7 +167,10 @@ export function registerInventory(
   /** Shift-click: worn or stashed things go to the backpack; backpack things to the stash at home, or onto Rook. */
   const quick = (from: Container, slot: number): boolean => {
     const to = from === equipment || from === stash ? backpack : usable(stash) ? stash : null;
-    return to ? quickMove(from, slot, to, rules) > 0 : use(from, slot);
+    if (to) return quickMove(from, slot, to, rules) > 0;
+    // Away from the stash, Shift-click wears or wields; it never eats or drinks by accident (B17 review fix).
+    const s = from.slots[slot];
+    return !!s && !!slotOf(s.item) && use(from, slot);
   };
 
   /** Wear/wield an item from the backpack or stash (swapping out what was there), or take worn gear off. */
@@ -177,7 +180,7 @@ export function registerInventory(
     if (from === equipment) return quickMove(equipment, slot, backpack, rules) > 0;
     const target = slotOf(s.item);
     if (!target) {
-      sim.events.emit('inventory/use', { item: s.item });
+      sim.events.emit('inventory/use', { item: s.item, from: from === stash ? 'stash' : 'backpack', slot });
       return false;
     }
     return moveStack(from, slot, equipment, EQUIP_SLOTS.indexOf(target), rules) > 0;

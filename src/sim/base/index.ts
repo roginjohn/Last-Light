@@ -1,4 +1,5 @@
 import type { Content } from '../../content';
+import type { Structure } from '../../content/schemas';
 import { getNav } from '../ai/nav';
 import type { BoxCollider } from '../collision';
 import { getCombat } from '../combat';
@@ -12,21 +13,35 @@ declare module '../../core/events' {
     'base/wallBroken': { wall: number; x: number; z: number };
     /** A breached wall stands again. */
     'base/wallRebuilt': { wall: number };
+    /** Walls were built, upgraded or demolished (B17): views rebuild. */
+    'base/changed': { wall: number; what: 'built' | 'upgraded' | 'demolished' };
   }
 }
 
 /** Collision tag for wall boxes (static world is 0). */
 const WALL_TAG = 1;
+/** Most wall segments a base can ever have (ids aren't reused; the renderer allocates this many). */
+export const MAX_WALLS = 256;
 
+/**
+ * The base's wall segments (B10; built and upgraded from B17). Ids are stable: a demolished wall
+ * leaves a hole (`exists` 0) so the nav grid, the AI and the renderer can keep using ids.
+ */
 interface Walls {
   /** One box per wall (centre, half-length, half-thickness, yaw). */
-  box: readonly BoxCollider[];
-  hp: Float32Array;
-  max: Float32Array;
-  /** 1 while standing. */
-  active: Uint8Array;
+  box: BoxCollider[];
+  /** Grid position: centre (whole metres) and orientation (0 along x, 1 along z). */
+  cell: { x: number; z: number; rot: 0 | 1 }[];
+  /** Structure id (wall or gate of some tier). */
+  structure: string[];
+  hp: number[];
+  max: number[];
+  /** 1 while standing (0 = breached). */
+  active: number[];
   /** 1 for gates: Rook walks through, zombies must break them (B14). */
-  gate: Uint8Array;
+  gate: number[];
+  /** 0 once demolished. */
+  exists: number[];
 }
 
 export interface BaseHandle {
@@ -37,43 +52,79 @@ export interface BaseHandle {
   repairing(): number;
   /** The closest damaged or breached wall within repair reach of (x, z), or −1. */
   repairable(x: number, z: number): number;
+  /** Walls standing (gates included). */
   standing(): number;
+  /** Walls that exist (standing or breached). */
+  count(): number;
+  /** Defense rating (B17, GAME_PLAN §8.1): from the HP of what's standing; traps and light join later. */
+  rating(): number;
+  /** The wall with the least HP (a breach counts as 0), or −1 with none. */
+  weakest(): number;
+  /** The wall whose box (x, z) is on or nearest within `reach`, or −1. */
+  wallAt(x: number, z: number, reach?: number): number;
+  /** Building's hands on the walls (B17, `sim/base/build`). */
+  edit: {
+    add(ctx: SimContext, s: Structure, x: number, z: number, rot: 0 | 1): number;
+    upgrade(ctx: SimContext, wall: number, s: Structure): void;
+    remove(ctx: SimContext, wall: number): void;
+  };
 }
 
-/**
- * Rook's home base (B10, BUILD_PLAN.md §5.9): wall segments from `content/bases/` with HP. Zombies
- * batter them (`ai/wallHit`); at 0 HP a segment breaks (collider and nav block gone). Holding
- * interact next to a wall repairs it; a breached one stands again at `rebuildFraction` of its HP.
- * Rook gets up here after going down (his dropped bag is the inventory's business, B13).
- */
+/** A wall segment's box from its grid cell. */
+export function wallBox(x: number, z: number, rot: 0 | 1, length: number, thickness: number): BoxCollider {
+  return { x, z, hw: length / 2, hd: thickness / 2, rot: rot * (Math.PI / 2) };
+}
+
 const bases = new WeakMap<Simulation, BaseHandle>();
 
-/** The simulation's base, if one was registered (scavenging gives way to wall repair, B14). */
+/** The simulation's base, if one was registered (scavenging gives way to wall repair, B14; building, B17). */
 export function getBase(sim: Simulation): BaseHandle | undefined {
   return bases.get(sim);
 }
 
+/**
+ * Rook's home base (B10, BUILD_PLAN.md §5.9): wall and gate segments (structures, B17) with HP.
+ * Zombies batter them (`ai/wallHit`); at 0 HP a segment breaks (collider and nav block gone).
+ * Holding interact next to a wall repairs it; a breached one stands again at `rebuildFraction` of
+ * its HP. Rook gets up here after going down (his dropped bag is the inventory's business, B13).
+ */
 export function registerBase(sim: Simulation, content: Content, baseId: string, player: PlayerHandle): BaseHandle {
   const def = content.bases.get(baseId);
   const rules = content.balance.base;
+  const build = content.balance.build;
   const combat = getCombat(sim, content);
   const nav = getNav(sim, { fieldSize: content.balance.ai.flowFieldSize, wallCost: rules.wallCost });
   const { Transform: T, Velocity: V, Body } = sim.c;
-  const count = def.walls.length;
-  const walls: Walls = {
-    box: def.walls.map((w) => ({ x: w.x, z: w.z, hw: w.length / 2, hd: rules.wallThickness / 2, rot: w.rot })),
-    hp: Float32Array.from(def.walls.map((w) => w.hp)),
-    max: Float32Array.from(def.walls.map((w) => w.hp)),
-    active: new Uint8Array(count),
-    gate: Uint8Array.from(def.walls.map((w) => (w.gate ? 1 : 0))),
-  };
-  const colliders = new Int32Array(count);
+  const walls: Walls = { box: [], cell: [], structure: [], hp: [], max: [], active: [], gate: [], exists: [] };
+  const colliders: number[] = [];
+
   const raise = (i: number) => {
     colliders[i] = sim.collision.addBox(walls.box[i]!, WALL_TAG, walls.gate[i] === 1);
     walls.active[i] = 1;
     nav.setWall(i, walls.box[i]!, true);
   };
-  for (let i = 0; i < count; i++) raise(i);
+  const lower = (i: number) => {
+    if (!walls.active[i]) return;
+    sim.collision.remove(colliders[i]!);
+    walls.active[i] = 0;
+    nav.setWall(i, walls.box[i]!, false);
+  };
+  const add = (s: Structure, x: number, z: number, rot: 0 | 1): number => {
+    const i = walls.box.length;
+    walls.box.push(wallBox(x, z, rot, build.segment, rules.wallThickness));
+    walls.cell.push({ x, z, rot });
+    walls.structure.push(s.id);
+    walls.hp.push(s.hp);
+    walls.max.push(s.hp);
+    walls.active.push(0);
+    walls.gate.push(s.kind === 'gate' ? 1 : 0);
+    walls.exists.push(1);
+    colliders.push(-1);
+    raise(i);
+    return i;
+  };
+  for (const w of def.walls) add(content.structures.get(w.structure), w.x, w.z, w.rot);
+
   player.home.x = def.home.x;
   player.home.z = def.home.z;
   T.x[player.eid] = T.px[player.eid] = def.home.x; // the night starts at home
@@ -83,7 +134,7 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
 
   sim.events.on('ai/wallHit', (h) => {
     const i = h.wall;
-    if (i < 0 || i >= count || !walls.active[i]) return; // already down (the swing was mid-air)
+    if (i < 0 || i >= walls.box.length || !walls.exists[i] || !walls.active[i]) return; // already down (the swing was mid-air)
     walls.hp[i] = Math.max(0, walls.hp[i]! - h.damage);
     const b = walls.box[i]!;
     hitEvent.wall = i;
@@ -92,9 +143,7 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
     hitEvent.z = T.z[h.eid]!;
     sim.events.emit('base/wallHit', hitEvent);
     if (walls.hp[i]! > 0) return;
-    sim.collision.remove(colliders[i]!);
-    walls.active[i] = 0;
-    nav.setWall(i, b, false);
+    lower(i);
     sim.events.emit('base/wallBroken', { wall: i, x: b.x, z: b.z });
   });
 
@@ -118,20 +167,19 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
     return true;
   };
 
-  /** The closest damaged or breached wall within repair reach of (x, z), or −1. */
-  const repairable = (x: number, z: number): number => {
+  const nearest = (x: number, z: number, reach: number, want: (i: number) => boolean): number => {
     let best = -1,
-      bestD = rules.repairReach;
-    for (let i = 0; i < count; i++) {
-      if (walls.hp[i]! >= walls.max[i]! && walls.active[i]) continue;
+      bestD = reach;
+    for (let i = 0; i < walls.box.length; i++) {
+      if (!walls.exists[i] || !want(i)) continue;
       const d = wallDist(i, x, z);
-      if (d < bestD) {
-        bestD = d;
-        best = i;
-      }
+      if (d < bestD) [best, bestD] = [i, d];
     }
     return best;
   };
+  /** The closest damaged or breached wall within repair reach of (x, z), or −1. */
+  const repairable = (x: number, z: number): number =>
+    nearest(x, z, rules.repairReach, (i) => walls.hp[i]! < walls.max[i]! || !walls.active[i]);
 
   const repair = (ctx: SimContext, e: number): void => {
     const best = repairable(T.x[e]!, T.z[e]!);
@@ -166,13 +214,45 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
     MOVEMENT_ORDER - 5,
   );
 
+  const existing = () => walls.exists.flatMap((x, i) => (x ? [i] : []));
   const handle: BaseHandle = {
     id: def.id,
     home: def.home,
     walls,
     repairing: () => repairing,
     repairable,
-    standing: () => walls.active.reduce((n, a) => n + a, 0),
+    standing: () => existing().filter((i) => walls.active[i]).length,
+    count: () => existing().length,
+    rating: () => Math.round((existing().reduce((n, i) => n + (walls.active[i] ? walls.hp[i]! : 0), 0) * build.ratingPerHp) / 100),
+    weakest: () => {
+      let best = -1;
+      for (const i of existing()) {
+        const hp = walls.active[i] ? walls.hp[i]! : 0;
+        if (best < 0 || hp < (walls.active[best] ? walls.hp[best]! : 0)) best = i;
+      }
+      return best;
+    },
+    wallAt: (x, z, reach = 1) => nearest(x, z, reach, () => true),
+    edit: {
+      add(ctx, s, x, z, rot) {
+        const i = add(s, x, z, rot);
+        ctx.events.emit('base/changed', { wall: i, what: 'built' });
+        return i;
+      },
+      upgrade(ctx, i, s) {
+        walls.structure[i] = s.id;
+        walls.hp[i] = walls.max[i] = s.hp; // rebuilt in the better material: full health
+        walls.gate[i] = s.kind === 'gate' ? 1 : 0;
+        if (walls.active[i]) lower(i);
+        raise(i);
+        ctx.events.emit('base/changed', { wall: i, what: 'upgraded' });
+      },
+      remove(ctx, i) {
+        lower(i);
+        walls.exists[i] = 0;
+        ctx.events.emit('base/changed', { wall: i, what: 'demolished' });
+      },
+    },
   };
   bases.set(sim, handle);
   return handle;
