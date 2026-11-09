@@ -14,7 +14,7 @@ test('dawn: the report pauses the game; a perk from it; Start day resumes; the S
   await expect(page.locator('#ui .ll-vitals')).toBeVisible();
   await ticks(page, 3);
   await api(page, (a) => a.giveXp(250));
-  await expect.poll(() => debug(page, 'progress.points')).toBe('2');
+  await expect.poll(() => debug(page, 'progress.points'), { timeout: 20_000 }).toBe('2'); // a debug command waits for the next frame (slow on one core)
   await expect(page.locator('#ui .ll-lvl')).toHaveText('3'); // the level on the avatar
   await api(page, (a) => a.skipTo('dawn'));
   const report = page.getByRole('dialog', { name: 'Night 3 survived' });

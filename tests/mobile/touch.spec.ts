@@ -191,7 +191,7 @@ test('the dawn report by touch (B20): report and skills pass the audit; tap a pe
   test.setTimeout(90_000);
   await open(page, '&night=first-night&day=3&time=night&flags=-zombies');
   await page.evaluate(() => (window as unknown as { __lastLight: { giveXp(n: number): void } }).__lastLight.giveXp(250));
-  await expect.poll(async () => (await stats(page)).debug['progress.points']).toBe(2);
+  await expect.poll(async () => (await stats(page)).debug['progress.points'], { timeout: 20_000 }).toBe(2);
   await page.evaluate(() => (window as unknown as { __lastLight: { skipTo(p: string): void } }).__lastLight.skipTo('dawn'));
   const report = page.getByRole('dialog', { name: 'Night 3 survived' });
   await expect(report).toBeVisible({ timeout: 20_000 });
