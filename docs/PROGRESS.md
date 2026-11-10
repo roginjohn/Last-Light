@@ -75,6 +75,8 @@
 - The command buttons didn't take clicks (the HUD's pointer events) and the card re-rendered every frame. Both fixed.
 - Startup JS went 0.5 kB over its 240 kB budget. Scout's model and clips and the power visuals now load in their own chunks after startup. The first try made Vite split shared code into an uncounted chunk; it's fixed so those chunks share only three.js.
 
+- The single-core run (121 passed) found the inventory test pressing Tab before the game was ready; with two more chunks loading at startup, its menu sometimes took over 5 s on one core. The test now waits for the game and allows 20 s; it passed twice single-core.
+
 **Decisions:** ADR 0027. The command key is **G** (Q turns the camera); the mockup's wheel is a five-button menu.
 
 ---
