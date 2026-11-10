@@ -14,6 +14,12 @@ export interface QualityPreset {
   crowdShadows: boolean;
   /** Render scale follows frame time between 0.6 and 1 (M1, phones). */
   dynamicResolution: boolean;
+  /**
+   * Floodlights (B23): how many get a real spot light (the nearest lit ones; the rest glow on the
+   * ground), and how many of those cast shadows. A fixed pool, so lighting never recompiles at nightfall.
+   */
+  floodSpots: number;
+  floodShadows: number;
 }
 
 export const QUALITY_PRESETS: Readonly<Record<QualityTier, QualityPreset>> = {
@@ -26,6 +32,8 @@ export const QUALITY_PRESETS: Readonly<Record<QualityTier, QualityPreset>> = {
     ambientOcclusion: false,
     crowdShadows: false,
     dynamicResolution: false,
+    floodSpots: 2,
+    floodShadows: 0,
   },
   // Phones (M1, MOBILE_PLAN §6): sharp on a 3× screen at 2× pixel ratio (no MSAA needed), one 1024
   // shadow map without crowd shadows, a third of the grass, no AO, and a render scale that follows
@@ -39,6 +47,8 @@ export const QUALITY_PRESETS: Readonly<Record<QualityTier, QualityPreset>> = {
     ambientOcclusion: false,
     crowdShadows: false,
     dynamicResolution: true,
+    floodSpots: 2,
+    floodShadows: 0,
   },
   medium: {
     pixelRatioCap: 1.25,
@@ -49,6 +59,8 @@ export const QUALITY_PRESETS: Readonly<Record<QualityTier, QualityPreset>> = {
     ambientOcclusion: false,
     crowdShadows: true,
     dynamicResolution: false,
+    floodSpots: 4,
+    floodShadows: 0,
   },
   high: {
     pixelRatioCap: 1.5,
@@ -59,6 +71,8 @@ export const QUALITY_PRESETS: Readonly<Record<QualityTier, QualityPreset>> = {
     ambientOcclusion: true,
     crowdShadows: true,
     dynamicResolution: false,
+    floodSpots: 6,
+    floodShadows: 1,
   },
 };
 

@@ -1,10 +1,12 @@
 import { hasComponent, query } from 'bitecs';
 import type { Content, Zombie as ZombieDef } from '../../content';
 import { SIM_STEP } from '../../core/fixedStep';
+import { getBase } from '../base';
 import { getCombat, type StrikeStats } from '../combat';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
 import { createBlackboard, resetBlackboard, type Blackboard } from './blackboard';
 import { action, condition, selector, sequence, Status, type Node } from './bt';
+import { createGatePicker } from './gates';
 import { getNav } from './nav';
 import { canSee, chooseTarget, getNoise, getPerception, type NoiseBoard, type SensedPoint } from './senses';
 
@@ -14,6 +16,8 @@ declare module '../../core/events' {
     'ai/attack': { eid: number; start: boolean; kind: 'claw' | 'bang' };
     /** A zombie's blow lands on a breakable wall (B10). Reused object. */
     'ai/wallHit': { eid: number; wall: number; damage: number };
+    /** A Brute made for a gate (B23): the HUD says so once per Brute. */
+    'ai/gateTarget': { eid: number; wall: number };
   }
 }
 
@@ -148,7 +152,7 @@ export function registerZombieAI(
     }
     if (bb.attackT[e]! >= a.def.attackWindup + 0.25) {
       bb.attackT[e] = -1;
-      bb.attackCd[e] = a.def.attackInterval;
+      bb.attackCd[e] = a.def.attackInterval / perception().slowAt(T.x[e]!, T.z[e]!); // light (B15, B23) slows blows too
       emitAttack(a.ctx, e, false, kind);
       return Status.Success;
     }
@@ -180,6 +184,38 @@ export function registerZombieAI(
     const r = swingAt(a, 'bang', bang);
     if (r === Status.Success) bb.wall[a.e] = -1; // look again before the next swing (it may be down)
     return r;
+  };
+
+  const gates = createGatePicker(sim);
+  const gateFor = (a: Agent): number => {
+    if (a.def.behavior !== 'brute' || bb.target[a.e] !== TARGET_PLAYER) return -1;
+    if (bb.los[a.e] && a.preyDist < ai.bruteEngage) return -1;
+    return gates.pick(a.ctx, a.e);
+  };
+
+  /** Walks to the gate, then batters it (the swing finishes even if the gate breaks mid-way). */
+  const doGate = (a: Agent): Status => {
+    const e = a.e,
+      g = bb.wall[e]!;
+    const b = getBase(sim)?.walls.box[g];
+    if (!b) return Status.Failure;
+    const dx = b.x - T.x[e]!,
+      dz = b.z - T.z[e]!;
+    const dist = Math.hypot(dx, dz);
+    if (bb.attackT[e]! >= 0 || dist <= b.hw * 0.5 + Body.radius[e]! + a.def.attackRange + b.hd) {
+      T.rot[e] = Math.atan2(dx, dz);
+      return doBreach(a);
+    }
+    bb.state[e] = AiState.Chase;
+    if (bb.unstickT[e]! > 0) {
+      bb.unstickT[e] = bb.unstickT[e]! - a.ctx.dt;
+      bb.state[e] = AiState.Unstick;
+      speedTo(e, bb.ux[e]!, bb.uz[e]!, a.def.speed);
+      return Status.Running;
+    }
+    speedTo(e, dx, dz, a.def.speed);
+    trackProgress(a.ctx, e, dx, dz, dist);
+    return Status.Running;
   };
 
   /** The breakable wall just ahead along the flow field, or −1. */
@@ -246,6 +282,16 @@ export function registerZombieAI(
   };
 
   const tree: Node<Agent> = selector('zombie', [
+    sequence('gate', [
+      condition('a Brute with a gate to break', (a) => {
+        if (bb.attackT[a.e]! >= 0) return bb.gateLock[a.e] === 1; // mid-swing on the gate
+        const g = gateFor(a);
+        bb.gateLock[a.e] = g >= 0 ? 1 : 0;
+        if (g >= 0) bb.wall[a.e] = g;
+        return g >= 0;
+      }),
+      action('go for the gate', doGate),
+    ]),
     sequence('breach', [
       condition(
         'mid-bang, or a wall between us and the prey',
@@ -393,5 +439,15 @@ export function registerZombieAI(
     return t === TARGET_NOISE ? 1 : 0;
   };
 
-  return { bb, noise, stats, alert, awareness, reset: (e) => resetBlackboard(bb, e) };
+  return {
+    bb,
+    noise,
+    stats,
+    alert,
+    awareness,
+    reset: (e) => {
+      resetBlackboard(bb, e);
+      gates.forget(e);
+    },
+  };
 }

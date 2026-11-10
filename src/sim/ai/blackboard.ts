@@ -24,6 +24,8 @@ export interface Blackboard {
   hunter: Uint8Array;
   /** Wall being battered, or −1. */
   wall: Int32Array;
+  /** 1 while a Brute's wall target is a gate it went for (B23). */
+  gateLock: Uint8Array;
 }
 
 export function createBlackboard(): Blackboard {
@@ -49,6 +51,7 @@ export function createBlackboard(): Blackboard {
     side: new Int8Array(n),
     hunter: new Uint8Array(n),
     wall: new Int32Array(n).fill(-1),
+    gateLock: new Uint8Array(n),
   };
 }
 
@@ -57,6 +60,7 @@ export function resetBlackboard(bb: Blackboard, e: number): void {
   bb.state[e] = bb.target[e] = bb.struck[e] = bb.hunter[e] = bb.los[e] = bb.seeing[e] = 0;
   bb.seenAt[e] = -1e9;
   bb.attackT[e] = bb.wall[e] = -1;
+  bb.gateLock[e] = 0;
   bb.attackCd[e] = bb.stuckT[e] = bb.unstickT[e] = bb.nextDecision[e] = bb.side[e] = 0;
   bb.bestDist[e] = Infinity;
 }

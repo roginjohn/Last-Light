@@ -36,14 +36,18 @@ function Card({ p, selected, onSelect }: { p: PieceView; selected: boolean; onSe
   );
 }
 
-/** The piece carousel: Walls, Gates and Stations (B18); the rest of the build menu shows as coming later. */
+type Tab = 'wall' | 'gate' | 'station' | 'trap' | 'power';
+/** Lights share the Light & power tab (B23). */
+const tabOf = (k: PieceView['kind']): Tab => (k === 'light' ? 'power' : k);
+
+/** The piece carousel: Walls, Gates, Stations (B18), Traps and Light & power (B23); the rest of the build menu shows as coming later. */
 function Carousel({ v, hud, phone }: { v: BuildView; hud: HudStore; phone: boolean }): JSX.Element {
-  const [tab, setTab] = useState<PieceView['kind']>(v.pieces.find((p) => p.id === v.selected)?.kind ?? 'wall');
+  const [tab, setTab] = useState<Tab>(tabOf(v.pieces.find((p) => p.id === v.selected)?.kind ?? 'wall'));
   const a = hud.actions.build;
   return (
     <div class="ll-panel ll-build-bar" data-ui-control>
       <nav class="ll-build-tabs" role="tablist" aria-label={B.title}>
-        {(['wall', 'gate', 'station'] as const).map((k) => (
+        {(['wall', 'gate', 'station', 'trap', 'power'] as const).map((k) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>
             {B.tabs[k]}
           </button>
@@ -58,7 +62,7 @@ function Carousel({ v, hud, phone }: { v: BuildView; hud: HudStore; phone: boole
       <div class="ll-build-row">
         <div class="ll-pieces">
           {v.pieces
-            .filter((p) => p.kind === tab)
+            .filter((p) => tabOf(p.kind) === tab)
             .map((p) => (
               <Card key={p.id} p={p} selected={p.id === v.selected} onSelect={() => a.select(p.id)} />
             ))}
@@ -116,7 +120,7 @@ function Selected({ v }: { v: BuildView }): JSX.Element | null {
   return (
     <div class="ll-build-target">
       <h3>{p.name}</h3>
-      <p class="ll-note">{p.kind === 'station' ? B.station : B.tier(p.tier)}</p>
+      <p class="ll-note">{p.kind === 'station' ? B.station : (B.kinds[p.kind] ?? B.tier(p.tier))}</p>
       <div class="ll-kv">
         <span>{B.health}</span>
         <b>{p.hp}</b>

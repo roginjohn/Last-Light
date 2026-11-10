@@ -1,0 +1,126 @@
+[
+  {
+    "id": "generator",
+    "name": "Generator",
+    "kind": "power",
+    "tier": 1,
+    "hp": 160,
+    "cost": [
+      {
+        "item": "scrap-metal",
+        "count": 8
+      },
+      {
+        "item": "machine-parts",
+        "count": 2
+      },
+      {
+        "item": "wire",
+        "count": 4
+      }
+    ],
+    "tint": "#d9a441",
+    "model": "generator",
+    "depth": 1.2,
+    "tech": "electrics",
+    "power": {
+      "role": "generator",
+      "watts": 400
+    },
+    "description": "Burns fuel for 400 W when the lights need it. Loud: zombies hear it run."
+  },
+  {
+    "id": "solar-panel",
+    "name": "Solar panel",
+    "kind": "power",
+    "tier": 1,
+    "hp": 60,
+    "cost": [
+      {
+        "item": "scrap-metal",
+        "count": 4
+      },
+      {
+        "item": "electronics",
+        "count": 2
+      },
+      {
+        "item": "wire",
+        "count": 2
+      }
+    ],
+    "tint": "#3e5b7a",
+    "model": "solar",
+    "depth": 1.2,
+    "tech": "electrics",
+    "power": {
+      "role": "solar",
+      "watts": 120
+    },
+    "description": "120 W in daylight, less at dusk and dawn. Charges batteries for the night."
+  },
+  {
+    "id": "battery-bank",
+    "name": "Battery bank",
+    "kind": "power",
+    "tier": 1,
+    "hp": 80,
+    "cost": [
+      {
+        "item": "battery",
+        "count": 6
+      },
+      {
+        "item": "electronics",
+        "count": 2
+      },
+      {
+        "item": "scrap-metal",
+        "count": 4
+      }
+    ],
+    "tint": "#6d8a52",
+    "model": "battery",
+    "depth": 0.8,
+    "tech": "electrics",
+    "power": {
+      "role": "battery",
+      "watts": 300,
+      "capacity": 40000
+    },
+    "description": "Stores what the panels and generator spare, and gives it back at night."
+  },
+  {
+    "id": "floodlight",
+    "name": "Floodlight",
+    "kind": "light",
+    "tier": 1,
+    "hp": 60,
+    "cost": [
+      {
+        "item": "scrap-metal",
+        "count": 3
+      },
+      {
+        "item": "wire",
+        "count": 3
+      },
+      {
+        "item": "electronics",
+        "count": 1
+      }
+    ],
+    "tint": "#efe2a8",
+    "model": "floodlight",
+    "depth": 0.6,
+    "tech": "electrics",
+    "power": {
+      "role": "load",
+      "watts": 150
+    },
+    "light": {
+      "radius": 8
+    },
+    "description": "Lights 8 m around it at night: zombies in the light are slowed and Rook sees them coming."
+  }
+]

@@ -1,0 +1,101 @@
+[
+  {
+    "id": "spike-strip",
+    "name": "Spike strip",
+    "kind": "trap",
+    "tier": 1,
+    "hp": 50,
+    "cost": [
+      {
+        "item": "scrap-metal",
+        "count": 4
+      },
+      {
+        "item": "nails",
+        "count": 10
+      }
+    ],
+    "tint": "#8a8f94",
+    "model": "spikes",
+    "depth": 0.8,
+    "tech": "basic-tools",
+    "trap": {
+      "effect": "spike",
+      "damage": 35,
+      "uses": 6,
+      "rearm": [
+        {
+          "item": "nails",
+          "count": 4
+        }
+      ]
+    },
+    "description": "Hurts each zombie that crosses it. Six crossings, then rearm it with nails."
+  },
+  {
+    "id": "barbed-wire",
+    "name": "Barbed wire",
+    "kind": "trap",
+    "tier": 1,
+    "hp": 50,
+    "cost": [
+      {
+        "item": "wire",
+        "count": 4
+      },
+      {
+        "item": "planks",
+        "count": 2
+      }
+    ],
+    "tint": "#9b8a6e",
+    "model": "barbed",
+    "depth": 1,
+    "tech": "basic-tools",
+    "trap": {
+      "effect": "barbed",
+      "damage": 6,
+      "slow": 0.45,
+      "uses": 10,
+      "rearm": [
+        {
+          "item": "wire",
+          "count": 2
+        }
+      ]
+    },
+    "description": "Zombies wade through it at half speed and bleed. Ten of them wear it out."
+  },
+  {
+    "id": "tripwire",
+    "name": "Tripwire alarm",
+    "kind": "trap",
+    "tier": 1,
+    "hp": 20,
+    "cost": [
+      {
+        "item": "wire",
+        "count": 2
+      },
+      {
+        "item": "planks",
+        "count": 1
+      }
+    ],
+    "tint": "#c9b26a",
+    "model": "tripwire",
+    "depth": 0.4,
+    "tech": "basic-tools",
+    "trap": {
+      "effect": "alarm",
+      "uses": 1,
+      "rearm": [
+        {
+          "item": "wire",
+          "count": 1
+        }
+      ]
+    },
+    "description": "Rings when something crosses it, so you know which side they come from."
+  }
+]

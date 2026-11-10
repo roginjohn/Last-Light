@@ -1,5 +1,6 @@
 import type { JSX } from 'preact';
 import { EN } from '../strings/en';
+import { BaseChips } from './BaseChips';
 import type { HudStore } from '../store';
 import { clockText, type DayPhase } from './clockText';
 import { ItemIcon } from '../inventory/ItemIcon';
@@ -47,6 +48,7 @@ function Vitals({ hud }: { hud: HudStore }): JSX.Element {
       <Bar label="Health" value={v.health} max={v.healthMax} color="var(--ll-health)" />
       <Bar label="Stamina" value={v.stamina} max={v.staminaMax} color="var(--ll-stamina)" />
       <Needs hud={hud} />
+      <BaseChips hud={hud} />
     </section>
   );
 }

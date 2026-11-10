@@ -43,8 +43,13 @@ interface Walls {
   active: number[];
   /** 1 for gates: Rook walks through, zombies must break them (B14). */
   gate: number[];
-  /** 1 for crafting stations (B18): not part of the defenses (rating, weakest wall). */
+  /**
+   * 1 for every piece that isn't a wall or gate: crafting stations (B18), power, lights and traps (B23).
+   * They aren't defenses (rating, weakest wall) and a breach near them wrecks them a bit.
+   */
   station: number[];
+  /** 1 for pieces with a collider (everything but traps, which lie on the ground, B23). */
+  solid: number[];
   /** 0 once demolished. */
   exists: number[];
 }
@@ -57,12 +62,23 @@ export interface BaseHandle {
   repairing(): number;
   /** The closest damaged or breached wall within repair reach of (x, z), or −1. */
   repairable(x: number, z: number): number;
+  /**
+   * Whether holding interact at (x, z) does something base-related: a repair, or what another module
+   * claims (refuelling, rearming a trap, B23). Scavenging gives way to it.
+   */
+  claimed(x: number, z: number): boolean;
+  /** Lets a module claim the interact key where it has something to do (B23). */
+  claim(at: (x: number, z: number) => boolean): void;
   /** Walls standing (gates included; stations aren't walls). */
   standing(): number;
   /** Walls that exist (standing or breached; gates included, stations not). */
   count(): number;
-  /** Defense rating (B17, GAME_PLAN §8.1): from the HP of standing walls and gates; traps and light join later. */
+  /** Defense rating (B17, GAME_PLAN §8.1): from the HP of standing walls and gates, plus armed traps and lit lights (B23). */
   rating(): number;
+  /** Adds to the defense rating (traps and lights, B23). */
+  addRating(points: () => number): void;
+  /** Whether a structure is a piece of that kind (B23). */
+  kindOf(wall: number): Structure['kind'];
   /** The wall or gate with the least HP (a breach counts as 0), or −1 with none. Stations don't count. */
   weakest(): number;
   /** How many of a structure stand (stations at work, B18). */
@@ -107,23 +123,28 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
   const combat = getCombat(sim, content);
   const nav = getNav(sim, { fieldSize: content.balance.ai.flowFieldSize, wallCost: rules.wallCost });
   const { Transform: T, Velocity: V, Body } = sim.c;
-  const walls: Walls = { box: [], cell: [], structure: [], hp: [], max: [], active: [], gate: [], station: [], exists: [] };
+  const walls: Walls = { box: [], cell: [], structure: [], hp: [], max: [], active: [], gate: [], station: [], solid: [], exists: [] };
+  const bonus: (() => number)[] = [];
+  const claims: ((x: number, z: number) => boolean)[] = [];
   /** A structure's footprint: 2 m long, a wall's thickness deep (stations are deeper, B18). */
   const boxOf = (s: Structure, x: number, z: number, rot: 0 | 1) => wallBox(x, z, rot, build.segment, s.depth ?? rules.wallThickness);
   const colliders: number[] = [];
   const mods = modifiersOf(sim);
 
   const raise = (i: number) => {
-    colliders[i] = sim.collision.addBox(walls.box[i]!, WALL_TAG, walls.gate[i] === 1);
     walls.active[i] = 1;
+    if (!walls.solid[i]) return; // a trap: nothing to bump into
+    colliders[i] = sim.collision.addBox(walls.box[i]!, WALL_TAG, walls.gate[i] === 1);
     nav.setWall(i, walls.box[i]!, true);
   };
   const lower = (i: number) => {
     if (!walls.active[i]) return;
-    sim.collision.remove(colliders[i]!);
     walls.active[i] = 0;
+    if (!walls.solid[i]) return;
+    sim.collision.remove(colliders[i]!);
     nav.setWall(i, walls.box[i]!, false);
   };
+  const piece = (s: Structure) => s.kind !== 'wall' && s.kind !== 'gate';
   const add = (s: Structure, x: number, z: number, rot: 0 | 1): number => {
     const i = walls.box.length;
     walls.box.push(boxOf(s, x, z, rot));
@@ -133,7 +154,8 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
     walls.max.push(s.hp);
     walls.active.push(0);
     walls.gate.push(s.kind === 'gate' ? 1 : 0);
-    walls.station.push(s.kind === 'station' ? 1 : 0);
+    walls.station.push(piece(s) ? 1 : 0);
+    walls.solid.push(s.kind === 'trap' ? 0 : 1);
     walls.exists.push(1);
     colliders.push(-1);
     raise(i);
@@ -238,9 +260,15 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
     walls,
     repairing: () => repairing,
     repairable,
+    claimed: (x, z) => repairable(x, z) >= 0 || claims.some((c) => c(x, z)),
+    claim: (at) => claims.push(at),
     standing: () => defenses().filter((i) => walls.active[i]).length,
     count: () => defenses().length,
-    rating: () => Math.round((defenses().reduce((n, i) => n + (walls.active[i] ? walls.hp[i]! : 0), 0) * build.ratingPerHp) / 100),
+    rating: () =>
+      Math.round((defenses().reduce((n, i) => n + (walls.active[i] ? walls.hp[i]! : 0), 0) * build.ratingPerHp) / 100) +
+      bonus.reduce((n, f) => n + f(), 0),
+    addRating: (points) => bonus.push(points),
+    kindOf: (i) => content.structures.get(walls.structure[i] ?? '').kind,
     weakest: () => {
       let best = -1;
       for (const i of defenses()) {
@@ -318,7 +346,8 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
     walls.cell[i] = { x: w.x, z: w.z, rot: w.rot };
     walls.structure[i] = s.id;
     walls.gate[i] = s.kind === 'gate' ? 1 : 0;
-    walls.station[i] = s.kind === 'station' ? 1 : 0;
+    walls.station[i] = piece(s) ? 1 : 0;
+    walls.solid[i] = s.kind === 'trap' ? 0 : 1;
     walls.max[i] = w.max;
     walls.hp[i] = Math.min(w.max, w.hp);
     walls.exists[i] = w.exists ? 1 : 0;

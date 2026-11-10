@@ -10,7 +10,7 @@ import { probeDevice } from './platform/device';
 import { isLightPreset, type LightPresetName } from './render/lighting';
 import { resolveTier, type QualityTier } from './render/quality';
 
-const CURRENT_BATCH = 'B22';
+const CURRENT_BATCH = 'B23';
 
 /**
  * Entry point. URL options (handy for testing):
@@ -78,6 +78,7 @@ async function boot(): Promise<void> {
         clearWave: () => game.sim.commands.push('night/clearWave', {}),
         skipTo: (phase) => getClock(game.sim)?.jumpTo(phase, 2),
         giveXp: (amount) => game.sim.commands.push('progress/debugXp', { amount }),
+        place: (structure, x, z, rot = 0) => game.sim.commands.push('build/debugPlace', { structure, x, z, rot }),
       }),
     );
   }

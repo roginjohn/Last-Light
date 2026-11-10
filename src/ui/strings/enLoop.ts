@@ -129,4 +129,27 @@ export const EN_LOOP = {
       found: (name: string) => `Found ${name.toLowerCase()} (tracked)`,
     },
   },
+  /** Power, lights and traps (B23). */
+  power: {
+    fuel: (pct: number) => `Fuel ${pct}%`,
+    battery: (pct: number) => `Battery ${pct}%`,
+    lights: (lit: number, total: number) => `Lights ${lit}/${total}`,
+    traps: (armed: number, total: number) => `Traps ${armed}/${total}`,
+    running: 'Generator running',
+    refuel: 'Refuel generator',
+    rearm: (name: string) => `Rearm ${name.toLowerCase()}`,
+    hold: 'Hold E',
+    pouring: 'Pouring fuel…',
+    rearming: 'Rearming…',
+    feed: {
+      dry: 'The generator ran dry: the lights are going out',
+      refuelled: (n: number, tank: number) => `Generator fuel ${n}/${tank}`,
+      lightsOn: (lit: number, total: number) => (lit < total ? `Lights on: ${lit} of ${total} (not enough power)` : 'Floodlights on'),
+      lightsOut: 'The floodlights are out',
+      alarm: (side: string) => `Tripwire! Something at the ${side}`,
+      spent: (name: string) => `${name} spent: rearm it with E`,
+      rearmed: (name: string) => `${name} rearmed`,
+      brute: 'Brute heading for the gate',
+    },
+  },
 };

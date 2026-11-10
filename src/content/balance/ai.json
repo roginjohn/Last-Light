@@ -11,6 +11,7 @@
   "unstickTime": 0.6,
   "separation": 1.6,
   "flankOffset": 2.5,
+  "bruteEngage": 6,
   "sprintNoise": 7,
   "flowFieldSize": 72
 }

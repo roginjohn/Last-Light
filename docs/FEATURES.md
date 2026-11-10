@@ -25,7 +25,7 @@
 | F18 | Dawn report, XP, 4 skill trees, blueprints | 1.0 | B20 | Done |
 | F19 | Save/load (versioned, atomic, backup, export) | 1.0 | B21 | Done |
 | F20 | Tiles, streaming, seeded variation and validation | 1.0 | B22 | Done |
-| F21 | Power (generator, solar, cables, budget, floodlights), traps, Brute | 1.0 | B23 | Planned |
+| F21 | Power (generator, solar, cables, budget, floodlights), traps, Brute | 1.0 | B23 | Done |
 | F22 | Scout the dog | 1.0 | B24 | Planned |
 | F23 | Radio events | 1.0 | B25, B46 | Planned |
 | F24 | Water rendering, lake and river, swimming, depth bands | 1.0 | B26 | Planned |

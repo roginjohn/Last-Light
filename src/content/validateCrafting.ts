@@ -72,12 +72,8 @@ export function checkCrafting(
   }
   for (const { file, index, entry } of c.structures) {
     techRef(file, `[${index}].tech`, entry.tech);
-    if ((entry.kind === 'station') !== (entry.model !== undefined))
-      issues.push({
-        file,
-        where: `[${index}]`,
-        message: entry.kind === 'station' ? 'a station needs a "model"' : 'only stations have a "model"',
-      });
+    checkPiece(file, `[${index}]`, entry, issues);
+    entry.trap?.rearm.forEach((k, i) => item(file, `[${index}].trap.rearm[${i}].item`, k.item));
   }
   for (const { file, index, entry } of c.tech) {
     entry.requires.forEach((p, i) => techRef(file, `[${index}].requires[${i}]`, p));
@@ -86,6 +82,28 @@ export function checkCrafting(
   const cycle = techCycle(c.tech.map((t) => t.entry));
   if (cycle.length) issues.push({ file: c.tech[0]?.file ?? 'tech', where: '', message: `tech tree has a cycle: ${cycle.join(' → ')}` });
   known?.forEach((id, i) => techRef('balance/crafting.json', `.known[${i}]`, id));
+}
+
+/** What each kind of piece needs (B18, B23): a model unless it's a wall or gate, and its own data. */
+function checkPiece(file: string, where: string, s: Structure, issues: Issue[]): void {
+  const piece = s.kind !== 'wall' && s.kind !== 'gate';
+  const rules: [boolean, string][] = [
+    [piece === (s.model !== undefined), piece ? `a ${s.kind} needs a "model"` : 'walls and gates have no "model"'],
+    [(s.kind === 'trap') === (s.trap !== undefined), s.kind === 'trap' ? 'a trap needs "trap"' : 'only traps have "trap"'],
+    ...powerRules(s),
+  ];
+  for (const [ok, message] of rules) if (!ok) issues.push({ file, where, message });
+}
+
+function powerRules(s: Structure): [boolean, string][] {
+  const role = s.power?.role;
+  return [
+    [s.kind !== 'power' || (role !== undefined && role !== 'load'), 'a power piece needs "power" (generator, solar or battery)'],
+    [s.kind !== 'light' || (role === 'load' && s.light !== undefined), 'a light needs "light" and "power" with role "load"'],
+    [role === undefined || s.kind === 'power' || s.kind === 'light', 'only power pieces and lights have "power"'],
+    [s.light === undefined || s.kind === 'light', 'only lights have "light"'],
+    [role !== 'battery' || s.power?.capacity !== undefined, 'a battery needs a "capacity"'],
+  ];
 }
 
 /**

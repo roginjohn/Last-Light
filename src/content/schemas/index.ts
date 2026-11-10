@@ -1,5 +1,5 @@
 import * as v from 'valibot';
-import { BuildBalanceSchema } from './build';
+import { BuildBalanceSchema, PowerBalanceSchema } from './build';
 import { CraftingBalanceSchema } from './crafting';
 import { DirectorBalanceSchema } from './director';
 import { ProgressionBalanceSchema } from './progression';
@@ -216,6 +216,8 @@ export const BALANCE_SCHEMAS = {
   stealth: StealthBalanceSchema,
   /** Survival meters (B16). */
   survival: SurvivalBalanceSchema,
+  /** Power, lights and traps (B23). */
+  power: PowerBalanceSchema,
   /** The open world: the map played, tile streaming and the world checks (B22). */
   world: WorldBalanceSchema,
   /** The day/night cycle (B12, GAME_PLAN §2). Phase lengths in real seconds at 1× speed. */
@@ -327,6 +329,8 @@ export const BALANCE_SCHEMAS = {
     separation: NonNegative,
     /** Runners approach from the side at this offset (flanking), metres. */
     flankOffset: NonNegative,
+    /** A Brute goes for a gate (B23) unless Rook is in sight closer than this, metres. */
+    bruteEngage: Positive,
     /** Noise radius of footsteps while sprinting, metres. */
     sprintNoise: NonNegative,
     /** Flow fields cover this square around their goal (side, metres). */
