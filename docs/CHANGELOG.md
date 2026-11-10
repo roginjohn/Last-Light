@@ -4,6 +4,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 
 ## [Unreleased]
 ### Added
+- B24: Scout the dog: found by the shop on day 2; follow, stay, guard (barks at the weakest wall at night and says which), lure (pulls 1–3 zombies away), fetch (brings a find); his nose marks loot nearby; bond (five levels) and hunger (eats from the stash); he never dies (limps home and recovers by dawn); G or the dog button opens his commands (1–5); a companion card; a segmented dog with gait, sit, lie, bark, eat and limp clips.
 - B23: power and traps: a generator (fuel, heard by zombies), solar panels, battery banks and floodlights, wired automatically within 10 m with a load budget (sun, then generators, then batteries; the last-built lights go dark first); fuel as an item; floodlights that slow zombies' movement and blows and show Rook (a capped pool of spot lights per tier); spike strips, barbed wire and tripwire alarms that spend uses and are rearmed with E; the Brute goes for the nearest gate; HUD chips for fuel, battery, lights and traps; build mode's Traps and Light & power tabs; the Electrics tech.
 - B22: the open world's backbone: Pinewood is a 3×3 map of 48 m tiles (the street in the middle row with new houses, cars and sites west and east; forest north; fields south), each assembled from a kit's seeded scatter and its hand-placed props; terrain heightmaps that meet without seams; tiles built in a worker and streamed around the camera (a 3×3 ring, disposed two tiles away); a backdrop past the map's edge (ground, roads running on, a tree line) with invisible walls; world validators (footprints, road lanes, home, crossings, every site and spawn point reachable); four new lootable sites.
 - B21: saves: the game saves itself at quiet moments (dusk, each morning, every two minutes, leaving the page; never at night) and continues on reload; a backup of the previous save with automatic fallback; the pause menu's Save page (Save now, Export, Import, New game); versioned saves with migrations and a v1 fixture.
@@ -31,6 +32,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 - B01: project scaffold (Vite, TypeScript, Three.js r186), CI with all quality gates, Cloudflare Pages build config, and a "Hello, Last Light" test scene with a build label.
 
 ### Changed
+- B24: lured zombies follow at full speed and keep thinking far from Rook; Scout's model and the power visuals load in their own chunks after startup; the zombie brain's separation moved to its own file.
 - B23: light from any source (the flashlight, floodlights) also slows zombies' blows; base pieces are drawn as one batch; refuelling and rearming come before looting on E (repair still first).
 - B22: saves are version 2: scavenging saves only the sites that changed, by tile (v1 saves migrate); the side road runs south to the map's edge; map tiles batch surfaces more coarsely (fewer draws); the tile worker has its own size budget (60 kB).
 - B21: the startup JS budget is 240 kB (was 220 kB); UI strings for B18–B21 live in `strings/enLoop.ts`.

@@ -271,7 +271,7 @@ export class Game {
     let ticks = 0;
     let simMs = 0;
     if (!this.screens.simPaused) {
-      const frameInput = this.controls.read(menu, this.ui.hud.build.peek() !== null);
+      const frameInput = this.controls.read(menu, this.ui.hud.build.peek() !== null, this.ui.hud.scoutMenu.peek());
       for (const m of this.features) m.onInput?.(frameInput, this.sim);
       const s0 = performance.now();
       ticks = this.driver.advance(dt);

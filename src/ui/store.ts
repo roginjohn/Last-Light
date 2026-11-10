@@ -107,6 +107,27 @@ export interface HudStore {
     lights: readonly [number, number] | null;
     traps: readonly [number, number] | null;
   } | null>;
+  /**
+   * Scout (B24, mockup 17), or null before he's found: his command and what he's doing, health,
+   * bond (level, name, share to the next) and hunger, and lure/fetch cooldowns in seconds.
+   */
+  scout: Signal<{
+    command: string;
+    doing: string;
+    hp: number;
+    hpMax: number;
+    level: number;
+    bond: string;
+    bondShare: number;
+    hunger: string;
+    hungry: boolean;
+    limping: boolean;
+    /** Seconds until lure and fetch can be used again (flat, so the card only re-renders when they change). */
+    lureIn: number;
+    fetchIn: number;
+  } | null>;
+  /** Scout's command menu is open (G, or the HUD's Scout button). */
+  scoutMenu: Signal<boolean>;
   /** Saves (B21): when it last saved (ms since 1970), why it can't save now, a problem to show; null without saves (test pages). */
   saves: Signal<{ savedAt: number | null; day: number; blocked: string | null; problem: string | null } | null>;
   /** Where UI actions go: inventory operations (to the sim), opening menus from on-screen buttons (M1), the flashlight (B15), build mode (B17), crafting (B18). */
@@ -120,6 +141,8 @@ export interface HudStore {
     bell: () => void;
     progress: ProgressActions;
     saves: { save(): void; exportFile(): void; importFile(file: File): void; newGame(): void };
+    /** Scout's commands (B24): `toggle` opens or closes the menu; `command` tells him (and closes it). */
+    scout: { toggle(): void; command(c: string): void };
   };
   /** Screen size class, orientation and safe areas (M1). */
   layout: Signal<Layout>;
@@ -152,6 +175,8 @@ export function createHudStore(): HudStore {
     clock: signal<ClockStatus | null>(null),
     night: signal<NightStatus | null>(null),
     base: signal(null),
+    scout: signal(null),
+    scoutMenu: signal(false),
     feed,
     prompt: signal(null),
     menu: signal<Menu>('none'),
@@ -183,6 +208,7 @@ export function createHudStore(): HudStore {
       bell: () => {},
       progress: { perk: () => {}, startDay: () => {} },
       saves: { save: () => {}, exportFile: () => {}, importFile: () => {}, newGame: () => {} },
+      scout: { toggle: () => {}, command: () => {} },
     },
     layout: signal<Layout>({
       sizeClass: 'desktop',

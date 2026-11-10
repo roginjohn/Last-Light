@@ -34,6 +34,8 @@ export interface FrameInput {
   light: boolean;
   /** Ring the bell (H key, B19; the wave card's button sends it directly). */
   bell: boolean;
+  /** Scout (B24): G toggles his command menu; with it open, a number key 1–5 picks a command (0 = none). */
+  scout: { toggle: boolean; pick: number };
   /**
    * Build mode only (B17): where the ghost is (cursor or dragging finger on the ground, or null)
    * and this frame's build keys. In build mode `attack` and `swap` are off (the click places, X demolishes).

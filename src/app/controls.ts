@@ -85,7 +85,7 @@ export class GameControls {
    * build mode (B17) the click places instead of swinging, X demolishes instead of swapping, and on
    * touch Rook stands while a finger drags the ghost.
    */
-  read(menu: boolean, building = false): FrameInput {
+  read(menu: boolean, building = false, scoutMenu = false): FrameInput {
     const i = this.input;
     const yaw = this.d.view.rig.settings.yaw;
     const touch = i.mode === 'touch';
@@ -93,7 +93,7 @@ export class GameControls {
     const axis = still ? { x: 0, y: 0 } : i.moveAxis();
     return {
       move: screenToWorldMove(axis.x, axis.y, yaw),
-      ...this.buttons(!menu && !building, menu, touch),
+      ...this.buttons(!menu && !building, menu, touch, scoutMenu),
       sprint: !still && !building && i.isHeld('sprint'),
       aim: touch ? this.touchAim(yaw) : this.cursorAim(),
       build: building && !menu ? this.buildInput(touch) : null,
@@ -101,19 +101,32 @@ export class GameControls {
   }
 
   /** Action buttons: off with a menu open; in build mode the swing, swap, quickbar, crouch and dodge are off too. */
-  private buttons(play: boolean, menu: boolean, touch: boolean): Omit<FrameInput, 'move' | 'sprint' | 'aim' | 'build'> {
+  private buttons(play: boolean, menu: boolean, touch: boolean, scoutMenu: boolean): Omit<FrameInput, 'move' | 'sprint' | 'aim' | 'build'> {
     const i = this.input;
+    const digit = this.digit();
     return {
       crouch: play && i.wasPressed('crouch'),
       dodge: play && i.wasPressed('dodge'),
       // On touch, holding Attack keeps swinging (each swing starts when the last one ends).
       attack: play && (i.wasPressed('attack') || (touch && i.isHeld('attack'))),
       interact: !menu && i.isHeld('interact'),
-      quick: play ? QUICK_KEYS.findIndex((k) => i.wasPressed(k)) + 1 : 0,
+      // With Scout's menu open (B24) the number keys pick his command instead of the quickbar.
+      quick: play && !scoutMenu ? digit : 0,
+      scout: this.scoutKeys(menu, scoutMenu, digit),
       swap: play && i.wasPressed('swapWeapon'),
       light: !menu && i.wasPressed('flashlight'),
       bell: !menu && i.wasPressed('bell'),
     };
+  }
+
+  /** The number key pressed this frame, 1–5, or 0. */
+  private digit(): number {
+    return QUICK_KEYS.findIndex((k) => this.input.wasPressed(k)) + 1;
+  }
+
+  /** Scout (B24): G toggles his menu; with it open, the number key picks his command. */
+  private scoutKeys(menu: boolean, scoutMenu: boolean, digit: number): FrameInput['scout'] {
+    return { toggle: !menu && this.input.wasPressed('scout'), pick: !menu && scoutMenu ? digit : 0 };
   }
 
   private readonly cursor = { x: 0, z: 0 };

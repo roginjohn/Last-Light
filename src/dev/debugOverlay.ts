@@ -14,6 +14,8 @@ export interface DebugApi {
   giveXp(amount: number): void;
   /** Puts a base piece down free (B23 tests and screenshots). */
   place(structure: string, x: number, z: number, rot?: 0 | 1): void;
+  /** Scout joins Rook now, beside him (B24 tests). */
+  scoutJoin(): void;
 }
 
 /**

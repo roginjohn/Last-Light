@@ -7,6 +7,7 @@ import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation'
 import { createBlackboard, resetBlackboard, type Blackboard } from './blackboard';
 import { action, condition, selector, sequence, Status, type Node } from './bt';
 import { createGatePicker } from './gates';
+import { separateFrom } from './separation';
 import { getNav } from './nav';
 import { canSee, chooseTarget, getNoise, getPerception, type NoiseBoard, type SensedPoint } from './senses';
 
@@ -63,6 +64,11 @@ export function registerZombieAI(
   stats: { stuck: number; flowBuilds: () => number };
   /** Makes a zombie hunt the prey from now on (night waves). */
   alert(e: number): void;
+  /**
+   * Scout's lure (B24): `on` makes a zombie stop hunting and follow noises (Scout's barks); `off`
+   * puts back what it was doing (a night hunter hunts again).
+   */
+  distract(e: number, on: boolean): void;
   /** 0 unaware, 1 suspicious ("?"), 2 alerted ("!") (B15). */
   awareness(e: number): 0 | 1 | 2;
   /** Clears a (possibly recycled) entity's blackboard; call on spawn. */
@@ -187,6 +193,8 @@ export function registerZombieAI(
   };
 
   const gates = createGatePicker(sim);
+  /** Zombies Scout is luring (B24), and whether each was hunting (it hunts again when the lure ends). */
+  const distracted = new Map<number, boolean>();
   const gateFor = (a: Agent): number => {
     if (a.def.behavior !== 'brute' || bb.target[a.e] !== TARGET_PLAYER) return -1;
     if (bb.los[a.e] && a.preyDist < ai.bruteEngage) return -1;
@@ -250,7 +258,7 @@ export function registerZombieAI(
       gz += pz * ai.flankOffset * bb.side[e]!;
       dist = Math.hypot(gx - x, gz - z);
     }
-    const speed = toPlayer ? a.def.speed : a.def.speed * 0.6;
+    const speed = toPlayer || distracted.has(e) ? a.def.speed : a.def.speed * 0.6; // lured (B24): after Scout at full tilt
     if (bb.unstickT[e]! > 0) {
       bb.unstickT[e] = bb.unstickT[e]! - ctx.dt;
       bb.state[e] = AiState.Unstick;
@@ -394,7 +402,7 @@ export function registerZombieAI(
     agent.preyDist = prey >= 0 ? Math.hypot(T.x[prey]! - T.x[e]!, T.z[prey]! - T.z[e]!) : Infinity;
     const lod = agent.preyDist <= ai.lodNear ? AiLod.Near : agent.preyDist <= ai.lodFar ? AiLod.Mid : AiLod.Far;
     bb.lod[e] = lod;
-    if (lod === AiLod.Far && !bb.hunter[e]) {
+    if (lod === AiLod.Far && !bb.hunter[e] && !distracted.has(e)) {
       bb.target[e] = TARGET_NONE;
       doWander(agent);
       return;
@@ -409,24 +417,7 @@ export function registerZombieAI(
     separate(e);
   };
 
-  /** Pushes apart from overlapping neighbours, so a crowd spreads round its target instead of stacking. */
-  const separate = (e: number): void => {
-    if (ai.separation <= 0) return;
-    const x = T.x[e]!,
-      z = T.z[e]!,
-      r = Body.radius[e]!;
-    for (const o of combat.grid.query(x, z, r + 1)) {
-      if (o === e) continue;
-      const dx = x - T.x[o]!,
-        dz = z - T.z[o]!;
-      const d = Math.hypot(dx, dz),
-        min = r + Body.radius[o]!;
-      if (d >= min || d < 1e-6) continue;
-      const push = ai.separation * (1 - d / min);
-      V.x[e] = V.x[e]! + (dx / d) * push;
-      V.z[e] = V.z[e]! + (dz / d) * push;
-    }
-  };
+  const separate = (e: number): void => separateFrom(combat.grid, sim.c, ai.separation, e);
 
   const alert = (e: number): void => {
     bb.hunter[e] = 1;
@@ -445,7 +436,20 @@ export function registerZombieAI(
     stats,
     alert,
     awareness,
+    distract: (e, on) => {
+      if (on) {
+        distracted.set(e, bb.hunter[e] === 1);
+        bb.hunter[e] = 0;
+        bb.target[e] = TARGET_NONE;
+        bb.seenAt[e] = -1e9;
+      } else {
+        const hunted = distracted.get(e);
+        distracted.delete(e);
+        if (hunted) alert(e);
+      }
+    },
     reset: (e) => {
+      distracted.delete(e);
       resetBlackboard(bb, e);
       gates.forget(e);
     },

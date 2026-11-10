@@ -223,6 +223,7 @@ function checkBalanceReferences(balance: Partial<Record<string, unknown>>, c: Co
     (balance.stealth as { flashlight?: { battery?: string } } | undefined)?.flashlight?.battery,
   );
   itemRef('balance/power.json', '.fuel', (balance.power as { fuel?: string } | undefined)?.fuel);
+  checkScoutBalance(balance.scout as Balance['scout'] | undefined, c, issues);
   const director = balance.director as Balance['director'] | undefined;
   if (director) {
     const zombies = new Set(c.zombies.map((z) => z.entry.id));
@@ -235,6 +236,17 @@ function checkBalanceReferences(balance: Partial<Record<string, unknown>>, c: Co
   const site = (balance.scavenge as { site?: string } | undefined)?.site;
   if (site && !c.sites.some((s) => s.entry.id === site))
     issues.push({ file: 'balance/scavenge.json', where: '.site', message: `unknown site "${site}"` });
+}
+
+/** Scout (B24): his fetch table exists; one bond name per level. */
+function checkScoutBalance(s: Balance['scout'] | undefined, c: Collected, issues: ContentIssue[]): void {
+  if (!s) return;
+  const file = 'balance/scout.json';
+  if (!c.loot.some((l) => l.entry.id === s.fetch.loot))
+    issues.push({ file, where: '.fetch.loot', message: `unknown loot table "${s.fetch.loot}"` });
+  if (s.bond.names.length !== s.bond.levels.length) issues.push({ file, where: '.bond.names', message: 'one name per bond level' });
+  if (s.bond.levels.some((x, i) => i > 0 && x <= (s.bond.levels[i - 1] ?? 0)))
+    issues.push({ file, where: '.bond.levels', message: 'bond levels must rise' });
 }
 
 /** Scavenging (B14): lootables use real loot tables; sites use real kinds, nodes have a model, fixed items exist and fit. */

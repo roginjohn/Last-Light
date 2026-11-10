@@ -1,6 +1,7 @@
 import type { JSX } from 'preact';
 import { EN } from '../strings/en';
 import { BaseChips } from './BaseChips';
+import { ScoutButton, ScoutPanel } from './Scout';
 import type { HudStore } from '../store';
 import { clockText, type DayPhase } from './clockText';
 import { ItemIcon } from '../inventory/ItemIcon';
@@ -266,6 +267,7 @@ function TopButtons({ hud }: { hud: HudStore }): JSX.Element {
         </button>
       )}
       {play && <LightButton hud={hud} />}
+      {play && <ScoutButton hud={hud} />}
       {hud.inventory.value && (
         <button
           type="button"
@@ -383,6 +385,7 @@ export function Hud({ hud }: { hud: HudStore }): JSX.Element {
       <WeaponAndQuickbar hud={hud} />
       <Actions hud={hud} />
       <TopButtons hud={hud} />
+      <ScoutPanel hud={hud} />
       <div class="ll-right">
         <Tracking hud={hud} />
         <WaveCard hud={hud} />

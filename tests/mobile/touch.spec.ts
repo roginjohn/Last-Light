@@ -205,3 +205,17 @@ test('the dawn report by touch (B20): report and skills pass the audit; tap a pe
   await expect(report).toHaveCount(0);
   await expect.poll(async () => (await stats(page)).paused).toBe(false);
 });
+
+test('Scout by touch: the Scout button opens his commands; every one passes the audit; a tap commands him', async ({ page }) => {
+  await page.goto('/?debug=1&seed=4&quality=low&day=2&time=day&flags=-zombies');
+  await expect(page.locator('body')).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
+  await page.evaluate(() => (window as unknown as { __lastLight: { scoutJoin(): void } }).__lastLight.scoutJoin());
+  await expect.poll(async () => (await stats(page)).debug['scout.found'], { timeout: 15_000 }).toBe(true);
+  await page.getByRole('button', { name: 'Scout: commands' }).tap();
+  const menu = page.locator('#ui .ll-scout.open');
+  await expect(menu).toBeVisible();
+  expect(await auditTargets(page)).toEqual([]);
+  await menu.getByRole('button', { name: /Stay/ }).tap();
+  await expect.poll(async () => (await stats(page)).debug['scout.command'], { timeout: 15_000 }).toBe('stay');
+  await expect(menu).toHaveCount(0);
+});

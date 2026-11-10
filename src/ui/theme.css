@@ -1311,3 +1311,89 @@ kbd {
   font-size: 13px;
   line-height: 1.2;
 }
+
+/* Scout (B24, mockup 17): a card above the weapon; the command menu opens inside it. */
+.ll-scout {
+  position: absolute;
+  left: calc(var(--ll-edge) + var(--safe-l));
+  bottom: calc(var(--ll-edge) + var(--safe-b) + 88px);
+  width: 240px;
+  padding: 10px 14px;
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+}
+.ll-scout header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.ll-scout header b {
+  font-size: 15px;
+}
+.ll-scout-doing {
+  opacity: 0.8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ll-scout-stats {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 10px;
+  align-items: center;
+}
+.ll-scout-bond {
+  display: grid;
+  gap: 2px;
+}
+.ll-scout .low {
+  color: #ffb4a6;
+}
+.ll-scout.hurt {
+  outline: 2px solid #b4523f;
+}
+.ll-scout-cmds {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+#ui .ll-scout-cmds .ll-btn {
+  pointer-events: auto;
+  min-height: 44px;
+  padding: 4px 2px;
+  display: grid;
+  justify-items: center;
+  font-size: 11px;
+}
+.ll-scout-cmds kbd {
+  font:
+    600 10px ui-monospace,
+    monospace;
+  opacity: 0.7;
+}
+.ll-scout-cmds .ll-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  opacity: 0.6;
+}
+.ll-scout-btn.on {
+  outline: 2px solid var(--ll-accent, #e8833a);
+}
+.ll-scout.open {
+  width: 330px;
+}
+/* Phones: the card shows only with the menu open, centred above the quickbar. */
+#ui[data-size^='phone'] .ll-scout:not(.open) {
+  display: none;
+}
+#ui[data-size^='phone'] .ll-scout.open {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(80px + var(--safe-b));
+}
+#ui[data-size^='phone'] .ll-scout-cmds .ll-note,
+#ui[data-size^='phone'] .ll-scout-cmds kbd {
+  display: none;
+}

@@ -10,10 +10,10 @@ const debug = async (page: Page, key: string) => (await stats(page)).debug[key];
 async function open(page: Page) {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/?debug=1&seed=4&quality=low');
-  await expect(page.locator('#ui .ll-vitals')).toBeVisible();
+  await expect(page.locator('body')).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
   await page.keyboard.press('Tab');
   const inv = page.getByRole('dialog', { name: 'Last Light' });
-  await expect(inv).toBeVisible();
+  await expect(inv).toBeVisible({ timeout: 20_000 }); // the menu's chunk may still be loading on one core
   return inv;
 }
 

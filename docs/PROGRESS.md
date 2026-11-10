@@ -4,14 +4,15 @@
 
 ## Current state
 - **Milestone:** Milestone M3 · Vertical slice (B22–B30) is under way. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B23 · Power, traps and the Brute
-- **Next batch:** **B24 · Scout the dog** (BUILD_PLAN.md §6), when you say go
+- **Last completed batch:** B24 · Scout the dog
+- **Next batch:** **B25 · Radio events v1** (BUILD_PLAN.md §6), when you say go
 - **Waiting on you: G2, play 3–4 day/night cycles across reloads.** Play the live build normally: it saves at dusk, each morning, every two minutes and when you leave, and continues on reload. Tell me:
   - Did anything get lost or come back wrong after a reload?
   - How do the nights feel from night 2 to the first Big Night (night 7)? Too easy or too hard, and when?
   - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
   - Did crafting and building costs, and food and water, feel right?
   I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) alongside the next batches.
+  - New in B24: Scout waits by the shop on day 2. Is he useful without being in the way? Which commands did you actually use?
   - New in B23: build a generator inside the walls, wire floodlights outside and lay traps. Does keeping the generator fuelled feel worth it, and do the traps earn their materials?
   - New in B22: the map is bigger (forest north, fields south, more street west and east). Does walking out there feel worth it, and does anything look wrong at a tile edge?
 - **Mobile plan approved** (2026-11-08, `docs/MOBILE_PLAN.md`, mockups 36–43): landscape-only gameplay on phones, camera turning on both platforms, aim assist on for touch, iOS 17+, your test devices are the iPhone 13 Pro Max and 17 Pro Max. **M1** and **M2** are done: play and every menu work by touch. From now on, every batch must pass on desktop and mobile, and each PR carries an iPhone checklist and a QR code for its preview.
@@ -19,12 +20,12 @@
 - **Waiting on you:** **G1: is the fight fun?** Play the live build (the default page is now the full day/night loop; `?spawns=arena` for a close fight) and tell me what to fix. I'll fold it in as it comes.
 - **Live build:** https://last-light-35i.pages.dev (Cloudflare Pages, production = `main`)
 - **Also open:** G0 whenever you have time (run `?bench=1` on your devices, tell me your lowest-end device: O3). Not blocking.
-- **Forecast** (re-forecast at the end of Milestone M2, B21): 62 batches to 1.0 (60 planned plus the two mobile batches); 25 done, 37 to go, plus 15–25% for gate feedback (G1 and G2 are both still open). Next re-forecast at the end of Milestone M3 (B30).
+- **Forecast** (re-forecast at the end of Milestone M2, B21): 62 batches to 1.0 (60 planned plus the two mobile batches); 26 done, 36 to go, plus 15–25% for gate feedback (G1 and G2 are both still open). Next re-forecast at the end of Milestone M3 (B30).
 
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- Startup JS is 231.7 of 240 kB (B23 added the power, trap and floodlight code) (the budget was raised from 220 kB with your OK in B21); all JS 266 of 280 kB. The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play. Your call if you'd rather count it in all JS (that budget would need to be about 315 kB). A further split (the zombie AI, render features) is planned for slice polish (B30).
+- **Startup JS is 238.6 of 240 kB and all JS 276 of 280 kB** (B24 went over 240 until Scout's model and the power visuals moved to their own chunks). B25 won't fit without the code split planned for B30 (or your OK to raise the budgets): I'd like to do the split before or with B25 (the budget was raised from 220 kB with your OK in B21); all JS 266 of 280 kB. The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play. Your call if you'd rather count it in all JS (that budget would need to be about 315 kB). A further split (the zombie AI, render features) is planned for slice polish (B30).
 - The map ends at invisible walls just inside its tree line (the roads run on out of reach). The full Pinewood Hollow comes in B31.
 - The bigger map leaves little headroom in the zoomed-out 300-zombie scene: High 240 of 250 draws, Low 98k of 100k triangles (ADR 0025 has every tier). Grass is a little thinner than the old street's, and the terrain is sampled every 2 m.
 - The mobile UI goldens use the system font. If CI's fonts render differently, the baselines are refreshed from CI's images.
@@ -36,6 +37,47 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B24 · Scout the dog (2026-11-10)
+**Done**
+- **Scout** (ADR 0027, mockup 17): a shepherd mix who waits by the shop from **day 2** and joins when you walk up to him.
+- **Commands:** **G** or the new dog button in the HUD's top bar opens his menu; **1–5** pick a command while it's open (not the quickbar). It never pauses the game.
+  - **Follow:** keeps a couple of metres off, runs to catch up, sits when you stand still.
+  - **Stay:** waits right there.
+  - **Guard:** at dusk and night he posts inside the weakest wall and barks when zombies come at it. The feed says which wall and how many ("Scout: East wall, 9 zombies coming").
+  - **Lure:** pulls 1–3 zombies (by bond) away from you. He barks and stays just ahead of them for up to 12 s, then comes back; night hunters hunt again afterwards. 30 s cooldown.
+  - **Fetch:** brings you something from the nearest site (cloth, scrap, nails, wire, a can or a battery). 90 s cooldown.
+- **His nose:** amber markers over loot within 10–16 m (wider as your bond grows).
+- **Bond:** five levels (Wary → Devoted) from time together, commands and feeding.
+- **Hunger:** at home and hungry, he eats the plainest food in the stash.
+- **He never dies:** zombies snapping at him hurt him, but his health never drops below 1. Badly hurt, he limps home, rests, and is whole again at dawn.
+- **Getting around:** he goes through the gate and round the walls to reach things.
+- **The companion card:** command, what he's doing, health, bond and hunger (desktop). On phones the menu opens centred above the quickbar.
+- **His look:** a segmented low-poly dog with clips for trot, gallop, sit, lie, bark, eat and limp, and a "WOOF!" when he barks.
+
+**Verified**
+- Scenario tests:
+  - nowhere on day 1, waiting from day 2, joins when Rook comes close
+  - **follow** (keeps close, sits when Rook stops), **stay**
+  - **guard** (posts at the weakest wall at night, warns of two walkers)
+  - **lure** (one zombie at level 1, it follows him out at least 4 m further, he barks, comes back, it hunts again, cooldown)
+  - **fetch** (brings a find to the backpack)
+  - **never 0 HP:** swarmed by six walkers for 40 s, his health never went below 1. He limped home, rested, and was whole at dawn.
+  - eating from the stash and a bond level-up; saves
+- e2e: found on day 2; G then 2 (Stay) without using the quickbar; the dog button then Follow.
+- Mobile: the dog button and every command pass the hit-target audit, on Chromium and WebKit.
+
+**Caught during testing:**
+- His first steering got stuck at the gate: on the gate's line he flip-flopped, and he measured progress toward the goal instead of the gate. It now lines up and goes through on the ring's normal, rounds corners outside, and measures progress toward the waypoint.
+- Lured zombies wandered off instead of following: the AI drops far-away non-hunters to a cheap wander, and investigating ran at 60% speed. Lured ones now keep thinking and follow at full speed.
+- The command buttons didn't take clicks (the HUD's pointer events) and the card re-rendered every frame. Both fixed.
+- Startup JS went 0.5 kB over its 240 kB budget. Scout's model and clips and the power visuals now load in their own chunks after startup. The first try made Vite split shared code into an uncounted chunk; it's fixed so those chunks share only three.js.
+
+- The single-core run (121 passed) found the inventory test pressing Tab before the game was ready; with two more chunks loading at startup, its menu sometimes took over 5 s on one core. The test now waits for the game and allows 20 s; it passed twice single-core.
+
+**Decisions:** ADR 0027. The command key is **G** (Q turns the camera); the mockup's wheel is a five-button menu.
 
 ---
 
