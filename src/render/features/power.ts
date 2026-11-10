@@ -17,8 +17,8 @@ export interface PowerVisuals {
 
 /**
  * Draws power and traps (B23): cables on the ground between wired pieces, a pool of spot lights for
- * the lit floodlights nearest the camera (a fixed pool per quality tier, `floodShadows` of them
- * shadowed, so nightfall never recompiles the lighting), a warm glow on the ground under every lit
+ * the lit floodlights nearest the camera (a pool per quality tier, grown as floodlights are built,
+ * `floodShadows` of them shadowed, so nightfall never recompiles the lighting), a warm glow on the ground under every lit
  * floodlight (the ones without a spot still read as lit), and an orange ring around each trap that
  * needs rearming.
  */
@@ -40,18 +40,22 @@ export function createPowerVisuals(
   const cableMat = new THREE.MeshStandardMaterial({ color: CABLE, roughness: 0.8 });
   let cables: THREE.Mesh | null = null;
 
-  // Spot lights: a fixed pool, parked dark when unused.
+  // Spot lights: a pool that grows (never shrinks) with the floodlights built, up to the tier's cap.
+  // Lights cost every pixel even when dark, so a base without floodlights has none; adding one
+  // recompiles the lighting once, while building, never at nightfall.
   const spots: THREE.SpotLight[] = [];
-  for (let i = 0; i < preset.floodSpots; i++) {
-    const s = new THREE.SpotLight('#FFE7B0', 0, 14, 1.0, 0.55, 1.4);
-    s.castShadow = preset.shadows && i < preset.floodShadows;
-    if (s.castShadow) {
-      s.shadow.mapSize.set(512, 512);
-      s.shadow.autoUpdate = false;
+  const growSpots = (floodlights: number) => {
+    while (spots.length < Math.min(preset.floodSpots, floodlights)) {
+      const s = new THREE.SpotLight('#FFE7B0', 0, 14, 1.0, 0.55, 1.4);
+      s.castShadow = preset.shadows && spots.length < preset.floodShadows;
+      if (s.castShadow) {
+        s.shadow.mapSize.set(512, 512);
+        s.shadow.autoUpdate = false;
+      }
+      root.add(s, s.target);
+      spots.push(s);
     }
-    root.add(s, s.target);
-    spots.push(s);
-  }
+  };
 
   // Ground glows (every lit floodlight) and spent-trap rings: instanced, additive / flat.
   const glow = new THREE.InstancedMesh(
@@ -137,6 +141,9 @@ export function createPowerVisuals(
       if (power.version() !== seenPower) {
         seenPower = power.version();
         buildCables();
+        let floods = 0;
+        for (let i = 0; i < W.box.length; i++) if (W.exists[i] && base.kindOf(i) === 'light') floods++;
+        growSpots(floods);
         for (const sp of spots) if (sp.castShadow) sp.shadow.needsUpdate = true;
       }
       if (traps.version() !== seenTraps) {

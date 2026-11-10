@@ -77,6 +77,7 @@
 - Lights only slowed the walk, so once at the wall zombies hit as hard as in the dark. Light now slows their blows too, and the light slow went from 0.7 to 0.6 so the difference is clear (1.44×).
 - On phones the chips wrapped under the feed; they're now one row under the vitals and the feed moves down.
 - A dozen pieces drawn one by one took High over its draw budget at night; they're one batch now.
+- The floodlights' spot lights were in every scene from the start, dark or not, and halved the frame rate on CI's software GPU (the single-core run's walk and survival tests caught it). They're now added only as floodlights are built.
 
 **Decisions:** ADR 0026. Cables are automatic (no cable piece to place).
 

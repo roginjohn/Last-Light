@@ -57,7 +57,7 @@ The tests needed: the power graph, trap damage and rearm, and Brute targeting. I
      | Medium | 4 | 0 |
      | High | 6 | 1 |
 
-     The pool goes to the lit floodlights nearest the camera. A fixed count means **nightfall never recompiles the lighting**. The shadowed spot redraws its (static) shadow only when it moves to another floodlight.
+     The pool goes to the lit floodlights nearest the camera. It **grows as floodlights are built** (up to the tier's cap) and never shrinks: spot lights cost every pixel even when dark, so a base without floodlights has none, and adding one recompiles the lighting once, while building. **Nightfall never recompiles the lighting**. The shadowed spot redraws its (static) shadow only when it moves to another floodlight.
    - Every lit floodlight also gets a warm additive glow on the ground, so lights without a spot still read as lit.
    - All pieces are **one baked batch**, rebuilt when the set changes. A full base at night costs 227 draws on High (budget 250).
 10. **The HUD** (mockup 14):
