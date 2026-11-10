@@ -89,12 +89,51 @@ export interface Perception {
   slowAt(x: number, z: number): number;
 }
 const NO_PERCEPTION: Perception = { visibility: () => 1, slowAt: () => 1 };
+
+/**
+ * Light and slowing on the ground from the base (B23): floodlights light areas (Rook in one is seen
+ * at full range; a zombie in one is slowed) and barbed wire slows zombies in it. Several modules
+ * add fields; the perception the AI reads combines them with the stealth module's.
+ */
+export interface GroundField {
+  /** Whether (x, z) is lit by this field. */
+  lit(x: number, z: number): boolean;
+  /** Speed multiplier for a zombie at (x, z) (1 = no effect). */
+  slow(x: number, z: number): number;
+}
+
 const perceptions = new WeakMap<Simulation, Perception>();
+const fields = new WeakMap<Simulation, GroundField[]>();
+const combined = new WeakMap<Simulation, Perception>();
+
+function combine(sim: Simulation): void {
+  const base = perceptions.get(sim) ?? NO_PERCEPTION;
+  const list = fields.get(sim);
+  if (!list?.length) {
+    combined.set(sim, base);
+    return;
+  }
+  combined.set(sim, {
+    visibility: (x, z) => (list.some((f) => f.lit(x, z)) ? 1 : base.visibility(x, z)),
+    slowAt: (x, z) => list.reduce((m, f) => m * f.slow(x, z), base.slowAt(x, z)),
+  });
+}
+
 export function setPerception(sim: Simulation, p: Perception): void {
   perceptions.set(sim, p);
+  combine(sim);
 }
+
+/** Adds a field of light or slowing on the ground (B23). */
+export function addGroundField(sim: Simulation, f: GroundField): void {
+  const list = fields.get(sim) ?? [];
+  list.push(f);
+  fields.set(sim, list);
+  combine(sim);
+}
+
 export function getPerception(sim: Simulation): Perception {
-  return perceptions.get(sim) ?? NO_PERCEPTION;
+  return combined.get(sim) ?? NO_PERCEPTION;
 }
 
 export interface SensedPoint {

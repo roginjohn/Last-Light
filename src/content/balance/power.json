@@ -1,0 +1,22 @@
+{
+  "cableRange": 10,
+  "fuel": "fuel",
+  "tank": 10,
+  "burn": 0.04,
+  "idle": 0.3,
+  "pourTime": 0.4,
+  "reach": 1.8,
+  "noise": 12,
+  "sun": {
+    "day": 1,
+    "dusk": 0.35,
+    "night": 0,
+    "dawn": 0.35
+  },
+  "lightsOn": ["night", "dawn"],
+  "lightSlow": 0.6,
+  "spikeCooldown": 3,
+  "rearmTime": 1.5,
+  "ratingPerTrap": 3,
+  "ratingPerLight": 4
+}

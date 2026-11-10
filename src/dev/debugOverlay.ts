@@ -12,6 +12,8 @@ export interface DebugApi {
   skipTo(phase: 'day' | 'dusk' | 'night' | 'dawn'): void;
   /** XP as if earned (tests and manual checks of skills, B20). */
   giveXp(amount: number): void;
+  /** Puts a base piece down free (B23 tests and screenshots). */
+  place(structure: string, x: number, z: number, rot?: 0 | 1): void;
 }
 
 /**

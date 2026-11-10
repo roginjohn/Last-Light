@@ -200,8 +200,8 @@ export function registerScavenge(sim: Simulation, content: Content, player: Play
     (ctx) => {
       const now = sim.tick * ctx.dt;
       restock(ctx, now);
-      const repairing = getBase(sim)?.repairable(T.x[e]!, T.z[e]!) ?? -1;
-      target = combat.isDead(e) || repairing >= 0 ? -1 : nearest();
+      const claimed = getBase(sim)?.claimed(T.x[e]!, T.z[e]!) ?? false; // a repair, refuel or rearm comes first
+      target = combat.isDead(e) || claimed ? -1 : nearest();
       const s = sites[target];
       blocked = !s ? null : s.kind.tool && !inventory.hasTool(s.kind.tool) ? 'tool' : room(s) ? null : 'full';
       const state = player.Player.state[e];

@@ -214,9 +214,15 @@ function checkBalanceReferences(balance: Partial<Record<string, unknown>>, c: Co
     issues.push({ file: 'balance/player.json', where: '.startWeapon', message: `unknown weapon "${startWeapon}"` });
   const inv = balance.inventory as Balance['inventory'] | undefined;
   if (inv) checkInventoryStart(inv, c, issues);
-  const battery = (balance.stealth as { flashlight?: { battery?: string } } | undefined)?.flashlight?.battery;
-  if (battery && !c.items.some((i) => i.entry.id === battery))
-    issues.push({ file: 'balance/stealth.json', where: '.flashlight.battery', message: `unknown item "${battery}"` });
+  const itemRef = (file: string, where: string, id: string | undefined) => {
+    if (id && !c.items.some((i) => i.entry.id === id)) issues.push({ file, where, message: `unknown item "${id}"` });
+  };
+  itemRef(
+    'balance/stealth.json',
+    '.flashlight.battery',
+    (balance.stealth as { flashlight?: { battery?: string } } | undefined)?.flashlight?.battery,
+  );
+  itemRef('balance/power.json', '.fuel', (balance.power as { fuel?: string } | undefined)?.fuel);
   const director = balance.director as Balance['director'] | undefined;
   if (director) {
     const zombies = new Set(c.zombies.map((z) => z.entry.id));

@@ -10,14 +10,18 @@ const Hex = v.pipe(v.string(), v.regex(/^#[0-9a-fA-F]{6}$/));
 /**
  * A buildable structure (B17, GAME_PLAN §8.1): a 2 m wall or gate segment of one tier. `next` is
  * the tier it upgrades to (wood → scrap → concrete → reinforced). Crafting stations (B18) are
- * structures too: placed on the same grid, with a model and a deeper footprint. Traps, lights and the
- * rest of the build menu join this collection in their batches.
+ * structures too: placed on the same grid, with a model and a deeper footprint. So are power pieces,
+ * floodlights and traps (B23): power and lights are solid like stations; traps lie on the ground and
+ * only zombies set them off.
  */
 export const StructureSchema = v.strictObject({
   id: Id,
   name: Name,
-  /** Walls block everyone; gates let Rook through (zombies must break them); stations craft (B18). */
-  kind: v.picklist(['wall', 'gate', 'station']),
+  /**
+   * Walls block everyone; gates let Rook through (zombies must break them); stations craft (B18);
+   * power pieces make, store or carry power, lights light the ground at night, traps hurt or warn (B23).
+   */
+  kind: v.picklist(['wall', 'gate', 'station', 'power', 'light', 'trap']),
   /** 1 = wood … 4 = reinforced. */
   tier: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(4)),
   hp: Positive,
@@ -27,11 +31,40 @@ export const StructureSchema = v.strictObject({
   next: v.optional(Id),
   /** Tint of the barricade model for this tier (stations: the accent colour). */
   tint: Hex,
-  /** Stations only (B18): the model drawn, and the footprint's depth across the 2 m length, metres. */
-  model: v.optional(v.picklist(['workbench', 'sawhorse', 'kitchen'])),
+  /** Every piece that isn't a wall or gate: the model drawn, and the footprint's depth across the 2 m length, metres. */
+  model: v.optional(
+    v.picklist(['workbench', 'sawhorse', 'kitchen', 'generator', 'solar', 'battery', 'floodlight', 'spikes', 'barbed', 'tripwire']),
+  ),
   depth: v.optional(v.pipe(v.number(), v.gtValue(0), v.maxValue(2))),
   /** A tech node that must be known to build it (B18). */
   tech: v.optional(Id),
+  /**
+   * Power pieces (B23): a generator makes `watts` while it has fuel; solar makes `watts` in daylight;
+   * a battery stores `capacity` joules and gives or takes up to `watts`; a light draws `watts`.
+   */
+  power: v.optional(
+    v.strictObject({
+      role: v.picklist(['generator', 'solar', 'battery', 'load']),
+      watts: Positive,
+      capacity: v.optional(Positive),
+    }),
+  ),
+  /** Lights (B23): the radius lit on the ground, metres. */
+  light: v.optional(v.strictObject({ radius: Positive })),
+  /**
+   * Traps (B23): a spike strip hurts each zombie that crosses it (`damage` per crossing); barbed wire
+   * slows zombies inside it to `slow` and hurts `damage` per second; a tripwire sounds an alarm.
+   * Each spends one of its `uses` per zombie and then needs rearming (hold interact) for `rearm`.
+   */
+  trap: v.optional(
+    v.strictObject({
+      effect: v.picklist(['spike', 'barbed', 'alarm']),
+      damage: v.optional(NonNegative, 0),
+      slow: v.optional(v.pipe(v.number(), v.gtValue(0), v.maxValue(1)), 1),
+      uses: Count,
+      rearm: v.array(v.strictObject({ item: Id, count: Count })),
+    }),
+  ),
   description: v.pipe(v.string(), v.maxLength(160)),
 });
 
@@ -47,6 +80,42 @@ export const BuildBalanceSchema = v.strictObject({
   noise: NonNegative,
   /** Defense rating: points per 100 HP of standing walls and gates. */
   ratingPerHp: Positive,
+});
+
+/** Power, lights and traps (balance/power.json, B23). */
+export const PowerBalanceSchema = v.strictObject({
+  /** Pieces within this distance of each other are wired together (cables are drawn between them), metres. */
+  cableRange: Positive,
+  /** The item a generator burns, and how much its tank holds (units of that item). */
+  fuel: Id,
+  tank: Positive,
+  /** Fuel a generator burns per second at full output (it burns `idle` of that whenever it runs). */
+  burn: Positive,
+  idle: v.pipe(v.number(), v.minValue(0), v.maxValue(1)),
+  /** Seconds to pour one unit of fuel in (hold interact at the generator). */
+  pourTime: Positive,
+  /** How far Rook reaches to refuel or rearm, metres. */
+  reach: Positive,
+  /** A running generator is heard this far, once a second. */
+  noise: NonNegative,
+  /** Solar output by phase (share of its watts). */
+  sun: v.strictObject({
+    day: v.pipe(v.number(), v.minValue(0), v.maxValue(1)),
+    dusk: v.pipe(v.number(), v.minValue(0), v.maxValue(1)),
+    night: v.pipe(v.number(), v.minValue(0), v.maxValue(1)),
+    dawn: v.pipe(v.number(), v.minValue(0), v.maxValue(1)),
+  }),
+  /** Lights are on in these phases. */
+  lightsOn: v.array(v.picklist(['day', 'dusk', 'night', 'dawn'])),
+  /** A zombie in a lit area moves at this share of its speed (the flashlight's beam has its own). */
+  lightSlow: v.pipe(v.number(), v.gtValue(0), v.maxValue(1)),
+  /** Seconds before the same spike strip can hurt the same zombie again. */
+  spikeCooldown: Positive,
+  /** Seconds to rearm a trap (hold interact). */
+  rearmTime: Positive,
+  /** Defense rating points per armed trap and per lit light. */
+  ratingPerTrap: NonNegative,
+  ratingPerLight: NonNegative,
 });
 
 export type Structure = v.InferOutput<typeof StructureSchema>;

@@ -35,6 +35,8 @@ declare module '../../core/commands' {
     'build/place': Piece;
     'build/upgrade': { wall: number };
     'build/demolish': { wall: number };
+    /** Debug (`?debug=1`, tests): puts a piece down free, without the checks. */
+    'build/debugPlace': Piece;
   }
 }
 
@@ -65,6 +67,7 @@ export interface Building {
  * there, affordable (backpack, then stash), and **maze-safe**: home must still reach the outside
  * through gates. Upgrading pays the next tier's cost and rebuilds at full health; demolishing gives
  * back `refund` of the current tier's cost. Building makes noise. No building at night.
+ * Power pieces and lights place like stations; traps too, but they never close a path (B23).
  */
 export function registerBuilding(sim: Simulation, content: Content, base: BaseHandle, inventory: Inventory): Building {
   const rules = content.balance.build;
@@ -110,9 +113,10 @@ export function registerBuilding(sim: Simulation, content: Content, base: BaseHa
   /** Footprints that overlap (more than touching). */
   const rectsClash = (a: number[], b: number[]): boolean =>
     a[0]! < b[2]! - 0.01 && b[0]! < a[2]! - 0.01 && a[1]! < b[3]! - 0.01 && b[1]! < a[3]! - 0.01;
-  /** Another wall in the way; a station (B18) can't touch anything, so its whole footprint is checked. */
+  /** Another wall in the way; a piece (a station, power, light or trap; B18, B23) can't touch anything, so its whole footprint is checked. */
   const overlaps = (p: Piece): boolean => {
-    const station = content.structures.get(p.structure).kind === 'station';
+    const kind = content.structures.get(p.structure).kind;
+    const station = kind !== 'wall' && kind !== 'gate';
     const a = rect(p.x, p.z, p.rot, halfDepth(p.structure));
     for (let i = 0; i < W.box.length; i++) {
       if (!W.exists[i]) continue;
@@ -160,7 +164,7 @@ export function registerBuilding(sim: Simulation, content: Content, base: BaseHa
     const r = content.balance.player.radius;
     const STEP = 0.5;
     const half = Math.ceil((rules.radius + 4) / STEP);
-    const piece = s.kind === 'gate' ? null : wallBox(p.x, p.z, p.rot, rules.segment, halfDepth(s.id) * 2);
+    const piece = s.kind === 'gate' || s.kind === 'trap' ? null : wallBox(p.x, p.z, p.rot, rules.segment, halfDepth(s.id) * 2);
     const pc = piece ? Math.cos(piece.rot) : 0,
       ps = piece ? Math.sin(piece.rot) : 0;
     const out = { x: 0, z: 0 };
@@ -263,6 +267,8 @@ export function registerBuilding(sim: Simulation, content: Content, base: BaseHa
         } else if (c.type === 'build/place') place(ctx, c.payload);
         else if (c.type === 'build/upgrade') upgrade(ctx, c.payload.wall);
         else if (c.type === 'build/demolish') demolish(ctx, c.payload.wall);
+        else if (c.type === 'build/debugPlace' && content.structures.has(c.payload.structure))
+          base.edit.add(ctx, content.structures.get(c.payload.structure), c.payload.x, c.payload.z, c.payload.rot);
       }
     },
     MOVEMENT_ORDER - 8,

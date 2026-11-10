@@ -1,5 +1,20 @@
 import * as THREE from 'three';
-import { barricade, barricadeRubble, BuildKit, kitchen, sawhorse, workbench } from '../../assets';
+import {
+  barbedWire,
+  barricade,
+  barricadeRubble,
+  batteryBank,
+  BuildKit,
+  floodlight,
+  generator,
+  kitchen,
+  sawhorse,
+  solarPanel,
+  spikeStrip,
+  tripwire,
+  workbench,
+} from '../../assets';
+import type { Structure } from '../../content/schemas';
 import { Rng } from '../../core/rng';
 import { MAX_WALLS, type BaseHandle } from '../../sim/base';
 import type { BoxCollider } from '../../sim/collision';
@@ -14,8 +29,20 @@ const DAMAGED = new THREE.Color('#5A4636');
 const GATE = new THREE.Color('#F2C38E');
 const WHITE = new THREE.Color('#ffffff');
 const SHAKE_TIME = 0.18;
-type StationModel = 'workbench' | 'sawhorse' | 'kitchen';
-const STATION_MODELS: Record<StationModel, (k: BuildKit, depth: number) => THREE.Object3D> = { workbench, sawhorse, kitchen };
+type PieceModel = NonNullable<Structure['model']>;
+/** Every piece that isn't a wall or gate draws its own model (stations B18; power, lights and traps B23). */
+const PIECE_MODELS: Record<PieceModel, (k: BuildKit, depth: number) => THREE.Object3D> = {
+  workbench,
+  sawhorse,
+  kitchen,
+  generator,
+  solar: solarPanel,
+  battery: batteryBank,
+  floodlight,
+  spikes: spikeStrip,
+  barbed: barbedWire,
+  tripwire,
+};
 
 /** One baked model drawn once per wall segment (a few instanced draws for every wall). */
 class SegmentBatch {
@@ -73,8 +100,8 @@ export function createBaseVisuals(
   groundHeight: (x: number, z: number) => number,
   /** Tint per structure id (the tier's colour, B17). */
   tints: Readonly<Record<string, string>> = {},
-  /** Station structures and their models (B18): drawn as themselves, not as barricades. */
-  stations: Readonly<Record<string, { model: StationModel; depth: number }>> = {},
+  /** Pieces and their models (stations B18; power, lights, traps B23): drawn as themselves, not as barricades. */
+  stations: Readonly<Record<string, { model: PieceModel; depth: number }>> = {},
 ): BaseVisuals {
   const kit = new BuildKit('base-visuals');
   const { walls } = base;
@@ -86,23 +113,44 @@ export function createBaseVisuals(
   const root = new THREE.Group();
   root.name = 'base';
   root.add(standing.group, rubble.group, splinters.mesh);
-  /** One model per standing station (a handful at most, so plain meshes). */
-  const benches = new Map<number, THREE.Object3D>();
-  const bench = (i: number, b: BoxCollider, show: boolean) => {
-    let o = benches.get(i);
-    const def = stations[walls.structure[i] ?? ''];
-    if (!show || !def) {
-      if (o) o.visible = false;
-      return;
+  /**
+   * Every standing piece (stations, power, lights, traps) in one batch, rebuilt only when the set
+   * changes (B23: a base with a dozen pieces would cost a few draws each otherwise).
+   */
+  let pieces: THREE.Group | null = null;
+  let piecesKey = '';
+  const rebuildPieces = () => {
+    const shown: number[] = [];
+    for (let i = 0; i < walls.box.length; i++)
+      if (walls.station[i] === 1 && walls.exists[i] === 1 && walls.active[i] === 1 && stations[walls.structure[i] ?? '']) shown.push(i);
+    const key = shown.map((i) => `${i}:${walls.structure[i]}`).join(',');
+    if (key === piecesKey) return;
+    piecesKey = key;
+    if (pieces) {
+      root.remove(pieces);
+      // Geometries and the batch's own materials; the grain texture is shared with the walls.
+      pieces.traverse((o) => {
+        if (!(o instanceof THREE.Mesh)) return;
+        o.geometry.dispose();
+        (o.material as THREE.Material).dispose();
+      });
+      pieces = null;
     }
-    if (!o) {
-      o = bakeStatic(STATION_MODELS[def.model](kit, def.depth));
-      benches.set(i, o);
-      root.add(o);
+    if (shown.length === 0) return;
+    const g = new THREE.Group();
+    for (const i of shown) {
+      const def = stations[walls.structure[i] ?? ''],
+        b = walls.box[i];
+      if (!def || !b) continue;
+      kit.reseed(`piece-${walls.structure[i]}`); // the same piece always looks the same
+      const o = PIECE_MODELS[def.model](kit, def.depth);
+      o.position.set(b.x, groundHeight(b.x, b.z), b.z);
+      o.rotation.y = b.rot;
+      g.add(o);
     }
-    o.visible = true;
-    o.position.set(b.x, groundHeight(b.x, b.z), b.z);
-    o.rotation.y = b.rot;
+    pieces = bakeStatic(g, { coarse: true });
+    pieces.name = 'base-pieces';
+    root.add(pieces);
   };
   scene.add(root);
 
@@ -162,7 +210,6 @@ export function createBaseVisuals(
     c.copy(DAMAGED).lerp(WHITE, 0.35 + 0.65 * health);
     c.multiply(tint.get(walls.structure[i] ?? '') ?? (walls.gate[i] ? GATE : WHITE));
     const station = walls.station[i] === 1;
-    bench(i, b, station && walls.exists[i] === 1 && walls.active[i] === 1);
     if (!walls.exists[i] || (station && walls.active[i])) {
       standing.set(i, zero, WHITE);
       rubble.set(i, zero, WHITE);
@@ -191,6 +238,7 @@ export function createBaseVisuals(
         rubble.setCount(count);
         standing.flush();
         rubble.flush();
+        rebuildPieces();
         dirty = false;
       }
       splinters.update(dt);

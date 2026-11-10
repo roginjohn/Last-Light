@@ -102,6 +102,28 @@
   font-size: 12px;
   font-weight: 600;
 }
+/* Power and traps (B23): small chips under the vitals. */
+.ll-base-chips {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.ll-base-chips .ll-chip {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ll-base-chips .ll-chip.on {
+  color: #f2c38e;
+}
+.ll-base-chips .ll-chip.low {
+  background: #6f2b2b;
+  color: #ffd9d0;
+}
 @media (prefers-reduced-motion: reduce) {
   .ll-need .ll-bar {
     animation: none !important;
@@ -1060,6 +1082,24 @@ kbd {
 #ui[data-size^='phone'] .ll-feed {
   top: calc(60px + var(--safe-t));
   display: grid;
+}
+/* Power and traps (B23) on phones: one row of small chips under the vitals pill; the feed moves down for it. */
+#ui[data-size^='phone'] .ll-base-chips {
+  position: absolute;
+  top: 48px;
+  left: 2px;
+  flex-wrap: nowrap;
+  gap: 3px;
+}
+#ui[data-size^='phone'] .ll-base-chips .ll-chip:not(.low) {
+  background: rgba(20, 24, 22, 0.78);
+}
+#ui[data-size^='phone'] .ll-base-chips .ll-chip {
+  padding: 1px 6px;
+  font-size: 10px;
+}
+#ui[data-size^='phone']:has(.ll-base-chips) .ll-feed {
+  top: calc(80px + var(--safe-t));
 }
 #ui[data-size^='phone'] .ll-feed > div:nth-last-child(n + 3) {
   display: none;

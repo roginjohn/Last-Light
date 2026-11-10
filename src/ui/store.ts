@@ -96,6 +96,17 @@ export interface HudStore {
   skills: Signal<SkillsView | null>;
   /** The dawn report (B20): shown (and the game paused) while not null. */
   dawn: Signal<DawnView | null>;
+  /**
+   * Power and traps at home (B23, mockup 14): the generator's fuel (0..1) and whether it runs, the
+   * batteries' charge, lights lit of standing, traps armed of standing; each null when there's none.
+   */
+  base: Signal<{
+    fuel: number | null;
+    running: boolean;
+    charge: number | null;
+    lights: readonly [number, number] | null;
+    traps: readonly [number, number] | null;
+  } | null>;
   /** Saves (B21): when it last saved (ms since 1970), why it can't save now, a problem to show; null without saves (test pages). */
   saves: Signal<{ savedAt: number | null; day: number; blocked: string | null; problem: string | null } | null>;
   /** Where UI actions go: inventory operations (to the sim), opening menus from on-screen buttons (M1), the flashlight (B15), build mode (B17), crafting (B18). */
@@ -140,6 +151,7 @@ export function createHudStore(): HudStore {
     weapon: signal<WeaponInfo | null>(null),
     clock: signal<ClockStatus | null>(null),
     night: signal<NightStatus | null>(null),
+    base: signal(null),
     feed,
     prompt: signal(null),
     menu: signal<Menu>('none'),

@@ -4,26 +4,27 @@
 
 ## Current state
 - **Milestone:** Milestone M3 · Vertical slice (B22–B30) is under way. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B22 · Tiles and streaming
-- **Next batch:** **B23 · Power, traps and the Brute** (BUILD_PLAN.md §6), when you say go
+- **Last completed batch:** B23 · Power, traps and the Brute
+- **Next batch:** **B24 · Scout the dog** (BUILD_PLAN.md §6), when you say go
 - **Waiting on you: G2, play 3–4 day/night cycles across reloads.** Play the live build normally: it saves at dusk, each morning, every two minutes and when you leave, and continues on reload. Tell me:
   - Did anything get lost or come back wrong after a reload?
   - How do the nights feel from night 2 to the first Big Night (night 7)? Too easy or too hard, and when?
   - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
   - Did crafting and building costs, and food and water, feel right?
   I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) alongside the next batches.
+  - New in B23: build a generator inside the walls, wire floodlights outside and lay traps. Does keeping the generator fuelled feel worth it, and do the traps earn their materials?
   - New in B22: the map is bigger (forest north, fields south, more street west and east). Does walking out there feel worth it, and does anything look wrong at a tile edge?
 - **Mobile plan approved** (2026-11-08, `docs/MOBILE_PLAN.md`, mockups 36–43): landscape-only gameplay on phones, camera turning on both platforms, aim assist on for touch, iOS 17+, your test devices are the iPhone 13 Pro Max and 17 Pro Max. **M1** and **M2** are done: play and every menu work by touch. From now on, every batch must pass on desktop and mobile, and each PR carries an iPhone checklist and a QR code for its preview.
 - **Please try it on your iPhones:** open the live build in Safari in landscape on the iPhone 13 Pro Max and 17 Pro Max, and tell me anything that feels off (the checklists are in the M1 and M2 pull requests).
 - **Waiting on you:** **G1: is the fight fun?** Play the live build (the default page is now the full day/night loop; `?spawns=arena` for a close fight) and tell me what to fix. I'll fold it in as it comes.
 - **Live build:** https://last-light-35i.pages.dev (Cloudflare Pages, production = `main`)
 - **Also open:** G0 whenever you have time (run `?bench=1` on your devices, tell me your lowest-end device: O3). Not blocking.
-- **Forecast** (re-forecast at the end of Milestone M2, B21): 62 batches to 1.0 (60 planned plus the two mobile batches); 24 done, 38 to go, plus 15–25% for gate feedback (G1 and G2 are both still open). Next re-forecast at the end of Milestone M3 (B30).
+- **Forecast** (re-forecast at the end of Milestone M2, B21): 62 batches to 1.0 (60 planned plus the two mobile batches); 25 done, 37 to go, plus 15–25% for gate feedback (G1 and G2 are both still open). Next re-forecast at the end of Milestone M3 (B30).
 
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- Startup JS is 224.8 of 240 kB (the budget was raised from 220 kB with your OK in B21); all JS 259 of 280 kB. The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play. Your call if you'd rather count it in all JS (that budget would need to be about 315 kB). A further split (the zombie AI, render features) is planned for slice polish (B30).
+- Startup JS is 231.7 of 240 kB (B23 added the power, trap and floodlight code) (the budget was raised from 220 kB with your OK in B21); all JS 266 of 280 kB. The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play. Your call if you'd rather count it in all JS (that budget would need to be about 315 kB). A further split (the zombie AI, render features) is planned for slice polish (B30).
 - The map ends at invisible walls just inside its tree line (the roads run on out of reach). The full Pinewood Hollow comes in B31.
 - The bigger map leaves little headroom in the zoomed-out 300-zombie scene: High 240 of 250 draws, Low 98k of 100k triangles (ADR 0025 has every tier). Grass is a little thinner than the old street's, and the terrain is sampled every 2 m.
 - The mobile UI goldens use the system font. If CI's fonts render differently, the baselines are refreshed from CI's images.
@@ -35,6 +36,50 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B23 · Power, traps and the Brute (2026-11-10)
+**Done**
+- **Power** (ADR 0026, mockup 14), in build mode's new **Light & power** tab (learn the **Electrics** tech at the workbench first):
+  - **Generator:** 400 W while it has fuel, and loud.
+  - **Solar panel:** 120 W in daylight.
+  - **Battery bank:** stores what's spare for the night.
+  - **Floodlight:** 150 W; lights 8 m around it at night.
+- **Wiring is automatic:** pieces within 10 m of each other join up, and cables appear on the ground between them.
+- **The load budget:** sun first, then the generators (they start when the lights need them), then the batteries. When there isn't enough, the last-built lights go dark.
+- **Fuel** is a new item: cars and barrels have it, and the stash starts with 6. Hold **E** beside the generator to pour it in, from your backpack or from the stash (so a generator inside the walls is easy to keep fed).
+- **Light changes the fight:** zombies in a lit area move and strike at 0.6 speed (like the flashlight's beam), and Rook in the light is seen at full range. The lights count toward the defense rating.
+- **Traps**, in the new **Traps** tab. Each shows an orange ring when spent; hold **E** to rearm it with nails or wire.
+  - **Spike strip:** 35 damage per crossing; 6 uses.
+  - **Barbed wire:** zombies wade at 0.45 speed and bleed; 10 uses.
+  - **Tripwire alarm:** the feed says which side something came from.
+- **The Brute goes for the gate:** it walks round to the nearest gate and batters it, and the feed warns you. Once that gate is down, or if you're close and in sight, it hunts you like the rest.
+- **The HUD:** chips under the vitals show fuel, battery, lights lit and traps armed. Prompts: Refuel generator, Rearm.
+- **Floodlights on screen:** a fixed pool of spot lights per quality tier (one shadowed on High), plus a glow under every lit floodlight. Nightfall never stalls to rebuild lighting. All base pieces are drawn as one batch.
+
+**Verified**
+- Scenario tests:
+  - **the power graph:** networks by cable range, chains through a middle piece, a demolished link splits them
+  - **the load budget:** two lights on a 400 W generator, the third stays dark; lights off by day; fuel burns at the expected rate
+  - **dry and battery:** a dry generator puts the lights out (and says so); a battery charged by a solar panel takes over
+  - **light:** lit ground slows zombies and shows Rook; the rating counts ready lights
+  - **traps:** a spike strip bites once per crossing, spends its 6 uses and is rearmed with 4 nails; barbed wire slows and does about 12 damage in 2 s; a tripwire rings once
+  - **the Brute:** it goes round to the far gate and hits only that, while a walker bangs the wall in its way; it fights Rook instead when he's close and in sight
+  - **losing the generator matters:** ten walkers against the east wall; it holds **27.8 s with the lights on and 19.3 s in the dark**
+  - **saves:** fuel, charge and spent traps come back
+- e2e:
+  - refuel by holding E (from the stash); at nightfall both floodlights light and the generator runs; the chips show fuel, lights and traps
+  - build mode's Traps and Light & power tabs; a spike strip placed in the yard
+- Budgets: a full base at night (12 pieces) stays within every tier (High 227 of 250 draws).
+
+**Caught during testing:**
+- Lights only slowed the walk, so once at the wall zombies hit as hard as in the dark. Light now slows their blows too, and the light slow went from 0.7 to 0.6 so the difference is clear (1.44×).
+- On phones the chips wrapped under the feed; they're now one row under the vitals and the feed moves down.
+- A dozen pieces drawn one by one took High over its draw budget at night; they're one batch now.
+- The floodlights' spot lights were in every scene from the start, dark or not, and halved the frame rate on CI's software GPU (the single-core run's walk and survival tests caught it). They're now added only as floodlights are built.
+
+**Decisions:** ADR 0026. Cables are automatic (no cable piece to place).
 
 ---
 

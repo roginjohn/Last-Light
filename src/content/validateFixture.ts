@@ -2,6 +2,7 @@ import AI from './balance/ai.json';
 import BASE from './balance/base.json';
 import COMBAT from './balance/combat.json';
 import PLAYER from './balance/player.json';
+import POWER from './balance/power.json';
 import { buildContent } from './validate';
 
 /** A small valid content set for the validation tests (each test breaks it in one way). */
@@ -159,6 +160,7 @@ export function base(): Record<string, unknown> {
       takedown: { reach: 1.7, behind: 70, time: 0.8 },
       flashlight: { range: 14, angle: 40, slow: 0.6, battery: 'cloth' },
     },
+    'balance/power.json': { ...structuredClone(POWER), fuel: 'cloth' },
     'balance/world.json': { map: 'tiny', loadRadius: 1, unloadRadius: 2, checks: { overhang: 4, roadLane: 2, agent: 0.35, reach: 1.8 } },
     'maps/a.json': [
       {

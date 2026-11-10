@@ -88,6 +88,14 @@
     "description": "Circuit boards and relays for power and the masts."
   },
   {
+    "id": "fuel",
+    "name": "Fuel",
+    "category": "material",
+    "stack": 20,
+    "weight": 0.8,
+    "description": "A litre of gasoline in a can. Generators burn it; siphoned from cars."
+  },
+  {
     "id": "machine-parts",
     "name": "Machine parts",
     "category": "part",

@@ -11,9 +11,18 @@
     "name": "Workbench I",
     "requires": ["basic-tools"],
     "cost": [
-      { "item": "planks", "count": 6 },
-      { "item": "nails", "count": 10 },
-      { "item": "wire", "count": 1 }
+      {
+        "item": "planks",
+        "count": 6
+      },
+      {
+        "item": "nails",
+        "count": 10
+      },
+      {
+        "item": "wire",
+        "count": 1
+      }
     ],
     "description": "A proper bench with a vise: weapon mods, nails from scrap, simple tools."
   },
@@ -22,9 +31,31 @@
     "name": "Metalworking",
     "requires": ["workbench-1"],
     "cost": [
-      { "item": "scrap-metal", "count": 10 },
-      { "item": "machine-parts", "count": 1 }
+      {
+        "item": "scrap-metal",
+        "count": 10
+      },
+      {
+        "item": "machine-parts",
+        "count": 1
+      }
     ],
     "description": "Cutting and bending scrap into tool heads: the pickaxe and the wrench."
+  },
+  {
+    "id": "electrics",
+    "name": "Electrics",
+    "requires": ["workbench-1"],
+    "cost": [
+      {
+        "item": "electronics",
+        "count": 2
+      },
+      {
+        "item": "wire",
+        "count": 4
+      }
+    ],
+    "description": "Wiring a generator, panels, batteries and floodlights together: light for the night."
   }
 ]

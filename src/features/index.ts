@@ -9,6 +9,7 @@ import { scavenge } from './scavenge';
 import { stealth } from './stealth';
 import { survival } from './survival';
 import { build } from './build';
+import { power } from './power';
 import { crafting } from './crafting';
 import { progression } from './progression';
 
@@ -27,6 +28,7 @@ export const FEATURES: readonly FeatureModule[] = [
   stealth,
   survival,
   build,
+  power,
   crafting,
   progression,
 ];

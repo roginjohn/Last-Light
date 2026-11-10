@@ -2,11 +2,11 @@
 
 > How the code fits together **today**. The target design is in [BUILD_PLAN.md §3–§5](BUILD_PLAN.md). This file is updated whenever the structure changes.
 
-## Current state (after B22)
+## Current state (after B23)
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
-├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, crafting, progression); index.ts = FEATURES;
+├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, power, crafting, progression); index.ts = FEATURES;
 │                        views/ (craftingView, buildView, progressView: lazy view builders; shared.ts: leaf helpers only, ADR 0023)
 ├─ app/
 │  ├─ game.ts            composes sim + renderer + input + screens + features; runs the loop; layout watcher,
@@ -55,6 +55,7 @@ src/
 │  ├─ builders/          ground (terrain, road, slab, grass), vegetation, props, buildings, characters (11 joints, hero/crowd LOD)
 │  ├─ builders/items.ts  held items built with their grip offset (crowbar); attachItem(rig, socket, item)
 │  ├─ builders/structures.ts  barricade, barricade rubble, backpack (B10); workbench, sawhorse, kitchen (B18)
+│  ├─ builders/power.ts  generator, solar panel, battery bank, floodlight, spike strip, barbed wire, tripwire (B23)
 │  └─ clips/             clips as data: clip.ts (format: loop/hold/mask, validator, sampler), rook.ts, zombie.ts
 ├─ world/                the open world (ADR 0025; pure: no three, no render): map.ts (WorldMap: tile grid, rings, the height
 │                        function, per-tile heightmaps, heightAt, road pieces), assemble.ts (hand props + seeded Poisson
@@ -73,7 +74,8 @@ src/
 │  │                     attack.ts (swings, durability); playerOf(sim)
 │  ├─ ai/                zombie AI (ADR 0010): bt.ts (behavior trees), senses.ts (sight, the shared noise board getNoise, Perception for light and darkness, utility),
 │  │                     nav.ts (NavGrid, FlowField, getNav: breakable wall cells), blackboard.ts, brain.ts (trees, steering,
-│  │                     attacks, breaching, hunters, LOD)
+│  │                     attacks, breaching, hunters, LOD), gates.ts (which gate a Brute goes for, B23); senses.ts also
+│  │                     combines ground fields (floodlights, barbed wire) with the stealth perception
 │  ├─ inventory/         containers.ts (atomic slot operations), index.ts (backpack, stash, equipment, quickbar,
 │  │                     inventory/op commands, weapon wear, death bag; ADR 0014)
 │  ├─ survival/          registerSurvival: food and water, graded consequences, regen, item use, infection (ADR 0019)
@@ -91,6 +93,9 @@ src/
 │  │                     getNight: plans at dusk, runs waves and gaps, the bell, breach costs, the dawn tally)
 │  ├─ progression/       registerProgression: XP, levels, skill points, perks, blueprints on pickup, zombie drops, the dawn
 │  │                     report; modifiers.ts: stat modifiers per simulation, (base + Σadd) × Πmul (ADR 0023)
+│  ├─ power/             registerPower (ADR 0026): networks by cable range, the load budget (solar → generators → batteries),
+│  │                     fuel and refuelling, lit floodlights as a ground field, rating; saves fuel and charge
+│  ├─ traps/             registerTraps: spike strips, barbed wire (a slow field), tripwire alarms; uses, rearming; saves uses
 │  ├─ crafting/          registerCrafting: recipes by hand (held) and at stations (queued at home, run while away),
 │  │                     atomic crafts, learning tech; tech.ts: the tech known per simulation (ADR 0021)
 │  └─ zombies/           getZombies(sim): stores, AI and spawn(); registerZombies places content spawn groups
@@ -125,7 +130,8 @@ src/
 │                        base.ts (instanced barricades and rubble, splinters, gates, station models), bags.ts (dropped bags),
 │                        scavenge.ts (gather nodes: one baked batch, rebuilt when a node is spent or grows back),
 │                        stealth.ts (flashlight spot light and beam, noise ring, ? and ! markers as instanced billboards),
-│                        build.ts (the ghost, the build grid, target and weakest-wall outlines)
+│                        build.ts (the ghost, the build grid, target and weakest-wall outlines),
+│                        power.ts (cables, the floodlight spot pool and ground glows, spent-trap rings, B23)
 ├─ ui/                  Preact + signals (ADR 0012; never imports sim/render/three)
 │  ├─ lazy.tsx           lazyComponent(): menus load on demand and are preloaded after startup (B16)
 │  ├─ mount.tsx          mountUi(): HUD + menus over the game, theme from settings; data-size/data-input/data-menu, --safe-*
