@@ -7,6 +7,7 @@ import { ScavengeBalanceSchema, TOOLS } from './scavenge';
 import { StealthBalanceSchema } from './stealth';
 import { SurvivalBalanceSchema, UseEffectSchema } from './survival';
 import { WorldBalanceSchema } from './world';
+import { ScoutBalanceSchema } from './scout';
 
 /**
  * Content schemas (BUILD_PLAN.md §3, "content is data"). Every JSON file under `src/content/` is
@@ -218,6 +219,8 @@ export const BALANCE_SCHEMAS = {
   survival: SurvivalBalanceSchema,
   /** Power, lights and traps (B23). */
   power: PowerBalanceSchema,
+  /** Scout the dog (B24). */
+  scout: ScoutBalanceSchema,
   /** The open world: the map played, tile streaming and the world checks (B22). */
   world: WorldBalanceSchema,
   /** The day/night cycle (B12, GAME_PLAN §2). Phase lengths in real seconds at 1× speed. */

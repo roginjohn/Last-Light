@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { FLOODLIGHT_HEIGHT } from '../../assets';
 import type { BaseHandle } from '../../sim/base';
 import type { Power } from '../../sim/power';
 import type { Traps } from '../../sim/traps';
@@ -30,6 +29,8 @@ export function createPowerVisuals(
   preset: QualityPreset,
   groundHeight: (x: number, z: number) => number,
   radius: (wall: number) => number,
+  /** Where a floodlight's lamp is (the builder's FLOODLIGHT_HEIGHT; passed in so this lazy chunk shares nothing with startup). */
+  lampHeight: number,
 ): PowerVisuals {
   const W = base.walls;
   const root = new THREE.Group();
@@ -179,10 +180,10 @@ export function createPowerVisuals(
         if (sp.castShadow && sp.userData.wall !== n.w) sp.shadow.needsUpdate = true; // moved: redraw its (static) shadows
         sp.userData.wall = n.w;
         const gy = groundHeight(b.x, b.z);
-        sp.position.set(b.x, gy + FLOODLIGHT_HEIGHT, b.z);
+        sp.position.set(b.x, gy + lampHeight, b.z);
         sp.target.position.set(b.x, gy, b.z);
-        sp.distance = FLOODLIGHT_HEIGHT + radius(n.w) + 2;
-        sp.angle = Math.atan(radius(n.w) / FLOODLIGHT_HEIGHT);
+        sp.distance = lampHeight + radius(n.w) + 2;
+        sp.angle = Math.atan(radius(n.w) / lampHeight);
         sp.intensity = 60;
         sp.target.updateMatrixWorld();
       });

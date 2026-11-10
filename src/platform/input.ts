@@ -29,7 +29,8 @@ export type Action =
   | 'flashlight'
   | 'build'
   | 'upgrade'
-  | 'bell';
+  | 'bell'
+  | 'scout';
 
 /** Which kind of input the player used last (button hints and the touch controls follow it). */
 export type InputMode = 'keyboard' | 'touch';
@@ -65,6 +66,8 @@ const DEFAULT_BINDINGS: Bindings = {
   upgrade: ['KeyU'],
   /** Ring the bell (B19): the next wave now. */
   bell: ['KeyH'],
+  /** Scout's command menu (B24); while it's open, 1–5 pick a command. */
+  scout: ['KeyG'],
 };
 
 export class InputState {

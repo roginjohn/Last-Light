@@ -3,6 +3,7 @@ import BASE from './balance/base.json';
 import COMBAT from './balance/combat.json';
 import PLAYER from './balance/player.json';
 import POWER from './balance/power.json';
+import SCOUT from './balance/scout.json';
 import { buildContent } from './validate';
 
 /** A small valid content set for the validation tests (each test breaks it in one way). */
@@ -161,6 +162,7 @@ export function base(): Record<string, unknown> {
       flashlight: { range: 14, angle: 40, slow: 0.6, battery: 'cloth' },
     },
     'balance/power.json': { ...structuredClone(POWER), fuel: 'cloth' },
+    'balance/scout.json': { ...structuredClone(SCOUT), fetch: { ...SCOUT.fetch, loot: 'drops' } },
     'balance/world.json': { map: 'tiny', loadRadius: 1, unloadRadius: 2, checks: { overhang: 4, roadLane: 2, agent: 0.35, reach: 1.8 } },
     'maps/a.json': [
       {

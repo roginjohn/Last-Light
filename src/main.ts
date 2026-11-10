@@ -10,7 +10,7 @@ import { probeDevice } from './platform/device';
 import { isLightPreset, type LightPresetName } from './render/lighting';
 import { resolveTier, type QualityTier } from './render/quality';
 
-const CURRENT_BATCH = 'B23';
+const CURRENT_BATCH = 'B24';
 
 /**
  * Entry point. URL options (handy for testing):
@@ -79,6 +79,7 @@ async function boot(): Promise<void> {
         skipTo: (phase) => getClock(game.sim)?.jumpTo(phase, 2),
         giveXp: (amount) => game.sim.commands.push('progress/debugXp', { amount }),
         place: (structure, x, z, rot = 0) => game.sim.commands.push('build/debugPlace', { structure, x, z, rot }),
+        scoutJoin: () => game.sim.commands.push('scout/debugJoin', {}),
       }),
     );
   }

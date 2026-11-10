@@ -68,6 +68,12 @@ interface SiteData extends SiteView {
   amount: number;
 }
 
+const handles = new WeakMap<Simulation, Scavenge>();
+/** The simulation's scavenging, if registered (Scout's nose and fetch read the sites, B24). */
+export function getScavenge(sim: Simulation): Scavenge | undefined {
+  return handles.get(sim);
+}
+
 /**
  * Scavenging (B14, GAME_PLAN §9): containers and gather nodes from `content/sites/`. Rook holds
  * interact at the nearest one within reach: containers open once and give what fits (the rest
@@ -247,11 +253,13 @@ export function registerScavenge(sim: Simulation, content: Content, player: Play
       });
     },
   });
-  return {
+  const handle: Scavenge = {
     sites,
     target: () => target,
     progress: () => (target >= 0 && holding === target ? Math.min(1, held / holdTime(sites[target]!)) : 0),
     blocked: () => blocked,
     version: () => version,
   };
+  handles.set(sim, handle);
+  return handle;
 }

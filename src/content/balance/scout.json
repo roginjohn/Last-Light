@@ -1,0 +1,53 @@
+{
+  "foundDay": 2,
+  "foundAt": {
+    "x": 21,
+    "z": 7
+  },
+  "joinReach": 2.5,
+  "radius": 0.3,
+  "walk": 2.6,
+  "run": 6.8,
+  "follow": {
+    "distance": 2.2,
+    "leash": 6
+  },
+  "health": {
+    "max": 60,
+    "limpAt": 15,
+    "contactDps": 5,
+    "regen": 0.4
+  },
+  "nose": [10, 16],
+  "guard": {
+    "range": 10,
+    "noise": 4,
+    "warnEvery": 20
+  },
+  "lure": {
+    "range": 16,
+    "count": [1, 3],
+    "distance": 18,
+    "noise": 10,
+    "barkEvery": 1,
+    "time": 12,
+    "cooldown": 30
+  },
+  "fetch": {
+    "range": 15,
+    "loot": "scout-fetch",
+    "cooldown": 90
+  },
+  "bond": {
+    "levels": [0, 20, 50, 90, 140],
+    "names": ["Wary", "Friendly", "Trusted", "Loyal", "Devoted"],
+    "perCommand": 1,
+    "perFeed": 6,
+    "perMinute": 0.5
+  },
+  "hunger": {
+    "perSecond": 0.06,
+    "eatBelow": 50,
+    "hungryBelow": 20
+  }
+}

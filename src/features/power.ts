@@ -1,6 +1,7 @@
 import type { FeatureModule } from '../app/featureModule';
 import type { Content } from '../content';
-import { createPowerVisuals } from '../render/features/power';
+import { FLOODLIGHT_HEIGHT } from '../assets';
+import type * as PowerRender from '../render/features/power';
 import { getBase, type BaseHandle } from '../sim/base';
 import { getInventory } from '../sim/inventory';
 import { playerOf } from '../sim/player';
@@ -64,7 +65,11 @@ export const power: FeatureModule = {
     const traps = registerTraps(sim, content, base, inv, rook);
     const name = (wall: number) => content.structures.get(base.walls.structure[wall] ?? '').name;
     const radius = (wall: number) => content.structures.get(base.walls.structure[wall] ?? '').light?.radius ?? 0;
-    const visuals = createPowerVisuals(scene, base, pw, traps, quality, groundHeight, radius);
+    // Cables, floodlight spots and trap rings load in their own chunk after startup (the startup budget).
+    let visuals: ReturnType<typeof PowerRender.createPowerVisuals> | null = null;
+    void import('../render/features/power').then(
+      (m) => (visuals = m.createPowerVisuals(scene, base, pw, traps, quality, groundHeight, radius, FLOODLIGHT_HEIGHT)),
+    );
     const feed = (text: string) => hud.pushFeed(text, '', performance.now() / 1000);
 
     sim.events.on('power/dry', () => feed(P.feed.dry));
@@ -77,7 +82,7 @@ export const power: FeatureModule = {
 
     onFrame(() => {
       const focus = cameraFocus();
-      visuals.update(focus);
+      visuals?.update(focus);
       const s = pw.summary(),
         t = traps.count();
       hud.set(

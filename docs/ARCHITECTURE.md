@@ -2,11 +2,11 @@
 
 > How the code fits together **today**. The target design is in [BUILD_PLAN.md §3–§5](BUILD_PLAN.md). This file is updated whenever the structure changes.
 
-## Current state (after B23)
+## Current state (after B24)
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
-├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, power, crafting, progression); index.ts = FEATURES;
+├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, power, scout, crafting, progression); index.ts = FEATURES;
 │                        views/ (craftingView, buildView, progressView: lazy view builders; shared.ts: leaf helpers only, ADR 0023)
 ├─ app/
 │  ├─ game.ts            composes sim + renderer + input + screens + features; runs the loop; layout watcher,
@@ -55,6 +55,7 @@ src/
 │  ├─ builders/          ground (terrain, road, slab, grass), vegetation, props, buildings, characters (11 joints, hero/crowd LOD)
 │  ├─ builders/items.ts  held items built with their grip offset (crowbar); attachItem(rig, socket, item)
 │  ├─ builders/structures.ts  barricade, barricade rubble, backpack (B10); workbench, sawhorse, kitchen (B18)
+│  ├─ builders/dog.ts    Scout's segmented rig (B24); clips/dog.ts his clips as data
 │  ├─ builders/power.ts  generator, solar panel, battery bank, floodlight, spike strip, barbed wire, tripwire (B23)
 │  └─ clips/             clips as data: clip.ts (format: loop/hold/mask, validator, sampler), rook.ts, zombie.ts
 ├─ world/                the open world (ADR 0025; pure: no three, no render): map.ts (WorldMap: tile grid, rings, the height
@@ -95,6 +96,8 @@ src/
 │  │                     report; modifiers.ts: stat modifiers per simulation, (base + Σadd) × Πmul (ADR 0023)
 │  ├─ power/             registerPower (ADR 0026): networks by cable range, the load budget (solar → generators → batteries),
 │  │                     fuel and refuelling, lit floodlights as a ground field, rating; saves fuel and charge
+│  ├─ scout/             registerScout (ADR 0027): Scout the dog: found on day 2, commands, nose, bond, hunger, hurt/limp
+│  │                     (never dies), saves; brain.ts (his behaviour tree), steer.ts (gates and corners), types.ts
 │  ├─ traps/             registerTraps: spike strips, barbed wire (a slow field), tripwire alarms; uses, rearming; saves uses
 │  ├─ crafting/          registerCrafting: recipes by hand (held) and at stations (queued at home, run while away),
 │  │                     atomic crafts, learning tech; tech.ts: the tech known per simulation (ADR 0021)
@@ -120,7 +123,7 @@ src/
 │  ├─ bridge.ts          RenderBridge: entity → pooled object or instance slot, interpolated transforms
 │  ├─ visualPool.ts      VisualPool: per-kind factories, acquire/release/prewarm, stats
 │  ├─ anim/              animation (ADR 0008): pose.ts (offset poses → joint matrices), animator.ts (locomotion,
-│  │                     actions, crossfades, procedural lean/breathing/look-at)
+│  │                     actions, crossfades, procedural lean/breathing/look-at); dogPose.ts (Scout's clip player, B24)
 │  ├─ crowd/             instanced animated crowds (ADR 0006): bake.ts (clips → texture, joint-space geometry),
 │  │                     material.ts (skinning shader patch + depth), batch.ts (CrowdBatch: instancing, culling,
 │  │                     hero rows), heroes.ts (HeroCrowd: CPU-posed nearest zombies, phase hand-over)
@@ -131,7 +134,8 @@ src/
 │                        scavenge.ts (gather nodes: one baked batch, rebuilt when a node is spent or grows back),
 │                        stealth.ts (flashlight spot light and beam, noise ring, ? and ! markers as instanced billboards),
 │                        build.ts (the ghost, the build grid, target and weakest-wall outlines),
-│                        power.ts (cables, the floodlight spot pool and ground glows, spent-trap rings, B23)
+│                        power.ts (cables, the floodlight spot pool and ground glows, spent-trap rings, B23; lazy chunk),
+│                        scout.ts (Scout's visual and clips player, nose markers, "WOOF!", B24; lazy chunk)
 ├─ ui/                  Preact + signals (ADR 0012; never imports sim/render/three)
 │  ├─ lazy.tsx           lazyComponent(): menus load on demand and are preloaded after startup (B16)
 │  ├─ mount.tsx          mountUi(): HUD + menus over the game, theme from settings; data-size/data-input/data-menu, --safe-*
