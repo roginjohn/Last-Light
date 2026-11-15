@@ -53,6 +53,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 - Mockup renderer moved from `docs/mockups/` to `tools/mockups/`.
 
 ### Fixed
+- Audit (after B24): zombies killed by spike strips or barbed wire now roll their drop and give half their XP (`balance/progression.json` `trapKillShare`), with a death burst; Scout on Guard posts at the weakest wall still standing, never in a breach; the build-label test reads the batch from `core/batch.ts` (it failed once per batch); CI's time limit is 45 minutes.
 - B20 review: zombie loot tables were never rolled; segment tabs could be 27 pt on a screen loaded before the inventory; a lazy view importing a feature module hid most of the game from the startup size check.
 - B19 review: a station broken by zombies was announced as "Wall breached".
 - B17 review: the battery saver ran the game at half speed; Shift-click away from the stash ate food; eating from the stash used the backpack's copy; the nav grid could bake breakable walls in as permanent blocks; the touch context button's spoken name was only "Hold"; on a phone held upright, the flashlight (and Build) buttons showed over the "turn your phone" card while play is paused.

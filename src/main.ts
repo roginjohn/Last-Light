@@ -3,14 +3,13 @@ import { getClock } from './sim/time';
 import { Game, type GameOptions } from './app/game';
 import { loadSettings, saveSettings } from './core/settings';
 import { buildInfo, formatBuildLabel } from './core/buildInfo';
+import { CURRENT_BATCH } from './core/batch';
 import { CONTENT } from './content';
 import { FEATURES } from './features';
 import { evaluateCapabilities, probeBrowser } from './platform/capabilities';
 import { probeDevice } from './platform/device';
 import { isLightPreset, type LightPresetName } from './render/lighting';
 import { resolveTier, type QualityTier } from './render/quality';
-
-const CURRENT_BATCH = 'B24';
 
 /**
  * Entry point. URL options (handy for testing):

@@ -5,7 +5,8 @@
 ## Current state
 - **Milestone:** Milestone M3 · Vertical slice (B22–B30) is under way. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
 - **Last completed batch:** B24 · Scout the dog
-- **Next batch:** **B25 · Radio events v1** (BUILD_PLAN.md §6), when you say go
+- **Next batch:** the **bundle split** (the audit's P0: startup JS 238.8 of 240 kB), then **B25 · Radio events v1**, when you say go
+- **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
 - **Waiting on you: G2, play 3–4 day/night cycles across reloads.** Play the live build normally: it saves at dusk, each morning, every two minutes and when you leave, and continues on reload. Tell me:
   - Did anything get lost or come back wrong after a reload?
   - How do the nights feel from night 2 to the first Big Night (night 7)? Too easy or too hard, and when?
@@ -37,6 +38,18 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## Audit fixes (2026-11-15)
+**Done** (from `docs/audit-b24.md`, the P1 list)
+- **Trap kills count:** spike strips and barbed wire killed zombies without a hit, so they gave no XP and dropped nothing. Combat now emits `combat/death` for every death with its cause; every zombie death rolls its drop, a trap kill gives half the zombie's XP (`trapKillShare`), and it shows a death burst.
+- **Scout guards a standing wall:** once a wall broke, it was still "the weakest", so Guard walked him into the breach. He now guards the weakest wall still standing.
+- **The build label lives in `src/core/batch.ts`:** the boot test imports it, so bumping the batch no longer fails a CI run (it did in B22, B23 and B24).
+- **CI's limit is 45 minutes** (runs took up to 34 of 35).
+
+**Verified**
+- Scenario tests: a spike strip kills a Brute (drop rolled, half XP); quiet deaths give nothing and a blow by Rook gives full XP; with the weakest wall breached, Scout guards the weakest standing wall and keeps clear of the hole. 402 unit and scenario tests pass.
 
 ---
 

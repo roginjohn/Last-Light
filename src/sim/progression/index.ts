@@ -1,3 +1,4 @@
+import { hasComponent } from 'bitecs';
 import type { Content } from '../../content';
 import * as v from 'valibot';
 import { persist, S } from '../persist';
@@ -109,18 +110,23 @@ export function registerProgression(sim: Simulation, content: Content, player: P
     if (level >= rules.levels.max) xp = Math.min(xp, need());
   };
 
-  // Kills by Rook: XP (more in a wave the bell called early) and the zombie's drop.
-  sim.events.on('combat/hit', (h) => {
-    if (!h.killed || h.attacker !== player.eid) return;
-    const def = content.zombies.all[zombies.Zombie.type[h.target] ?? -1];
+  // Zombie deaths, however they happen: every death rolls the zombie's drop (the economy doesn't
+  // care who landed the blow); XP goes to Rook's own kills in full (more in a wave the bell called
+  // early) and to his traps' kills at `trapKillShare` (he built and paid for them; B23).
+  sim.events.on('combat/death', (d) => {
+    if (!hasComponent(sim.world, d.target, zombies.Zombie)) return; // only zombies drop and give XP
+    const def = content.zombies.all[zombies.Zombie.type[d.target] ?? -1];
     if (!def) return;
+    const table = content.loot.get(def.loot);
+    if (sim.rng.next() < (table.chance ?? 1)) inventory.drop(d.x, d.z, rollLoot(table, sim.rng));
+    const share = d.cause === 'hit' ? (d.attacker === player.eid ? 1 : 0) : d.cause === 'trap' ? rules.trapKillShare : 0;
+    if (share <= 0) return;
     const night = getNight(sim);
     const bell = night?.bellWave() ? 1 + content.balance.director.bell.xpBonus : 1;
-    const amount = Math.round(def.xp * bell);
+    const amount = Math.round(def.xp * bell * share);
+    if (amount <= 0) return;
     if (night && night.phase() !== 'waiting') nightKills += amount;
     gain(amount, 'kill');
-    const table = content.loot.get(def.loot);
-    if (sim.rng.next() < (table.chance ?? 1)) inventory.drop(h.x, h.z, rollLoot(table, sim.rng));
   });
   sim.events.on('craft/done', (e) => gain(rules.craft * e.count, 'craft'));
 

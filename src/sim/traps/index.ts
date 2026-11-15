@@ -96,7 +96,7 @@ export function registerTraps(sim: Simulation, content: Content, base: BaseHandl
       const key = `${i}:${e}`;
       if (now - (bitAt.get(key) ?? -Infinity) < rules.spikeCooldown) return;
       bitAt.set(key, now);
-      combat.hurt(ctx, e, t.damage);
+      combat.hurt(ctx, e, t.damage, 'trap');
       ctx.events.emit('traps/hit', { wall: i, eid: e, damage: t.damage });
     }
     spend(ctx, i);
@@ -118,7 +118,7 @@ export function registerTraps(sim: Simulation, content: Content, base: BaseHandl
           if (e === player.eid || combat.isDead(e) || !touches(i, T.x[e]!, T.z[e]!, Body.radius[e]!)) continue;
           is.add(e);
           if (!was.has(e)) enter(ctx, i, t, e, now);
-          if (t.effect === 'barbed' && t.damage > 0) combat.hurt(ctx, e, t.damage * ctx.dt);
+          if (t.effect === 'barbed' && t.damage > 0) combat.hurt(ctx, e, t.damage * ctx.dt, 'trap');
           if (usesOf(i) === 0) break;
         }
       inside.set(i, is);

@@ -25,7 +25,7 @@ The tests needed: command scenarios, and a state-machine test that Scout never r
 3. **The commands:**
    - **Follow:** he keeps 2.2 m from Rook on his own side, runs when more than 6 m behind or when Rook sprints, and sits after 4 s still.
    - **Stay:** he goes to where he was told and sits.
-   - **Guard:** at dusk and night he posts 1.6 m inside the **weakest wall**. When zombies come within 10 m of it, he barks (a small noise) and the feed says which wall and how many, at most every 20 s. By day he waits at home.
+   - **Guard:** at dusk and night he posts 1.6 m inside the **weakest wall still standing** (audit fix: a breach counted as weakest and sent him into the gap). When zombies come within 10 m of it, he barks (a small noise) and the feed says which wall and how many, at most every 20 s. By day he waits at home.
    - **Lure:**
      - He picks the zombies nearest Rook within 16 m: 1 to 3 by bond level.
      - He runs to them, then away past them, barking every second.

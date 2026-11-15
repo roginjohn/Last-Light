@@ -67,6 +67,7 @@ The tests needed: the power graph, trap damage and rearm, and Brute targeting. I
     - build mode's **Traps** and **Light & power** tabs
 
 ## Consequences
+- **Trap kills (audit, 2026-11-15):** traps damage through `combat.hurt` with cause `trap`, which ignores armor (spikes are a Brute counter, GAME_PLAN §6). Every death emits `combat/death`; a trap kill rolls the zombie's drop and gives `trapKillShare` (0.5) of its XP, so the dawn's defense XP (which already counts armed traps) isn't doubled.
 - **"Losing the generator matters"** is a scenario test: ten walkers against the east wall at night. The wall holds **27.8 s with the floodlights on and 19.3 s in the dark** (the test requires 1.25×).
 - **Power and traps save** their fuel, charge and uses. Old saves load with none (additive parts, no version bump).
 - **Still to come:**

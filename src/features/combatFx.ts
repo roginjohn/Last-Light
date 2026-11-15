@@ -21,6 +21,25 @@ export const combatFx: FeatureModule = {
       feedback(tier.trauma, tier.hitStop);
       fx.onHit(e);
     });
+    // Deaths without a blow (traps, B23): count the kill and play a modest burst — no damage number,
+    // no camera shake (the kill may be far off at the wall). Hit deaths already burst via their hit.
+    sim.events.on('combat/death', (d) => {
+      if (d.cause === 'hit') return;
+      if (!hasComponent(sim.world, d.target, sim.c.Prey)) kills++;
+      fx.onHit({
+        attacker: d.attacker,
+        target: d.target,
+        damage: 0,
+        crit: false,
+        killed: true,
+        x: d.x,
+        z: d.z,
+        dirX: 0,
+        dirZ: 1,
+        tier: 'medium',
+        weapon: 'trap',
+      });
+    });
     onFrame((dt, camera) => fx.update(dt, camera, overlay.clientWidth, overlay.clientHeight));
     debugValue('combat.hits', () => hits);
     debugValue('combat.kills', () => kills);

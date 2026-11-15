@@ -113,6 +113,7 @@ export function base(): Record<string, unknown> {
     'balance/build.json': { segment: 2, radius: 14, refund: 0.5, noise: 8, ratingPerHp: 5 },
     'balance/crafting.json': { known: [], queue: 5, noise: 5 },
     'balance/progression.json': {
+      trapKillShare: 0.5,
       levels: { first: 100, growth: 1.3, max: 30 },
       points: 1,
       dawn: { survive: 40, perNight: 5, defensePer100: 10 },
