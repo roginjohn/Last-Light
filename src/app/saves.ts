@@ -4,10 +4,10 @@ import type { Content } from '../content';
 import { playerOf } from '../sim/player';
 import type { Simulation } from '../sim/simulation';
 import { getClock } from '../sim/time';
-import { EN } from '../ui/strings/en';
+import { EN_MENUS } from '../ui/strings/enMenus';
 import type { HudStore } from '../ui/store';
 
-const S = EN.saves;
+const S = EN_MENUS.saves;
 /** Autosave this often while it's safe (real seconds), besides dusk, the start of each day and leaving the page. */
 const EVERY = 120;
 

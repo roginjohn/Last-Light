@@ -5,7 +5,8 @@
 ## Current state
 - **Milestone:** Milestone M3 · Vertical slice (B22–B30) is under way. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
 - **Last completed batch:** B24 · Scout the dog
-- **Next batch:** the **bundle split** (the audit's P0: startup JS 238.8 of 240 kB), then **B25 · Radio events v1**, when you say go
+- **Next batch:** **B25 · Radio events v1**, when you say go
+- **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
 - **Waiting on you: G2, play 3–4 day/night cycles across reloads.** Play the live build normally: it saves at dusk, each morning, every two minutes and when you leave, and continues on reload. Tell me:
   - Did anything get lost or come back wrong after a reload?
@@ -26,7 +27,7 @@
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- **Startup JS is 238.6 of 240 kB and all JS 276 of 280 kB** (B24 went over 240 until Scout's model and the power visuals moved to their own chunks). B25 won't fit without the code split planned for B30 (or your OK to raise the budgets): I'd like to do the split before or with B25 (the budget was raised from 220 kB with your OK in B21); all JS 266 of 280 kB. The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play. Your call if you'd rather count it in all JS (that budget would need to be about 315 kB). A further split (the zombie AI, render features) is planned for slice polish (B30).
+- **Startup JS is 229.4 of 240 kB and all JS 265.9 of 280 kB** (ADR 0028). That's 10.6 kB of headroom, short of the audit's 15 kB target: what's left at startup is needed there (three.js, the sim, content data, the HUD). The next levers, if B25–B29 eat the headroom: load item and structure descriptions with the menus (about 1.5 kB), and load touch controls only on touch devices (that needs a second budget for phones). Otherwise it's your call to raise the budget. The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play.
 - The map ends at invisible walls just inside its tree line (the roads run on out of reach). The full Pinewood Hollow comes in B31.
 - The bigger map leaves little headroom in the zoomed-out 300-zombie scene: High 240 of 250 draws, Low 98k of 100k triangles (ADR 0025 has every tier). Grass is a little thinner than the old street's, and the terrain is sampled every 2 m.
 - The mobile UI goldens use the system font. If CI's fonts render differently, the baselines are refreshed from CI's images.
@@ -38,6 +39,24 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## Audit P0 · The startup bundle (2026-11-15)
+**Done** (ADR 0028)
+- **The size check was missing part of startup.** It counted `index-*.js` and `three.core-*.js` by name. The bundler moves code shared with lazy chunks into separate chunks that load before play, so main was really at **241.7 kB, over the 240 kB budget**, while reporting 238.8. "Startup JS" now counts exactly what `index.html` loads: its entry script and every modulepreloaded chunk.
+- **One startup chunk.** Everything loaded before play is built into one chunk. Cut into small pieces it compressed about 4 kB worse.
+- **Content is validated when the game is bundled** (`tools/build/contentPlugin.ts`):
+  - The same checks as `npm run content` run in the build, the dev server and the tests. A bad file fails all three, with every issue listed.
+  - The game gets the result as plain JSON with the defaults filled in. The schemas and checks no longer load in the browser.
+- **The menus' strings load with the menus** (`ui/strings/enMenus.ts`).
+- **Result:** startup **241.7 → 229.4 kB** (10.6 kB of headroom), all JS 276.2 → 265.9 kB.
+- Tried and dropped: lazy-loading the tile builder (the main-thread fallback when the worker fails) and an unminified bitecs. Neither saved anything worth keeping.
+
+**Verified**
+- 404 unit and scenario tests pass, 2 of them new: the content plugin serves validated content with defaults and watches every file, and it fails with the bad file named.
+- The dev server serves `virtual:content`.
+- The single-core e2e run: 122 passed (desktop, mobile Chromium and mobile WebKit, the hit-target audit included), in 23 min.
 
 ---
 

@@ -1,6 +1,6 @@
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { EN } from '../strings/en';
+import { EN_MENUS } from '../strings/enMenus';
 import { validPin, type SettingsStore } from '../store';
 
 /**
@@ -23,16 +23,16 @@ export function ParentalLock({ store }: { store: SettingsStore }): JSX.Element {
   };
   const submit = (e: Event) => {
     e.preventDefault();
-    if (!validPin(pin)) return setError(EN.lock.badPin);
+    if (!validPin(pin)) return setError(EN_MENUS.lock.badPin);
     if (locked ? store.unlock(pin) : store.lock(pin)) return close();
-    setError(EN.lock.wrongPin);
+    setError(EN_MENUS.lock.wrongPin);
   };
   if (!open)
     return (
       <div class="ll-pin">
-        {locked && <span class="ll-note">{EN.lock.locked}</span>}
+        {locked && <span class="ll-note">{EN_MENUS.lock.locked}</span>}
         <button type="button" class="ll-btn" onClick={() => setOpen(true)}>
-          {locked ? EN.lock.unlockButton : EN.lock.lockButton}
+          {locked ? EN_MENUS.lock.unlockButton : EN_MENUS.lock.lockButton}
         </button>
       </div>
     );
@@ -43,17 +43,17 @@ export function ParentalLock({ store }: { store: SettingsStore }): JSX.Element {
         inputMode="numeric"
         autoComplete="off"
         maxLength={4}
-        aria-label={EN.lock.pinLabel}
+        aria-label={EN_MENUS.lock.pinLabel}
         placeholder="••••"
         value={pin}
         onInput={(e) => setPin((e.currentTarget as HTMLInputElement).value.replace(/\D/g, ''))}
         ref={input}
       />
       <button type="submit" class="ll-btn primary">
-        {locked ? EN.lock.confirmUnlock : EN.lock.confirmLock}
+        {locked ? EN_MENUS.lock.confirmUnlock : EN_MENUS.lock.confirmLock}
       </button>
       <button type="button" class="ll-btn" onClick={close}>
-        {EN.lock.cancel}
+        {EN_MENUS.lock.cancel}
       </button>
       {error && (
         <span class="ll-error" role="alert">

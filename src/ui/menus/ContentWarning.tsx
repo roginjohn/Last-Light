@@ -2,7 +2,7 @@ import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import type { GoreLevel } from '../../core/settings';
 import { Choice, Switch, useFocusTrap } from '../controls';
-import { EN } from '../strings/en';
+import { EN_MENUS } from '../strings/enMenus';
 import { validPin, type SettingsStore } from '../store';
 import { GORE_OPTIONS } from './QuickSettings';
 
@@ -11,7 +11,7 @@ import { GORE_OPTIONS } from './QuickSettings';
  * and optionally locks it with a PIN. The game waits behind it; Esc doesn't dismiss it.
  */
 export function ContentWarning({ store, onDone }: { store: SettingsStore; onDone(): void }): JSX.Element {
-  const W = EN.warning;
+  const W = EN_MENUS.warning;
   const [gore, setGore] = useState<GoreLevel>(store.settings.value.gore);
   const [lock, setLock] = useState(false);
   const [pin, setPin] = useState('');
@@ -20,7 +20,7 @@ export function ContentWarning({ store, onDone }: { store: SettingsStore; onDone
   const locked = store.locked;
   const start = (e: Event) => {
     e.preventDefault();
-    if (lock && !validPin(pin)) return setError(EN.lock.badPin);
+    if (lock && !validPin(pin)) return setError(EN_MENUS.lock.badPin);
     if (!locked) store.update({ gore });
     if (lock) store.lock(pin);
     store.update({ contentWarningSeen: true });
@@ -46,15 +46,15 @@ export function ContentWarning({ store, onDone }: { store: SettingsStore; onDone
             {W.body}
           </p>
           <section class="ll-section">
-            <h3>{EN.settings.gore}</h3>
+            <h3>{EN_MENUS.settings.gore}</h3>
             <Choice<GoreLevel>
-              label={EN.settings.gore}
+              label={EN_MENUS.settings.gore}
               value={gore}
               disabled={locked}
               onChange={(g) => setGore(g)}
               options={GORE_OPTIONS}
             />
-            {locked ? <p class="ll-note">{EN.lock.locked}</p> : <Switch label={W.lockLabel} checked={lock} onChange={setLock} />}
+            {locked ? <p class="ll-note">{EN_MENUS.lock.locked}</p> : <Switch label={W.lockLabel} checked={lock} onChange={setLock} />}
             {lock && (
               <div class="ll-pin">
                 <input
@@ -62,7 +62,7 @@ export function ContentWarning({ store, onDone }: { store: SettingsStore; onDone
                   inputMode="numeric"
                   autoComplete="off"
                   maxLength={4}
-                  aria-label={EN.lock.pinLabel}
+                  aria-label={EN_MENUS.lock.pinLabel}
                   placeholder="••••"
                   value={pin}
                   onInput={(e) => setPin((e.currentTarget as HTMLInputElement).value.replace(/\D/g, ''))}

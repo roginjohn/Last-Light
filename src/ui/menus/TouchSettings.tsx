@@ -1,10 +1,10 @@
 import type { JSX } from 'preact';
 import { SETTING_RANGES } from '../../core/settings';
 import { Choice, Slider, Switch } from '../controls';
-import { EN } from '../strings/en';
+import { EN_MENUS } from '../strings/enMenus';
 import type { SettingsStore } from '../store';
 
-const T = EN.touchSettings;
+const T = EN_MENUS.touchSettings;
 
 /** The Touch controls page of the pause menu (M2, mockup 42): size, handedness, opacity, aim assist, sprint lock. */
 export function TouchSettings({ store }: { store: SettingsStore }): JSX.Element {

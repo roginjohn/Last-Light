@@ -141,7 +141,7 @@
 
 ## Cross-cutting priorities
 
-**P0 — bundle headroom, before B25 (the single most important item).**
+**P0 — bundle headroom, before B25 (the single most important item).** *Done 2026-11-15 (ADR 0028): honest startup 241.7 → 229.4 kB, 10.6 kB of headroom (short of 15; the next levers are in the ADR).* The CI-timeout P0 was done with the P1 fixes.
 Startup 238.6/240 kB, all-JS 276/280 kB. B25 (radio events: content, sim module, UI) will not fit. Do the B30 split early: the proven-safe pattern is feature render modules as lazy chunks that import only `three` and types (scout/power did it; candidates with real weight: `render/features/base+build+stealth`, `sim/director` content, the crowd bake). Budget target: ≥15 kB startup headroom before B25 starts. Pair it with the deferred decision: if the split can't buy enough, the fallback is your call to raise the budgets.
 
 **P1 batch (one small PR, ~a day):** combat `death` event + trap drops/XP · Scout guards standing walls · build-label constant · CI timeout 45 min. All four are small, test-covered, and remove known wrongness.

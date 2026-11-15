@@ -1,7 +1,7 @@
 import type { JSX } from 'preact';
-import { EN } from '../strings/en';
+import { EN_MENUS } from '../strings/enMenus';
 
-const H = EN.help;
+const H = EN_MENUS.help;
 
 function Table({ title, rows }: { title: string; rows: readonly (readonly [string, string])[] }): JSX.Element {
   return (

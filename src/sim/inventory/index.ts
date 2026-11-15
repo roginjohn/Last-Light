@@ -1,7 +1,7 @@
 import type { Content } from '../../content';
 import * as v from 'valibot';
 import { persist, S } from '../persist';
-import { EQUIP_SLOTS } from '../../content/schemas';
+import { EQUIP_SLOTS } from '../../content/slots';
 import type { PlayerHandle } from '../player';
 import { modifiersOf } from '../progression/modifiers';
 import { MOVEMENT_ORDER, type Simulation } from '../simulation';

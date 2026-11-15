@@ -32,6 +32,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 - B01: project scaffold (Vite, TypeScript, Three.js r186), CI with all quality gates, Cloudflare Pages build config, and a "Hello, Last Light" test scene with a build label.
 
 ### Changed
+- Audit (after B24): content is validated when the game is bundled (the build, dev server and tests fail on a bad file) and ships with its defaults filled in, so the schemas no longer load in the browser; startup code is built as one chunk; the menus' strings load with the menus. Startup JS is 229.4 of 240 kB (it was really 241.7).
 - B24: lured zombies follow at full speed and keep thinking far from Rook; Scout's model and the power visuals load in their own chunks after startup; the zombie brain's separation moved to its own file.
 - B23: light from any source (the flashlight, floodlights) also slows zombies' blows; base pieces are drawn as one batch; refuelling and rearming come before looting on E (repair still first).
 - B22: saves are version 2: scavenging saves only the sites that changed, by tile (v1 saves migrate); the side road runs south to the map's edge; map tiles batch surfaces more coarsely (fewer draws); the tile worker has its own size budget (60 kB).
@@ -53,6 +54,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 - Mockup renderer moved from `docs/mockups/` to `tools/mockups/`.
 
 ### Fixed
+- Audit (after B24): the startup size check counted two files by name and missed the shared chunks the bundler splits out of startup (main was at 241.7 kB, reported as 238.8). It now counts everything `index.html` loads before play.
 - Audit (after B24): zombies killed by spike strips or barbed wire now roll their drop and give half their XP (`balance/progression.json` `trapKillShare`), with a death burst; Scout on Guard posts at the weakest wall still standing, never in a breach; the build-label test reads the batch from `core/batch.ts` (it failed once per batch); CI's time limit is 45 minutes.
 - B20 review: zombie loot tables were never rolled; segment tabs could be 27 pt on a screen loaded before the inventory; a lazy view importing a feature module hid most of the game from the startup size check.
 - B19 review: a station broken by zombies was announced as "Wall breached".

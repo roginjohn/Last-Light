@@ -120,7 +120,7 @@ Its data lives in `content/farming/`, its visuals in `render/features/farming/`,
 last-light/
 ├─ README.md                    # what it is, how to run, feature status (generated)
 ├─ package.json / package-lock.json / tsconfig*.json / vite.config.ts
-├─ eslint.config.js · .prettierrc · .dependency-cruiser.cjs · knip.json · .size-limit.json
+├─ eslint.config.js · .prettierrc · .dependency-cruiser.cjs · knip.json · .size-limit.mjs
 ├─ index.html
 ├─ public/                      # static files served as-is
 │  ├─ fonts/                    # Outfit (OFL)
@@ -951,7 +951,7 @@ P0 and P1 bugs are fixed in the current or next batch. All open bugs are listed 
 | Simulation time per tick (300 zombies) | < 4 ms | < 4 ms | < 4 ms |
 | JS heap | < 200 MB | < 300 MB | < 400 MB |
 | Initial download (core + Pinewood) | < 15 MB | same | same |
-| Startup JS, brotli (loaded before play; ADR 0019; 240 kB since B21, ADR 0024) | ≤ 240 kB | same | same |
+| Startup JS, brotli (everything `index.html` loads before play; ADR 0019 and 0028; 240 kB since B21, ADR 0024) | ≤ 240 kB | same | same |
 | All JS incl. lazy chunks, brotli | ≤ 280 kB | same | same |
 
 **Mobile tier** (approved 2026-11-08, MOBILE_PLAN §6). The floor is the iPhone 13 (A15):

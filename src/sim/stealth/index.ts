@@ -3,7 +3,7 @@ import * as v from 'valibot';
 import { persist } from '../persist';
 import type { Content } from '../../content';
 import { SIM_STEP } from '../../core/fixedStep';
-import { EQUIP_SLOTS } from '../../content/schemas';
+import { EQUIP_SLOTS } from '../../content/slots';
 import { getNoise, setPerception } from '../ai/senses';
 import { getCombat, type StrikeStats } from '../combat';
 import type { Inventory } from '../inventory';

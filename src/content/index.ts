@@ -1,15 +1,12 @@
-import { buildContent, formatIssues, type Content } from './validate';
+import data from 'virtual:content';
+import { assembleContent, type Content } from './assemble';
 
 /**
- * The game's content, loaded from every JSON file under `src/content/` at build time and validated
- * when the game starts. CI runs the same validation (`npm run content`), so a bad file never ships.
- * To add an item, zombie or loot table, edit or add a JSON file: no code changes.
+ * The game's content: every JSON file under `src/content/`, validated when the game is bundled
+ * (`tools/build/contentPlugin.ts`; a bad file fails the build, the dev server and the tests) and
+ * shipped with its defaults filled in, so the schemas never load in the browser. CI runs the same
+ * validation (`npm run content`). To add an item, zombie or loot table, edit or add a JSON file.
  */
-const modules = import.meta.glob<unknown>('./*/*.json', { eager: true, import: 'default' });
-const files = Object.fromEntries(Object.entries(modules).map(([path, data]) => [path.slice(2), data]));
-const result = buildContent(files);
-if (!result.content) throw new Error(`Invalid game content:\n${formatIssues(result.issues)}`);
-
-export const CONTENT: Content = result.content;
-export type { Content } from './validate';
+export const CONTENT: Content = assembleContent(data);
+export type { Content } from './assemble';
 export type { Balance, Zombie } from './schemas';

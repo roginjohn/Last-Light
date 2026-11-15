@@ -1,3 +1,4 @@
+import { EQUIP_SLOTS } from '../slots';
 import * as v from 'valibot';
 import { BuildBalanceSchema, PowerBalanceSchema } from './build';
 import { CraftingBalanceSchema } from './crafting';
@@ -22,9 +23,10 @@ const Positive = v.pipe(v.number(), v.gtValue(0));
 const Count = v.pipe(v.number(), v.integer(), v.minValue(1));
 const Chance = v.pipe(v.number(), v.minValue(0), v.maxValue(1));
 
-const ITEM_CATEGORIES = ['material', 'food', 'water', 'medical', 'tool', 'weapon', 'ammo', 'part', 'clothing', 'blueprint'] as const;
 /** Equipment slots (GAME_PLAN §9). Weapons go to primary (melee) or ranged by their weapon class. */
-export const EQUIP_SLOTS = ['head', 'body', 'hands', 'feet', 'primary', 'ranged', 'tool', 'back'] as const;
+export { EQUIP_SLOTS };
+
+const ITEM_CATEGORIES = ['material', 'food', 'water', 'medical', 'tool', 'weapon', 'ammo', 'part', 'clothing', 'blueprint'] as const;
 
 export const ItemSchema = v.strictObject({
   id: Id,

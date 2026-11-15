@@ -1,5 +1,5 @@
 import * as v from 'valibot';
-import { Registry } from './registry';
+import { assembleContent, type Content, type ContentData } from './assemble';
 import { checkCrafting, checkProgression } from './validateCrafting';
 import { checkMaps } from './validateWorld';
 import {
@@ -19,40 +19,8 @@ import {
   WeaponSchema,
   ZombieSchema,
   type Balance,
-  type Base,
-  type Lootable,
-  type MapDef,
-  type Night,
-  type Site,
-  type Structure,
-  type Recipe,
-  type Tech,
-  type Perk,
   type Item,
-  type LootTable,
-  type SpawnGroup,
-  type Weapon,
-  type Zombie,
 } from './schemas';
-
-/** All game content, validated and indexed. */
-export interface Content {
-  items: Registry<Item>;
-  weapons: Registry<Weapon>;
-  zombies: Registry<Zombie>;
-  loot: Registry<LootTable>;
-  spawns: Registry<SpawnGroup>;
-  bases: Registry<Base>;
-  nights: Registry<Night>;
-  lootables: Registry<Lootable>;
-  sites: Registry<Site>;
-  structures: Registry<Structure>;
-  recipes: Registry<Recipe>;
-  tech: Registry<Tech>;
-  skills: Registry<Perk>;
-  maps: Registry<MapDef>;
-  balance: Balance;
-}
 
 export interface ContentIssue {
   /** File relative to `src/content/`, e.g. "items/basic.json". */
@@ -87,7 +55,7 @@ type Collected = { [K in CollectionName]: { file: string; index: number; entry: 
  * registries. Returns every problem found rather than stopping at the first, so one CI run shows
  * them all. `content` is null when there are issues.
  */
-export function buildContent(files: Readonly<Record<string, unknown>>): { content: Content | null; issues: ContentIssue[] } {
+export function parseContent(files: Readonly<Record<string, unknown>>): { content: ContentData | null; issues: ContentIssue[] } {
   const issues: ContentIssue[] = [];
   const collected: Collected = {
     items: [],
@@ -140,31 +108,16 @@ export function buildContent(files: Readonly<Record<string, unknown>>): { conten
 
   // Stable sort: grouped by file, in the order each check found them.
   if (issues.length > 0) return { content: null, issues: issues.sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0)) };
-  const reg = <K extends CollectionName>(k: K) =>
-    new Registry(
-      k,
-      collected[k].map((c) => c.entry),
-    );
-  return {
-    content: {
-      items: reg('items'),
-      weapons: reg('weapons'),
-      zombies: reg('zombies'),
-      loot: reg('loot'),
-      spawns: reg('spawns'),
-      bases: reg('bases'),
-      nights: reg('nights'),
-      lootables: reg('lootables'),
-      sites: reg('sites'),
-      structures: reg('structures'),
-      recipes: reg('recipes'),
-      tech: reg('tech'),
-      skills: reg('skills'),
-      maps: reg('maps'),
-      balance: balance as Balance,
-    },
-    issues,
-  };
+  const entries = Object.fromEntries(
+    (Object.keys(collected) as CollectionName[]).map((k) => [k, collected[k].map((c) => c.entry)]),
+  ) as unknown as ContentData['entries'];
+  return { content: { entries, balance: balance as Balance }, issues };
+}
+
+/** Validates and builds the registries (tests and tools; the game gets pre-validated data from the build). */
+export function buildContent(files: Readonly<Record<string, unknown>>): { content: Content | null; issues: ContentIssue[] } {
+  const r = parseContent(files);
+  return { content: r.content && assembleContent(r.content), issues: r.issues };
 }
 
 export function formatIssues(issues: readonly ContentIssue[]): string {
