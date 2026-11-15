@@ -23,9 +23,17 @@ export interface HitEvent {
   weapon: string;
 }
 
+/** How a death happened: a landed blow (`attacker` set), a trap (B23), or quiet damage from inside (B16). */
+type DeathCause = 'hit' | 'trap' | 'internal';
+
 declare module '../../core/events' {
   interface GameEventMap {
     'combat/hit': HitEvent;
+    /**
+     * Something with health died, however it happened: traps and internal damage kill without a
+     * `combat/hit`, so drops, kill counts and death effects listen here. Reused object.
+     */
+    'combat/death': { target: number; cause: DeathCause; attacker: number; x: number; z: number };
     'combat/weaponBroke': { eid: number; weapon: string };
   }
 }
@@ -69,10 +77,12 @@ export interface Combat {
   /** Hits one target if it's alive, in reach and not immune (zombie claws). Returns whether it landed. */
   hitOne(ctx: SimContext, attacker: number, target: number, w: StrikeStats): boolean;
   /**
-   * Quiet damage from inside (hunger, thirst, infection, B16): no hit event, no knockback. At 0 the
-   * target dies like any other (the player goes down and gets up at home).
+   * Damage without a blow: no hit event, no knockback, and armor doesn't help. Survival uses it from
+   * inside (hunger, thirst, infection, B16); traps pass `cause` 'trap' (B23), which is why spikes
+   * punch through a Brute's armor (GAME_PLAN §6: traps counter Brutes). At 0 the target dies like
+   * any other (the player goes down and gets up at home).
    */
-  hurt(ctx: SimContext, target: number, amount: number): void;
+  hurt(ctx: SimContext, target: number, amount: number, cause?: 'trap' | 'internal'): void;
 }
 
 const combats = new WeakMap<Simulation, Combat>();
@@ -127,10 +137,10 @@ export function getCombat(sim: Simulation, content: Content): Combat {
       Knockback.time[eid] = Stagger.time[eid] = 0;
     },
     isDisabled: (e) => isDead(e) || Knockback.time[e]! > 0 || Stagger.time[e]! > 0,
-    hurt(ctx, t, amount) {
+    hurt(ctx, t, amount, cause = 'internal') {
       if (!hasComponent(ctx.world, t, Health) || isDead(t) || amount <= 0) return;
       Health.hp[t] = Health.hp[t]! - amount;
-      if (Health.hp[t]! <= 0) die(ctx, t);
+      if (Health.hp[t]! <= 0) die(ctx, t, cause);
     },
     hitOne(ctx, attacker, t, w) {
       if (!hasComponent(ctx.world, t, Health) || isDead(t) || Defense.immune[t]) return false;
@@ -163,11 +173,18 @@ export function getCombat(sim: Simulation, content: Content): Combat {
     },
   };
 
-  function die(ctx: SimContext, t: number): void {
+  const death = { target: 0, cause: 'hit' as DeathCause, attacker: -1, x: 0, z: 0 };
+  function die(ctx: SimContext, t: number, cause: DeathCause, attacker = -1): void {
     Health.hp[t] = 0;
     addComponent(ctx.world, t, Dead);
     Dead.time[t] = 0;
     removeComponent(ctx.world, t, Body); // bodies don't block
+    death.target = t;
+    death.cause = cause;
+    death.attacker = attacker;
+    death.x = Transform.x[t]!;
+    death.z = Transform.z[t]!;
+    ctx.events.emit('combat/death', death);
   }
 
   function applyHit(ctx: SimContext, attacker: number, t: number, nx: number, nz: number, w: StrikeStats): void {
@@ -185,7 +202,7 @@ export function getCombat(sim: Simulation, content: Content): Combat {
     Knockback.time[t] = push > 0 ? pushTime - 1e-6 : 0;
     Stagger.time[t] = Math.max(Stagger.time[t]!, w.stagger * (1 - resist * 0.5));
     const killed = Health.hp[t]! <= 0;
-    if (killed) die(ctx, t);
+    if (killed) die(ctx, t, 'hit', attacker);
     hit.attacker = attacker;
     hit.target = t;
     hit.damage = damage;

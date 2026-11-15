@@ -52,6 +52,7 @@ function scene() {
       weapon: 'crowbar',
     };
     sim.events.emit('combat/hit', hit);
+    sim.events.emit('combat/death', { target: eid, cause: 'hit', attacker: p.eid, x, z }); // a real kill sends both
     return eid;
   };
   /** Enough XP for `n` skill points. */

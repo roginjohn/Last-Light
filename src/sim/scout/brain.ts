@@ -216,12 +216,12 @@ export function scoutBrain(sim: Simulation, a: ScoutAgent, h: Helpers) {
     return Status.Success;
   };
 
-  /** Guard: at dusk and night, inside the weakest wall, barking when zombies come; by day, at home. */
+  /** Guard: at dusk and night, inside the weakest *standing* wall (never in a breach, where the horde pours through), barking when zombies come; by day, at home. */
   const guard = (): Status => {
     const base = h.base();
     if (!base) return follow();
     const night = h.phase() === 'night' || h.phase() === 'dusk';
-    const w = night ? base.weakest() : -1;
+    const w = night ? base.weakest(true) : -1;
     const b = w >= 0 ? base.walls.box[w] : undefined;
     let post = base.home;
     if (b) {

@@ -107,7 +107,7 @@ export function createCombatFx(
         spray(e, Math.max(2, Math.round(tier.particles * 0.35)), true);
         decals.spawn(e.x, e.z, 0.18, BLOOD[0][0], BLOOD[0][1], BLOOD[0][2], 0.05, 20, 6, rng.range(0, Math.PI));
       } else spray(e, 5, false);
-      if (settings.damageNumbers) numbers?.spawn(e.x, HIT_Y + 0.5, e.z, e.damage, e.crit);
+      if (settings.damageNumbers && e.damage > 0) numbers?.spawn(e.x, HIT_Y + 0.5, e.z, e.damage, e.crit); // deaths without a blow show no number
     },
     update(dt, camera, width, height) {
       particles.update(dt, onLand);

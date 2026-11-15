@@ -74,6 +74,8 @@ export const ProgressionBalanceSchema = v.strictObject({
   points: v.pipe(v.number(), v.integer(), v.minValue(1)),
   /** Dawn XP: for surviving (plus `perNight` × the night's number), and `defensePer100` per 100 defense rating, all × the dawn bonus. */
   dawn: v.strictObject({ survive: NonNegative, perNight: NonNegative, defensePer100: NonNegative }),
+  /** A trap's kill grants this share of the zombie's XP (Rook's own blows grant it all; drops fall either way). */
+  trapKillShare: v.pipe(v.number(), v.minValue(0), v.maxValue(1)),
   /** XP for each item crafted and each blueprint learned. */
   craft: NonNegative,
   blueprint: NonNegative,

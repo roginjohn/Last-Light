@@ -79,8 +79,11 @@ export interface BaseHandle {
   addRating(points: () => number): void;
   /** Whether a structure is a piece of that kind (B23). */
   kindOf(wall: number): Structure['kind'];
-  /** The wall or gate with the least HP (a breach counts as 0), or −1 with none. Stations don't count. */
-  weakest(): number;
+  /**
+   * The wall or gate with the least HP (a breach counts as 0), or −1 with none. Stations don't
+   * count. `standingOnly` skips breached segments (Scout guards a wall that still stands, B24).
+   */
+  weakest(standingOnly?: boolean): number;
   /** How many of a structure stand (stations at work, B18). */
   standingOf(structure: string): number;
   /** The wall whose box (x, z) is on or nearest within `reach`, or −1. */
@@ -269,9 +272,10 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
       bonus.reduce((n, f) => n + f(), 0),
     addRating: (points) => bonus.push(points),
     kindOf: (i) => content.structures.get(walls.structure[i] ?? '').kind,
-    weakest: () => {
+    weakest: (standingOnly = false) => {
       let best = -1;
       for (const i of defenses()) {
+        if (standingOnly && !walls.active[i]) continue;
         const hp = walls.active[i] ? walls.hp[i]! : 0;
         if (best < 0 || hp < (walls.active[best] ? walls.hp[best]! : 0)) best = i;
       }

@@ -253,3 +253,24 @@ describe('Scout (B24): hunger, bond and saves', () => {
     ]);
   });
 });
+
+describe('Scout (audit fix): guard never posts in a breach', () => {
+  it('with the weakest wall breached, he guards the weakest wall still standing', () => {
+    const g = game();
+    g.join();
+    g.clock.jumpTo('night', 200);
+    const w = g.base.weakest();
+    g.base.damage(w, 1e6); // breached
+    expect(g.base.walls.active[w]).toBe(0);
+    expect(g.base.weakest()).toBe(w); // the HUD and director still see the breach as weakest
+    const standing = g.base.weakest(true);
+    expect(standing).not.toBe(w);
+    g.command('guard');
+    g.step(seconds(10));
+    const at = g.pos(g.scout.eid());
+    const hole = g.base.walls.box[w]!,
+      post = g.base.walls.box[standing]!;
+    expect(Math.hypot(at.x - post.x, at.z - post.z)).toBeLessThan(2.6);
+    expect(Math.hypot(at.x - hole.x, at.z - hole.z)).toBeGreaterThan(1.5);
+  });
+});

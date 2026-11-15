@@ -1,13 +1,38 @@
 {
-  "levels": { "first": 100, "growth": 1.3, "max": 30 },
+  "levels": {
+    "first": 100,
+    "growth": 1.3,
+    "max": 30
+  },
   "points": 1,
-  "dawn": { "survive": 40, "perNight": 5, "defensePer100": 10 },
+  "dawn": {
+    "survive": 40,
+    "perNight": 5,
+    "defensePer100": 10
+  },
+  "trapKillShare": 0.5,
   "craft": 2,
   "blueprint": 25,
   "trees": [
-    { "id": "scavenger", "name": "Scavenger", "description": "Loot faster and quieter, and carry more" },
-    { "id": "fighter", "name": "Fighter", "description": "Melee control, dodging and toughness" },
-    { "id": "engineer", "name": "Engineer", "description": "Rook's specialty: repairs, building and crafting" },
-    { "id": "survivor", "name": "Survivor", "description": "Hunger, thirst and healing" }
+    {
+      "id": "scavenger",
+      "name": "Scavenger",
+      "description": "Loot faster and quieter, and carry more"
+    },
+    {
+      "id": "fighter",
+      "name": "Fighter",
+      "description": "Melee control, dodging and toughness"
+    },
+    {
+      "id": "engineer",
+      "name": "Engineer",
+      "description": "Rook's specialty: repairs, building and crafting"
+    },
+    {
+      "id": "survivor",
+      "name": "Survivor",
+      "description": "Hunger, thirst and healing"
+    }
   ]
 }
