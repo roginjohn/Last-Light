@@ -63,7 +63,7 @@
 - New browser tests: a night with Scout stays within the phone budget (54 draws); the clock stays clear of the vitals and buttons at 640×300, 712×327 and 926×428; the game comes back after a lost graphics context (Chromium and WebKit); the touch-target audit at three Android sizes and with Scout's button.
 - The visual baselines are unchanged.
 - Startup JS 230.5 of 240 kB.
-- The single-core e2e run: E2E_RESULT.
+- The single-core e2e run: 137 passed (desktop, mobile Chromium and mobile WebKit, the hit-target audit included), in 25 min.
 
 **Not verified:** frame rates on a real phone. The emulators render in software.
 
