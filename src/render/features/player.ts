@@ -7,7 +7,7 @@ import type { Simulation } from '../../sim/simulation';
 import { Animator } from '../anim/animator';
 import { applyPose, captureRest, type RestPose } from '../anim/pose';
 import type { VisualUpdate } from '../bridge';
-import { compactRig } from '../compactRig';
+import { skinRig } from '../skinnedRig';
 
 const kit = new BuildKit('player-visuals');
 
@@ -23,11 +23,11 @@ interface RookAnim {
   weapon: THREE.Object3D | null;
 }
 
-/** Rook with the crowbar in the weapon-hand socket, compacted per joint so the joints stay posable. */
+/** Rook with the crowbar in the weapon-hand socket, drawn as one skinned mesh per kind of surface (the joints stay posable). */
 export function createRookVisual(): THREE.Object3D {
   const rig = character(kit, 'rook', { phase: 0, stride: 0, weapon: false });
   const weapon = attachItem(rig, 'weaponHand', crowbar(kit));
-  compactRig(rig.root);
+  skinRig(rig.root);
   const anim: RookAnim = {
     rig,
     rest: captureRest(rig),

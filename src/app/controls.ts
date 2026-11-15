@@ -156,6 +156,7 @@ export class GameControls {
 
   endFrame(): void {
     this.input.endFrame();
+    this.touch.flush();
   }
 
   /** Touch: the direction Attack is dragged in, else the nearest zombie in front (aim assist), else facing. */

@@ -7,6 +7,7 @@ import type { Scout } from '../../sim/scout';
 import type { Simulation } from '../../sim/simulation';
 import { DogPoser } from '../anim/dogPose';
 import type { VisualUpdate } from '../bridge';
+import { skinRig } from '../skinnedRig';
 
 interface ScoutAnim {
   rig: DogRig;
@@ -21,6 +22,7 @@ interface ScoutAnim {
 export function scoutVisual(build: () => DogRig): () => THREE.Object3D {
   return () => {
     const rig = build();
+    skinRig(rig.root);
     rig.root.userData.anim = { rig, poser: new DogPoser(rig), time: -1 } satisfies ScoutAnim;
     return rig.root;
   };

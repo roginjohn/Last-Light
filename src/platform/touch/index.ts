@@ -45,6 +45,7 @@ export class TouchControls {
   private readonly cam = new Map<number, Point>();
   readonly stick = new FloatingStick({ ...DEFAULT_STICK });
   private view: TouchView = { stick: null, held: [] };
+  private dirty = false;
   /**
    * Build mode (B17): a finger on the game drags the build ghost instead of the stick (where it is,
    * in CSS px, stays after it lifts); a second finger moves the camera.
@@ -65,12 +66,24 @@ export class TouchControls {
     const move = (e: PointerEvent) => this.move(e);
     const up = (e: PointerEvent) => this.up(e);
     const gesture = (e: Event) => e.preventDefault(); // Safari's page pinch-zoom
+    // Leaving the page (app switcher, a call, the lock screen) can swallow the fingers' "up" events:
+    // lift them all, so Rook doesn't keep walking or swinging when the player comes back.
+    const away = () => {
+      if (target.document.visibilityState === 'hidden') this.reset();
+    };
+    const lift = () => this.reset();
     target.addEventListener('pointerdown', down, { passive: false });
     target.addEventListener('pointermove', move, { passive: false });
     target.addEventListener('pointerup', up);
     target.addEventListener('pointercancel', up);
     target.document.addEventListener('gesturestart', gesture);
+    target.document.addEventListener('visibilitychange', away);
+    target.addEventListener('pagehide', lift);
+    target.addEventListener('blur', lift);
     return () => {
+      target.document.removeEventListener('visibilitychange', away);
+      target.removeEventListener('pagehide', lift);
+      target.removeEventListener('blur', lift);
       target.removeEventListener('pointerdown', down);
       target.removeEventListener('pointermove', move);
       target.removeEventListener('pointerup', up);
@@ -82,7 +95,9 @@ export class TouchControls {
 
   /** Lift every finger (menus opening, the page hiding). */
   reset(): void {
+    if (this.roles.size === 0) return;
     for (const id of [...this.roles.keys()]) this.release(id);
+    this.publish();
   }
 
   private down(e: PointerEvent): void {
@@ -197,7 +212,18 @@ export class TouchControls {
     }
   }
 
+  /** Something the overlay draws changed; it's handed over once a frame (`flush`), not once per pointer event. */
   private publish(): void {
+    this.dirty = true;
+  }
+
+  /**
+   * Hands the overlay what to draw, if it changed since the last frame. Fingers report moves far
+   * more often than the screen refreshes; redrawing the overlay for each one only costs frame time.
+   */
+  flush(): void {
+    if (!this.dirty) return;
+    this.dirty = false;
     const s = this.stick;
     const k = s.knob();
     const held = [...this.roles.values()].flatMap((r) => (r.kind === 'button' ? [r.action] : []));

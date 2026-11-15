@@ -7,7 +7,7 @@ import { measureLayout, watchLayout } from '../platform/device';
 import { RenderBridge } from '../render/bridge';
 import type { CameraMode } from '../render/cameraRig';
 import type { LightPresetName } from '../render/lighting';
-import { QUALITY_PRESETS, type QualityTier } from '../render/quality';
+import { QUALITY_PRESETS, resolutionPlan, type DeviceHints, type QualityTier } from '../render/quality';
 import { createRenderer } from '../render/renderer';
 import { boundaryWalls, worldColliders, WorldModels } from '../render/world';
 import { World } from '../world';
@@ -35,6 +35,8 @@ export interface GameOptions {
   /** Clock start for the day/night loop (B12); null or omitted = sandbox with fixed lighting. */
   time?: TimeStart | null;
   settings?: Readonly<Settings>;
+  /** What the device reported (cores, GPU, phone or not): decides the render size on phones. */
+  device?: DeviceHints;
   /** Persists settings changes (B11); omitted in tests. */
   saveSettings?: (s: Settings) => void;
 }
@@ -127,8 +129,9 @@ export class Game {
       combat: () => (this.focusEntity >= 0 ? getCombat(this.sim, CONTENT) : null),
       onTouchView: (v) => (this.ui.hud.touch.value = v),
     });
-    this.pixelRatioCap = preset.pixelRatioCap;
-    this.governor = preset.dynamicResolution ? new ResolutionGovernor(1000 / 60) : null;
+    const size = resolutionPlan(opts.tier, opts.device);
+    this.pixelRatioCap = size.pixelRatioCap;
+    this.governor = size.dynamic ? new ResolutionGovernor(1000 / 60) : null;
     this.flags = new FeatureFlags(Object.fromEntries(modules.map((m) => [m.id, m.defaultEnabled])));
     this.flags.applyOverrides(opts.flagOverrides);
     this.features = modules.filter((m) => this.flags.isEnabled(m.id));
@@ -144,6 +147,8 @@ export class Game {
     this.debugReaders.set('world.loaded', () => this.worldModels.stats.loaded);
     this.debugReaders.set('world.pending', () => this.worldModels.stats.pending);
     this.debugReaders.set('world.loads', () => this.worldModels.stats.loads);
+    this.debugReaders.set('render.scale', () => this.governor?.scale ?? 1);
+    this.debugReaders.set('render.cap', () => Math.round(this.governor?.cap ?? 0));
     this.debugReaders.set('world.unloads', () => this.worldModels.stats.unloads);
     this.debugReaders.set('world.inline', () => this.worldModels.stats.inline);
     this.bridge = new RenderBridge(this.view.scene, this.sim);
@@ -290,7 +295,11 @@ export class Game {
     this.view.render();
     this.controls.endFrame();
     const frameMs = performance.now() - t0;
-    if (this.governor?.update(frameMs, dt)) this.resize();
+    // Dynamic resolution follows the time between frames; the battery saver's pace is 30 a second.
+    if (this.governor) {
+      this.governor.targetMs = this.ui.live.batterySaver ? 1000 / 30 : 1000 / 60;
+      if (this.governor.update(paced * 1000, paced)) this.resize();
+    }
     this.updateStats(dt, ticks, simMs, frameMs);
   }
 

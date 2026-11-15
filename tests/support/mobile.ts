@@ -2,6 +2,8 @@ import type { CDPSession, Locator, Page } from '@playwright/test';
 
 /** Game stats as the debug hook reports them (the subset the mobile tests read). */
 export interface Stats {
+  drawCalls: number;
+  triangles: number;
   tick: number;
   paused: boolean;
   tier: string;

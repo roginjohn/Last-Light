@@ -1063,6 +1063,35 @@ kbd {
   padding: 4px 16px 0;
   white-space: nowrap;
 }
+/*
+ * In landscape the clock sits in the gap between the vitals pill and the top buttons, as wide as
+ * its text when there's room and cut short (…) when there isn't: on a small phone with five
+ * buttons it used to run under them. --ll-top-w is the buttons' width for how many there are.
+ */
+#ui[data-size='phone-landscape'] .ll-night {
+  --ll-top-w: 44px;
+  left: calc(var(--ll-edge) + var(--safe-l) + 190px + 8px);
+  right: calc(var(--ll-edge) + var(--safe-r) + var(--ll-top-w) + 8px);
+  transform: none;
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--ll-edge) - var(--safe-l) - var(--safe-r) - 190px - var(--ll-top-w) - 16px);
+  margin-inline: auto;
+  box-sizing: border-box;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#ui[data-size='phone-landscape'] .ll-hud:has(.ll-top > :nth-child(2)) .ll-night {
+  --ll-top-w: 96px;
+}
+#ui[data-size='phone-landscape'] .ll-hud:has(.ll-top > :nth-child(3)) .ll-night {
+  --ll-top-w: 148px;
+}
+#ui[data-size='phone-landscape'] .ll-hud:has(.ll-top > :nth-child(4)) .ll-night {
+  --ll-top-w: 200px;
+}
+#ui[data-size='phone-landscape'] .ll-hud:has(.ll-top > :nth-child(5)) .ll-night {
+  --ll-top-w: 252px;
+}
 #ui[data-size^='phone'] .ll-night strong {
   display: inline-flex;
   font-size: 14px;

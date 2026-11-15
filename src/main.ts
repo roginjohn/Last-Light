@@ -47,6 +47,7 @@ async function boot(): Promise<void> {
   const game = new Game(canvas, FEATURES, {
     ...worldOptions(params, bench),
     tier,
+    device,
     light,
     flagOverrides: params.get('flags'),
     settings,
