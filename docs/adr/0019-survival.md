@@ -40,3 +40,4 @@ Separately, the size budget (220 kB of brotli JS) counted **all** chunks, lazy o
 ## Consequences
 - Cold and heat (map rules), cooking and meal buffs, and rain filling bottles come with their batches and only add terms or items.
 - New screens should be lazy chunks by default. Startup JS has about 19 kB of headroom.
+- **Since the audit (ADR 0028)** "startup" means everything `dist/index.html` loads (the entry and its modulepreloads), not two files by name. The old check missed the shared chunks the bundler split out.

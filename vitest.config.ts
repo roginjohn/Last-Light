@@ -1,6 +1,8 @@
 import { defineConfig } from 'vitest/config';
+import { contentPlugin } from './tools/build/contentPlugin';
 
 export default defineConfig({
+  plugins: [contentPlugin()],
   define: {
     __APP_VERSION__: JSON.stringify('0.0.0-test'),
     __APP_COMMIT__: JSON.stringify('test'),

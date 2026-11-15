@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import { execSync } from 'node:child_process';
 import pkg from './package.json' with { type: 'json' };
+import { contentPlugin } from './tools/build/contentPlugin';
 
 // Commit shown in the in-game build label. Cloudflare Pages and GitHub Actions both expose it.
 function commitSha(): string {
@@ -15,6 +16,7 @@ function commitSha(): string {
 
 export default defineConfig({
   base: './',
+  plugins: [contentPlugin()],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
     __APP_COMMIT__: JSON.stringify(commitSha()),
@@ -25,6 +27,13 @@ export default defineConfig({
     outDir: 'dist',
     sourcemap: true,
     chunkSizeWarningLimit: 900,
+    rolldownOptions: {
+      output: {
+        // Everything loaded before play goes in one chunk. Left to itself the bundler splits code
+        // shared with lazy chunks into small startup chunks, which compress worse.
+        codeSplitting: { groups: [{ name: 'game', tags: ['$initial'] }] },
+      },
+    },
   },
   // Preact JSX (the UI, B11).
   oxc: { jsx: { runtime: 'automatic', importSource: 'preact' } },

@@ -1,11 +1,11 @@
 import type { JSX } from 'preact';
 import { SETTING_RANGES, type GoreLevel } from '../../core/settings';
 import { Choice, Slider, Switch } from '../controls';
-import { EN } from '../strings/en';
+import { EN_MENUS } from '../strings/enMenus';
 import type { SettingsStore } from '../store';
 import { ParentalLock } from './ParentalLock';
 
-const S = EN.settings;
+const S = EN_MENUS.settings;
 
 export const GORE_OPTIONS = [
   { value: 'off', label: S.goreOff, note: S.goreOffNote },

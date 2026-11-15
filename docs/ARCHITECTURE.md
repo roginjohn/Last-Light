@@ -37,11 +37,14 @@ src/
 │  │                     (balance/director.json: the night director, B19; maps/pinewood.json + balance/world.json: the map, B22)
 │  ├─ schemas/           one schema per collection + one per balance section (scavenge.ts: lootables, sites, tools; build.ts: structures;
 │  │                     crafting.ts: recipes, tech)
-│  ├─ validate.ts        buildContent(): schemas, unique ids, cross-references → registries + issues
+│  ├─ validate.ts        parseContent(): schemas, unique ids, cross-references → plain data + issues; buildContent() adds the registries (tests, tools)
 │  ├─ validateCrafting.ts  crafting references and techCycle(): the tech tree must be acyclic (B18)
 │  ├─ validateWorld.ts   map checks without models: complete grid, kits, prop anchors in their tile, roads on the map (B22)
 │  ├─ registry.ts        Registry<T>: get(id) / has / all (sorted)
-│  └─ index.ts           CONTENT: every JSON file, bundled by Vite, validated at startup
+│  ├─ assemble.ts        Content type + assembleContent(): registries from validated data (all that runs at startup)
+│  ├─ slots.ts           EQUIP_SLOTS (its own module, so the game doesn't load the schemas)
+│  ├─ virtual.d.ts       types for `virtual:content`
+│  └─ index.ts           CONTENT: `virtual:content` (validated when bundled, tools/build/contentPlugin.ts; ADR 0028) → registries
 ├─ platform/
 │  ├─ capabilities.ts    WebGL 2 + IndexedDB check
 │  ├─ device.ts          device hints (cores, memory, mobile, GPU string); size classes, safe areas, watchLayout (M1)
@@ -154,7 +157,7 @@ src/
 │  ├─ inventory/         InventoryScreen.tsx (desktop mockup 08 / phone mockup 38 layouts, Backpack and Crafting tabs, keyboard), Slot.tsx,
 │  │                     Details.tsx (details + phone action panel), useSlotDrag.ts (mouse drag, long-press drag),
 │  │                     ItemIcon.tsx, types.ts, phone.css
-│  └─ strings/en.ts      every UI string
+│  └─ strings/           every UI string: en.ts (+ enLoop.ts, B18 on); enMenus.ts holds the menus' strings, which load with the menus (ADR 0028)
 └─ dev/
    ├─ debugOverlay.ts    fps, frame/sim ms, draws, triangles, entities, tier, camera, light, AO (?debug=1, F3, F4 shake)
    ├─ lookdev.ts         static scenes for the visual goldens (?lookdev=1, ?lookdev=crowd)
@@ -172,7 +175,8 @@ src/
 ## How to add content
 1. Add or edit a JSON file in the right `src/content/<folder>/` (any file name; each file is an array of entries). Balance values go in `balance/<section>.json`.
 2. Run `npm run content`. It lists every schema or reference problem with file and field.
-3. A new *kind* of content (a new folder or balance section) also needs a schema in `content/schemas` and an entry in `validate.ts`.
+3. A new *kind* of content (a new folder or balance section) also needs a schema in `content/schemas` and an entry in `validate.ts` (and, for a new folder, in `content/assemble.ts`).
+4. The game gets the content already validated: `tools/build/contentPlugin.ts` validates it when bundling (the build, the dev server and the tests all fail on a bad file) and serves it as `virtual:content` with the defaults filled in. The schemas never load in the browser (ADR 0028).
 
 ## How to add a feature
 1. `src/sim/<feature>/index.ts`: `register<Feature>(sim)` creates its component stores and adds systems. Commands and events are declared by augmenting `GameCommandMap` / `GameEventMap`.
@@ -186,6 +190,7 @@ src/
 `?debug=1` overlay (F3 toggles, F4 shake) · `?quality=low|medium|high` · `?light=day|golden|dusk|night|overcast` · `?seed=123` · `?device=phone|tablet|desktop` · `?flags=-player,-zombies` · `?spawns=crowd-300` · `?spawns=arena` · `?time=day|dusk|night|dawn` · `?night=first-night` · `?gore=off|low|full` · `?bench=1` · `?lookdev=1` · `?lookdev=crowd` · `?animdev=1` (the README describes each)
 
 ## Assets and performance
+- **Startup JS** is everything `dist/index.html` loads before play (its entry and modulepreloads; `.size-limit.mjs`), and it's built as one chunk. Menus, views and late-game visuals are lazy chunks (ADR 0019, 0028).
 - Every model is built in code from a seeded `BuildKit`, so the same seed gives the same model. New builders go in `src/assets/builders/` with a unit test (determinism, triangle budget, scale).
 - Static scenery goes through `bakeStatic()` before it's added to the scene. Instanced, transparent and multi-material meshes are left as they are.
 - Per-tier budgets live in `PERF_BUDGETS` (`render/quality.ts`) and are enforced by `tests/perf/budgets.spec.ts`. The look is guarded by `tests/visual/lookdev.spec.ts`; after an intended visual change, refresh the baseline with `npx playwright test tests/visual --update-snapshots` and review the image in the PR.

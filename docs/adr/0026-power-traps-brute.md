@@ -74,4 +74,4 @@ The tests needed: the power graph, trap damage and rearm, and Brute targeting. I
   - lightning knocking out floodlights (weather, B44)
   - electric fences and fire trenches (later traps)
   - sprinklers drawing power (full farming, B42)
-- Startup JS grew to 231.7 of 240 kB. The split planned for slice polish (B30) is becoming necessary.
+- Startup JS grew to 231.7 of 240 kB. The split planned for slice polish (B30) is becoming necessary. (ADR 0028: the check missed shared startup chunks, so the real figure was higher. The audit's bundle work fixed both.)

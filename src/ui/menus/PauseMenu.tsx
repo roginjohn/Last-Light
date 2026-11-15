@@ -1,7 +1,7 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { useFocusTrap } from '../controls';
-import { EN } from '../strings/en';
+import { EN_MENUS } from '../strings/enMenus';
 import type { SettingsStore } from '../store';
 import { Help, HomeScreenTip } from './Help';
 import { QuickSettings } from './QuickSettings';
@@ -32,13 +32,13 @@ export interface PauseMenuProps {
   saves?: { v: NonNullable<HudStore['saves']['value']>; a: HudStore['actions']['saves'] } | null;
 }
 
-const P = EN.pause;
+const P = EN_MENUS.pause;
 const TITLES: Record<Page, string> = {
-  settings: EN.settings.title,
+  settings: EN_MENUS.settings.title,
   touch: P.touch,
   help: P.help,
   character: P.character,
-  save: EN.saves.title,
+  save: EN_MENUS.saves.title,
 };
 
 /**
@@ -57,7 +57,13 @@ export function PauseMenu(props: PauseMenuProps): JSX.Element {
     ...(props.saves ? (['save'] as const) : []),
   ];
   const shown = pages.includes(page) ? page : 'settings';
-  const label: Record<Page, string> = { settings: P.settings, touch: P.touch, help: P.help, character: P.character, save: EN.saves.title };
+  const label: Record<Page, string> = {
+    settings: P.settings,
+    touch: P.touch,
+    help: P.help,
+    character: P.character,
+    save: EN_MENUS.saves.title,
+  };
   return (
     <div class="ll-pause-backdrop" data-ui-control>
       <div
@@ -84,7 +90,7 @@ export function PauseMenu(props: PauseMenuProps): JSX.Element {
             <h2 id="ll-pm-title">{TITLES[shown]}</h2>
             <span class="ll-sheet-status">
               {!props.touch && <kbd>Esc</kbd>}
-              {props.paused ? EN.settings.paused : EN.settings.running}
+              {props.paused ? EN_MENUS.settings.paused : EN_MENUS.settings.running}
             </span>
             <button type="button" class="ll-close" aria-label={P.close} onClick={props.onClose}>
               ×

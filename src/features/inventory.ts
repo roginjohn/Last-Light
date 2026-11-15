@@ -1,6 +1,6 @@
 import type { FeatureModule } from '../app/featureModule';
 import type { Content } from '../content';
-import { EQUIP_SLOTS } from '../content/schemas';
+import { EQUIP_SLOTS } from '../content/slots';
 import { createBagVisuals } from '../render/features/bags';
 import type { Container, Stack } from '../sim/inventory/containers';
 import { registerInventory, type Inventory } from '../sim/inventory';

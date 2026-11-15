@@ -1,26 +1,5 @@
-/** UI strings for the core loop's later systems (B18–B21): crafting, the night director, progression and saves. Part of `EN`. */
+/** UI strings for the core loop's later systems (B18–B21): crafting, the night director, progression, power and Scout. Part of `EN`. */
 export const EN_LOOP = {
-  saves: {
-    title: 'Save',
-    saved: (day: number, ago: string) => `Saved on day ${day} · ${ago}`,
-    never: 'Not saved yet. The game saves at dusk, each morning and every two minutes.',
-    ago: (min: number) => (min < 1 ? 'just now' : min === 1 ? '1 minute ago' : `${min} minutes ago`),
-    auto: 'Autosaves at dusk, each morning, every two minutes and when you leave. Never at night: a save is a quiet moment.',
-    saveNow: 'Save now',
-    exportFile: 'Export save',
-    exportHelp: 'A file you can keep or move to another browser.',
-    importFile: 'Import save',
-    newGame: 'New game',
-    newGameConfirm: 'Start over? This game’s save is deleted (export it first to keep it).',
-    confirm: 'Delete and start over',
-    cancel: 'Keep playing',
-    notNow: { night: 'Saves wait for the morning', down: 'Saves wait until Rook is up' } as Record<string, string>,
-    fromBackup: 'The last save was damaged: the one before it was loaded.',
-    unreadable: 'The save couldn’t be read: a new game started (the old file is kept as the backup).',
-    failed: 'Saving failed (storage full or blocked?). Export the save to keep it.',
-    importBad: (why: string) => `That file can’t be loaded: ${why}`,
-    notASave: 'not a Last Light save',
-  },
   progress: {
     level: (n: number) => `Rook · level ${n}`,
     levelShort: (n: number) => `Level ${n}`,

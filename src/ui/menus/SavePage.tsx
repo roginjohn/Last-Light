@@ -1,9 +1,9 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { EN } from '../strings/en';
+import { EN_MENUS } from '../strings/enMenus';
 import type { HudStore } from '../store';
 
-const S = EN.saves;
+const S = EN_MENUS.saves;
 
 type SavesView = NonNullable<HudStore['saves']['value']>;
 type SaveActions = HudStore['actions']['saves'];
