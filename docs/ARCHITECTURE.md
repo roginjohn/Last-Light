@@ -108,7 +108,8 @@ src/
 ├─ render/
 │  ├─ renderer.ts        WebGLRenderer per quality preset
 │  ├─ quality.ts         Mobile/Low/Medium/High presets + chooseTier()
-│  ├─ resolution.ts      ResolutionGovernor: scales the pixel ratio to hold the frame budget (mobile tier)
+│  ├─ resolution.ts      ResolutionGovernor: scales the pixel ratio from the time between frames (phones; probes up with back-off,
+│  │                     learns a pace cap such as Low Power Mode's 30 fps; ADR 0029)
 │  ├─ worldView.ts       scene + lighting + camera rig + optional post pipeline; render() and resize()
 │  ├─ cameraRig.ts       perspective/ortho camera: deadzone, look-ahead, zoom, bounds, trauma shake, yaw turn + 45° snap
 │  ├─ cameraMath.ts      pure camera helpers + screen→world move mapping (unit-tested)
@@ -116,7 +117,7 @@ src/
 │  │                     lightAtHour/blendLight: presets blended through the day (B12)
 │  ├─ post.ts            GTAO + output pass (High only, lazy chunk)
 │  ├─ staticBatch.ts     bakeStatic(): material color → vertex colors, merge by surface key (ADR 0004); `coarse` snaps surfaces (tiles)
-│  ├─ compactRig.ts      merges a character's meshes per joint and material
+│  ├─ skinnedRig.ts      skinRig(): a jointed model (Rook, Scout) as one skinned mesh per kind of surface; joints stay posable (ADR 0029)
 │  ├─ dispose.ts         disposeObject
 │  ├─ scenes/street.ts   the mockup-16 street (look-dev; the play scene is now the map's `street` tile)
 │  ├─ world/             the world as drawn (ADR 0025): kitProps.ts (prop kind → builder), tileBuilder.ts (buildTile: terrain

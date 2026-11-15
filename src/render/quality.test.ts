@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chooseTier, resolveTier } from './quality';
+import { chooseTier, resolutionPlan, resolveTier } from './quality';
 
 const desktop = { cores: 12, memoryGB: 16, mobile: false, gpu: 'NVIDIA GeForce RTX 3060' };
 
@@ -13,6 +13,17 @@ describe('quality tiers', () => {
     expect(chooseTier({ cores: 8, memoryGB: 8, mobile: true, gpu: 'Adreno 740' })).toBe('mobile');
     expect(chooseTier({ cores: 4, memoryGB: 2, mobile: true, gpu: 'Mali-G52' })).toBe('low');
     expect(resolveTier('mobile', desktop)).toBe('mobile');
+  });
+  it("render size: phones follow the frame pace (weak ones from the screen's own size); software renderers never scale", () => {
+    const iphone = { cores: 6, memoryGB: 4, mobile: true, gpu: 'Apple GPU' };
+    expect(resolutionPlan('mobile', iphone)).toEqual({ pixelRatioCap: 2, dynamic: true });
+    expect(resolutionPlan('low', { cores: 4, memoryGB: 2, mobile: true, gpu: 'Mali-G52' })).toEqual({ pixelRatioCap: 1, dynamic: true });
+    expect(resolutionPlan('low', desktop)).toEqual({ pixelRatioCap: 0.75, dynamic: false });
+    expect(resolutionPlan('high', desktop).dynamic).toBe(false);
+    const ci = { ...iphone, gpu: 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device))' };
+    expect(resolutionPlan('mobile', ci).dynamic).toBe(false);
+    expect(resolutionPlan('low', ci)).toEqual({ pixelRatioCap: 0.75, dynamic: false });
+    expect(resolutionPlan('mobile', undefined).dynamic).toBe(true);
   });
   it('honours a valid explicit request and ignores junk', () => {
     expect(resolveTier('low', desktop)).toBe('low');

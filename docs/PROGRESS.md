@@ -6,6 +6,7 @@
 - **Milestone:** Milestone M3 · Vertical slice (B22–B30) is under way. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
 - **Last completed batch:** B24 · Scout the dog
 - **Next batch:** **B25 · Radio events v1**, when you say go
+- **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
 - **Waiting on you: G2, play 3–4 day/night cycles across reloads.** Play the live build normally: it saves at dusk, each morning, every two minutes and when you leave, and continues on reload. Tell me:
@@ -27,18 +28,44 @@
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- **Startup JS is 229.4 of 240 kB and all JS 265.9 of 280 kB** (ADR 0028). That's 10.6 kB of headroom, short of the audit's 15 kB target: what's left at startup is needed there (three.js, the sim, content data, the HUD). The next levers, if B25–B29 eat the headroom: load item and structure descriptions with the menus (about 1.5 kB), and load touch controls only on touch devices (that needs a second budget for phones). Otherwise it's your call to raise the budget. The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play.
+- **Startup JS is 230.5 of 240 kB and all JS 267 of 280 kB** (ADR 0028; the mobile pass added 1 kB). That's 9.5 kB of headroom, short of the audit's 15 kB target: what's left at startup is needed there (three.js, the sim, content data, the HUD). The next levers, if B25–B29 eat the headroom: load item and structure descriptions with the menus (about 1.5 kB), and load touch controls only on touch devices (that needs a second budget for phones). Otherwise it's your call to raise the budget. The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play.
 - The map ends at invisible walls just inside its tree line (the roads run on out of reach). The full Pinewood Hollow comes in B31.
-- The bigger map leaves little headroom in the zoomed-out 300-zombie scene: High 240 of 250 draws, Low 98k of 100k triangles (ADR 0025 has every tier). Grass is a little thinner than the old street's, and the terrain is sampled every 2 m.
+- The zoomed-out 300-zombie scene is still near its limits: Low 98k of 100k triangles (ADR 0025 has every tier). Draw calls have room again since Rook and Scout became one mesh each (ADR 0029). Grass is a little thinner than the old street's, and the terrain is sampled every 2 m.
 - The mobile UI goldens use the system font. If CI's fonts render differently, the baselines are refreshed from CI's images.
 - The inventory has no Drop (onto the ground) yet: spare materials go to the stash.
-- Real iPhone performance is unmeasured: the emulators run WebGL in software. The mobile tier is picked on iPhones automatically; G0 on your devices will tell.
+- Real iPhone performance is unmeasured: the emulators run WebGL in software. The mobile pass (ADR 0029) cut what a phone draws and fixed dynamic resolution, but only G0 on your devices will tell what that buys. The benchmark now reports the render scale it settled on.
 - The night director's curve and the XP curve are untuned (ADR 0022 and 0023 have the numbers). G2 is where they get tuned; everything is in `balance/director.json` and `balance/progression.json`.
 - Saves never happen at night or dawn (a save is a quiet moment): closing the game mid-night continues from that evening's dusk save. Zombies aren't saved (the street's wanderers come back). Only one save slot so far.
 - Zombies overlap a little at the front of a big crowd (soft separation); sidesteps (`ai.stuck` in the overlay) sort it out.
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## Mobile performance pass (2026-11-15)
+**Done** (ADR 0029)
+- **Measured first** (emulated iPhone 13 Pro Max, CPU slowed 4×): the script side is light, about 2 ms a frame, so phones will be limited by the GPU. A normal night was using **146 draw calls against the phone tier's budget of 120**; the budget tests only covered a daytime scene and the 300-zombie scene.
+- **Rook and Scout are one mesh each.** They were drawn part by part, twice with shadows: about 80 of those 146 draws. Each is now one skinned mesh per kind of surface, with the same look and the same animation code. **Day 98 → 50 draws, night with Scout 146 → 54**, on every tier.
+- **Dynamic resolution now works on a slow GPU.** It timed the script, which stays quick when the GPU is the slow part, so it would never have lowered the resolution on a phone that needed it. It now follows the time between frames:
+  - steps down when frames come late;
+  - probes back up, waiting longer after each failed try so the picture doesn't pump;
+  - notices a pace it can't beat (iOS Low Power Mode shows pages at 30 frames a second) and returns to full size instead of staying blurry;
+  - holds 30 with the battery saver.
+- **Weak phones start sharper:** pixel ratio 1 with dynamic resolution, not the Low tier's fixed 0.75.
+- **Touch:** the overlay redraws once a frame, not on every finger move. Fingers lift when the page is hidden, so a lost "up" can't leave Rook walking.
+- **Small screens:** on a 640-wide Android phone the clock card ran under the top buttons. It now fits between the vitals and the buttons and shortens its text when it has to.
+- **Saves** ask the browser for persistent storage.
+- **The benchmark** (`?bench=1`) reports the render scale it settled on.
+
+**Verified**
+- 414 unit and scenario tests pass. New: the skinned rig (same triangles, follows the pose, hides hidden parts), the resolution scaler on a simulated display (fast phone, slow GPU, too heavy for 60, Low Power Mode, battery saver, stalls), touch (one redraw a frame, fingers lift), the render size per device.
+- New browser tests: a night with Scout stays within the phone budget (54 draws); the clock stays clear of the vitals and buttons at 640×300, 712×327 and 926×428; the game comes back after a lost graphics context (Chromium and WebKit); the touch-target audit at three Android sizes and with Scout's button.
+- The visual baselines are unchanged.
+- Startup JS 230.5 of 240 kB.
+- The single-core e2e run: 137 passed (desktop, mobile Chromium and mobile WebKit, the hit-target audit included), in 25 min.
+
+**Not verified:** frame rates on a real phone. The emulators render in software.
 
 ---
 

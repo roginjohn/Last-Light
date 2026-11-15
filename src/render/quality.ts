@@ -109,6 +109,21 @@ export function chooseTier(h: DeviceHints): QualityTier {
   return 'high';
 }
 
+/**
+ * The render size for a tier on this device: the pixel-ratio cap, and whether it follows the frame
+ * pace (dynamic resolution).
+ * - **A weak phone on Low** starts at the screen's CSS size (cap 1, not Low's 0.75, which is a blur
+ *   on a small screen) and lets dynamic resolution find what it can hold.
+ * - **A software renderer** (a VM, CI, a blocked GPU) never scales: nothing it could drop would
+ *   bring frames on time, so the picture would only pump.
+ */
+export function resolutionPlan(tier: QualityTier, h: DeviceHints | undefined): { pixelRatioCap: number; dynamic: boolean } {
+  const preset = QUALITY_PRESETS[tier];
+  const software = !!h && SOFTWARE_GPU.test(h.gpu);
+  if (h?.mobile && tier === 'low' && !software) return { pixelRatioCap: 1, dynamic: true };
+  return { pixelRatioCap: preset.pixelRatioCap, dynamic: preset.dynamicResolution && !software };
+}
+
 export function resolveTier(requested: string | null | undefined, hints: DeviceHints): QualityTier {
   return requested === 'low' || requested === 'mobile' || requested === 'medium' || requested === 'high' ? requested : chooseTier(hints);
 }

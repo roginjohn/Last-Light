@@ -58,6 +58,8 @@ export function startBenchmark(env: BenchmarkEnv): void {
       `tier ${s.tier} · target ${target} fps → ${verdict} target`,
       `avg ${r.avgFps.toFixed(1)} fps · 1% low ${r.low1Fps.toFixed(1)} fps · median ${r.medianMs.toFixed(1)} ms`,
       `scene: ${s.visuals.instances} zombies (${s.visuals.instancesVisible} drawn) · ${s.drawCalls} draws · ${s.triangles} triangles · sim ${s.simMsPerTick.toFixed(2)} ms/tick`,
+      // With dynamic resolution the fps alone doesn't tell: the size it was held at matters as much.
+      `render scale ${String(s.debug['render.scale'] ?? 1)} · pace cap ${String(s.debug['render.cap'] ?? 0)} ms · tiles built on the main thread ${String(s.debug['world.inline'] ?? 0)}`,
       `screen ${innerWidth}×${innerHeight} @${devicePixelRatio}x · ${navigator.hardwareConcurrency || '?'} cores`,
       `gpu ${env.gpu || 'unknown'}`,
       `ua ${navigator.userAgent}`,
@@ -66,7 +68,7 @@ export function startBenchmark(env: BenchmarkEnv): void {
     const out = document.createElement('textarea');
     out.readOnly = true;
     out.value = text;
-    out.rows = 8;
+    out.rows = 9;
     out.style.cssText = 'width:min(640px,86vw);background:#111;color:#e9e4da;border:0;font:inherit;padding:8px;border-radius:6px';
     const copy = document.createElement('button');
     copy.textContent = 'Copy result';

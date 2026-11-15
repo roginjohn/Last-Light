@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { BuildKit, character, house, pine } from '../assets';
-import { compactRig } from './compactRig';
+import { BuildKit, house, pine } from '../assets';
 import { bakeStatic, countTriangles } from './staticBatch';
 
 const meshCount = (o: THREE.Object3D): number => {
@@ -41,17 +40,5 @@ describe('bakeStatic', () => {
     g.add(new THREE.InstancedMesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial(), 3));
     g.add(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ transparent: true, opacity: 0.5 })));
     expect(bakeStatic(g).children).toHaveLength(2);
-  });
-});
-
-describe('compactRig', () => {
-  it('cuts a character’s meshes while keeping its joints and triangles', () => {
-    const rig = character(new BuildKit('compact'), 'rook');
-    const before = meshCount(rig.root),
-      tris = countTriangles(rig.root);
-    compactRig(rig.root);
-    expect(meshCount(rig.root)).toBeLessThan(before); // 30 → 24 for Rook; parts in one joint rarely share a colour
-    expect(countTriangles(rig.root)).toBe(tris);
-    expect(rig.arms[1].parent).toBe(rig.torso);
   });
 });

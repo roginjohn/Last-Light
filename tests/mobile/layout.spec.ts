@@ -10,11 +10,15 @@ async function open(page: Page): Promise<void> {
   await ticks(page, 3);
 }
 
-// iPhone 13 mini, 13, 17 Pro Max: the range of landscape Safari viewports.
+// iPhone 13 mini, 13, 17 Pro Max: the range of landscape Safari viewports. Then Android Chrome in
+// landscape with its toolbar showing: a small 360-wide phone, a Galaxy S (360×800) and a Pixel (412×915).
 for (const [w, h] of [
   [712, 327],
   [750, 342],
   [838, 390],
+  [640, 300],
+  [800, 304],
+  [915, 356],
 ] as const) {
   test(`HUD hit targets at ${w}×${h}: at least 44 pt, on screen, uncovered, not overlapping`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
@@ -25,6 +29,10 @@ for (const [w, h] of [
       (window as unknown as { __lastLight: { teleport(x: number, z: number): void } }).__lastLight.teleport(9, -4.6),
     );
     await expect(page.locator('.ll-touch [data-touch-action=interact]')).toBeVisible();
+    expect(await auditTargets(page)).toEqual([]);
+    // With Scout along, his button joins the top bar (B24): it still fits.
+    await page.evaluate(() => (window as unknown as { __lastLight: { scoutJoin(): void } }).__lastLight.scoutJoin());
+    await expect(page.getByRole('button', { name: 'Scout: commands' })).toBeVisible();
     expect(await auditTargets(page)).toEqual([]);
   });
 }

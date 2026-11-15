@@ -82,6 +82,13 @@ export class GameSaves {
 
   /** Autosave: dusk and each new day, every two minutes, and when the page goes away. */
   start(): void {
+    // Ask the browser to keep the save: without this, phone browsers may clear a site's data when
+    // storage runs short or the site isn't visited for a while. It may say no; the game plays on.
+    try {
+      void navigator.storage?.persist?.().catch(() => {});
+    } catch {
+      /* not available here */
+    }
     const off = this.sim.events.on('time/phase', (e) => {
       if (e.phase === 'dusk' || e.phase === 'day') void this.save();
     });
