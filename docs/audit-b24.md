@@ -128,7 +128,7 @@
 **State:** good first cut; the never-dies state machine, lure AI integration and gate steering are all tested, and the size-budget save (lazy chunks that share only three.js) was handled correctly.
 - **P1 —** guard-at-breach (bug #2).
 - **P2 — phones can't see Scout's state at all** unless the command menu is open (the card is desktop-only by CSS). When he's limping or hungry you get one feed line and then silence. Add a small status chip (reuse the B23 `ll-base-chips` row: "Scout 🦴 limping") on phones.
-- **P2 — top-bar crowding is untested at the smallest size.** With the dog button the top bar is now five 44 px buttons plus the clock; the mobile audits cover menus and the Scout menu but not the top bar at 712×327 (iPhone 13 mini). Add one audit line to `menus.spec.ts` with `scoutJoin()` active.
+- **P2 — top-bar crowding is untested at the smallest size.** *Done in the mobile pass (ADR 0029): the audit runs with Scout's button at every size, and the clock card no longer runs under the buttons.* With the dog button the top bar is now five 44 px buttons plus the clock; the mobile audits cover menus and the Scout menu but not the top bar at 712×327 (iPhone 13 mini). Add one audit line to `menus.spec.ts` with `scoutJoin()` active.
 - **P3 —** Scout ignores barbed-wire slow and floodlight fields entirely (steering never consults `Perception`) — fine and arguably canine, but note in ADR 0027.
 - **P3 —** `steer.ts` recomputes the wall ring every tick; cache until `base/changed`. Micro.
 

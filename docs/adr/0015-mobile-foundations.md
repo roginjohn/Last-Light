@@ -33,7 +33,7 @@ The menus' phone layouts come in M2. From M1 on, every batch must pass on deskto
    - A phone or tablet starts in touch mode. A key press or mouse click switches to keyboard mode, and a touch switches back.
 6. **A `mobile` quality tier**, picked for Apple GPUs and capable Android phones (others get Low):
    - pixel ratio capped at 2, no AA, 1024 shadows, no crowd shadows, 30% grass, no AO
-   - `ResolutionGovernor` (`render/resolution.ts`) scales the pixel ratio between 0.6 and 1 to hold the frame budget
+   - `ResolutionGovernor` (`render/resolution.ts`) scales the pixel ratio between 0.6 and 1 to hold the frame budget (since ADR 0029 it follows the time between frames, not script time)
    - budgets: 120 draw calls, 250k triangles
    - An optional battery saver caps the game at 30 fps.
 7. **The page behaves like an app.**
