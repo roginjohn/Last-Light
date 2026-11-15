@@ -56,7 +56,7 @@
 **Verified**
 - 404 unit and scenario tests pass, 2 of them new: the content plugin serves validated content with defaults and watches every file, and it fails with the bad file named.
 - The dev server serves `virtual:content`.
-- The single-core e2e run: E2E_RESULT.
+- The single-core e2e run: 122 passed (desktop, mobile Chromium and mobile WebKit, the hit-target audit included), in 23 min.
 
 ---
 
