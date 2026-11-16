@@ -8,18 +8,28 @@ const debug = async (page: Page): Promise<Debug> => {
 const tick = (page: Page) =>
   page.evaluate(() => (window as unknown as { __lastLight: { stats: () => { tick: number } } }).__lastLight.stats().tick);
 
-/** Steps toward screen-right (where the arena walker stands) and swings, until `done` or out of tries. */
+/**
+ * Steps toward screen-right (where the arena walker stands) and swings, until `done` or out of tries.
+ * If no hit lands for a few tries Rook has walked past it (or it past him): he turns back. A slow
+ * single-core runner can overshoot, and a swing goes the way he faces.
+ */
 async function fight(page: Page, done: (d: Debug) => boolean): Promise<Debug> {
-  for (let i = 0; i < 40; i++) {
+  let key = 'KeyD',
+    hits = 0,
+    dry = 0;
+  for (let i = 0; i < 80; i++) {
     const d = await debug(page);
     if (done(d)) return d;
-    await page.keyboard.down('KeyD');
+    const h = Number(d['combat.hits']);
+    [dry, hits] = h > hits ? [0, h] : [dry + 1, hits];
+    if (dry >= 6) [key, dry] = [key === 'KeyD' ? 'KeyA' : 'KeyD', 0];
+    await page.keyboard.down(key);
     const t0 = await tick(page);
     await page.waitForFunction(
       (n) => (window as unknown as { __lastLight: { stats: () => { tick: number } } }).__lastLight.stats().tick > n,
       t0 + 2,
     );
-    await page.keyboard.up('KeyD');
+    await page.keyboard.up(key);
     await page.keyboard.press('KeyF');
     const t1 = await tick(page);
     await page.waitForFunction(
@@ -31,14 +41,14 @@ async function fight(page: Page, done: (d: Debug) => boolean): Promise<Debug> {
 }
 
 test('fighting a test zombie: hits, a kill, blood decals and damage numbers', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.setViewportSize({ width: 640, height: 360 });
   await page.goto('/?debug=1&seed=4&quality=low&spawns=arena');
   const d = await fight(page, (x) => Number(x['combat.kills']) > 0);
   expect(Number(d['combat.hits'])).toBeGreaterThan(0);
-  expect(Number(d['combat.kills'])).toBeGreaterThan(0);
+  expect(Number(d['combat.kills']), `hits ${String(d['combat.hits'])}`).toBeGreaterThan(0);
   expect(Number(d['fx.decals'])).toBeGreaterThan(0);
   expect(Number(d['player.durability'])).toBeLessThan(120);
   expect(await page.locator('#fx-overlay .damage-number').count()).toBe(24); // the fixed pool

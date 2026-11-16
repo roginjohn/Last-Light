@@ -4,8 +4,8 @@
 
 ## Current state
 - **Milestone:** Milestone M3 · Vertical slice (B22–B30) is under way. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B28 · Farming v1
-- **Next batch:** **B29 · Audio**, when you say go. Its decisions come first: the sound pack (RESOURCES lists CC0 options), Howler, and the all-JS budget (289.1 of 300 kB).
+- **Last completed batch:** B29 · Audio v1
+- **Next batch:** **B30 · Slice polish**, ending in gate **G3**, when you say go. **Please listen to B29's mix** (headphones and phone speaker) and tell me what's too loud, too quiet or wrong.
 - **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
@@ -15,6 +15,7 @@
   - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
   - Did crafting and building costs, and food and water, feel right?
   I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) alongside the next batches.
+  - New in B29: sound. Play a day and a night with sound on (phone and headphones). Is anything too loud or too quiet? Does the night music build when zombies close in? Any sound that's wrong for what happens?
   - New in B28: learn Farming (Crafting → tech), build a garden bed (build mode → Food & water), plant the starter seeds from the stash, and water with a can filled at the lake. Does a bed feel worth tending? Is the watering trip fair, or a chore? Do rainy days help enough?
   - New in B27: craft a rod (by hand), dig worms from the wet ground near the water and fish from the Mirror Lake pier or any shore. Is the tension bar fun or fiddly? Is quick fishing (Settings) a fair trade? Is smoked fish worth building the smoker?
   - New in B26: swim in Mirror Lake (south-east of home) and wade the river's fords (north forest). Does the water read well? Is swimming too forgiving or too punishing? Do zombies giving up at the shore feel right?
@@ -32,7 +33,8 @@
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- **Startup JS is 242.5 of 250 kB and all JS 289.1 of 300 kB** (you raised startup to 250 kB for B28, ADR 0033). The next startup lever is loading touch controls only on touch devices (ADR 0028; it needs a second budget for phones). Audio (B29) needs a look at the all-JS budget. The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play.
+- **Startup JS is 242.6 of 250 kB and all JS 294.6 of 320 kB** (all JS raised to 320 kB for B29). **Audio is 3.4 of 4 MB**, loaded after startup. The next startup lever is loading touch controls only on touch devices (ADR 0028; it needs a second budget for phones).
+- **The music is a CC0 stand-in** until you decide O6 (CC0, CC-BY with credit, or commissioned); the latest is the polish milestone (B52). The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play.
 - The map ends at invisible walls just inside its tree line (the roads run on out of reach). The full Pinewood Hollow comes in B31.
 - The zoomed-out 300-zombie scene is still near its limits: Low 98k of 100k triangles (ADR 0025 has every tier). Draw calls have room again since Rook and Scout became one mesh each (ADR 0029). Grass is a little thinner than the old street's, and the terrain is sampled every 2 m.
 - The mobile UI goldens use the system font. If CI's fonts render differently, the baselines are refreshed from CI's images.
@@ -44,6 +46,42 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B29 · Audio v1 (2026-11-16)
+**Done** (ADR 0034)
+- **Sound and music**, from 93 CC0 recordings in 26 OpenGameArt packs. Each pack's licence was checked before use, and all are credited in CREDITS. `tools/audio/build.py` rebuilds them.
+- **Effects:**
+  - **Rook:** footsteps (silent crouching, wet in water), swings, dodges, hits, splashes and swimming.
+  - **Zombies:** groans, growls when they notice you, attacks, deaths, the Brute's roar.
+  - **Base:** walls being hit and breaking, building, repairs, the bell, traps, the tripwire alarm.
+  - **World:** scavenging by tool, the supply crate, radio static, fishing, farming, Scout.
+  - **UI:** clicks, menus, refusals and chimes.
+  - They come from where they happen: they fade with distance from Rook and pan left and right with the camera.
+- **Ambience:** birds by day, crickets at night, rain on rainy days, wind, and water near the lake and river.
+- **Music:**
+  - a dark bed at night, with drums and a tension layer as zombies close in and Rook gets hurt;
+  - the guitar now and then by day;
+  - a dawn cue.
+  - Music dips under the bell, breaches, the Brute and crates.
+- **Settings → Sound:** master, music, effects, ambience and interface volumes, plus Mute in the background.
+- **On iPhone:** sound starts on the first tap, and the silent switch silences the game.
+- **Plain Web Audio** instead of Howler, loaded after startup. **All-JS budget raised to 320 kB**; audio is 3.4 of 4 MB.
+- **Loudness checked** by `npm run loudness`: every file's true peak is under −1 dBTP, and the loops sit at −24 LUFS.
+
+**Verified**
+- 471 unit tests pass. New for B29:
+  - volume curves;
+  - where sounds sit (fade, pan, centred close up, camera turned);
+  - voice limits and nearest-first;
+  - the music director (fast rise, slow fall, no flicker, threat sources, layers by phase);
+  - the catalogue against the files on disk, the build's sources and CREDITS.
+- Browser tests:
+  - desktop: sound starts on the first click, day ambience plays, a swing plays an effect, and Settings has the Sound section;
+  - phones (Chromium and WebKit): the first tap starts sound with no errors.
+- The single-core e2e run: 155 passed (desktop, mobile Chromium and mobile WebKit, the hit-target audit included), in 34 min. Earlier runs showed the desktop combat test was flaky on one core (it also failed with audio off): it now turns Rook back if he walks past the walker and allows more tries. Audio decoding also got gentler: one file at a time, effects first.
+- **Not verified: the mix itself.** That's for your ears at the gate.
 
 ---
 

@@ -6,7 +6,7 @@
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
-├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, power, scout, radio, water, fishing, farming, crafting, progression); index.ts = FEATURES;
+├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, power, scout, radio, water, fishing, farming, crafting, progression, audio); index.ts = FEATURES; audioRoutes.ts (lazy) bridges game events to the audio layer;
 │                        views/ (craftingView, buildView, progressView: lazy view builders; shared.ts: leaf helpers only, ADR 0023)
 ├─ app/
 │  ├─ game.ts            composes sim + renderer + input + screens + features; runs the loop; layout watcher,
@@ -111,6 +111,9 @@ src/
 │  ├─ crafting/          registerCrafting: recipes by hand (held) and at stations (queued at home, run while away),
 │  │                     atomic crafts, learning tech; tech.ts: the tech known per simulation (ADR 0021)
 │  └─ zombies/           getZombies(sim): stores, AI and spawn(); registerZombies places content spawn groups
+├─ audio/                sound (ADR 0034; plain Web Audio, never imports sim/render/ui): engine.ts (groups, limiter, effects with voice limits,
+│                        crossfaded loops, first-tap unlock), catalog.ts + files.json (sounds; built by tools/audio/build.py), mix.ts and
+│                        director.ts (pure: placement, voices, threat and music layers)
 ├─ render/
 │  ├─ renderer.ts        WebGLRenderer per quality preset
 │  ├─ quality.ts         Mobile/Low/Medium/High presets + chooseTier()

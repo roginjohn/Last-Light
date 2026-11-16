@@ -34,7 +34,7 @@ Versions were checked against the npm registry on 2026-11-08. Exact versions are
 | Build / dev server | **Vite** | Fast dev reloads, ES modules, code-splitting per map, worker bundling | webpack (slower, more config) |
 | Simulation | **bitECS 0.4** (entity-component-system) | Data stored in typed arrays, which handles hundreds of zombies cheaply. Tiny and framework-free | Plain classes (slow at crowd scale); miniplex (object-based, slower for crowds) |
 | UI | **Preact + @preact/signals**, DOM overlay | Crisp text, accessibility, easy theming (dark/light), small (~4 kB). Signals give targeted re-renders driven by events | React (bigger); canvas UI (poor accessibility and text) |
-| Audio | **Howler.js** over Web Audio | Reliable playback across browsers (including iOS unlock quirks), sprites, pools. Buses built on Web Audio gain nodes | Raw Web Audio (more edge-case code) |
+| Audio | **Plain Web Audio** (ADR 0034, B29; Howler.js was the first choice) | Groups as gain nodes, effects as buffer sources, loops crossfaded; the iOS 17+ unlock needs a few lines, and Howler's size would break the JS budget | Howler.js |
 | Storage | **idb** (IndexedDB wrapper) + `CompressionStream` (gzip) | Large saves, async, transactional, works offline | localStorage (5 MB, synchronous) |
 | Data validation | **valibot** | Tiny schema library. Content files are validated at build time and in tests | zod (larger) |
 | Workers | Vite workers + **Comlink** | Simple async calls into workers for pathfinding, tile building and the siege sim | Raw postMessage (boilerplate) |
@@ -634,7 +634,7 @@ flowchart LR
 
 **B29 · Audio**
 - **Goal:** sound and music.
-- **Build:** buses; Howler integration; SFX pools with variation; ambience by biome and time; adaptive music stems; ducking; **approved CC0 sound pack** (see RESOURCES).
+- **Build:** buses; Web Audio engine (ADR 0034; Howler was dropped); SFX pools with variation; ambience by biome and time; adaptive music stems; ducking; **approved CC0 sound pack** (see RESOURCES).
 - **Depends on:** B11.
 - **Delivers:** the game sounds alive.
 - **Tests:** bus routing; music state hysteresis; loudness check script.

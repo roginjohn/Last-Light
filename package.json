@@ -25,7 +25,8 @@
     "size": "size-limit",
     "ledger": "node tools/ledger/update-readme.mjs",
     "verify": "npm run typecheck && npm run lint && npm run format:check && npm run filesize && npm run depcruise && npm run knip && npm run content && npm run test && npm run build && npm run size && npm run test:e2e",
-    "maint": "npm run knip && npm run content && npm run depcruise && npm run filesize && node tools/repo/check-unused-assets.mjs && npm audit --omit=dev --audit-level=high && npm run build && npm run size && npm run ledger"
+    "maint": "npm run knip && npm run content && npm run depcruise && npm run filesize && npm run loudness && node tools/repo/check-unused-assets.mjs && npm audit --omit=dev --audit-level=high && npm run build && npm run size && npm run ledger",
+    "loudness": "node tools/audio/loudness.mjs"
   },
   "dependencies": {
     "@preact/signals": "2.11.4",

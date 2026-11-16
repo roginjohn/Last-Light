@@ -327,3 +327,13 @@ test('farming by touch (B28): the bed card picks seeds, the context button plant
   await send('pointerup');
   await expect(card).toContainText('Growing');
 });
+
+test('sound by touch (B29): the first tap starts it; no errors', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await open(page, '&flags=-zombies&time=day');
+  await page.touchscreen.tap(viewport(page).width / 2, viewport(page).height / 3);
+  await expect.poll(async () => (await stats(page)).debug['audio.state'], { timeout: 15_000 }).toBe('running');
+  await expect.poll(async () => String((await stats(page)).debug['audio.loops']), { timeout: 15_000 }).toContain('amb-day');
+  expect(errors).toEqual([]);
+});

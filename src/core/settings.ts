@@ -33,6 +33,14 @@ export interface Settings {
   nightPause: boolean;
   /** Hard mode (B16): zombie hits can infect; antibiotics cure. Off by default. */
   infection: boolean;
+  /** Volumes 0..1 (B29): master and each group. */
+  masterVolume: number;
+  musicVolume: number;
+  sfxVolume: number;
+  ambienceVolume: number;
+  uiVolume: number;
+  /** Sound pauses while the game is in the background (another tab or app). */
+  muteInBackground: boolean;
   /** Quick fishing (B27): hold to reel with no tension bar, for 75% of the catch and no rare fish. Off by default. */
   quickFish: boolean;
   /** The first-launch content warning was answered. */
@@ -71,6 +79,12 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   nightPause: true,
   infection: false,
   quickFish: false,
+  masterVolume: 0.8,
+  musicVolume: 0.6,
+  sfxVolume: 0.9,
+  ambienceVolume: 0.7,
+  uiVolume: 0.6,
+  muteInBackground: true,
   contentWarningSeen: false,
   parentalPin: '',
   cameraTurn: 'snap',
@@ -90,6 +104,11 @@ export const SETTING_RANGES = {
   fov: [26, 50],
   zoom: [10, 34],
   touchOpacity: [0.3, 1],
+  masterVolume: [0, 1],
+  musicVolume: [0, 1],
+  sfxVolume: [0, 1],
+  ambienceVolume: [0, 1],
+  uiVolume: [0, 1],
 } as const satisfies Partial<Record<keyof Settings, readonly [number, number]>>;
 
 const KEY = 'last-light.settings';
