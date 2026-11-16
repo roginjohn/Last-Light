@@ -27,7 +27,7 @@
 | F20 | Tiles, streaming, seeded variation and validation | 1.0 | B22 | Done |
 | F21 | Power (generator, solar, cables, budget, floodlights), traps, Brute | 1.0 | B23 | Done |
 | F22 | Scout the dog | 1.0 | B24 | Done |
-| F23 | Radio events | 1.0 | B25, B46 | Planned |
+| F23 | Radio events | 1.0 | B25, B46 | In progress |
 | F24 | Water rendering, lake and river, swimming, depth bands | 1.0 | B26 | Planned |
 | F25 | Fishing (tension bar, quick-fish, river and lake species, smoker) | 1.0 | B27, B43 | Planned |
 | F26 | Farming (beds, 4 starter crops) | 1.0 | B28, B42 | Planned |
