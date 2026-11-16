@@ -66,7 +66,7 @@ async function lake(view: WorldView, grass: number, waves: boolean): Promise<voi
   rook.position.set(41, -0.35 - CONTENT.balance.water.sink, 46);
   rook.rotation.y = 0.9;
   const walker = character(k, 'walker', { shirt: '#5D6E80' }).root;
-  walker.position.set(36.2, map.heightAt(36.2, 47.5), 47.5);
+  walker.position.set(37, map.heightAt(37, 50), 50); // wading beside the pier (B27)
   walker.rotation.y = 1.2;
   view.scene.add(rook, walker);
   view.rig.snapTo(40, 46, 0);

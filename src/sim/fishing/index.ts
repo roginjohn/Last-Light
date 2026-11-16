@@ -19,6 +19,8 @@ declare module '../../core/commands' {
     'fishing/rules': { quick: boolean };
     /** Debug only (`?debug=1`, tests): a rod and some worms into the backpack. */
     'fishing/debugKit': Record<string, never>;
+    /** Debug only (tests): hook the bite now, as if interact were pressed. */
+    'fishing/debugHook': Record<string, never>;
   }
 }
 
@@ -80,6 +82,7 @@ export function registerFishing(sim: Simulation, content: Content, player: Playe
     fight: Fight | null = null,
     quick = false,
     wasHeld = false,
+    hookNow = false,
     hp = 0,
     version = 0;
   const bump = () => version++;
@@ -174,6 +177,7 @@ export function registerFishing(sim: Simulation, content: Content, player: Playe
   const commands = (ctx: SimContext) => {
     for (const c of ctx.commands) {
       if (c.type === 'fishing/rules') quick = c.payload.quick;
+      if (c.type === 'fishing/debugHook') hookNow = true;
       if (c.type !== 'fishing/debugKit') continue;
       if (!inventory.hasTool(rules.rod)) inventory.give(content.items.all.find((i) => i.tool === rules.rod)?.id ?? '', 1);
       inventory.give(rules.bait[0] ?? '', 5);
@@ -216,7 +220,7 @@ export function registerFishing(sim: Simulation, content: Content, player: Playe
       [state, timer] = ['bite', rules.window];
       bump();
       ctx.events.emit('fishing/bite', {});
-    } else if (state === 'bite' && pressed) hook();
+    } else if (state === 'bite' && (pressed || hookNow)) hook();
     else if (state === 'bite' && timer <= 0) {
       [state, bobber] = ['idle', null];
       bump();
@@ -235,6 +239,7 @@ export function registerFishing(sim: Simulation, content: Content, player: Playe
   };
 
   const step = (ctx: SimContext) => {
+    hookNow = false;
     commands(ctx);
     const held = player.Player.interact[e] === 1;
     const pressed = held && !wasHeld;

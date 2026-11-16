@@ -74,7 +74,7 @@ This batch also raised the all-JS budget to 300 kB.
    - Prompts: "E · Fish" (with the bait count), "Hook!", "Reel". On touch they show on the context button.
    - The **fishing panel** (above the quickbar) shows "Waiting for a bite…", then "Bite!", then the tension bar (slack, sweet spot, too tight) with progress, then the catch for 3 s.
    - Feed lines for catches and interruptions.
-   - Debug values: `fishing.state`, `.caught`, `.bait`, `.tension`, `.log`; `__lastLight.fishKit()` gives a rod and worms.
+   - Debug values: `fishing.state`, `.caught`, `.bait`, `.tension`, `.log`; `__lastLight.fishKit()` gives a rod and worms, and `fishHook()` hooks a bite on the next tick (the browser test uses it: on a loaded single-core runner the 1.4 s window can pass in a few frames).
 9. **Bundle:** the fishing visuals load in their own chunk. The startup bundle stays under its 240 kB budget thanks to ADR 0028's first lever, now applied: **item, structure and tech descriptions** are served apart (`virtual:content-text`, read through `content/text.ts`). Only the menus that show them import it; in `CONTENT`, their `description` is empty.
 
 ## Consequences

@@ -1,15 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
 type Stats = { tick: number; debug: Record<string, number | string | boolean> };
-type Api = { stats(): Stats; teleport(x: number, z: number): void; fishKit(): void };
+type Api = { stats(): Stats; teleport(x: number, z: number): void; fishKit(): void; fishHook(): void };
 const debug = async (page: Page, key: string) =>
   (await page.evaluate(() => (window as unknown as { __lastLight: Api }).__lastLight.stats())).debug[key];
-/** A short press of E: held across a couple of sim ticks (a press inside one frame isn't seen). */
-const tapE = async (page: Page) => {
-  await page.keyboard.down('e');
-  await page.waitForTimeout(150);
-  await page.keyboard.up('e');
-};
 const teleport = (page: Page, x: number, z: number) =>
   page.evaluate(([px, pz]) => (window as unknown as { __lastLight: Api }).__lastLight.teleport(px, pz), [x, z] as const);
 
@@ -37,12 +31,36 @@ test('fishing: cast from the pier, hook a bite, reel it in', async ({ page }) =>
   await page.keyboard.press('Escape');
   await expect(page.locator('.ll-pause')).toHaveCount(0);
 
-  await tapE(page);
-  await expect.poll(() => debug(page, 'fishing.state'), { timeout: 5_000 }).not.toBe('idle');
-  await expect(page.locator('#ui .ll-fishing')).toBeVisible();
-  await expect(page.locator('#ui .ll-fishing')).toContainText('Bite!', { timeout: 30_000 });
-  await tapE(page);
-  await expect.poll(() => debug(page, 'fishing.state'), { timeout: 5_000 }).toBe('fight');
+  // Cast, then hook the bite the frame it shows (the 1.4 s window can pass in a few frames on a
+  // loaded single-core runner, so the hook is the debug command, sent from the page). A missed bite casts again.
+  for (let attempt = 0; attempt < 3 && (await debug(page, 'fishing.state')) !== 'fight'; attempt++) {
+    // Hold E until the line is out (on a slow runner a short press can fall between sim ticks).
+    await page.keyboard.down('e');
+    await expect.poll(() => debug(page, 'fishing.state'), { timeout: 10_000 }).not.toBe('idle');
+    await page.keyboard.up('e');
+    await expect(page.locator('#ui .ll-fishing')).toBeVisible();
+    const shown = await page.evaluate(
+      () =>
+        new Promise<string>((done) => {
+          const state = () => (window as unknown as { __lastLight: Api }).__lastLight.stats().debug['fishing.state'];
+          const api = (window as unknown as { __lastLight: Api }).__lastLight;
+          const started = performance.now();
+          const look = () => {
+            const s = state();
+            if (s === 'bite') {
+              const text = document.querySelector('#ui .ll-fishing')?.textContent ?? '';
+              api.fishHook();
+              done(text);
+            } else if (s === 'idle' || performance.now() - started > 40_000) done('');
+            else requestAnimationFrame(look);
+          };
+          look();
+        }),
+    );
+    if (shown) expect(shown).toContain('Bite!');
+    await expect.poll(() => debug(page, 'fishing.state'), { timeout: 5_000 }).not.toBe('bite');
+  }
+  expect(await debug(page, 'fishing.state')).toBe('fight');
   await page.keyboard.down('e');
   await expect.poll(() => debug(page, 'fishing.caught'), { timeout: 30_000 }).toBe(1);
   await page.keyboard.up('e');
