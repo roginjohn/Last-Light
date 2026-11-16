@@ -309,6 +309,8 @@ export function registerInventory(
     'inventory/player',
     (ctx) => {
       for (const c of ctx.commands) if (c.type === 'inventory/op') run(c.payload);
+      // How full the pack is: a full one slows swimming (B26).
+      player.Player.load[e] = backpack.slots.filter(Boolean).length / Math.max(1, backpack.slots.length);
       if (player.attack.combat.isDead(e)) return;
       collect(ctx.dt);
       for (let i = bags.length - 1; i >= 0; i--) {

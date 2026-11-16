@@ -1,3 +1,4 @@
+import { registerWater } from '../sim/water';
 import * as THREE from 'three';
 import { CONTENT } from '../content';
 import { FeatureFlags } from '../core/flags';
@@ -136,21 +137,17 @@ export class Game {
     this.flags.applyOverrides(opts.flagOverrides);
     this.features = modules.filter((m) => this.flags.isEnabled(m.id));
 
-    // The map (B22): every tile's colliders now (the sim never waits on streaming), models streamed.
-    // Scavenging draws the street's trees, brush and rocks itself (they can be spent, B14).
+    // The map (B22): every tile's colliders now, models streamed. Scavenging draws its own trees and rocks (B14).
     this.world = new World(CONTENT);
+    registerWater(this.sim, CONTENT, this.world.map.depthAt, this.world.map.heightAt); // before the nav grid is built (B26)
     this.sim.collision.addBoxes(worldColliders(this.world));
     this.sim.collision.addBoxes(boundaryWalls(this.world));
-    this.worldModels = new WorldModels(this.world, this.view.scene, preset.grassDensity, CONTENT.balance.world);
+    this.worldModels = new WorldModels(this.world, this.view.scene, preset.grassDensity, CONTENT.balance.world, opts.tier !== 'low');
     this.debugReaders.set('world.colliders', () => this.sim.collision.size);
-    this.debugReaders.set('world.tile', () => this.worldModels.stats.tile);
-    this.debugReaders.set('world.loaded', () => this.worldModels.stats.loaded);
-    this.debugReaders.set('world.pending', () => this.worldModels.stats.pending);
-    this.debugReaders.set('world.loads', () => this.worldModels.stats.loads);
+    for (const k of ['tile', 'loaded', 'pending', 'loads', 'unloads', 'inline'] as const)
+      this.debugReaders.set(`world.${k}`, () => this.worldModels.stats[k]);
     this.debugReaders.set('render.scale', () => this.governor?.scale ?? 1);
     this.debugReaders.set('render.cap', () => Math.round(this.governor?.cap ?? 0));
-    this.debugReaders.set('world.unloads', () => this.worldModels.stats.unloads);
-    this.debugReaders.set('world.inline', () => this.worldModels.stats.inline);
     this.bridge = new RenderBridge(this.view.scene, this.sim);
 
     this.night = opts.night ?? (opts.time ? DEFAULT_NIGHT : null);

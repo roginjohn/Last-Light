@@ -37,6 +37,13 @@ export class NavGrid {
     return g;
   }
 
+  /** Swim-depth water is a wall for anything on land (B26): those cells are blocked. */
+  blockWater(w: { depth(x: number, z: number): number; swim: number }): void {
+    for (let z = 0; z < this.size; z++)
+      for (let x = 0; x < this.size; x++)
+        if (w.depth(this.minX + x + 0.5, this.minZ + z + 0.5) >= w.swim) this.blocked[z * this.size + x] = 1;
+  }
+
   cellX(x: number): number {
     return Math.floor(x - this.minX);
   }
@@ -290,6 +297,7 @@ export function getNav(sim: Simulation, opts: { fieldSize: number; wallCost: num
     grid() {
       if (!grid) {
         grid = NavGrid.fromCollision(sim.collision, NAV_MIN, NAV_MIN, NAV_SIZE, INFLATE);
+        if (sim.water) grid.blockWater(sim.water);
         for (const [id, w] of walls) if (w.active) grid.stampWall(id, w.box, INFLATE, true);
       }
       return grid;

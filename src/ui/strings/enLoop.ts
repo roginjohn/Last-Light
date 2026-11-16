@@ -191,4 +191,9 @@ export const EN_LOOP = {
     },
     effects: { fog: 'Zombies see less far', heat: 'Water runs low faster' } as Record<string, string>,
   },
+  /** Water (B26). */
+  water: {
+    swim: 'Swimming: no weapons, and it wears you out',
+    breath: 'Out of breath: get to the shore!',
+  },
 };

@@ -14,15 +14,20 @@ import { WorldView } from '../render/worldView';
  * - `?lookdev=1`: the mockup-16 composition rebuilt with the game's own builders, lighting, camera
  *   and post-processing. Blood (mockup 16 shows it) arrives with combat in B08.
  * - `?lookdev=crowd`: the same street with an instanced, animated horde frozen at a fixed time (B05).
+ * - `?lookdev=water`: Mirror Lake's tile with the water frozen at a fixed time, Rook swimming and a
+ *   walker wading at the shore (B26).
  */
 export async function startLookdev(canvas: HTMLCanvasElement, tier: QualityTier, light: LightPresetName, mode: string): Promise<void> {
   const preset = QUALITY_PRESETS[tier];
   const renderer = createRenderer(canvas, preset);
   const view = new WorldView(renderer, preset, light, { fov: 38, pitch: 42 }, 16.5);
-  const scenery = buildStreet(new BuildKit('pinewood-street'), preset.grassDensity);
-  if (mode !== 'crowd') scenery.add(figures(new BuildKit('lookdev-figures')));
-  view.scene.add(bakeStatic(scenery));
-  view.rig.snapTo(0.4, 0.9, 0.5);
+  if (mode === 'water') await lake(view, preset.grassDensity, tier !== 'low');
+  else {
+    const scenery = buildStreet(new BuildKit('pinewood-street'), preset.grassDensity);
+    if (mode !== 'crowd') scenery.add(figures(new BuildKit('lookdev-figures')));
+    view.scene.add(bakeStatic(scenery));
+    view.rig.snapTo(0.4, 0.9, 0.5);
+  }
   view.resize(canvas.clientWidth, canvas.clientHeight);
   const camera = view.rig.camera;
   camera.updateMatrixWorld();
@@ -41,6 +46,30 @@ export async function startLookdev(canvas: HTMLCanvasElement, tier: QualityTier,
     view.resize(canvas.clientWidth, canvas.clientHeight);
     view.render();
   });
+}
+
+/** Mirror Lake's tile (B26), its water frozen at a fixed time, with a swimmer and a walker at the shore. */
+async function lake(view: WorldView, grass: number, waves: boolean): Promise<void> {
+  const [{ World }, { buildTile }, { createWater }, { CONTENT }] = await Promise.all([
+    import('../world'),
+    import('../render/world/tileBuilder'),
+    import('../render/world/water'),
+    import('../content'),
+  ]);
+  const world = new World(CONTENT);
+  const map = world.map;
+  view.scene.add(buildTile({ map: map.def, clearings: world.clearings, tile: 'field-east', grass }));
+  const water = createWater(view.scene, map, waves);
+  water.update(1.7); // a fixed moment of the waves and the fish
+  const k = new BuildKit('lookdev-water');
+  const rook = character(k, 'rook').root;
+  rook.position.set(41, -0.35 - CONTENT.balance.water.sink, 46);
+  rook.rotation.y = 0.9;
+  const walker = character(k, 'walker', { shirt: '#5D6E80' }).root;
+  walker.position.set(36.2, map.heightAt(36.2, 47.5), 47.5);
+  walker.rotation.y = 1.2;
+  view.scene.add(rook, walker);
+  view.rig.snapTo(40, 46, 0);
 }
 
 /** 160 zombies on the road around the camera focus, posed at a fixed animation time. */

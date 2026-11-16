@@ -19,6 +19,19 @@ export interface SimContext {
   readonly events: EventBus;
   /** Commands queued since the previous tick. */
   readonly commands: readonly Command[];
+  /** The map's water, once registered (B26); null without any. */
+  readonly water: WaterRules | null;
+}
+
+/** Water as the simulation sees it (B26): depth anywhere, and the depths that matter. */
+export interface WaterRules {
+  depth(x: number, z: number): number;
+  /** Wading from this depth (slower). */
+  wade: number;
+  /** Swimming from this depth: bodies on land (`Body.land`) can't go in. */
+  swim: number;
+  /** Speed of land bodies while wading. */
+  wadeScale: number;
 }
 
 export type SimSystem = (ctx: SimContext) => void;
@@ -38,6 +51,20 @@ const moved = { x: 0, z: 0 };
  * along static colliders, and their velocity becomes what they actually moved (so pushing into a
  * wall doesn't build up speed).
  */
+/**
+ * A step for a body that stays on land (B26): slowed while wading, and never into swim-depth water.
+ * It slides along the shore when it can (one axis at a time), and may always step to shallower water.
+ */
+function landStep(w: WaterRules, x: number, z: number, dx: number, dz: number): [number, number] {
+  const here = w.depth(x, z);
+  if (here >= w.wade) [dx, dz] = [dx * w.wadeScale, dz * w.wadeScale];
+  const there = w.depth(x + dx, z + dz);
+  if (there < w.swim || there <= here) return [dx, dz];
+  if (w.depth(x + dx, z) < w.swim) return [dx, 0];
+  if (w.depth(x, z + dz) < w.swim) return [0, dz];
+  return [0, 0];
+}
+
 function integrateMovement(ctx: SimContext): void {
   const { Transform, Velocity, Body } = ctx.world.components;
   for (const e of query(ctx.world, [Velocity, Transform])) {
@@ -47,16 +74,20 @@ function integrateMovement(ctx: SimContext): void {
     const x = Transform.x[e]!,
       z = Transform.z[e]!;
     const r = Body.radius[e]!;
+    let dx = vx * ctx.dt,
+      dz = vz * ctx.dt;
+    if (Body.land[e] === 1 && ctx.water) [dx, dz] = landStep(ctx.water, x, z, dx, dz);
     if (r > 0 && ctx.collision.size > 0) {
-      if (ctx.collision.move(x, z, r, vx * ctx.dt, vz * ctx.dt, moved, Body.gates[e] === 1)) {
+      if (ctx.collision.move(x, z, r, dx, dz, moved, Body.gates[e] === 1)) {
         Velocity.x[e] = (moved.x - x) / ctx.dt;
         Velocity.z[e] = (moved.z - z) / ctx.dt;
       }
       Transform.x[e] = moved.x;
       Transform.z[e] = moved.z;
     } else {
-      Transform.x[e] = x + vx * ctx.dt;
-      Transform.z[e] = z + vz * ctx.dt;
+      if (dx !== vx * ctx.dt || dz !== vz * ctx.dt) [Velocity.x[e], Velocity.z[e]] = [dx / ctx.dt, dz / ctx.dt];
+      Transform.x[e] = x + dx;
+      Transform.z[e] = z + dz;
     }
     Transform.rot[e] = Math.atan2(vx, vz);
   }
@@ -79,6 +110,8 @@ export class Simulation {
   readonly events = new EventBus();
   readonly commands = new CommandQueue();
   readonly collision = new CollisionWorld();
+  /** The map's water (B26, `registerWater`); null without any. */
+  water: WaterRules | null = null;
   readonly rng: Rng;
   private systems: RegisteredSystem[] = [];
   private _tick = 0;
@@ -142,6 +175,7 @@ export class Simulation {
       rng: this.rng,
       events: this.events,
       commands: this.commands.drain(),
+      water: this.water,
     };
     for (const s of this.systems) s.run(ctx);
     this._tick++;

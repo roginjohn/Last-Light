@@ -15,7 +15,8 @@ export function createCoreComponents() {
     /** Planar velocity (metres per second). */
     Velocity: { x: f32(), z: f32() },
     /** Collides with the static world as a circle of this radius (metres), sliding along walls. `gates` = 1 walks through gates (Rook, B14). */
-    Body: { radius: f32(), gates: new Uint8Array(MAX_ENTITIES) },
+    /** `land` 1: can't go into swim-depth water (zombies, Scout; B26) and is slowed wading. */
+    Body: { radius: f32(), gates: new Uint8Array(MAX_ENTITIES), land: new Uint8Array(MAX_ENTITIES) },
     /** Something zombies hunt (Rook now, survivors later). `crouched` makes it harder to see (B09). */
     Prey: { crouched: new Uint8Array(MAX_ENTITIES) },
     /** Which visual the renderer shows for this entity (e.g. "sandbox/probe"). Presentation decides how it looks. */

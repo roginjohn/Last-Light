@@ -7,6 +7,7 @@ import { modifiersOf } from '../progression/modifiers';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
 import { PlayerAttack, type AttackStores } from './attack';
 import { regen, spend } from './stamina';
+import { waterBand } from '../water';
 
 /**
  * Rook's controller (B06, BUILD_PLAN.md §5.6): walk, sprint, crouch and dodge on a stamina budget,
@@ -44,7 +45,18 @@ declare module '../../core/commands' {
 export const PLAYER_VISUAL = 'player/rook';
 
 /** What Rook is doing; the renderer and (later) noise, animation and the HUD read it. */
-export const PlayerState = { Idle: 0, Walk: 1, Sprint: 2, Crouch: 3, CrouchWalk: 4, Dodge: 5, Attack: 6, Down: 7, Repair: 8 } as const;
+export const PlayerState = {
+  Idle: 0,
+  Walk: 1,
+  Sprint: 2,
+  Crouch: 3,
+  CrouchWalk: 4,
+  Dodge: 5,
+  Attack: 6,
+  Down: 7,
+  Repair: 8,
+  Swim: 9,
+} as const;
 type PlayerStateId = (typeof PlayerState)[keyof typeof PlayerState];
 
 interface PlayerStores {
@@ -66,6 +78,10 @@ interface PlayerStores {
   dodgeBuffer: Float32Array;
   /** 1 while the interact key is held (B10: the base module repairs walls with it). */
   interact: Uint8Array;
+  /** Water band under Rook (B26): 0 dry, 1 wading, 2 swimming. */
+  water: Uint8Array;
+  /** 0..1: how full the backpack is (the inventory sets it; a full pack slows swimming, B26). */
+  load: Float32Array;
 }
 
 type Tuning = Balance['player'];
@@ -102,12 +118,15 @@ export function playerOf(sim: Simulation): PlayerHandle | undefined {
 
 export function registerPlayer(sim: Simulation, content: Content, spawn = { x: 0, z: 0 }): PlayerHandle {
   const tuning = content.balance.player;
+  const water = content.balance.water;
   const attack = new PlayerAttack(sim, content);
   const { Velocity, Visual, Body, Prey, Transform } = sim.c;
   const n = f32().length;
   const Player: PlayerStores = {
     state: new Uint8Array(n),
     stamina: f32(),
+    water: new Uint8Array(n),
+    load: f32(),
     regenScale: f32().fill(1),
     regenWait: f32(),
     exhausted: new Uint8Array(n),
@@ -185,7 +204,12 @@ export function registerPlayer(sim: Simulation, content: Content, spawn = { x: 0
           continue;
         }
         Player.interact[e] = input.interact ? 1 : 0;
-        stepPlayer(ctx, e, input, Player, effective(e), attack);
+        const T = ctx.world.components.Transform;
+        const band = waterBand(sim, T.x[e]!, T.z[e]!);
+        Player.water[e] = band;
+        stepPlayer(ctx, e, band === 2 ? swimming(input) : input, Player, effective(e), attack, band, water);
+        // Out of breath in deep water: he loses health slowly (never at once; B26).
+        if (band === 2 && Player.stamina[e]! <= 0) combat.hurt(ctx, e, water.drown * ctx.dt, 'internal');
         // Dodge invulnerability frames make hits miss; crouching makes Rook harder to see.
         grace = Math.max(0, grace - ctx.dt);
         const iframes = Player.dodgeLeft[e]! > 0 && tuning.dodgeDuration - Player.dodgeLeft[e]! < tuning.dodgeIframes - 1e-6;
@@ -256,8 +280,30 @@ function readInput(ctx: SimContext, held: Input): Input {
   return held;
 }
 
-function stepPlayer(ctx: SimContext, e: number, input: Input, P: PlayerStores, t: Tuning, attack: PlayerAttack): void {
+type WaterTuning = Balance['water'];
+
+/** What a swimmer can do (B26): move, nothing else (no swings, dodges, sprinting or crouching). */
+const swimInput: Input = { mx: 0, mz: 0, sprint: false, crouchPresses: 0, dodge: false, attack: false, aimX: 0, aimZ: 0, interact: false };
+function swimming(input: Input): Input {
+  swimInput.mx = input.mx;
+  swimInput.mz = input.mz;
+  swimInput.aimX = input.aimX;
+  swimInput.aimZ = input.aimZ;
+  return swimInput;
+}
+
+function stepPlayer(
+  ctx: SimContext,
+  e: number,
+  input: Input,
+  P: PlayerStores,
+  t: Tuning,
+  attack: PlayerAttack,
+  band = 0,
+  w?: WaterTuning,
+): void {
   const dt = ctx.dt;
+  if (band === 2 && w) return stepSwim(ctx, e, input, P, t, attack, w);
   if (input.crouchPresses % 2 === 1) P.crouched[e] = P.crouched[e] ? 0 : 1;
   if (input.dodge) P.dodgeBuffer[e] = t.inputBuffer + dt; // counts this tick too
   P.dodgeCooldown[e] = Math.max(0, P.dodgeCooldown[e]! - dt);
@@ -265,8 +311,20 @@ function stepPlayer(ctx: SimContext, e: number, input: Input, P: PlayerStores, t
   P.dodgeBuffer[e] = Math.max(0, P.dodgeBuffer[e]! - dt);
   attack.step(ctx, e, input, P, t, ctx.world.components.Transform.rot[e]!, P.dodgeLeft[e]! > 0);
   if (P.dodgeLeft[e]! > 0) stepDodge(ctx, e, P, t);
-  else stepLocomotion(ctx, e, input, P, t, attack.swinging(e) ? attack.moveScale : 1);
+  else stepLocomotion(ctx, e, input, P, t, (attack.swinging(e) ? attack.moveScale : 1) * (band === 1 && w ? w.wadeSpeed : 1));
   if (attack.swinging(e) && P.dodgeLeft[e]! <= 0) P.state[e] = PlayerState.Attack;
+}
+
+/** Swimming (B26): slower (a full pack more so), stamina drains, no weapons, dodges or crouching. */
+function stepSwim(ctx: SimContext, e: number, input: Input, P: PlayerStores, t: Tuning, attack: PlayerAttack, w: WaterTuning): void {
+  P.crouched[e] = 0;
+  if (attack.swinging(e)) attack.cancel(e);
+  P.dodgeLeft[e] = 0;
+  const speed = t.walkSpeed * w.swimSpeed * (1 - w.packSlow * (P.load[e] ?? 0));
+  accelerate(e, ctx.world.components.Velocity, input.mx * speed, input.mz * speed, t, ctx.dt);
+  spend(e, P, t, w.swimDrain * ctx.dt);
+  P.exhausted[e] = 1;
+  P.state[e] = PlayerState.Swim;
 }
 
 /** Starts a buffered dodge when it's allowed: not mid-dodge, off cooldown, and enough stamina. */

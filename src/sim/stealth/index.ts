@@ -135,7 +135,17 @@ export function registerStealth(sim: Simulation, content: Content, player: Playe
 
   const footsteps = (now: number) => {
     const state = player.Player.state[e];
-    const r = state === PlayerState.Sprint ? content.balance.ai.sprintNoise : state === PlayerState.Walk ? rules.walkNoise : 0;
+    const w = content.balance.water;
+    const swimming = state === PlayerState.Swim && Math.hypot(sim.c.Velocity.x[e] ?? 0, sim.c.Velocity.z[e] ?? 0) > 0.3;
+    let r =
+      state === PlayerState.Sprint
+        ? content.balance.ai.sprintNoise
+        : state === PlayerState.Walk
+          ? rules.walkNoise
+          : swimming
+            ? rules.walkNoise * w.swimNoise
+            : 0;
+    if (player.Player.water[e] === 1) r *= w.wadeNoise; // wading splashes (B26)
     if (r > 0 && now - lastStep >= rules.footstepEvery) {
       noise.emit(T.x[e]!, T.z[e]!, r, now, true);
       lastStep = now;

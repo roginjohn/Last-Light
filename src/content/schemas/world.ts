@@ -93,6 +93,46 @@ const RoadSchema = v.strictObject({
 });
 export type Road = v.InferOutput<typeof RoadSchema>;
 
+/**
+ * Water bodies (B26, GAME_PLAN §4.3): each has its own surface level, and the ground is carved below
+ * it, so the depth anywhere is the surface minus the drawn ground. Banks slope down to the shore
+ * over `bank` metres.
+ */
+const LakeSchema = v.strictObject({
+  id: Id,
+  name: v.string(),
+  x: v.number(),
+  z: v.number(),
+  /** Half-axes of the ellipse, metres. */
+  rx: Positive,
+  rz: Positive,
+  /** Turn of the ellipse, degrees. */
+  rot: v.optional(v.number(), 0),
+  /** Water surface height. */
+  level: v.number(),
+  /** Depth at the middle, metres. */
+  depth: Positive,
+  /** 0..0.4: how much the shore wobbles in and out. */
+  wobble: v.optional(v.pipe(v.number(), v.minValue(0), v.maxValue(0.4)), 0.12),
+});
+const RiverSchema = v.strictObject({
+  id: Id,
+  name: v.string(),
+  /** Centre line, upstream to downstream (two points or more). */
+  points: v.pipe(v.array(Point), v.minLength(2)),
+  width: Positive,
+  level: v.number(),
+  depth: Positive,
+  /** Shallow crossings: within `length / 2` of the point the river is only `depth` deep. */
+  fords: v.optional(v.array(v.strictObject({ x: v.number(), z: v.number(), length: Positive, depth: Positive })), []),
+});
+const WaterSchema = v.strictObject({
+  bank: Positive,
+  lakes: v.optional(v.array(LakeSchema), []),
+  rivers: v.optional(v.array(RiverSchema), []),
+});
+export type WaterDef = v.InferOutput<typeof WaterSchema>;
+
 export const MapSchema = v.strictObject({
   id: Id,
   /** Seeds every tile's variation (scatter, model details): the same map always looks the same. */
@@ -118,6 +158,7 @@ export const MapSchema = v.strictObject({
     flats: v.optional(v.array(v.strictObject({ x: v.number(), z: v.number(), r: Positive })), []),
   }),
   roads: v.optional(v.array(RoadSchema), []),
+  water: v.optional(WaterSchema, { bank: 4, lakes: [], rivers: [] }),
   kits: v.pipe(v.array(KitSchema), v.minLength(1)),
   tiles: v.pipe(v.array(TileSchema), v.minLength(1)),
 });

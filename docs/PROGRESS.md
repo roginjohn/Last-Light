@@ -4,8 +4,8 @@
 
 ## Current state
 - **Milestone:** Milestone M3 · Vertical slice (B22–B30) is under way. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B25 · Radio events v1
-- **Next batch:** **B26 · Water v1**, when you say go
+- **Last completed batch:** B26 · Water v1
+- **Next batch:** **B27 · Fishing v1**, when you say go. **All JS is 277.4 of 280 kB:** B27 needs a lever from ADR 0028 or your OK to raise that budget.
 - **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
@@ -15,6 +15,7 @@
   - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
   - Did crafting and building costs, and food and water, feel right?
   I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) alongside the next batches.
+  - New in B26: swim in Mirror Lake (south-east of home) and wade the river's fords (north forest). Does the water read well? Is swimming too forgiving or too punishing? Do zombies giving up at the shore feel right?
   - New in B25: build a radio bench (Electrics). Are the morning messages worth checking? Is a supply drop worth the walk and the zombies it draws? Did a horde warning change how you prepared?
   - New in B24: Scout waits by the shop on day 2. Is he useful without being in the way? Which commands did you actually use?
   - New in B23: build a generator inside the walls, wire floodlights outside and lay traps. Does keeping the generator fuelled feel worth it, and do the traps earn their materials?
@@ -24,12 +25,12 @@
 - **Waiting on you:** **G1: is the fight fun?** Play the live build (the default page is now the full day/night loop; `?spawns=arena` for a close fight) and tell me what to fix. I'll fold it in as it comes.
 - **Live build:** https://last-light-35i.pages.dev (Cloudflare Pages, production = `main`)
 - **Also open:** G0 whenever you have time (run `?bench=1` on your devices, tell me your lowest-end device: O3). Not blocking.
-- **Forecast** (re-forecast at the end of Milestone M2, B21): 62 batches to 1.0 (60 planned plus the two mobile batches); 27 done, 35 to go, plus 15–25% for gate feedback (G1 and G2 are both still open). Next re-forecast at the end of Milestone M3 (B30).
+- **Forecast** (re-forecast at the end of Milestone M2, B21): 62 batches to 1.0 (60 planned plus the two mobile batches); 28 done, 34 to go, plus 15–25% for gate feedback (G1 and G2 are both still open). Next re-forecast at the end of Milestone M3 (B30).
 
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- **Startup JS is 233.9 of 240 kB and all JS 273 of 280 kB** (ADR 0028; B25 added 3.4 kB). That's about 6 kB of headroom, short of the audit's 15 kB target: what's left at startup is needed there (three.js, the sim, content data, the HUD). The next levers, if B25–B29 eat the headroom: load item and structure descriptions with the menus (about 1.5 kB), and load touch controls only on touch devices (that needs a second budget for phones). Otherwise it's your call to raise the budget. The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play.
+- **Startup JS is 235.9 of 240 kB and all JS 277.4 of 280 kB** (ADR 0028; B25 added 3.4 kB, B26 1.8 kB). That's about 4 kB of headroom, short of the audit's 15 kB target: what's left at startup is needed there (three.js, the sim, content data, the HUD). The next levers, if B25–B29 eat the headroom: load item and structure descriptions with the menus (about 1.5 kB), and load touch controls only on touch devices (that needs a second budget for phones). Otherwise it's your call to raise the budget. The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play.
 - The map ends at invisible walls just inside its tree line (the roads run on out of reach). The full Pinewood Hollow comes in B31.
 - The zoomed-out 300-zombie scene is still near its limits: Low 98k of 100k triangles (ADR 0025 has every tier). Draw calls have room again since Rook and Scout became one mesh each (ADR 0029). Grass is a little thinner than the old street's, and the terrain is sampled every 2 m.
 - The mobile UI goldens use the system font. If CI's fonts render differently, the baselines are refreshed from CI's images.
@@ -41,6 +42,38 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B26 · Water v1 (2026-11-16)
+**Done** (ADR 0031, mockup 24)
+- **Mirror Lake**, in the field south-east of home: up to 2.6 m deep, with a shelving shore.
+- **The Alder River**, across the north forest: 1.9 m deep, with two shallow fords. It fades out at the map's edge until the full map (B31).
+- **The ground is carved under the water**, so the depth anywhere is what you see. One depth query serves the sim, the zombies' paths and the renderer.
+- **Wading** (0.3–1 m): Rook is slower and his footsteps splash louder. Zombies and Scout wade slower too.
+- **Swimming** (1 m and deeper):
+  - Rook is slower still, and a full backpack slows him more;
+  - no swings, dodges, sprinting or crouching;
+  - stamina drains;
+  - out of breath, he loses health slowly, never at once.
+  - The feed tells you when you start swimming and when you're out of breath.
+- **Zombies can't follow into deep water:** they stop at the edge, and a chaser goes round to a ford instead. Scout waits on the shore.
+- **The look:** lit water with a depth tint, foam at the shore, gentle waves (flat on Low) and fish shadows in the lake.
+- **Characters now stand on the drawn ground** (they stood at height 0 everywhere).
+- The zombie brain's stuck handling moved to its own file (the audit's E9, partly: `brain.ts` is under ESLint's line limit again).
+
+**Verified**
+- 433 unit and scenario tests pass. New for B26:
+  - the depth query: the lake's middle, the shore, the river channel, the fords, the map's edge, and nothing a player needs under water;
+  - wading is slower;
+  - swimming: slower with a full pack, no swings, stamina drains, then health slowly;
+  - on land again he swings and recovers;
+  - zombies stay out of deep water and never reach a swimming Rook;
+  - a zombie crosses at a ford, never through the channel;
+  - Scout waits on the shore.
+- Browser tests: swim in the lake and wade the ford (desktop). New visual golden: the water look-dev scene.
+- Every tier's perf budget holds. Flat water on Low is one quad, keeping Low's worst case at 97.5k of 100k triangles.
+- The single-core e2e run: 146 passed (desktop, mobile Chromium and mobile WebKit, the hit-target audit included), in 30 min.
 
 ---
 

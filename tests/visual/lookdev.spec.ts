@@ -22,3 +22,13 @@ test('crowd look-dev: 160 instanced zombies render in the mockup-16 style', asyn
   await page.waitForTimeout(300);
   await expect(page).toHaveScreenshot('lookdev-crowd.png', { mask: [page.locator('#build')], timeout: 30_000 });
 });
+
+/** Golden screenshot of Mirror Lake (B26): depth tint, shore foam, waves and fish frozen at a fixed time, a swimmer and a wader. */
+test('water look-dev: Mirror Lake renders with depth tint and shore foam', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/?lookdev=water&quality=high');
+  await expect(page.locator('body')).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
+  await page.waitForTimeout(300);
+  await expect(page).toHaveScreenshot('lookdev-water.png', { mask: [page.locator('#build')], timeout: 30_000 });
+});
