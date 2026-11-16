@@ -172,6 +172,9 @@ export const snapToTexel = (v: number, worldSize: number, mapSize: number): numb
  * Sun + hemisphere fill + fog (BUILD_PLAN.md §5.1). The sun's shadow frustum is refitted around the
  * camera focus every frame, so one shadow map covers exactly what is on screen.
  */
+const HAZE_GREY = new THREE.Color('#9aa3a6');
+const HAZE_TMP = new THREE.Color();
+
 export class SceneLighting {
   private readonly hemi = new THREE.HemisphereLight();
   readonly sun = new THREE.DirectionalLight();
@@ -200,19 +203,27 @@ export class SceneLighting {
     this.set(lightAtHour(hour, this.light));
   }
 
+  /** Weather haze (B25), 0..1: fog closes in and greys the sky (fog days). */
+  haze = 0;
+
   private set(L: MixedLight): void {
     this.hemi.color.copy(L.sky);
     this.hemi.groundColor.copy(L.ground);
     this.hemi.intensity = L.hemi;
     this.sun.color.copy(L.sun);
     this.sun.intensity = L.sunIntensity;
-    if (this.scene.background instanceof THREE.Color) this.scene.background.copy(L.fog);
-    else this.scene.background = L.fog.clone();
+    const h = this.haze;
+    if (h > 0) HAZE_TMP.copy(L.fog).lerp(HAZE_GREY, 0.55 * h);
+    const color = h > 0 ? HAZE_TMP : L.fog;
+    const near = L.fogNear * (1 - 0.8 * h),
+      far = L.fogFar * (1 - 0.62 * h);
+    if (this.scene.background instanceof THREE.Color) this.scene.background.copy(color);
+    else this.scene.background = color.clone();
     if (this.scene.fog instanceof THREE.Fog) {
-      this.scene.fog.color.copy(L.fog);
-      this.scene.fog.near = L.fogNear;
-      this.scene.fog.far = L.fogFar;
-    } else this.scene.fog = new THREE.Fog(L.fog.clone(), L.fogNear, L.fogFar);
+      this.scene.fog.color.copy(color);
+      this.scene.fog.near = near;
+      this.scene.fog.far = far;
+    } else this.scene.fog = new THREE.Fog(color.clone(), near, far);
   }
 
   /** Fits the shadow camera around `focus`; `viewRadius` should cover the visible ground. */

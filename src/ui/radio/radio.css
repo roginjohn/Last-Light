@@ -1,0 +1,212 @@
+/* The Radio tab (B25, mockup 19): a paper card with the bench's dark display and a card per message. */
+.ll-radio {
+  --ll-text: #262a27;
+  --ll-muted: #6a6f68;
+  --ll-line: rgba(0, 0, 0, 0.08);
+  color: var(--ll-text);
+  background: #fbf9f4;
+  border-radius: 22px;
+  padding: 18px 22px;
+  text-align: left;
+  max-width: 860px;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+  overflow: auto;
+}
+.ll-radio-display {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  margin: 10px 0 12px;
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: #222a26;
+  color: #e9e4da;
+}
+.ll-radio-display small {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #b9bdb4;
+}
+.ll-radio-display strong {
+  font-size: 34px;
+  line-height: 1;
+  color: #f2c14b;
+  font-variant-numeric: tabular-nums;
+}
+.ll-wave {
+  width: 100%;
+  height: 24px;
+}
+.ll-wave path {
+  fill: none;
+  stroke: #e8782a;
+  stroke-width: 2.4;
+}
+.ll-dots {
+  display: inline-flex;
+  gap: 4px;
+  vertical-align: middle;
+}
+.ll-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  opacity: 0.55;
+}
+.ll-dots i.on {
+  background: currentColor;
+  opacity: 1;
+}
+.ll-signal .ll-dots {
+  color: #8fd17a;
+}
+.ll-radio-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.ll-radio-card {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: start;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: #f1eee6;
+}
+.ll-radio-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: #fff;
+  display: grid;
+  place-items: center;
+}
+.ll-radio-icon svg {
+  width: 28px;
+  height: 28px;
+}
+.ll-radio-text h3 {
+  margin: 0 0 2px;
+  font-size: 18px;
+}
+.ll-radio-text p {
+  margin: 0;
+  color: var(--ll-muted);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.ll-radio-when {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  min-width: 96px;
+  text-align: right;
+}
+.ll-radio-when > small {
+  color: var(--ll-muted);
+  font-size: 13px;
+}
+.ll-radio-when b {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.ll-radio-when b.alarm {
+  color: #c6402c;
+}
+.ll-danger {
+  margin-top: 6px;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--ll-muted);
+  font-size: 13px;
+}
+.ll-danger .ll-dots {
+  color: #3b3f3a;
+}
+.ll-forecast {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.ll-forecast li {
+  display: grid;
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 14px;
+}
+.ll-forecast small {
+  color: var(--ll-muted);
+  font-size: 12px;
+}
+.ll-forecast li.fog b {
+  color: #5d6f78;
+}
+.ll-forecast li.heat b {
+  color: #c4612a;
+}
+.ll-radio-card.locked {
+  opacity: 0.6;
+  grid-template-columns: 48px minmax(0, 1fr);
+}
+.ll-radio-empty {
+  margin: 8px 0;
+  padding: 16px;
+  border-radius: 16px;
+  background: #f1eee6;
+  color: var(--ll-muted);
+  font-size: 15px;
+}
+/* Phones: one column per card, the when-column under the text; a smaller display. */
+.ll-radio.phone {
+  padding: 12px 14px;
+  border-radius: 16px;
+}
+.ll-radio.phone .ll-radio-display {
+  padding: 8px 12px;
+  gap: 10px;
+}
+.ll-radio.phone .ll-radio-display strong {
+  font-size: 24px;
+}
+.ll-radio.phone .ll-radio-card {
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 12px;
+}
+.ll-radio.phone .ll-radio-icon {
+  width: 40px;
+  height: 40px;
+}
+.ll-radio.phone .ll-radio-when {
+  grid-column: 2;
+  justify-items: start;
+  text-align: left;
+  grid-auto-flow: column;
+  justify-content: start;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.ll-radio.phone .ll-danger {
+  margin-top: 0;
+}
+.ll-radio.phone .ll-radio-text p {
+  font-size: 14px;
+}
+.ll-radio.phone .ll-radio-card.weather .ll-radio-when {
+  display: none;
+}

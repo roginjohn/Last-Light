@@ -6,8 +6,14 @@
     "tier": 1,
     "hp": 90,
     "cost": [
-      { "item": "planks", "count": 4 },
-      { "item": "nails", "count": 6 }
+      {
+        "item": "planks",
+        "count": 4
+      },
+      {
+        "item": "nails",
+        "count": 6
+      }
     ],
     "tint": "#c58a4f",
     "model": "sawhorse",
@@ -22,9 +28,18 @@
     "tier": 1,
     "hp": 110,
     "cost": [
-      { "item": "stone", "count": 6 },
-      { "item": "scrap-metal", "count": 4 },
-      { "item": "planks", "count": 2 }
+      {
+        "item": "stone",
+        "count": 6
+      },
+      {
+        "item": "scrap-metal",
+        "count": 4
+      },
+      {
+        "item": "planks",
+        "count": 2
+      }
     ],
     "tint": "#d0643c",
     "model": "kitchen",
@@ -39,14 +54,53 @@
     "tier": 1,
     "hp": 140,
     "cost": [
-      { "item": "planks", "count": 6 },
-      { "item": "nails", "count": 12 },
-      { "item": "scrap-metal", "count": 4 }
+      {
+        "item": "planks",
+        "count": 6
+      },
+      {
+        "item": "nails",
+        "count": 12
+      },
+      {
+        "item": "scrap-metal",
+        "count": 4
+      }
     ],
     "tint": "#8b6a45",
     "model": "workbench",
     "depth": 1,
     "tech": "workbench-1",
     "description": "Vise, pegboard and a heavy top. Weapon mods, nails from scrap and tools."
+  },
+  {
+    "id": "radio-bench",
+    "name": "Radio bench",
+    "kind": "station",
+    "tier": 1,
+    "hp": 100,
+    "cost": [
+      {
+        "item": "planks",
+        "count": 4
+      },
+      {
+        "item": "electronics",
+        "count": 2
+      },
+      {
+        "item": "wire",
+        "count": 3
+      },
+      {
+        "item": "scrap-metal",
+        "count": 2
+      }
+    ],
+    "tint": "#4f8a8b",
+    "model": "radio",
+    "depth": 0.9,
+    "tech": "electrics",
+    "description": "A shortwave set on a desk. Every morning it hears 2\u20133 messages: supply drops, horde warnings, the weather."
   }
 ]

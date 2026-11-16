@@ -47,7 +47,7 @@ export function siteSlots(content: Content): { tile: string; i: number }[] {
   });
 }
 
-/** Ground scatter must leave free: every site, every base's home and spawn points. */
+/** Ground scatter must leave free: every site, every base's home and spawn points, and where supply crates land (B25). */
 function clearingsOf(content: Content): Clearing[] {
   const out: Clearing[] = [];
   for (const s of content.sites.all) for (const l of s.lootables) out.push({ x: l.x, z: l.z, r: SITE_ROOM });
@@ -55,5 +55,6 @@ function clearingsOf(content: Content): Clearing[] {
     out.push({ x: b.home.x, z: b.home.z, r: BASE_ROOM });
     for (const p of b.spawnPoints) out.push({ x: p.x, z: p.z, r: p.radius + SITE_ROOM });
   }
+  for (const d of content.balance.radio.drop.sites) out.push({ x: d.x, z: d.z, r: SITE_ROOM + 1 });
   return out;
 }

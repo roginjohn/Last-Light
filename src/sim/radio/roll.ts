@@ -1,0 +1,66 @@
+import type { Content } from '../../content';
+import { Rng } from '../../core/rng';
+
+type Rules = Content['balance']['radio'];
+export type WeatherKind = Rules['weather']['kinds'][number];
+
+/** One message the radio heard this morning. */
+export type RadioEvent =
+  | { kind: 'weather'; id: 'weather'; danger: 0; forecast: string[] }
+  | { kind: 'drop'; id: string; danger: number; site: string; hour: number; loot: string }
+  | { kind: 'horde'; id: string; danger: number; point: string };
+
+function weighted<T extends { weight: number }>(rng: Rng, list: readonly T[]): T | undefined {
+  const total = list.reduce((n, x) => n + x.weight, 0);
+  let r = rng.next() * total;
+  for (const x of list) if ((r -= x.weight) < 0) return x;
+  return list.at(-1);
+}
+
+/** The weather on a day: day 1 is always calm (the first kind); later days are rolled from the world's seed. */
+export function weatherOn(rules: Rules, seed: number | string, day: number): WeatherKind {
+  const kinds = rules.weather.kinds;
+  if (day <= 1) return kinds[0]!;
+  return weighted(new Rng(`${seed}|weather|${day}`), kinds) ?? kinds[0]!;
+}
+
+/** What it takes to roll a morning: the world, the day, and whether tonight is a Big Night (no horde warning then). */
+export interface RollInputs {
+  seed: number | string;
+  day: number;
+  bigNight: boolean;
+  /** The base's spawn points (where a warned horde comes from). */
+  points: readonly string[];
+}
+
+/**
+ * The morning's messages (B25, GAME_PLAN §16). Pure: the same world and day always hear the same
+ * messages. The weather report always comes first; then `messages.min`–`messages.max` in all,
+ * rolled by weight from the events open today, at most one of each kind.
+ */
+export function rollMorning(rules: Rules, input: RollInputs): RadioEvent[] {
+  const rng = new Rng(`${input.seed}|radio|${input.day}`);
+  const forecast = Array.from({ length: rules.weather.forecast }, (_, i) => weatherOn(rules, input.seed, input.day + i).id);
+  const out: RadioEvent[] = [{ kind: 'weather', id: 'weather', danger: 0, forecast }];
+  const want = rng.int(rules.messages.min, rules.messages.max);
+  let open = rules.table.filter((t) => t.from <= input.day && !(t.kind === 'horde' && (input.bigNight || input.points.length === 0)));
+  while (out.length < want && open.length > 0) {
+    const t = weighted(rng, open);
+    if (!t) break;
+    open = open.filter((x) => x.kind !== t.kind);
+    if (t.kind === 'drop') {
+      const site = rng.pick(rules.drop.sites);
+      out.push({
+        kind: 'drop',
+        id: t.id,
+        danger: t.danger,
+        site: site.id,
+        hour: rng.int(rules.drop.hours[0], rules.drop.hours[1]),
+        loot: t.loot ?? '',
+      });
+    } else {
+      out.push({ kind: 'horde', id: t.id, danger: t.danger, point: rng.pick(input.points) });
+    }
+  }
+  return out;
+}

@@ -29,6 +29,8 @@ export interface PlanInputs {
   weakest: { x: number; z: number } | null;
   /** Where the gate is (Brutes and the boss come from the nearest point), or null. */
   gate: { x: number; z: number } | null;
+  /** A horde warning heard on the radio this morning (B25): the bulk comes from `point`, and the budget × `budget`. */
+  warning?: { point: string; budget: number } | null;
 }
 
 /** Threat points for a night before modifiers: the trend (×`growth` a night, capped) on a sawtooth, ×`bigNight` on Big Nights. */
@@ -79,7 +81,7 @@ export function planNight(content: Content, nightId: string, input: PlanInputs):
   const { budget: base, big } = nightBudget(content, n);
   const pull =
     1 + Math.min(d.rating.max, (input.rating / 100) * d.rating.per100) + Math.min(d.noise.max, input.loudSeconds * d.noise.perSecond);
-  const budget = base * pull;
+  const budget = base * pull * (input.warning?.budget ?? 1);
 
   // Buy the specials by share (rounded), then walkers (the first roster entry) with what's left.
   const roster = d.roster.filter((r) => r.from <= n);
@@ -150,7 +152,8 @@ function pointsFor(content: Content, baseId: string, input: PlanInputs): Spots {
       ((p.x - h.x) * tx + (p.z - h.z) * tz) / (Math.hypot(p.x - h.x, p.z - h.z) * Math.hypot(tx, tz) || 1);
     return [...base.spawnPoints].sort((a, b) => cos(b) - cos(a) || (a.id < b.id ? -1 : 1))[0]!.id;
   };
-  const focus = input.weakest ? toward(input.weakest) : base.spawnPoints[0]!.id;
+  const warned = input.warning && base.spawnPoints.some((p) => p.id === input.warning?.point) ? input.warning.point : null;
+  const focus = warned ?? (input.weakest ? toward(input.weakest) : base.spawnPoints[0]!.id);
   const gate = input.gate ? toward(input.gate) : focus;
   const others = base.spawnPoints.map((p) => p.id).filter((id) => id !== focus);
   return { focus, gate, others: others.length ? others : [focus] };

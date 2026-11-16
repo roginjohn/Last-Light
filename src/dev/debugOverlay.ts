@@ -16,6 +16,8 @@ export interface DebugApi {
   place(structure: string, x: number, z: number, rot?: 0 | 1): void;
   /** Scout joins Rook now, beside him (B24 tests). */
   scoutJoin(): void;
+  /** A supply crate comes down at (x, z) now (B25 tests). */
+  radioDrop(x: number, z: number): void;
 }
 
 /**

@@ -5,6 +5,7 @@ import type { BuildView } from './build/types';
 import type { CraftActions, CraftView, TrackView } from './crafting/types';
 import type { WaveCardView } from './hud/waveTypes';
 import type { DawnView, LevelView, ProgressActions, SkillsView } from './progress/types';
+import type { RadioView } from './radio/types';
 import type { InventoryAction, InventoryView } from './inventory/types';
 import type { Layout } from '../platform/device';
 import type { InputMode } from '../platform/input';
@@ -88,6 +89,8 @@ export interface HudStore {
   craft: Signal<CraftView | null>;
   /** The item pinned with "Track" (B18), shown in the HUD until found or dropped. */
   tracking: Signal<TrackView | null>;
+  /** The Radio tab (B25), or null without a radio. Rebuilt only while the inventory is open. */
+  radio: Signal<RadioView | null>;
   /** Tonight's forecast at dusk, or the next wave during a gap (B19); null otherwise. */
   waves: Signal<WaveCardView | null>;
   /** Rook's level and XP (B20), or null without progression. */
@@ -186,6 +189,7 @@ export function createHudStore(): HudStore {
     build: signal<BuildView | null>(null),
     craft: signal<CraftView | null>(null),
     tracking: signal<TrackView | null>(null),
+    radio: signal<RadioView | null>(null),
     waves: signal<WaveCardView | null>(null),
     level: signal<LevelView | null>(null),
     skills: signal<SkillsView | null>(null),

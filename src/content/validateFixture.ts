@@ -3,6 +3,7 @@ import BASE from './balance/base.json';
 import COMBAT from './balance/combat.json';
 import PLAYER from './balance/player.json';
 import POWER from './balance/power.json';
+import RADIO from './balance/radio.json';
 import SCOUT from './balance/scout.json';
 import { buildContent } from './validate';
 
@@ -164,6 +165,11 @@ export function base(): Record<string, unknown> {
     },
     'balance/power.json': { ...structuredClone(POWER), fuel: 'cloth' },
     'balance/scout.json': { ...structuredClone(SCOUT), fetch: { ...SCOUT.fetch, loot: 'drops' } },
+    'balance/radio.json': {
+      ...structuredClone(RADIO),
+      bench: 'plank-wall',
+      table: RADIO.table.map((t) => ('loot' in t ? { ...t, loot: 'drops' } : { ...t })),
+    },
     'balance/world.json': { map: 'tiny', loadRadius: 1, unloadRadius: 2, checks: { overhang: 4, roadLane: 2, agent: 0.35, reach: 1.8 } },
     'maps/a.json': [
       {
