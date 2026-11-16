@@ -1,5 +1,6 @@
 import { fbm2 } from '../core/noise';
 import type { MapDef, Road, TileDef } from '../content/schemas';
+import { Water } from './water';
 
 /** A tile placed on the map: its definition and world bounds (min inclusive, max exclusive). */
 export interface Tile {
@@ -29,6 +30,8 @@ export class WorldMap {
   readonly bounds: { minX: number; minZ: number; maxX: number; maxZ: number };
   private readonly grid: (Tile | undefined)[];
   private readonly heights = new Map<string, Float32Array>();
+  /** Lakes and rivers (B26): the ground is carved below them. */
+  readonly water: Water;
 
   constructor(readonly def: MapDef) {
     const s = def.tileSize;
@@ -40,6 +43,7 @@ export class WorldMap {
     this.grid = new Array<Tile | undefined>(def.cols * def.rows);
     for (const t of this.tiles) this.grid[t.row * def.cols + t.col] = t;
     this.bounds = { minX: def.origin.x, minZ: def.origin.z, maxX: def.origin.x + def.cols * s, maxZ: def.origin.z + def.rows * s };
+    this.water = new Water(def.water);
   }
 
   get home(): Tile {
@@ -98,10 +102,15 @@ export class WorldMap {
     for (const f of h.flats) flat = Math.min(flat, smooth((Math.hypot(x - f.x, z - f.z) - f.r) / h.blend));
     // Flat at the map's edge too, where it meets the backdrop's ground.
     const b = this.bounds;
-    flat = Math.min(flat, smooth(Math.min(x - b.minX, b.maxX - x, z - b.minZ, b.maxZ - z) / h.blend));
-    if (flat === 0) return 0;
-    return (fbm2(x * h.frequency, z * h.frequency) - 0.5) * h.amplitude * flat;
+    const edge = Math.min(x - b.minX, b.maxX - x, z - b.minZ, b.maxZ - z);
+    flat = Math.min(flat, smooth(edge / h.blend));
+    const ground = flat === 0 ? 0 : (fbm2(x * h.frequency, z * h.frequency) - 0.5) * h.amplitude * flat;
+    // Water (B26) is carved last; it fades out over the last metres before the map's edge, where the backdrop's flat ground starts.
+    return this.water.carve(x, z, ground, smooth((edge - 1) / 12));
   }
+
+  /** Water depth at a point over the drawn ground (B26): 0 on land. */
+  readonly depthAt = (x: number, z: number): number => this.water.depthAt(x, z, this.heightAt);
 
   /** A tile's heightmap: `n × n` samples, row-major from its north-west corner (n = `def.heightmap`). */
   heightmap(t: Tile): Float32Array {

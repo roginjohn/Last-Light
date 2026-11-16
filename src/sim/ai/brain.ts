@@ -4,10 +4,12 @@ import { SIM_STEP } from '../../core/fixedStep';
 import { getBase } from '../base';
 import { getCombat, type StrikeStats } from '../combat';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
+import { crossesDeep } from '../water';
 import { createBlackboard, resetBlackboard, type Blackboard } from './blackboard';
 import { action, condition, selector, sequence, Status, type Node } from './bt';
 import { createGatePicker } from './gates';
 import { separateFrom } from './separation';
+import { trackStuck } from './stuck';
 import { getNav } from './nav';
 import { canSee, chooseTarget, getNoise, getPerception, type NoiseBoard, type SensedPoint } from './senses';
 
@@ -265,28 +267,15 @@ export function registerZombieAI(
       speedTo(e, bb.ux[e]!, bb.uz[e]!, speed);
       return Status.Running;
     }
-    if (bb.los[e] || !toPlayer || !fieldReady || !nav.field().direction(x, z, dir)) speedTo(e, gx - x, gz - z, speed);
+    const direct = bb.los[e] && !crossesDeep(ctx.water, x, z, gx, gz); // deep water between (B26): the field leads round, to a ford
+    if (direct || !toPlayer || !fieldReady || !nav.field().direction(x, z, dir)) speedTo(e, gx - x, gz - z, speed);
     else speedTo(e, dir.x, dir.z, speed);
     trackProgress(ctx, e, gx - x, gz - z, dist);
     return Status.Running;
   };
 
-  /** Stuck: no progress toward the goal for a while → sidestep, then try again. */
   const trackProgress = (ctx: SimContext, e: number, dx: number, dz: number, dist: number): void => {
-    if (dist < bb.bestDist[e]! - 0.3) {
-      bb.bestDist[e] = dist;
-      bb.stuckT[e] = 0;
-      return;
-    }
-    bb.stuckT[e] = bb.stuckT[e]! + ctx.dt;
-    if (bb.stuckT[e]! <= ai.stuckTime) return;
-    stats.stuck++;
-    bb.stuckT[e] = 0;
-    bb.bestDist[e] = dist;
-    bb.unstickT[e] = ai.unstickTime;
-    const s = ctx.rng.next() < 0.5 ? -1 : 1;
-    bb.ux[e] = (-dz / Math.max(dist, 1e-6)) * s;
-    bb.uz[e] = (dx / Math.max(dist, 1e-6)) * s;
+    if (trackStuck(bb, ai, ctx, e, dx, dz, dist)) stats.stuck++;
   };
 
   const tree: Node<Agent> = selector('zombie', [

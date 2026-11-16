@@ -39,6 +39,79 @@
         "axis": "z"
       }
     ],
+    "water": {
+      "bank": 4,
+      "lakes": [
+        {
+          "id": "mirror-lake",
+          "name": "Mirror Lake",
+          "x": 48,
+          "z": 47,
+          "rx": 15,
+          "rz": 10.5,
+          "rot": 15,
+          "level": -0.35,
+          "depth": 2.6
+        }
+      ],
+      "rivers": [
+        {
+          "id": "alder-river",
+          "name": "the Alder River",
+          "points": [
+            {
+              "x": -72,
+              "z": -46
+            },
+            {
+              "x": -50,
+              "z": -51
+            },
+            {
+              "x": -28,
+              "z": -44
+            },
+            {
+              "x": -6,
+              "z": -49
+            },
+            {
+              "x": 16,
+              "z": -43
+            },
+            {
+              "x": 38,
+              "z": -49
+            },
+            {
+              "x": 60,
+              "z": -44
+            },
+            {
+              "x": 72,
+              "z": -46
+            }
+          ],
+          "width": 9,
+          "level": -0.35,
+          "depth": 1.9,
+          "fords": [
+            {
+              "x": -28,
+              "z": -44,
+              "length": 7,
+              "depth": 0.45
+            },
+            {
+              "x": 38,
+              "z": -49,
+              "length": 7,
+              "depth": 0.45
+            }
+          ]
+        }
+      ]
+    },
     "kits": [
       {
         "id": "street",

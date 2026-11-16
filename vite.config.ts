@@ -26,7 +26,7 @@ export default defineConfig({
     target: 'es2022',
     outDir: 'dist',
     sourcemap: true,
-    chunkSizeWarningLimit: 900,
+    chunkSizeWarningLimit: 1100, // the one startup chunk (ADR 0028); the size budget measures it compressed
     rolldownOptions: {
       output: {
         // Everything loaded before play goes in one chunk. Left to itself the bundler splits code

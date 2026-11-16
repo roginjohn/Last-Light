@@ -125,6 +125,7 @@ export function registerScout(sim: Simulation, content: Content, player: PlayerH
     addComponent(sim.world, e, Visual);
     Body.radius[e] = rules.radius;
     Body.gates[e] = 1; // he slips through the gate with Rook
+    Body.land[e] = 1; // he wades but doesn't swim (B26): he waits on the shore
     Visual.kind[e] = 'scout';
     a.eid = e;
     steer = createSteer(sim, e);

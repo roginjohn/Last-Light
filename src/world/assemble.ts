@@ -29,7 +29,7 @@ const ROOM: Partial<Record<PropKind, number>> = { house: 7, shop: 8, car: 3.5, f
 /**
  * Assembles a tile (B22, BUILD_PLAN §5.5): its hand-placed props, then each of its kit's scatter
  * rules as a Poisson-disc spread seeded by the map's seed and the tile's id, so a tile always comes
- * out the same. Scatter keeps off roads, clearings, hand-placed props and the tile's edge (half a
+ * out the same. Scatter keeps off roads, water (B26), clearings, hand-placed props and the tile's edge (half a
  * spacing in, so neighbours never crowd each other).
  */
 export function assembleTile(map: WorldMap, tile: Tile, clear: readonly Clearing[]): Placed[] {
@@ -52,6 +52,7 @@ export function assembleTile(map: WorldMap, tile: Tile, clear: readonly Clearing
       const x = rng.range(x0, x1),
         z = rng.range(z0, z1);
       if (map.roadDistance(x, z) < rule.roadMargin) continue;
+      if (map.water.near(x, z, 1.5)) continue; // nothing grows in the water or on its banks (B26)
       if (near.some((c) => Math.hypot(x - c.x, z - c.z) < c.r)) continue;
       if (hand.some((h) => Math.hypot(x - h.x, z - h.z) < h.r)) continue;
       if (placed.some((p) => Math.hypot(x - p.x, z - p.z) < rule.spacing)) continue;

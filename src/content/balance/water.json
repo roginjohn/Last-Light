@@ -1,0 +1,13 @@
+{
+  "wade": 0.3,
+  "swim": 1.0,
+  "wadeSpeed": 0.65,
+  "zombieWade": 0.7,
+  "swimSpeed": 0.55,
+  "packSlow": 0.35,
+  "swimDrain": 6,
+  "drown": 5,
+  "wadeNoise": 1.6,
+  "swimNoise": 0.5,
+  "sink": 1.05
+}

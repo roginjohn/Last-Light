@@ -106,7 +106,7 @@ export function buildTile(job: TileJob, kit?: BuildKit): THREE.Group {
     g.add(
       grassField(k, [t.minX, t.minZ, t.maxX, t.maxZ], Math.round(density), {
         height: map.heightAt,
-        avoid: (x, z) => map.roadDistance(x, z) < 0.4 || boxes.some((b) => inside(b, x, z, 0.25)),
+        avoid: (x, z) => map.roadDistance(x, z) < 0.4 || map.depthAt(x, z) > 0.05 || boxes.some((b) => inside(b, x, z, 0.25)),
       }),
     );
   }
