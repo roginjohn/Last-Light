@@ -41,6 +41,17 @@
     ],
     "water": {
       "bank": 4,
+      "piers": [
+        {
+          "id": "mirror-pier",
+          "x": 34.75,
+          "z": 47,
+          "len": 8.5,
+          "width": 2,
+          "axis": "x",
+          "deck": 0.15
+        }
+      ],
       "lakes": [
         {
           "id": "mirror-lake",

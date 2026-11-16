@@ -219,3 +219,55 @@ test('Scout by touch: the Scout button opens his commands; every one passes the 
   await expect.poll(async () => (await stats(page)).debug['scout.command'], { timeout: 15_000 }).toBe('stay');
   await expect(menu).toHaveCount(0);
 });
+
+test('fishing by touch (B27): the context button casts and hooks; the panel stays clear of the controls; the audit passes', async ({
+  page,
+}) => {
+  await open(page, '&flags=-zombies&time=day');
+  await page.evaluate(() => {
+    const api = (window as unknown as { __lastLight: { fishKit(): void; teleport(x: number, z: number): void } }).__lastLight;
+    api.fishKit();
+    api.teleport(38.4, 47); // the end of the Mirror Lake pier
+  });
+  const button = page.locator('.ll-touch [data-touch-action=interact]');
+  await expect(button).toContainText('Fish', { timeout: 15_000 });
+  const tap = async () => {
+    const [x, y] = await centre(page, '.ll-touch [data-touch-action=interact]');
+    for (const type of ['pointerdown', 'pointerup'] as const) {
+      await page.evaluate(
+        ([type, x, y]) => {
+          document.elementFromPoint(x as number, y as number)?.dispatchEvent(
+            new PointerEvent(type as string, {
+              bubbles: true,
+              cancelable: true,
+              pointerId: 8,
+              pointerType: 'touch',
+              clientX: x as number,
+              clientY: y as number,
+              isPrimary: true,
+            }),
+          );
+        },
+        [type, x, y],
+      );
+      await ticks(page, 3);
+    }
+  };
+  await tap();
+  const panel = page.locator('#ui .ll-fishing');
+  await expect(panel).toBeVisible({ timeout: 5_000 });
+  await expect(button).toContainText('Hook', { timeout: 30_000 });
+  expect(await auditTargets(page)).toEqual([]);
+  // The panel is on screen and covers no touch control.
+  const p = await panel.boundingBox();
+  const v = viewport(page);
+  expect(p && p.x >= 0 && p.y >= 0 && p.x + p.width <= v.width && p.y + p.height <= v.height).toBe(true);
+  for (const c of await page.locator('.ll-touch [data-touch-action]').all()) {
+    const b = await c.boundingBox();
+    if (!b || !p) continue;
+    const overlap = p.x < b.x + b.width && b.x < p.x + p.width && p.y < b.y + b.height && b.y < p.y + p.height;
+    expect(overlap, (await c.getAttribute('data-touch-action')) ?? '').toBe(false);
+  }
+  await tap();
+  await expect.poll(async () => (await stats(page)).debug['fishing.state'], { timeout: 5_000 }).toBe('fight');
+});

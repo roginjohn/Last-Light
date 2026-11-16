@@ -5,18 +5,24 @@ import { formatIssues, parseContent } from '../../src/content/validate';
 
 const ID = 'virtual:content';
 const RESOLVED = '\0' + ID;
+const TEXT_ID = 'virtual:content-text';
+const TEXT_RESOLVED = '\0' + TEXT_ID;
+/** Kinds whose descriptions only menus show: served apart (ADR 0028), so they load with those menus. */
+const TEXT_KINDS = ['items', 'structures', 'tech'] as const;
 
 /**
  * Validates `src/content/<folder>/<name>.json` when the game is bundled and serves the result as
  * `virtual:content`: plain JSON with schema defaults filled in. Invalid content fails the build,
- * the dev server and the tests with every issue listed.
+ * the dev server and the tests with every issue listed. Item, structure and tech descriptions are
+ * taken out and served as `virtual:content-text` (read through `src/content/text.ts`), which only the
+ * menus that show them import: they stay out of the startup bundle.
  */
 export function contentPlugin(root = join(process.cwd(), 'src/content')): Plugin {
   return {
     name: 'last-light-content',
-    resolveId: (id) => (id === ID ? RESOLVED : undefined),
+    resolveId: (id) => (id === ID ? RESOLVED : id === TEXT_ID ? TEXT_RESOLVED : undefined),
     load(id) {
-      if (id !== RESOLVED) return undefined;
+      if (id !== RESOLVED && id !== TEXT_RESOLVED) return undefined;
       const files: Record<string, unknown> = {};
       for (const folder of readdirSync(root, { withFileTypes: true })) {
         if (!folder.isDirectory()) continue;
@@ -29,7 +35,15 @@ export function contentPlugin(root = join(process.cwd(), 'src/content')): Plugin
       }
       const { content, issues } = parseContent(files);
       if (!content) throw new Error(`Invalid game content:\n${formatIssues(issues)}`);
-      return `export default JSON.parse(${JSON.stringify(JSON.stringify(content))});`;
+      const text: Record<string, Record<string, string>> = {};
+      for (const kind of TEXT_KINDS) {
+        text[kind] = {};
+        for (const entry of content.entries[kind] as { id: string; description: string }[]) {
+          text[kind][entry.id] = entry.description;
+          entry.description = '';
+        }
+      }
+      return `export default JSON.parse(${JSON.stringify(JSON.stringify(id === RESOLVED ? content : text))});`;
     },
   };
 }

@@ -4,3 +4,9 @@ declare module 'virtual:content' {
   const data: import('./assemble').ContentData;
   export default data;
 }
+
+/** Item, structure and tech descriptions by kind and id (ADR 0028): read through `text.ts`. */
+declare module 'virtual:content-text' {
+  const text: Record<'items' | 'structures' | 'tech', Record<string, string>>;
+  export default text;
+}

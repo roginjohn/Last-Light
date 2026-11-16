@@ -10,7 +10,6 @@ const item = (id: string, count = 1, category = 'material'): SlotView => ({
   item: id,
   name: id,
   category,
-  description: '',
   count,
   stack: 50,
   wear: -1,

@@ -5,6 +5,8 @@ import type { WorldMap } from '../../world';
 const TEXEL = 0.5;
 /** The texture stores depth / this in 0..1. */
 const DEPTH_RANGE = 3;
+/** Fish holding in the river's deep channel. */
+const RIVER_FISH = 3;
 const FISH = 7;
 
 export interface WaterView {
@@ -100,7 +102,7 @@ export function createWater(scene: THREE.Scene, map: WorldMap, waves: boolean): 
         const x = b.minX + ((i + 0.5) / nx) * w,
           z = b.minZ + ((j + 0.5) / nz) * h;
         const inside = map.water.bodyAt(x, z) === body;
-        const d = inside ? Math.min(1, map.depthAt(x, z) / DEPTH_RANGE) : 0;
+        const d = inside ? Math.min(1, map.water.depthAt(x, z, map.heightAt) / DEPTH_RANGE) : 0; // under piers too
         data[(j * nx + i) * 4] = Math.round(d * 255);
         data[(j * nx + i) * 4 + 3] = 255;
       }
@@ -120,11 +122,49 @@ export function createWater(scene: THREE.Scene, map: WorldMap, waves: boolean): 
     owned.push(geo, mat, tex);
   }
 
+  // Piers (B27): plank decks on posts, at their deck height.
+  if (map.water.piers.length) {
+    const wood = new THREE.MeshStandardMaterial({ color: '#7a5a3a', roughness: 0.9 });
+    const post = new THREE.CylinderGeometry(0.09, 0.09, 1, 6);
+    owned.push(wood, post);
+    for (const pier of map.water.piers) {
+      const along = pier.axis === 'x';
+      const deck = new THREE.BoxGeometry(along ? pier.len : pier.width, 0.12, along ? pier.width : pier.len);
+      owned.push(deck);
+      const m = new THREE.Mesh(deck, wood);
+      m.position.set(pier.x, pier.deck - 0.06, pier.z);
+      m.castShadow = m.receiveShadow = true;
+      m.name = `pier:${pier.id}`;
+      root.add(m);
+      for (let t = -0.5; t <= 0.5; t += 1 / Math.max(1, Math.round(pier.len / 2.5)))
+        for (const side of [-0.5, 0.5]) {
+          const px = pier.x + (along ? t * pier.len : side * (pier.width - 0.2)),
+            pz = pier.z + (along ? side * (pier.width - 0.2) : t * pier.len);
+          const bottom = map.heightAt(px, pz);
+          const h = Math.max(0.3, pier.deck - bottom);
+          const pm = new THREE.Mesh(post, wood);
+          pm.scale.y = h;
+          pm.position.set(px, bottom + h / 2 - 0.1, pz);
+          root.add(pm);
+        }
+    }
+  }
+
   // Fish shadows in the deepest water of the first lake (Mirror Lake): dark ovals circling slowly.
   const lake = map.water.list.find((x) => x.kind === 'lake');
   const fishMat = new THREE.MeshBasicMaterial({ color: '#1d3442', transparent: true, opacity: 0.35, depthWrite: false });
   const fishGeo = new THREE.CircleGeometry(0.28, 10).rotateX(-Math.PI / 2).scale(1, 1, 2.4);
-  const fish = new THREE.InstancedMesh(fishGeo, fishMat, FISH);
+  // And a few holding in the river's deep channel (B27: better spots to cast at).
+  const river = map.water.list.find((x) => x.kind === 'river');
+  const holds: { x: number; z: number; y: number }[] = [];
+  if (river)
+    for (let x = river.bounds.minX; x < river.bounds.maxX && holds.length < RIVER_FISH; x += 9)
+      for (let z = river.bounds.minZ; z < river.bounds.maxZ; z += 0.5)
+        if (map.water.bodyAt(x, z) === river && map.water.depthAt(x, z, map.heightAt) >= 1.5) {
+          holds.push({ x, z, y: river.level - 0.45 });
+          break;
+        }
+  const fish = new THREE.InstancedMesh(fishGeo, fishMat, FISH + holds.length);
   fish.frustumCulled = false;
   fish.renderOrder = 1;
   owned.push(fishGeo, fishMat);
@@ -140,8 +180,8 @@ export function createWater(scene: THREE.Scene, map: WorldMap, waves: boolean): 
         speed: 0.25 + (i % 4) * 0.08,
         phase: i * 0.9,
       });
-    root.add(fish);
   }
+  if (lake || holds.length) root.add(fish);
   const m4 = new THREE.Matrix4(),
     q = new THREE.Quaternion(),
     p = new THREE.Vector3(),
@@ -151,13 +191,20 @@ export function createWater(scene: THREE.Scene, map: WorldMap, waves: boolean): 
   return {
     update(dt) {
       time.value += dt;
-      if (!lake) return;
-      swim.forEach((f, i) => {
-        const a = f.phase + time.value * f.speed;
-        p.set(f.cx + Math.cos(a) * f.r, lake.level - 0.45, f.cz + Math.sin(a) * f.r * 0.7);
-        q.setFromAxisAngle(up, -a);
-        fish.setMatrixAt(i, m4.compose(p, q, one));
+      if (lake)
+        swim.forEach((f, i) => {
+          const a = f.phase + time.value * f.speed;
+          p.set(f.cx + Math.cos(a) * f.r, lake.level - 0.45, f.cz + Math.sin(a) * f.r * 0.7);
+          q.setFromAxisAngle(up, -a);
+          fish.setMatrixAt(i, m4.compose(p, q, one));
+        });
+      // River fish hold against the current, drifting a little.
+      holds.forEach((h, i) => {
+        p.set(h.x + Math.sin(time.value * 0.7 + i) * 0.6, h.y, h.z + Math.sin(time.value * 0.4 + i * 2) * 0.2);
+        q.setFromAxisAngle(up, Math.PI / 2 + Math.sin(time.value * 1.3 + i) * 0.15);
+        fish.setMatrixAt(swim.length + i, m4.compose(p, q, one));
       });
+      fish.count = swim.length + holds.length;
       fish.instanceMatrix.needsUpdate = true;
     },
     dispose() {

@@ -10,6 +10,7 @@ import { SurvivalBalanceSchema, UseEffectSchema } from './survival';
 import { WorldBalanceSchema } from './world';
 import { RadioBalanceSchema } from './radio';
 import { WaterBalanceSchema } from './water';
+import { FishingBalanceSchema } from './fishing';
 import { ScoutBalanceSchema } from './scout';
 
 /**
@@ -227,6 +228,7 @@ export const BALANCE_SCHEMAS = {
   scout: ScoutBalanceSchema,
   radio: RadioBalanceSchema,
   water: WaterBalanceSchema,
+  fishing: FishingBalanceSchema,
   /** The open world: the map played, tile streaming and the world checks (B22). */
   world: WorldBalanceSchema,
   /** The day/night cycle (B12, GAME_PLAN §2). Phase lengths in real seconds at 1× speed. */
@@ -396,4 +398,4 @@ export { LootableSchema, SiteSchema, type Lootable, type Site } from './scavenge
 export { StructureSchema, type Structure } from './build';
 export { RecipeSchema, TechSchema, type Recipe, type Tech } from './crafting';
 export { PerkSchema, type Perk, type Stat } from './progression';
-export { MapSchema, type MapDef, type TileDef, type Prop, type PropKind, type Road, type WaterDef } from './world';
+export { MapSchema, type MapDef, type TileDef, type Prop, type PropKind, type Road, type WaterDef, type PierDef } from './world';

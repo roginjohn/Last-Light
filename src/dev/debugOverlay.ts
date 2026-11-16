@@ -18,6 +18,10 @@ export interface DebugApi {
   scoutJoin(): void;
   /** A supply crate comes down at (x, z) now (B25 tests). */
   radioDrop(x: number, z: number): void;
+  /** A rod and five worms into the backpack (B27 tests). */
+  fishKit(): void;
+  /** Hooks a bite on the next tick (B27 tests: the bite window is short on a slow runner). */
+  fishHook(): void;
 }
 
 /**

@@ -3,6 +3,7 @@ import { EN } from '../strings/en';
 import { ItemIcon } from './ItemIcon';
 import type { Ref } from './Slot';
 import type { InventoryAction, InventoryView, SlotView } from './types';
+import { textOf } from '../../content/text';
 
 const I = EN.inventory;
 
@@ -82,7 +83,7 @@ export function Details(p: ActionProps): JSX.Element {
     <div class="ll-inv-details" aria-live="polite">
       <h3>{s.name}</h3>
       <span class="ll-tag">{s.category}</span>
-      <p class="ll-note">{s.description}</p>
+      <p class="ll-note">{textOf('items', s.item)}</p>
       {s.stats.length > 0 && (
         <dl>
           {s.stats.map((x) => (

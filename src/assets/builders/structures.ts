@@ -124,3 +124,25 @@ export function supplyCrate(k: BuildKit): THREE.Group {
   g.name = 'supply-crate';
   return g;
 }
+
+/** A smoker (B27): a stone firebox with a glowing mouth, a wooden smoking chamber on top and a stovepipe. */
+export function smoker(k: BuildKit, depth = 0.9): THREE.Group {
+  const g = new THREE.Group();
+  const d = depth * 0.8;
+  g.add(at(k.mesh(rbox(1.0, 0.55, d, 0.06, 1), PALETTE.rock), 0, 0.28, 0));
+  g.add(at(k.mesh(box(0.34, 0.2, 0.04), PALETTE.orange, { emissive: '#ff6a1a' }), 0, 0.24, d / 2 + 0.01));
+  g.add(at(k.mesh(box(0.86, 0.75, d * 0.8), PALETTE.wood2), 0, 0.92, 0));
+  for (const y of [0.7, 1.0, 1.24]) g.add(at(k.mesh(box(0.88, 0.04, d * 0.82), PALETTE.woodD), 0, y, 0));
+  g.add(at(k.mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.7, 8), PALETTE.steel), 0.28, 1.6, 0));
+  g.name = 'smoker';
+  return g;
+}
+
+/** An improvised fishing rod (B27): a planed shaft with wire guides and a reel; held in the weapon hand. */
+export function fishingRod(k: BuildKit): THREE.Group {
+  const g = new THREE.Group();
+  g.add(at(k.mesh(new THREE.CylinderGeometry(0.012, 0.025, 1.9, 6), PALETTE.wood2), 0, 0.95, 0));
+  g.add(at(k.mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.05, 8), PALETTE.steel), 0.04, 0.32, 0, 0, 0, Math.PI / 2));
+  g.name = 'fishing-rod';
+  return g;
+}

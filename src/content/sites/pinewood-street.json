@@ -242,6 +242,36 @@
         "kind": "crate",
         "x": 47.4,
         "z": 6.2
+      },
+      {
+        "kind": "wet-ground",
+        "x": 56,
+        "z": 58,
+        "model": "mud"
+      },
+      {
+        "kind": "wet-ground",
+        "x": 62,
+        "z": 44,
+        "model": "mud"
+      },
+      {
+        "kind": "wet-ground",
+        "x": 31.5,
+        "z": 51.5,
+        "model": "mud"
+      },
+      {
+        "kind": "wet-ground",
+        "x": -30,
+        "z": -40,
+        "model": "mud"
+      },
+      {
+        "kind": "wet-ground",
+        "x": 40,
+        "z": -53.5,
+        "model": "mud"
       }
     ]
   }

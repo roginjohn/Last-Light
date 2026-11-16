@@ -129,5 +129,21 @@
     "weight": 0.05,
     "description": "A field recipe for crude antibiotics. Learned when you pick it up.",
     "blueprint": "antibiotics"
+  },
+  {
+    "id": "worms",
+    "name": "Worms",
+    "category": "material",
+    "stack": 30,
+    "weight": 0.01,
+    "description": "Dug from wet ground by the water. Bait: fish bite sooner."
+  },
+  {
+    "id": "fish-chunks",
+    "name": "Fish chunks",
+    "category": "material",
+    "stack": 30,
+    "weight": 0.05,
+    "description": "Cut from a catch. Bait: big fish like it."
   }
 ]

@@ -119,5 +119,16 @@
     "noise": 2,
     "restock": 540,
     "uses": 2
+  },
+  {
+    "id": "wet-ground",
+    "name": "Wet ground",
+    "verb": "Dig",
+    "type": "node",
+    "loot": "worm-loot",
+    "hold": 1.5,
+    "noise": 2,
+    "restock": 810,
+    "uses": 2
   }
 ]

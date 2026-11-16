@@ -126,8 +126,21 @@ const RiverSchema = v.strictObject({
   /** Shallow crossings: within `length / 2` of the point the river is only `depth` deep. */
   fords: v.optional(v.array(v.strictObject({ x: v.number(), z: v.number(), length: Positive, depth: Positive })), []),
 });
+/** A pier (B27): a deck you walk on over the water (fishing is better from its end). Along `axis`, centred on (x, z). */
+const PierSchema = v.strictObject({
+  id: Id,
+  x: v.number(),
+  z: v.number(),
+  len: Positive,
+  width: Positive,
+  axis: v.picklist(['x', 'z']),
+  /** Height of the deck's top. */
+  deck: v.number(),
+});
+export type PierDef = v.InferOutput<typeof PierSchema>;
 const WaterSchema = v.strictObject({
   bank: Positive,
+  piers: v.optional(v.array(PierSchema), []),
   lakes: v.optional(v.array(LakeSchema), []),
   rivers: v.optional(v.array(RiverSchema), []),
 });
@@ -158,7 +171,7 @@ export const MapSchema = v.strictObject({
     flats: v.optional(v.array(v.strictObject({ x: v.number(), z: v.number(), r: Positive })), []),
   }),
   roads: v.optional(v.array(RoadSchema), []),
-  water: v.optional(WaterSchema, { bank: 4, lakes: [], rivers: [] }),
+  water: v.optional(WaterSchema, { bank: 4, piers: [], lakes: [], rivers: [] }),
   kits: v.pipe(v.array(KitSchema), v.minLength(1)),
   tiles: v.pipe(v.array(TileSchema), v.minLength(1)),
 });

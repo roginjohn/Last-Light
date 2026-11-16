@@ -1,4 +1,4 @@
-import type { WaterDef } from '../content/schemas';
+import type { PierDef, WaterDef } from '../content/schemas';
 
 const smooth = (t: number): number => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
@@ -94,12 +94,29 @@ export class Water {
     const bank = def?.bank ?? 4;
     this.bank = bank;
     this.bodies = [...(def?.lakes ?? []).map((l) => lake(l, bank)), ...(def?.rivers ?? []).map((r) => river(r, bank))];
+    this.pierDefs = def?.piers ?? [];
   }
+
+  private readonly pierDefs: readonly PierDef[];
 
   private readonly bank: number;
 
   get list(): readonly WaterBody[] {
     return this.bodies;
+  }
+
+  /** Piers (B27): decks over the water. */
+  get piers(): readonly PierDef[] {
+    return this.pierDefs;
+  }
+
+  /** The pier under (x, z), or null. */
+  pierAt(x: number, z: number): PierDef | null {
+    for (const p of this.pierDefs) {
+      const [along, across] = p.axis === 'x' ? [x - p.x, z - p.z] : [z - p.z, x - p.x];
+      if (Math.abs(along) <= p.len / 2 && Math.abs(across) <= p.width / 2) return p;
+    }
+    return null;
   }
 
   /**
@@ -149,4 +166,19 @@ export class Water {
     }
     return Math.max(0, d);
   }
+}
+
+/** The water as the simulation reads it (B26–B27), from a map. */
+export function waterOf(map: { depthAt(x: number, z: number): number; standAt(x: number, z: number): number; water: Water }): {
+  depth(x: number, z: number): number;
+  ground(x: number, z: number): number;
+  body(x: number, z: number): 'lake' | 'river' | null;
+  pier(x: number, z: number): boolean;
+} {
+  return {
+    depth: map.depthAt,
+    ground: map.standAt,
+    body: (x, z) => map.water.bodyAt(x, z)?.kind ?? null,
+    pier: (x, z) => map.water.pierAt(x, z) !== null,
+  };
 }

@@ -18,5 +18,14 @@
     "description": "Takes engines and machinery apart for parts. Carry it to use it.",
     "equip": "tool",
     "tool": "wrench"
+  },
+  {
+    "id": "improvised-rod",
+    "name": "Improvised rod",
+    "category": "tool",
+    "stack": 1,
+    "weight": 0.8,
+    "description": "A plank, wire guides and a line. Carry it to fish from the shore (E at the water).",
+    "tool": "rod"
   }
 ]

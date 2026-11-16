@@ -5,6 +5,7 @@ import PLAYER from './balance/player.json';
 import POWER from './balance/power.json';
 import RADIO from './balance/radio.json';
 import WATER from './balance/water.json';
+import FISHING from './balance/fishing.json';
 import SCOUT from './balance/scout.json';
 import { buildContent } from './validate';
 
@@ -172,6 +173,12 @@ export function base(): Record<string, unknown> {
       table: RADIO.table.map((t) => ('loot' in t ? { ...t, loot: 'drops' } : { ...t })),
     },
     'balance/water.json': structuredClone(WATER),
+    'balance/fishing.json': {
+      ...structuredClone(FISHING),
+      bait: ['cloth'],
+      species: FISHING.species.map((s) => ({ ...s, item: 'cloth' })),
+      junkTable: FISHING.junkTable.map((j) => ({ ...j, loot: 'drops' })),
+    },
     'balance/world.json': { map: 'tiny', loadRadius: 1, unloadRadius: 2, checks: { overhang: 4, roadLane: 2, agent: 0.35, reach: 1.8 } },
     'maps/a.json': [
       {
