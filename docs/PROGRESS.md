@@ -73,7 +73,7 @@
   - Scout waits on the shore.
 - Browser tests: swim in the lake and wade the ford (desktop). New visual golden: the water look-dev scene.
 - Every tier's perf budget holds. Flat water on Low is one quad, keeping Low's worst case at 97.5k of 100k triangles.
-- The single-core e2e run: E2E_RESULT.
+- The single-core e2e run: 146 passed (desktop, mobile Chromium and mobile WebKit, the hit-target audit included), in 30 min.
 
 ---
 
