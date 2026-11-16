@@ -66,7 +66,7 @@
   - every drop site is clear and reachable from home.
 - Browser tests: build a bench, read the Radio tab, open a crate (desktop); the Radio tab passes the touch-target audit at three phone sizes on both phone engines.
 - The visual baselines and every tier's perf budgets are unchanged.
-- The single-core e2e run: E2E_RESULT.
+- The single-core e2e run: 144 passed (desktop, mobile Chromium and mobile WebKit, the hit-target audit included), in 28 min.
 
 ---
 
