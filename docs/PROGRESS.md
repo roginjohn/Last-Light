@@ -80,7 +80,7 @@
 - Browser tests:
   - desktop: sound starts on the first click, day ambience plays, a swing plays an effect, and Settings has the Sound section;
   - phones (Chromium and WebKit): the first tap starts sound with no errors.
-- The single-core e2e run: E2E_RESULT.
+- The single-core e2e run: 155 passed (desktop, mobile Chromium and mobile WebKit, the hit-target audit included), in 34 min. Earlier runs showed the desktop combat test was flaky on one core (it also failed with audio off): it now turns Rook back if he walks past the walker and allows more tries. Audio decoding also got gentler: one file at a time, effects first.
 - **Not verified: the mix itself.** That's for your ears at the gate.
 
 ---
