@@ -294,7 +294,9 @@ function director(
   return {
     threat: () => threat,
     step(dt: number) {
-      const phase = getClock(sim)?.phase() ?? 'day';
+      const clock = getClock(sim);
+      if (!clock) return; // test scenes without the day/night clock: effects only
+      const phase = clock.phase();
       const target = threatOf({ phase, chasers: chasers(), health: health(), alarm: mood.now < mood.alarmUntil, big: mood.big });
       threat = stepThreat(threat, target, dt);
       dayClock = phase === 'day' ? dayClock + dt : 0;

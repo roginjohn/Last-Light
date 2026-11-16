@@ -237,17 +237,44 @@ export class AudioEngine {
     for (const takes of Object.values(SFX_FILES)) for (const url of takes) void this.load(url);
   }
 
+  /**
+   * Loads and decodes a file, one at a time: decoding is heavy, and a burst of it (every effect at
+   * the first tap, a minute of music) would stall frames on a weak phone. Effects go ahead of loops.
+   */
   private load(url: string): Promise<AudioBuffer | null> {
     let p = this.buffers.get(url);
     if (!p) {
-      p = fetch(this.base + url)
-        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
-        .then((b) => this.ctx.decodeAudioData(b))
-        .then((b) => (this.ready.set(url, b), b))
-        .catch(() => null);
+      p = new Promise<AudioBuffer | null>((done) => {
+        const job = () =>
+          fetch(this.base + url)
+            .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+            .then((b) => this.ctx.decodeAudioData(b))
+            .then((b) => (this.ready.set(url, b), b))
+            .catch(() => null)
+            .then(done);
+        if (url.includes('/mus-') || url.includes('/amb-')) this.queue.push(job);
+        else this.queue.unshift(job);
+        this.pump();
+      });
       this.buffers.set(url, p);
     }
     return p;
+  }
+
+  private readonly queue: (() => Promise<void>)[] = [];
+  private busy = false;
+  /** Runs the next queued load, with a short breather between them. */
+  private pump(): void {
+    if (this.busy) return;
+    const job = this.queue.shift();
+    if (!job) return;
+    this.busy = true;
+    void job().then(() =>
+      setTimeout(() => {
+        this.busy = false;
+        this.pump();
+      }, 30),
+    );
   }
 
   state(): string {
