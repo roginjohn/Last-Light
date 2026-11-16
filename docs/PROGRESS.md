@@ -76,7 +76,7 @@
 - Browser tests:
   - desktop: cast from the pier, hook, reel in with quick fishing;
   - phone (Chromium and WebKit): the context button casts and hooks, the panel stays clear of the touch controls, and the hit-target audit passes.
-- The single-core e2e run: E2E_RESULT.
+- The single-core e2e run: 149 passed (desktop, mobile Chromium and mobile WebKit, the hit-target audit included), in 30.5 min. The first run caught a too-tight timing in the desktop fishing test and the water golden (now with the pier); both fixed.
 
 ---
 
