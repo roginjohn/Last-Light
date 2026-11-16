@@ -84,7 +84,7 @@
 - Browser tests:
   - desktop: pick seeds on the card, plant, grow, harvest;
   - phone (Chromium and WebKit): the card picks seeds, the context button plants, the card stays clear of the touch controls, and the hit-target audit passes.
-- The single-core e2e run: E2E_RESULT.
+- The single-core e2e run: 152 passed (desktop, mobile Chromium and mobile WebKit, the hit-target audit included), in 31 min. The first run caught the radio test expecting a clear day 6: adding rain re-rolls the seeded weather (now day 5).
 
 ---
 
