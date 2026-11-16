@@ -3,6 +3,7 @@ import { EN } from '../strings/en';
 import { BaseChips } from './BaseChips';
 import { ScoutButton, ScoutPanel } from './Scout';
 import { FishingPanel } from './Fishing';
+import { GardenCard } from './Garden';
 import type { HudStore } from '../store';
 import { clockText, type DayPhase } from './clockText';
 import { ItemIcon } from '../inventory/ItemIcon';
@@ -388,9 +389,11 @@ export function Hud({ hud }: { hud: HudStore }): JSX.Element {
       <Actions hud={hud} />
       <TopButtons hud={hud} />
       <ScoutPanel hud={hud} />
+      <GardenCard hud={hud} place="top" />
       <div class="ll-right">
         <Tracking hud={hud} />
         <WaveCard hud={hud} />
+        <GardenCard hud={hud} place="right" />
       </div>
     </div>
   );

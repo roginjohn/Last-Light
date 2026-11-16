@@ -368,5 +368,69 @@
       "item": "fish-stew",
       "count": 1
     }
+  },
+  {
+    "id": "watering-can",
+    "name": "Watering can",
+    "group": "tool",
+    "station": "hand",
+    "tech": "farming",
+    "time": 3,
+    "inputs": [
+      {
+        "item": "scrap-metal",
+        "count": 3
+      },
+      {
+        "item": "nails",
+        "count": 4
+      }
+    ],
+    "output": {
+      "item": "watering-can",
+      "count": 1
+    }
+  },
+  {
+    "id": "baked-potato",
+    "name": "Baked potato",
+    "group": "food",
+    "station": "kitchen",
+    "time": 8,
+    "inputs": [
+      {
+        "item": "potato",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "baked-potato",
+      "count": 1
+    }
+  },
+  {
+    "id": "veg-stew",
+    "name": "Vegetable stew",
+    "group": "food",
+    "station": "kitchen",
+    "time": 10,
+    "inputs": [
+      {
+        "item": "potato",
+        "count": 1
+      },
+      {
+        "item": "corn",
+        "count": 1
+      },
+      {
+        "item": "water-bottle",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "veg-stew",
+      "count": 1
+    }
   }
 ]

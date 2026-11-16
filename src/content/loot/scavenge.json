@@ -248,6 +248,24 @@
         "weight": 1,
         "min": 1,
         "max": 1
+      },
+      {
+        "item": "lettuce-seeds",
+        "weight": 1,
+        "min": 2,
+        "max": 4
+      },
+      {
+        "item": "seed-potatoes",
+        "weight": 1,
+        "min": 2,
+        "max": 4
+      },
+      {
+        "item": "pumpkin-seeds",
+        "weight": 1,
+        "min": 2,
+        "max": 3
       }
     ]
   },
@@ -302,6 +320,18 @@
         "weight": 1,
         "min": 1,
         "max": 1
+      },
+      {
+        "item": "corn-seeds",
+        "weight": 2,
+        "min": 2,
+        "max": 4
+      },
+      {
+        "item": "lettuce-seeds",
+        "weight": 1,
+        "min": 2,
+        "max": 4
       }
     ]
   },

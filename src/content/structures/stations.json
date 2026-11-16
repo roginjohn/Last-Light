@@ -128,5 +128,27 @@
     "depth": 0.9,
     "tech": "basic-tools",
     "description": "A stone firebox with a wooden chamber on top. Smokes fish over a slow fire."
+  },
+  {
+    "id": "garden-bed",
+    "name": "Garden bed",
+    "kind": "bed",
+    "tier": 1,
+    "hp": 60,
+    "cost": [
+      {
+        "item": "planks",
+        "count": 4
+      },
+      {
+        "item": "fiber",
+        "count": 2
+      }
+    ],
+    "tint": "#6b4a2f",
+    "model": "bed",
+    "depth": 1.0,
+    "tech": "farming",
+    "description": "A raised bed for six plants. Plant seeds with E, keep it watered, harvest when it's ready."
   }
 ]

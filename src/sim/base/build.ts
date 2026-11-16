@@ -164,7 +164,8 @@ export function registerBuilding(sim: Simulation, content: Content, base: BaseHa
     const r = content.balance.player.radius;
     const STEP = 0.5;
     const half = Math.ceil((rules.radius + 4) / STEP);
-    const piece = s.kind === 'gate' || s.kind === 'trap' ? null : wallBox(p.x, p.z, p.rot, rules.segment, halfDepth(s.id) * 2);
+    const piece =
+      s.kind === 'gate' || s.kind === 'trap' || s.kind === 'bed' ? null : wallBox(p.x, p.z, p.rot, rules.segment, halfDepth(s.id) * 2);
     const pc = piece ? Math.cos(piece.rot) : 0,
       ps = piece ? Math.sin(piece.rot) : 0;
     const out = { x: 0, z: 0 };

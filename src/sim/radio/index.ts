@@ -35,6 +35,12 @@ declare module '../../core/events' {
   }
 }
 
+const todays = new WeakMap<Simulation, WeatherKind>();
+/** Today's weather (B25), for other modules (B28: rain waters the garden); undefined without a radio module. */
+export function weatherToday(sim: Simulation): WeatherKind | undefined {
+  return todays.get(sim);
+}
+
 /** The supply crate of the day, from the moment the radio announces it. */
 interface SupplyDrop {
   site: string;
@@ -104,6 +110,7 @@ export function registerRadio(sim: Simulation, content: Content, base: BaseHandl
 
   const applyWeather = (d: number) => {
     weather = weatherOn(rules, sim.seed, d);
+    todays.set(sim, weather);
     setSightScale(sim, weather.sight);
     mods.set('weather', weather.water === 1 ? [] : [{ stat: 'water.drain', op: 'mul', value: weather.water }]);
   };

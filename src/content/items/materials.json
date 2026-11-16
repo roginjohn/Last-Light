@@ -145,5 +145,37 @@
     "stack": 30,
     "weight": 0.05,
     "description": "Cut from a catch. Bait: big fish like it."
+  },
+  {
+    "id": "lettuce-seeds",
+    "name": "Lettuce seeds",
+    "category": "material",
+    "stack": 50,
+    "weight": 0.02,
+    "description": "Plant in a garden bed. Ready in 2 days; thirsty."
+  },
+  {
+    "id": "seed-potatoes",
+    "name": "Seed potatoes",
+    "category": "material",
+    "stack": 50,
+    "weight": 0.02,
+    "description": "Plant in a garden bed. Ready in 4 days; needs little water."
+  },
+  {
+    "id": "corn-seeds",
+    "name": "Corn seeds",
+    "category": "material",
+    "stack": 50,
+    "weight": 0.02,
+    "description": "Plant in a garden bed. Ready in 6 days."
+  },
+  {
+    "id": "pumpkin-seeds",
+    "name": "Pumpkin seeds",
+    "category": "material",
+    "stack": 50,
+    "weight": 0.02,
+    "description": "Plant in a garden bed. Ready in 8 days."
   }
 ]

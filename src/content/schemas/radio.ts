@@ -73,6 +73,8 @@ export const RadioBalanceSchema = v.strictObject({
           water: Positive,
           /** 0..1: how much haze the renderer draws. */
           haze: v.pipe(v.number(), v.minValue(0), v.maxValue(1)),
+          /** Rain (B28): it falls on screen and waters every garden bed. */
+          rain: v.optional(v.boolean(), false),
         }),
       ),
       v.minLength(1),

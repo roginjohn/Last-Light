@@ -271,3 +271,59 @@ test('fishing by touch (B27): the context button casts and hooks; the panel stay
   await tap();
   await expect.poll(async () => (await stats(page)).debug['fishing.state'], { timeout: 5_000 }).toBe('fight');
 });
+
+test('farming by touch (B28): the bed card picks seeds, the context button plants; card clear of the controls; the audit passes', async ({
+  page,
+}) => {
+  await open(page, '&flags=-zombies&time=day');
+  await page.evaluate(() => {
+    const api = (
+      window as unknown as {
+        __lastLight: { place(s: string, x: number, z: number): void; farmKit(): void; teleport(x: number, z: number): void };
+      }
+    ).__lastLight;
+    api.place('garden-bed', 30, 6);
+    api.farmKit();
+    api.teleport(30, 7.4);
+  });
+  const card = page.locator('#ui .ll-garden');
+  await expect(card).toBeVisible({ timeout: 15_000 });
+  await card.getByRole('radio', { name: /Pumpkins/ }).tap();
+  await expect(card.getByRole('radio', { name: /Pumpkins/ })).toHaveAttribute('aria-checked', 'true');
+  expect(await auditTargets(page)).toEqual([]);
+  // The card is on screen and covers no touch control.
+  const c = await card.boundingBox();
+  const v = viewport(page);
+  expect(c && c.x >= 0 && c.y >= 0 && c.x + c.width <= v.width && c.y + c.height <= v.height).toBe(true);
+  for (const b of await page.locator('.ll-touch [data-touch-action]').all()) {
+    const r = await b.boundingBox();
+    if (!r || !c) continue;
+    const overlap = c.x < r.x + r.width && r.x < c.x + c.width && c.y < r.y + r.height && r.y < c.y + c.height;
+    expect(overlap, (await b.getAttribute('data-touch-action')) ?? '').toBe(false);
+  }
+  // The context button plants the chosen seeds (held until the bed is planted: a tap can fall between ticks).
+  const button = page.locator('.ll-touch [data-touch-action=interact]');
+  await expect(button).toContainText('Plant');
+  const [x, y] = await centre(page, '.ll-touch [data-touch-action=interact]');
+  const send = (type: string) =>
+    page.evaluate(
+      ([type, x, y]) => {
+        document.elementFromPoint(x as number, y as number)?.dispatchEvent(
+          new PointerEvent(type as string, {
+            bubbles: true,
+            cancelable: true,
+            pointerId: 9,
+            pointerType: 'touch',
+            clientX: x as number,
+            clientY: y as number,
+            isPrimary: true,
+          }),
+        );
+      },
+      [type, x, y],
+    );
+  await send('pointerdown');
+  await expect.poll(async () => String((await stats(page)).debug['farming.bed']), { timeout: 10_000 }).toMatch(/^pumpkin/);
+  await send('pointerup');
+  await expect(card).toContainText('Growing');
+});

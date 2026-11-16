@@ -6,6 +6,7 @@ import POWER from './balance/power.json';
 import RADIO from './balance/radio.json';
 import WATER from './balance/water.json';
 import FISHING from './balance/fishing.json';
+import FARMING from './balance/farming.json';
 import SCOUT from './balance/scout.json';
 import { buildContent } from './validate';
 
@@ -113,6 +114,20 @@ export function base(): Record<string, unknown> {
         description: '',
       },
     ],
+    'structures/beds.json': [
+      {
+        id: 'bed',
+        name: 'Bed',
+        kind: 'bed',
+        tier: 1,
+        hp: 50,
+        cost: [{ item: 'cloth', count: 1 }],
+        tint: '#ffffff',
+        model: 'bed',
+        depth: 1,
+        description: '',
+      },
+    ],
     'balance/build.json': { segment: 2, radius: 14, refund: 0.5, noise: 8, ratingPerHp: 5 },
     'balance/crafting.json': { known: [], queue: 5, noise: 5 },
     'balance/progression.json': {
@@ -178,6 +193,12 @@ export function base(): Record<string, unknown> {
       bait: ['cloth'],
       species: FISHING.species.map((s) => ({ ...s, item: 'cloth' })),
       junkTable: FISHING.junkTable.map((j) => ({ ...j, loot: 'drops' })),
+    },
+    'balance/farming.json': {
+      ...structuredClone(FARMING),
+      bed: 'bed',
+      can: { ...FARMING.can, empty: 'cloth', full: 'cloth' },
+      crops: FARMING.crops.map((c) => ({ ...c, seed: 'cloth', item: 'cloth' })),
     },
     'balance/world.json': { map: 'tiny', loadRadius: 1, unloadRadius: 2, checks: { overhang: 4, roadLane: 2, agent: 0.35, reach: 1.8 } },
     'maps/a.json': [

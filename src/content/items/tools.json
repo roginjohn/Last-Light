@@ -27,5 +27,21 @@
     "weight": 0.8,
     "description": "A plank, wire guides and a line. Carry it to fish from the shore (E at the water).",
     "tool": "rod"
+  },
+  {
+    "id": "watering-can",
+    "name": "Watering can",
+    "category": "tool",
+    "stack": 1,
+    "weight": 0.6,
+    "description": "Empty. Fill it at the lake or the river with E, then water a garden bed."
+  },
+  {
+    "id": "watering-can-full",
+    "name": "Watering can (full)",
+    "category": "tool",
+    "stack": 1,
+    "weight": 4,
+    "description": "Full of water: enough for one garden bed. E at a dry bed waters it."
   }
 ]

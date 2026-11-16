@@ -1,4 +1,5 @@
 import type { FeatureModule } from '../app/featureModule';
+import { getBase } from '../sim/base';
 import { registerFishing, type Fishing } from '../sim/fishing';
 import { getInventory } from '../sim/inventory';
 import { playerOf } from '../sim/player';
@@ -78,7 +79,9 @@ export const fishing: FeatureModule = {
       const state = f.state();
       if (state === 'idle' && frame++ % LOOK_EVERY === 0) {
         const T = sim.c.Transform;
-        canCast = f.spotFrom(T.x[rook.eid] ?? 0, T.z[rook.eid] ?? 0) !== null;
+        const x = T.x[rook.eid] ?? 0,
+          z = T.z[rook.eid] ?? 0;
+        canCast = f.spotFrom(x, z) !== null && !getBase(sim)?.claimed(x, z); // something else takes E here (B28: filling the can)
       }
       showPrompt(promptFor(state, canCast, f));
       hud.set(hud.fishing, panel(f, state, touch) ?? (card && card.until > now() ? card.view : null));

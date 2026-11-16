@@ -57,5 +57,21 @@
       }
     ],
     "description": "Wiring a generator, panels, batteries and floodlights together: light for the night."
+  },
+  {
+    "id": "farming",
+    "name": "Farming",
+    "requires": ["basic-tools"],
+    "cost": [
+      {
+        "item": "fiber",
+        "count": 4
+      },
+      {
+        "item": "planks",
+        "count": 2
+      }
+    ],
+    "description": "Garden beds and a watering can: plant seeds, keep them watered, harvest."
   }
 ]

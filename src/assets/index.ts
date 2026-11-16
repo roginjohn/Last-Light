@@ -17,6 +17,7 @@ export {
   radioBench,
   supplyCrate,
   smoker,
+  gardenBed,
   fishingRod,
 } from './builders/structures';
 export { generator, solarPanel, batteryBank, floodlight, spikeStrip, barbedWire, tripwire, FLOODLIGHT_HEIGHT } from './builders/power';

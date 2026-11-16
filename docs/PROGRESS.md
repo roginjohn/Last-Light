@@ -4,8 +4,8 @@
 
 ## Current state
 - **Milestone:** Milestone M3 · Vertical slice (B22–B30) is under way. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B27 · Fishing v1
-- **Next batch:** **B28**, when you say go. All JS is now budgeted at 300 kB (you raised it for B27).
+- **Last completed batch:** B28 · Farming v1
+- **Next batch:** **B29 · Audio**, when you say go. Its decisions come first: the sound pack (RESOURCES lists CC0 options), Howler, and the all-JS budget (289.1 of 300 kB).
 - **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
@@ -15,6 +15,7 @@
   - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
   - Did crafting and building costs, and food and water, feel right?
   I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) alongside the next batches.
+  - New in B28: learn Farming (Crafting → tech), build a garden bed (build mode → Food & water), plant the starter seeds from the stash, and water with a can filled at the lake. Does a bed feel worth tending? Is the watering trip fair, or a chore? Do rainy days help enough?
   - New in B27: craft a rod (by hand), dig worms from the wet ground near the water and fish from the Mirror Lake pier or any shore. Is the tension bar fun or fiddly? Is quick fishing (Settings) a fair trade? Is smoked fish worth building the smoker?
   - New in B26: swim in Mirror Lake (south-east of home) and wade the river's fords (north forest). Does the water read well? Is swimming too forgiving or too punishing? Do zombies giving up at the shore feel right?
   - New in B25: build a radio bench (Electrics). Are the morning messages worth checking? Is a supply drop worth the walk and the zombies it draws? Did a horde warning change how you prepared?
@@ -31,7 +32,7 @@
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- **Startup JS is 238.7 of 240 kB and all JS 283.8 of 300 kB** (ADR 0028; B27 added fishing and moved item, structure and tech descriptions out of startup, ADR 0032). About 1.3 kB of startup headroom is left. The next lever is loading touch controls only on touch devices (that needs a second budget for phones); otherwise it's your call to raise the startup budget. The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play.
+- **Startup JS is 242.5 of 250 kB and all JS 289.1 of 300 kB** (you raised startup to 250 kB for B28, ADR 0033). The next startup lever is loading touch controls only on touch devices (ADR 0028; it needs a second budget for phones). Audio (B29) needs a look at the all-JS budget. The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play.
 - The map ends at invisible walls just inside its tree line (the roads run on out of reach). The full Pinewood Hollow comes in B31.
 - The zoomed-out 300-zombie scene is still near its limits: Low 98k of 100k triangles (ADR 0025 has every tier). Draw calls have room again since Rook and Scout became one mesh each (ADR 0029). Grass is a little thinner than the old street's, and the terrain is sampled every 2 m.
 - The mobile UI goldens use the system font. If CI's fonts render differently, the baselines are refreshed from CI's images.
@@ -43,6 +44,47 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B28 · Farming v1 (2026-11-16)
+**Done** (ADR 0033, mockup 27)
+- **Garden beds:** a new build piece in build mode's **Food & water** tab (Farming tech, which is cheap). 2 × 1 m, six plants, on the ground: nothing is blocked by it.
+- **Four crops:**
+  - lettuce (2 days, thirsty);
+  - potatoes (4 days, thrifty);
+  - corn (6 days);
+  - pumpkins (8 days).
+  - They grow in four visible stages while the bed has water.
+- **One bed gives about 36–40 food a day**, roughly half of what Rook eats. Harvests give a seed back per plant.
+- **The kitchen** makes a baked potato and vegetable stew. Corn is fishing bait too.
+- **Water:**
+  - a full bed lasts about a day (thirsty crops less, heat less);
+  - a dry bed stops growing (it never dies, and nothing rots);
+  - **the watering can** (made by hand) is filled at the lake or river with E, and waters one bed;
+  - **rain**, a new daily weather in the radio forecast, waters every bed all day and falls on screen (Medium and High).
+- **Seeds:** a starter packet in the stash (potatoes and lettuce), houses, shops, the radio's food crate and harvests.
+- **E at a bed** plants, waters or harvests. **The bed card** shows the crop, growth, water, the expected harvest, and a seed picker on an empty bed. It's in the right-hand column on desktop and at the top centre on phones.
+- **Zombies that get inside trample a bed:** one stage back, never destroyed.
+- Saved with the game.
+- **Startup budget raised to 250 kB** (your call).
+
+**Verified**
+- 461 unit and scenario tests pass. New for B28:
+  - growth math: ready after its days, four stages, drying rates, a dry bed stops, nothing rots;
+  - a bed feeds 30–45 food a day, part of Rook's need and never all of it;
+  - planting from the stash, then harvest yield and seeds back;
+  - real-time growth;
+  - the can: filled at the lake, waters a dry bed;
+  - nothing to do leaves E free;
+  - a rainy day fills every bed;
+  - trampling knocks a crop back one stage, and Rook never tramples;
+  - saves;
+  - content: tech, recipes, bait, seed sources and rain.
+- Browser tests:
+  - desktop: pick seeds on the card, plant, grow, harvest;
+  - phone (Chromium and WebKit): the card picks seeds, the context button plants, the card stays clear of the touch controls, and the hit-target audit passes.
+- The single-core e2e run: E2E_RESULT.
 
 ---
 

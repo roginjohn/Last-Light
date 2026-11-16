@@ -22,6 +22,10 @@ export interface DebugApi {
   fishKit(): void;
   /** Hooks a bite on the next tick (B27 tests: the bite window is short on a slow runner). */
   fishHook(): void;
+  /** A watering can and seeds of every crop into the backpack (B28 tests). */
+  farmKit(): void;
+  /** Every planted bed grows this many in-game days at once, watered (B28 tests). */
+  farmGrow(days: number): void;
 }
 
 /**

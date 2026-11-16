@@ -110,5 +110,72 @@
     "use": {
       "food": 90
     }
+  },
+  {
+    "id": "lettuce",
+    "name": "Lettuce",
+    "category": "food",
+    "stack": 10,
+    "weight": 0.3,
+    "description": "Crisp and quick to grow. Doesn't fill you for long.",
+    "use": {
+      "food": 12
+    }
+  },
+  {
+    "id": "potato",
+    "name": "Potato",
+    "category": "food",
+    "stack": 10,
+    "weight": 0.25,
+    "description": "Filling enough raw, better baked.",
+    "use": {
+      "food": 12
+    }
+  },
+  {
+    "id": "corn",
+    "name": "Corn",
+    "category": "food",
+    "stack": 10,
+    "weight": 0.3,
+    "description": "Sweet corn on the cob. Also makes fair bait.",
+    "use": {
+      "food": 20
+    }
+  },
+  {
+    "id": "pumpkin",
+    "name": "Pumpkin",
+    "category": "food",
+    "stack": 10,
+    "weight": 2.5,
+    "description": "Slow to grow, and a meal on its own.",
+    "use": {
+      "food": 48
+    }
+  },
+  {
+    "id": "baked-potato",
+    "name": "Baked potato",
+    "category": "food",
+    "stack": 10,
+    "weight": 0.25,
+    "description": "Baked in the coals until the skin cracks.",
+    "use": {
+      "food": 26
+    }
+  },
+  {
+    "id": "veg-stew",
+    "name": "Vegetable stew",
+    "category": "food",
+    "stack": 10,
+    "weight": 0.6,
+    "description": "Potato and corn simmered with water. Food and drink at once.",
+    "use": {
+      "food": 55,
+      "water": 20
+    }
   }
 ]

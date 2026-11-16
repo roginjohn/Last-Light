@@ -138,6 +138,18 @@ export function smoker(k: BuildKit, depth = 0.9): THREE.Group {
   return g;
 }
 
+/** A raised garden bed (B28): a plank frame 2 m long filled with dark soil, in two rows. Crops draw on top. */
+export function gardenBed(k: BuildKit, depth = 1): THREE.Group {
+  const g = new THREE.Group();
+  const d = depth * 0.9;
+  g.add(at(k.mesh(box(1.9, 0.18, d - 0.1), '#3e2b1d'), 0, 0.1, 0));
+  for (const z of [-d / 2, d / 2]) g.add(at(k.mesh(box(1.96, 0.24, 0.06), PALETTE.wood2), 0, 0.12, z));
+  for (const x of [-0.95, 0.95]) g.add(at(k.mesh(box(0.06, 0.24, d), PALETTE.wood2), x, 0.12, 0));
+  g.add(at(k.mesh(box(1.8, 0.02, 0.05), '#2f2116'), 0, 0.2, 0)); // the furrow between the rows
+  g.name = 'garden-bed';
+  return g;
+}
+
 /** An improvised fishing rod (B27): a planed shaft with wire guides and a reel; held in the weapon hand. */
 export function fishingRod(k: BuildKit): THREE.Group {
   const g = new THREE.Group();
