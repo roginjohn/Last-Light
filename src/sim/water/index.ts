@@ -11,14 +11,27 @@ export type WaterBand = 0 | 1 | 2;
  * registered, the player wades and swims, zombies and Scout stay out of swim-depth water and are
  * slowed wading, and the nav grid treats that water as a wall.
  */
-export function registerWater(
-  sim: Simulation,
-  content: Content,
-  depth: (x: number, z: number) => number,
-  ground: (x: number, z: number) => number = () => 0,
-): void {
+/** What the world tells the sim about its water (`WorldMap` provides all of it). */
+export interface WaterWorld {
+  depth(x: number, z: number): number;
+  /** What bodies stand on: the drawn ground, or a pier's deck. */
+  ground?(x: number, z: number): number;
+  body?(x: number, z: number): 'lake' | 'river' | null;
+  pier?(x: number, z: number): boolean;
+}
+
+export function registerWater(sim: Simulation, content: Content, world: WaterWorld): void {
+  const { depth } = world;
+  const ground = world.ground ?? (() => 0);
   const w = content.balance.water;
-  sim.water = { depth, wade: w.wade, swim: w.swim, wadeScale: w.zombieWade };
+  sim.water = {
+    depth,
+    wade: w.wade,
+    swim: w.swim,
+    wadeScale: w.zombieWade,
+    body: world.body ?? (() => null),
+    pier: world.pier ?? (() => false),
+  };
   // Bodies stand on the drawn ground (on the bed when wading); a swimmer floats with his head out.
   sim.addSystem(
     'water/heights',

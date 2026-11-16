@@ -1426,3 +1426,66 @@ kbd {
 #ui[data-size^='phone'] .ll-scout-cmds kbd {
   display: none;
 }
+
+/* Fishing (B27, mockup 28): the line's state and the tension bar. */
+.ll-fishing {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--safe-b) + 150px);
+  transform: translateX(-50%);
+  width: min(360px, 70vw);
+  padding: 10px 14px;
+  display: grid;
+  gap: 6px;
+  text-align: center;
+}
+.ll-fishing span {
+  color: var(--ll-muted);
+  font-size: 13px;
+}
+.ll-fishing.bite strong {
+  color: var(--ll-accent);
+  font-size: 22px;
+}
+.ll-tension {
+  position: relative;
+  height: 16px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #6b7c8f, #3a3a3a 50%, #b33a2a);
+}
+.ll-tension .sweet {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: #4caf50;
+  opacity: 0.85;
+}
+.ll-tension .mark {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 4px;
+  margin-left: -2px;
+  background: #fff;
+  border-radius: 2px;
+}
+.ll-tension small {
+  position: absolute;
+  top: 18px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--ll-muted);
+}
+.ll-fishing .ll-bar {
+  margin-top: 12px;
+}
+.ll-fishing .ll-bar > i {
+  background: var(--ll-accent);
+}
+#ui[data-size^='phone'] .ll-fishing {
+  bottom: calc(var(--safe-b) + 96px);
+  padding: 6px 10px;
+}

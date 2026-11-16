@@ -6,6 +6,7 @@ import type { Inventory } from '../../sim/inventory';
 import type { CraftView, PartView, RecipeView, TechView } from '../../ui/crafting/types';
 import { EN } from '../../ui/strings/en';
 import { weaponStats } from './shared';
+import { textOf } from '../../content/text';
 
 /**
  * The Crafting tab's view (B18), built from the sim. A chunk of its own, loaded just after startup:
@@ -35,7 +36,7 @@ function recipeView(content: Content, craft: Crafting, r: Recipe): RecipeView {
     station: r.station,
     stationName: stationName(content, r.station),
     time: r.time,
-    output: { item: out.id, name: out.name, category: out.category, count: r.output.count, description: out.description },
+    output: { item: out.id, name: out.name, category: out.category, count: r.output.count, description: textOf('items', out.id) },
     parts,
     reason: why(craft.check(r.id)),
     missing: parts.find((p) => p.have < p.need)?.item ?? null,
@@ -55,7 +56,7 @@ function techView(content: Content, craft: Crafting, id: string): TechView {
   return {
     id,
     name: t.name,
-    description: t.description,
+    description: textOf('tech', t.id),
     known,
     reason: known ? null : why(craft.checkLearn(id)),
     cost: t.cost.map((k) => part(content, craft, k)),

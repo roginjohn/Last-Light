@@ -61,6 +61,13 @@ export const EN_MENUS = {
     homeBody: 'In Safari, tap Share, then Add to Home Screen. Last Light then opens full screen, without the address bar.',
     gotIt: 'Got it',
   },
+  /** The fish log on the Character page (B27). */
+  fishLog: {
+    title: 'Fish log',
+    found: (n: number, of: number) => `${n} of ${of} found`,
+    empty: 'Nothing caught yet. Craft a rod (by hand), then press E at deep water to cast.',
+    best: 'best',
+  },
   settings: {
     title: 'Quick settings',
     close: 'close',
@@ -106,6 +113,8 @@ export const EN_MENUS = {
     batterySaver: 'Battery saver (30 fps)',
     infection: 'Infection (Hard)',
     infectionNote: 'Zombie bites can infect; antibiotics cure it before it starts to hurt.',
+    quickFish: 'Quick fishing',
+    quickFishNote: 'Hold to reel, no tension bar: 75% of the catch, and no rare fish.',
     resume: 'Resume',
   },
   lock: {

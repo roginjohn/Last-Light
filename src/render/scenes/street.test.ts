@@ -15,7 +15,8 @@ describe('the street and its scavenging sites (B14)', () => {
     const street = buildStreet(new BuildKit('pinewood-street'), 0);
     const group = street.getObjectByName('gather-nodes');
     const placed = (group?.children ?? []).map((o) => [Math.round(o.position.x * 10) / 10, Math.round(o.position.z * 10) / 10]);
-    const nodes = site.lootables.filter((l) => l.model).map((l) => [l.x, l.z]);
+    // Wet ground (B27) lies on the open map, away from the street: only the game's node visuals draw it.
+    const nodes = site.lootables.filter((l) => l.model && l.model !== 'mud').map((l) => [l.x, l.z]);
     expect(placed).toEqual(nodes);
     expect(buildStreet(new BuildKit('pinewood-street'), 0, { nodes: false }).getObjectByName('gather-nodes')).toBeUndefined();
   });

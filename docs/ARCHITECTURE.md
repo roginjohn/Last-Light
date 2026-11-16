@@ -6,7 +6,7 @@
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
-├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, power, scout, radio, water, crafting, progression); index.ts = FEATURES;
+├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, power, scout, radio, water, fishing, crafting, progression); index.ts = FEATURES;
 │                        views/ (craftingView, buildView, progressView: lazy view builders; shared.ts: leaf helpers only, ADR 0023)
 ├─ app/
 │  ├─ game.ts            composes sim + renderer + input + screens + features; runs the loop; layout watcher,
@@ -43,7 +43,8 @@ src/
 │  ├─ registry.ts        Registry<T>: get(id) / has / all (sorted)
 │  ├─ assemble.ts        Content type + assembleContent(): registries from validated data (all that runs at startup)
 │  ├─ slots.ts           EQUIP_SLOTS (its own module, so the game doesn't load the schemas)
-│  ├─ virtual.d.ts       types for `virtual:content`
+│  ├─ virtual.d.ts       types for `virtual:content` and `virtual:content-text`
+│  ├─ text.ts            textOf(kind, id): item, structure and tech descriptions, served apart for the menus (ADR 0028, B27)
 │  └─ index.ts           CONTENT: `virtual:content` (validated when bundled, tools/build/contentPlugin.ts; ADR 0028) → registries
 ├─ platform/
 │  ├─ capabilities.ts    WebGL 2 + IndexedDB check
@@ -65,7 +66,7 @@ src/
 │                        function, per-tile heightmaps, heightAt, road pieces), assemble.ts (hand props + seeded Poisson
 │                        scatter per kit), index.ts (World: assembled tiles; clearings; siteSlots for tile deltas),
 │                        validate.ts (overhang, road lanes, home, crossings, reach; run on built footprints in tests),
-│                        water.ts (Water: lakes and rivers carved into the height function; depthAt, bodyAt; ADR 0031)
+│                        water.ts (Water: lakes and rivers carved into the height function; depthAt, bodyAt; piers, pierAt; ADR 0031–0032)
 ├─ save/                 saves (ADR 0024): format.ts (envelope, SAVE_VERSION = 2), migrations.ts (1→2: scavenge tile deltas), codec.ts (gzip JSON),
 │                        storage.ts (IndexedDB slot + backup, atomic; memory), index.ts (capture, check, restore, SaveStore)
 ├─ sim/                  (never imports three/ui/audio/render)
@@ -101,7 +102,8 @@ src/
 │  ├─ power/             registerPower (ADR 0026): networks by cable range, the load budget (solar → generators → batteries),
 │  │                     fuel and refuelling, lit floodlights as a ground field, rating; saves fuel and charge
 │  ├─ scout/             registerScout (ADR 0027): Scout the dog: found on day 2, commands, nose, bond, hunger, hurt/limp
-│  ├─ water/             registerWater (ADR 0031): WaterRules on the sim (depth, bands); bodies on the ground; waterBand, crossesDeep
+│  ├─ water/             registerWater (ADR 0031): WaterRules on the sim (depth, bands, body, pier); bodies on the ground; waterBand, crossesDeep
+│  ├─ fishing/           registerFishing (ADR 0032): cast/wait/bite/fight state machine, interruptions, the catch, fish log save part; line.ts (pure tension bar, bite roll, catch count)
 │  ├─ radio/             registerRadio (ADR 0030): weather each day; a bench hears 2–3 seeded messages (roll.ts, pure); supply crate; horde warning → director
 │  │                     (never dies), saves; brain.ts (his behaviour tree), steer.ts (gates and corners), types.ts
 │  ├─ traps/             registerTraps: spike strips, barbed wire (a slow field), tripwire alarms; uses, rearming; saves uses
@@ -127,7 +129,7 @@ src/
 │  │                     patch, roads, props, grass, coarse batch; tileColliders/worldColliders/boundaryWalls), tile.worker.ts,
 │  │                     packTile.ts (transferable arrays ↔ meshes), tileSource.ts (WorkerTileSource, main-thread fallback),
 │  │                     streaming.ts (TileStreamer: load ring 1, unload at 2, dispose), backdrop.ts, index.ts (WorldModels),
-│  │                     water.ts (lazy: lit water per body from a baked depth texture, foam, waves, fish shadows; B26)
+│  │                     water.ts (lazy: lit water per body from a baked depth texture, foam, waves, fish shadows; piers; B26–B27)
 │  ├─ bridge.ts          RenderBridge: entity → pooled object or instance slot, interpolated transforms
 │  ├─ visualPool.ts      VisualPool: per-kind factories, acquire/release/prewarm, stats
 │  ├─ anim/              animation (ADR 0008): pose.ts (offset poses → joint matrices), animator.ts (locomotion,

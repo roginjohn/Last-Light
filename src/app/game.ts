@@ -1,4 +1,5 @@
 import { registerWater } from '../sim/water';
+import { waterOf } from '../world/water';
 import * as THREE from 'three';
 import { CONTENT } from '../content';
 import { FeatureFlags } from '../core/flags';
@@ -139,7 +140,7 @@ export class Game {
 
     // The map (B22): every tile's colliders now, models streamed. Scavenging draws its own trees and rocks (B14).
     this.world = new World(CONTENT);
-    registerWater(this.sim, CONTENT, this.world.map.depthAt, this.world.map.heightAt); // before the nav grid is built (B26)
+    registerWater(this.sim, CONTENT, waterOf(this.world.map)); // before the nav grid is built (B26)
     this.sim.collision.addBoxes(worldColliders(this.world));
     this.sim.collision.addBoxes(boundaryWalls(this.world));
     this.worldModels = new WorldModels(this.world, this.view.scene, preset.grassDensity, CONTENT.balance.world, opts.tier !== 'low');

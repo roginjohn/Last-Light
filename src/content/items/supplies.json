@@ -65,5 +65,50 @@
       "health": 5,
       "cures": true
     }
+  },
+  {
+    "id": "raw-fish",
+    "name": "Raw fish",
+    "category": "food",
+    "stack": 10,
+    "weight": 0.5,
+    "description": "A fresh fillet. Edible raw, much better smoked or in a stew.",
+    "use": {
+      "food": 20
+    }
+  },
+  {
+    "id": "smoked-fish",
+    "name": "Smoked fish",
+    "category": "food",
+    "stack": 10,
+    "weight": 0.3,
+    "description": "Dry, salty and filling. Smoked over a slow fire.",
+    "use": {
+      "food": 55
+    }
+  },
+  {
+    "id": "fish-stew",
+    "name": "Fish stew",
+    "category": "food",
+    "stack": 5,
+    "weight": 0.6,
+    "description": "Fish, water and wild herbs. Warm and filling.",
+    "use": {
+      "food": 60,
+      "water": 15
+    }
+  },
+  {
+    "id": "golden-carp",
+    "name": "Golden carp",
+    "category": "food",
+    "stack": 3,
+    "weight": 3.0,
+    "description": "A rare, heavy, gleaming carp. Caught at dawn or dusk. A feast.",
+    "use": {
+      "food": 90
+    }
   }
 ]

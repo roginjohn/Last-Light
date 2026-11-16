@@ -15,7 +15,6 @@ export interface SlotView {
   item: string;
   name: string;
   category: string;
-  description: string;
   count: number;
   stack: number;
   /** 0..1 durability left, or −1 for items that don't wear. */

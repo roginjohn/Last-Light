@@ -1,17 +1,18 @@
 import * as THREE from 'three';
-import { broadleaf, BuildKit, bush, deadTree, pine, rock, spentNode } from '../../assets';
+import { broadleaf, BuildKit, bush, deadTree, mud, pine, rock, spentNode } from '../../assets';
 import type { BoxCollider } from '../../sim/collision';
 import { extractColliders } from '../colliders';
 import { disposeObject } from '../dispose';
 import { bakeStatic } from '../staticBatch';
 
-type Model = 'pine' | 'broadleaf' | 'dead-tree' | 'bush' | 'rock';
+type Model = 'pine' | 'broadleaf' | 'dead-tree' | 'bush' | 'rock' | 'mud';
 const LIVE: Record<Model, (k: BuildKit, x: number, z: number, s: number) => THREE.Object3D> = {
   pine,
   broadleaf,
   'dead-tree': deadTree,
   bush,
   rock: (k, x, z, s) => rock(k, x, z, s),
+  mud: (k, x, z, s) => mud(k, x, z, s),
 };
 
 /** What the renderer needs to know about a lootable (the sim's site view). */
@@ -34,6 +35,7 @@ export function createNodeVisuals(
   scene: THREE.Scene,
   sites: readonly NodeView[],
   version: () => number,
+  ground: (x: number, z: number) => number = () => 0,
 ): { colliders: BoxCollider[]; update(): void; dispose(): void } {
   const nodes = sites.flatMap((s, i) => (s.model ? [{ s, i, model: s.model as Model }] : []));
   // One kit for every node, reseeded per node: each looks the same on every rebuild, and they all
@@ -43,7 +45,16 @@ export function createNodeVisuals(
     const g = new THREE.Group();
     for (const { s, i, model } of nodes) {
       const k = kit.reseed(`node-${i}`);
-      g.add(spentToo && s.state === 'spent' ? spentNode(k, model, s.x, s.z, s.scale) : LIVE[model](k, s.x, s.z, s.scale));
+      const spent = spentToo && s.state === 'spent';
+      const o =
+        model === 'mud'
+          ? mud(k, s.x, s.z, s.scale, spent)
+          : spent
+            ? spentNode(k, model, s.x, s.z, s.scale)
+            : LIVE[model](k, s.x, s.z, s.scale);
+      // Wet ground lies on the banks, which dip below the street's level: set it on the ground (B27).
+      if (model === 'mud') o.position.y = ground(s.x, s.z);
+      g.add(o);
     }
     return g;
   };

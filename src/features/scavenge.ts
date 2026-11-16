@@ -21,12 +21,12 @@ export const scavenge: FeatureModule = {
   description:
     'Scavenging (B14): containers and gather nodes on the street with tool tiers (crowbar, axe, pickaxe, wrench); hold E to loot or gather; it makes noise; things restock and grow back.',
   defaultEnabled: true,
-  install({ sim, content, scene, hud, onFrame, debugValue }) {
+  install({ sim, content, scene, hud, onFrame, groundHeight, debugValue }) {
     const player = playerOf(sim),
       inv = getInventory(sim);
     if (!player || !inv) return;
     const sc = registerScavenge(sim, content, player, inv);
-    const nodes = createNodeVisuals(scene, sc.sites, sc.version);
+    const nodes = createNodeVisuals(scene, sc.sites, sc.version, groundHeight);
     sim.collision.addBoxes(nodes.colliders);
     const name = (id: string) => (content.items.has(id) ? content.items.get(id).name : id);
     let found = '';

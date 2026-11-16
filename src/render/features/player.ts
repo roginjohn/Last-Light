@@ -1,5 +1,5 @@
 import type * as THREE from 'three';
-import { attachItem, BuildKit, character, crowbar, type CharacterRig } from '../../assets';
+import { attachItem, BuildKit, character, crowbar, fishingRod, type CharacterRig } from '../../assets';
 import { ROOK_ACTIONS, ROOK_LOCOMOTION } from '../../assets/clips/rook';
 import type { Content } from '../../content';
 import { PlayerState, type PlayerHandle } from '../../sim/player';
@@ -21,7 +21,27 @@ interface RookAnim {
   rot: number;
   swingId: number;
   weapon: THREE.Object3D | null;
+  /** The fishing rod (B27), made the first time he fishes. */
+  rod: THREE.Object3D | null;
 }
+
+/** Whether Rook holds the fishing rod (B27): the fishing visuals set it. */
+const rodOn = new WeakMap<Simulation, boolean>();
+const rods = new WeakMap<Simulation, THREE.Object3D>();
+export function holdRod(sim: Simulation, on: boolean): void {
+  rodOn.set(sim, on);
+}
+/** The tip of the rod in Rook's hand, in world space (where the line starts); false before he's held it. */
+export function rodTip(sim: Simulation, out: THREE.Vector3): boolean {
+  const rod = rods.get(sim);
+  if (!rod?.visible) return false;
+  rod.updateWorldMatrix(true, false);
+  rod.localToWorld(out.set(0, ROD_LENGTH, 0));
+  return true;
+}
+const ROD_LENGTH = 1.9;
+/** The rod's tilt in the hand (radians about the forearm's x axis). */
+const ROD_TILT = 1.2;
 
 /** Rook with the crowbar in the weapon-hand socket, drawn as one skinned mesh per kind of surface (the joints stay posable). */
 export function createRookVisual(): THREE.Object3D {
@@ -38,6 +58,7 @@ export function createRookVisual(): THREE.Object3D {
     rot: 0,
     swingId: 0,
     weapon,
+    rod: null,
   };
   rig.root.userData.anim = anim;
   return rig.root;
@@ -68,15 +89,22 @@ export function rookAnimation(sim: Simulation, player: PlayerHandle, content: Co
     const { Velocity: V } = sim.c;
     const speed = Math.hypot(V.x[eid] ?? 0, V.z[eid] ?? 0);
     const state = Player.state[eid] ?? PlayerState.Idle;
-    playStateClips(a, state, hitPending);
+    const fishing = rodOn.get(sim) ?? false;
+    if (fishing && !a.rod) {
+      a.rod = attachItem(a.rig, 'weaponHand', fishingRod(kit));
+      a.rod.rotation.x = ROD_TILT; // out over the water
+      rods.set(sim, a.rod);
+    }
+    if (a.rod) a.rod.visible = fishing;
+    playStateClips(a, fishing && state === PlayerState.Repair ? PlayerState.Idle : state, hitPending);
     hitPending = false;
     const swingId = Attack.swingId[eid] ?? 0;
     if (swingId !== a.swingId && swingClip) {
       a.swingId = swingId;
       a.animator.play('rook-swing', 0.04, (SWING_IMPACT * swingClip.duration) / windupOf(eid));
     }
-    if (a.weapon) a.weapon.visible = (Attack.weapon[eid] ?? -1) >= 0;
-    a.state = state;
+    if (a.weapon) a.weapon.visible = !fishing && (Attack.weapon[eid] ?? -1) >= 0;
+    a.state = fishing && state === PlayerState.Repair ? PlayerState.Idle : state;
     a.animator.setLocomotion(speed, state === PlayerState.Crouch || state === PlayerState.CrouchWalk);
     if (dt > 0) {
       let turn = obj.rotation.y - a.rot;

@@ -280,5 +280,93 @@
       "item": "electronics",
       "count": 1
     }
+  },
+  {
+    "id": "improvised-rod",
+    "name": "Improvised rod",
+    "group": "tool",
+    "station": "hand",
+    "time": 6,
+    "inputs": [
+      {
+        "item": "planks",
+        "count": 2
+      },
+      {
+        "item": "wire",
+        "count": 2
+      },
+      {
+        "item": "cloth",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "improvised-rod",
+      "count": 1
+    }
+  },
+  {
+    "id": "fish-chunks",
+    "name": "Fish chunks",
+    "group": "material",
+    "station": "hand",
+    "time": 2,
+    "inputs": [
+      {
+        "item": "raw-fish",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "fish-chunks",
+      "count": 3
+    }
+  },
+  {
+    "id": "smoked-fish",
+    "name": "Smoked fish",
+    "group": "food",
+    "station": "smoker",
+    "time": 20,
+    "inputs": [
+      {
+        "item": "raw-fish",
+        "count": 2
+      },
+      {
+        "item": "logs",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "smoked-fish",
+      "count": 2
+    }
+  },
+  {
+    "id": "fish-stew",
+    "name": "Fish stew",
+    "group": "food",
+    "station": "kitchen",
+    "time": 10,
+    "inputs": [
+      {
+        "item": "raw-fish",
+        "count": 1
+      },
+      {
+        "item": "water-bottle",
+        "count": 1
+      },
+      {
+        "item": "fiber",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "fish-stew",
+      "count": 1
+    }
   }
 ]

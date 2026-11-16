@@ -102,5 +102,31 @@
     "depth": 0.9,
     "tech": "electrics",
     "description": "A shortwave set on a desk. Every morning it hears 2\u20133 messages: supply drops, horde warnings, the weather."
+  },
+  {
+    "id": "smoker",
+    "name": "Smoker",
+    "kind": "station",
+    "tier": 1,
+    "hp": 100,
+    "cost": [
+      {
+        "item": "stone",
+        "count": 6
+      },
+      {
+        "item": "planks",
+        "count": 3
+      },
+      {
+        "item": "scrap-metal",
+        "count": 2
+      }
+    ],
+    "tint": "#7a5a44",
+    "model": "smoker",
+    "depth": 0.9,
+    "tech": "basic-tools",
+    "description": "A stone firebox with a wooden chamber on top. Smokes fish over a slow fire."
   }
 ]

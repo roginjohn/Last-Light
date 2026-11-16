@@ -12,10 +12,10 @@ const Positive = v.pipe(v.number(), v.gtValue(0));
 const Count = v.pipe(v.number(), v.integer(), v.minValue(1));
 
 /** Tool tiers (GAME_PLAN §9): what an item counts as for gathering. Fists need no tool (brush, trash, houses). */
-export const TOOLS = ['crowbar', 'axe', 'pickaxe', 'wrench'] as const;
+export const TOOLS = ['crowbar', 'axe', 'pickaxe', 'wrench', 'rod'] as const;
 
 /** Gather-node visuals (the street's own builders) and what's left once a node is spent. */
-const NODE_MODELS = ['pine', 'broadleaf', 'dead-tree', 'bush', 'rock'] as const;
+const NODE_MODELS = ['pine', 'broadleaf', 'dead-tree', 'bush', 'rock', 'mud'] as const;
 
 /**
  * A kind of thing Rook can loot or gather, held with the interact key:

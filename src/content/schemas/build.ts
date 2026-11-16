@@ -38,6 +38,7 @@ export const StructureSchema = v.strictObject({
       'sawhorse',
       'kitchen',
       'radio',
+      'smoker',
       'generator',
       'solar',
       'battery',

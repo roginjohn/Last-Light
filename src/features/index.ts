@@ -12,6 +12,7 @@ import { build } from './build';
 import { power } from './power';
 import { radio } from './radio';
 import { water } from './water';
+import { fishing } from './fishing';
 import { scout } from './scout';
 import { crafting } from './crafting';
 import { progression } from './progression';
@@ -35,6 +36,7 @@ export const FEATURES: readonly FeatureModule[] = [
   scout,
   radio,
   water,
+  fishing,
   crafting,
   progression,
 ];

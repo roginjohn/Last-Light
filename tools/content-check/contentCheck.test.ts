@@ -8,7 +8,7 @@ import { buildContent, formatIssues } from '../../src/content/validate';
  * disk, so a stray, misplaced or unparsable file fails CI even if the game's loader would skip it.
  */
 const ROOT = join(import.meta.dirname, '../../src/content');
-const CODE = /^(index|registry|assemble|slots|validate\w*)(\.test)?\.ts$|^virtual\.d\.ts$|^schemas\//;
+const CODE = /^(index|registry|assemble|slots|text|validate\w*)(\.test)?\.ts$|^virtual\.d\.ts$|^schemas\//;
 
 function walk(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)]));

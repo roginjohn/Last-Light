@@ -10,6 +10,7 @@ import { Character } from './Character';
 import { SavePage } from './SavePage';
 import type { HudStore } from '../store';
 import type { SkillsView } from '../progress/types';
+import type { FishLogView } from '../fishing/types';
 import './pause.css';
 
 type Page = 'settings' | 'touch' | 'help' | 'character' | 'save';
@@ -28,6 +29,8 @@ export interface PauseMenuProps {
   onReload(): void;
   /** Rook's level and skills (B20), for the Character page; null without progression. */
   skills?: SkillsView | null;
+  /** The fish log (B27), shown on the Character page. */
+  fishLog?: FishLogView | null;
   /** Saves (B21), for the Save page; null on test pages (no saves). */
   saves?: { v: NonNullable<HudStore['saves']['value']>; a: HudStore['actions']['saves'] } | null;
 }
@@ -101,7 +104,7 @@ export function PauseMenu(props: PauseMenuProps): JSX.Element {
             {shown === 'settings' && <QuickSettings store={props.store} activeGraphics={props.activeGraphics} onReload={props.onReload} />}
             {shown === 'touch' && <TouchSettings store={props.store} />}
             {shown === 'help' && <Help touch={props.touch} />}
-            {shown === 'character' && props.skills && <Character v={props.skills} />}
+            {shown === 'character' && props.skills && <Character v={props.skills} fish={props.fishLog} />}
             {shown === 'save' && props.saves && <SavePage v={props.saves.v} a={props.saves.a} />}
           </div>
         </div>

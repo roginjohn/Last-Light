@@ -2,6 +2,7 @@ import type { JSX } from 'preact';
 import { EN } from '../strings/en';
 import { BaseChips } from './BaseChips';
 import { ScoutButton, ScoutPanel } from './Scout';
+import { FishingPanel } from './Fishing';
 import type { HudStore } from '../store';
 import { clockText, type DayPhase } from './clockText';
 import { ItemIcon } from '../inventory/ItemIcon';
@@ -381,6 +382,7 @@ export function Hud({ hud }: { hud: HudStore }): JSX.Element {
       <ClockCard hud={hud} />
       <Feed hud={hud} />
       <Prompt hud={hud} />
+      <FishingPanel hud={hud} />
       <Down hud={hud} />
       <WeaponAndQuickbar hud={hud} />
       <Actions hud={hud} />

@@ -41,6 +41,6 @@ That's 12.3 kB off real startup, which leaves **10.6 kB of headroom**: short of 
   - Content data is 8.3 kB brotli.
   - The HUD and preact.
 - **The next levers, for B30 or when the budget gets tight again:**
-  - item, structure and tech descriptions (about 1.5 kB brotli) could load with the menus that show them;
+  - item, structure and tech descriptions (about 1.5 kB brotli) could load with the menus that show them. **Applied in B27** (ADR 0032): `virtual:content-text`, read through `content/text.ts`;
   - touch controls could load only on touch devices, but that would need a second startup budget for phones, since phones still load them before play.
 - New screens and late-game visuals should be lazy chunks by default (ADR 0019). They should take values from the main bundle by injection (the B24 pattern), though with one startup chunk a shared import no longer adds a hidden chunk.

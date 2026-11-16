@@ -6,6 +6,7 @@ import type { Simulation } from '../../sim/simulation';
 import type { BuildView, CostView } from '../../ui/build/types';
 import { EN } from '../../ui/strings/en';
 import { byTier } from './shared';
+import { textOf } from '../../content/text';
 
 /**
  * Build mode's view (B17), built from the sim each frame while it's open. A chunk of its own, loaded
@@ -76,7 +77,7 @@ export function view(sim: Simulation, content: Content, base: BaseHandle, b: Bui
       kind: s.kind,
       tier: s.tier,
       hp: s.hp,
-      description: s.description,
+      description: textOf('structures', s.id),
       cost: costView(content, b, s.cost),
       affordable: s.cost.every((k) => b.have(k.item) >= k.count),
     })),

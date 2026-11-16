@@ -81,6 +81,7 @@ async function boot(): Promise<void> {
         place: (structure, x, z, rot = 0) => game.sim.commands.push('build/debugPlace', { structure, x, z, rot }),
         scoutJoin: () => game.sim.commands.push('scout/debugJoin', {}),
         radioDrop: (x, z) => game.sim.commands.push('radio/debugDrop', { x, z }),
+        fishKit: () => game.sim.commands.push('fishing/debugKit', {}),
       }),
     );
   }

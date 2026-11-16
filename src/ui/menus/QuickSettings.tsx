@@ -123,6 +123,8 @@ export function QuickSettings(props: QuickSettingsProps): JSX.Element {
         <p class="ll-note">{S.nightPauseNote}</p>
         <Switch label={S.infection} checked={s.infection} onChange={(infection) => set({ infection })} />
         <p class="ll-note">{S.infectionNote}</p>
+        <Switch label={S.quickFish} checked={s.quickFish} onChange={(quickFish) => set({ quickFish })} />
+        <p class="ll-note">{S.quickFishNote}</p>
       </section>
     </>
   );

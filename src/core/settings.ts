@@ -33,6 +33,8 @@ export interface Settings {
   nightPause: boolean;
   /** Hard mode (B16): zombie hits can infect; antibiotics cure. Off by default. */
   infection: boolean;
+  /** Quick fishing (B27): hold to reel with no tension bar, for 75% of the catch and no rare fish. Off by default. */
+  quickFish: boolean;
   /** The first-launch content warning was answered. */
   contentWarningSeen: boolean;
   /** Parental lock (GAME_PLAN D3): a PIN hash that locks the blood setting, or "" when unlocked. */
@@ -68,6 +70,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   graphics: 'auto',
   nightPause: true,
   infection: false,
+  quickFish: false,
   contentWarningSeen: false,
   parentalPin: '',
   cameraTurn: 'snap',

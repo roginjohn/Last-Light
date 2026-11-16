@@ -2,10 +2,21 @@
 export { BuildKit } from './kit';
 export { PALETTE } from './palette';
 export { terrain, slab, road, grassField } from './builders/ground';
-export { pine, broadleaf, deadTree, bush, rock, spentNode } from './builders/vegetation';
+export { pine, broadleaf, deadTree, bush, rock, spentNode, mud } from './builders/vegetation';
 export { crate, barrel, tire, sandbags, debris, trash, lampPost, powerPole, wires, car } from './builders/props';
 export { house, shop, woodFence, type WindowState } from './builders/buildings';
 export { attachItem, character, JOINT_NAMES, rigJoints, type CharacterRig } from './builders/characters';
 export { crowbar } from './builders/items';
-export { barricade, barricadeRubble, backpack, workbench, sawhorse, kitchen, radioBench, supplyCrate } from './builders/structures';
+export {
+  barricade,
+  barricadeRubble,
+  backpack,
+  workbench,
+  sawhorse,
+  kitchen,
+  radioBench,
+  supplyCrate,
+  smoker,
+  fishingRod,
+} from './builders/structures';
 export { generator, solarPanel, batteryBank, floodlight, spikeStrip, barbedWire, tripwire, FLOODLIGHT_HEIGHT } from './builders/power';

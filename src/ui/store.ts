@@ -6,6 +6,7 @@ import type { CraftActions, CraftView, TrackView } from './crafting/types';
 import type { WaveCardView } from './hud/waveTypes';
 import type { DawnView, LevelView, ProgressActions, SkillsView } from './progress/types';
 import type { RadioView } from './radio/types';
+import type { FishingView, FishLogView } from './fishing/types';
 import type { InventoryAction, InventoryView } from './inventory/types';
 import type { Layout } from '../platform/device';
 import type { InputMode } from '../platform/input';
@@ -129,6 +130,10 @@ export interface HudStore {
     lureIn: number;
     fetchIn: number;
   } | null>;
+  /** Fishing (B27, mockup 28): the line's state and the tension bar, or null while not fishing. */
+  fishing: Signal<FishingView | null>;
+  /** The fish log (B27) for the Character page, or null without fishing. */
+  fishLog: Signal<FishLogView | null>;
   /** Scout's command menu is open (G, or the HUD's Scout button). */
   scoutMenu: Signal<boolean>;
   /** Saves (B21): when it last saved (ms since 1970), why it can't save now, a problem to show; null without saves (test pages). */
@@ -180,6 +185,8 @@ export function createHudStore(): HudStore {
     base: signal(null),
     scout: signal(null),
     scoutMenu: signal(false),
+    fishing: signal(null),
+    fishLog: signal(null),
     feed,
     prompt: signal(null),
     menu: signal<Menu>('none'),

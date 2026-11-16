@@ -1,12 +1,14 @@
 import type { JSX } from 'preact';
 import { LevelBox } from '../progress/SkillsPanel';
 import type { SkillsView } from '../progress/types';
+import type { FishLogView } from '../fishing/types';
+import { FishLog } from './FishLog';
 import { EN } from '../strings/en';
 
 const R = EN.progress;
 
-/** The pause menu's Character page (B20): Rook's level and XP, points to spend, and the perks taken, by tree. */
-export function Character({ v }: { v: SkillsView }): JSX.Element {
+/** The pause menu's Character page (B20): Rook's level and XP, points to spend, the perks taken, by tree, and the fish log (B27). */
+export function Character({ v, fish }: { v: SkillsView; fish?: FishLogView | null | undefined }): JSX.Element {
   const trees = v.trees.map((t) => ({ ...t, taken: t.perks.filter((p) => p.taken) })).filter((t) => t.taken.length > 0);
   return (
     <div class="ll-character">
@@ -27,6 +29,7 @@ export function Character({ v }: { v: SkillsView }): JSX.Element {
           </ul>
         </section>
       ))}
+      {fish && <FishLog v={fish} />}
     </div>
   );
 }

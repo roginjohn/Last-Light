@@ -11,6 +11,7 @@ import { registerClock } from '../../src/sim/time';
 import { registerWater, waterBand } from '../../src/sim/water';
 import { getZombies } from '../../src/sim/zombies';
 import { WorldMap } from '../../src/world/map';
+import { waterOf } from '../../src/world/water';
 
 const W = CONTENT.balance.water;
 const map = new WorldMap(CONTENT.maps.get('pinewood'));
@@ -52,7 +53,7 @@ describe('water (B26): the depth query', () => {
 /** Rook by Mirror Lake with the clock, stealth and the water (no walls: the shore is open). */
 function shore() {
   const sim = new Simulation(3);
-  registerWater(sim, CONTENT, map.depthAt);
+  registerWater(sim, CONTENT, waterOf(map));
   const p = registerPlayer(sim, CONTENT, { x: 30, z: 0 });
   registerClock(sim, CONTENT);
   const inv = registerInventory(sim, CONTENT, p, { stash: true });

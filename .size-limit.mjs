@@ -22,7 +22,7 @@ export default [
   {
     name: 'All JS incl. lazy chunks (menus, High-tier post, dev tools; brotli)',
     path: ['dist/assets/*.js', '!dist/assets/tile.worker-*.js'],
-    limit: '280 kB',
+    limit: '300 kB',
   },
   {
     name: 'Tile worker (its own copy of three.js, loaded beside the game; brotli)',

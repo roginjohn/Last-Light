@@ -35,7 +35,6 @@ function slotView(content: Content, s: Stack | null, wear?: number): SlotView | 
     item: s.item,
     name: item?.name ?? s.item,
     category: item?.category ?? 'material',
-    description: item?.description ?? '',
     count: s.count,
     stack: item?.stack ?? 1,
     use: useVerb(item?.use),

@@ -109,8 +109,11 @@ export class WorldMap {
     return this.water.carve(x, z, ground, smooth((edge - 1) / 12));
   }
 
-  /** Water depth at a point over the drawn ground (B26): 0 on land. */
-  readonly depthAt = (x: number, z: number): number => this.water.depthAt(x, z, this.heightAt);
+  /** Water depth at a point over the drawn ground (B26): 0 on land and on a pier's deck (B27). */
+  readonly depthAt = (x: number, z: number): number => (this.water.pierAt(x, z) ? 0 : this.water.depthAt(x, z, this.heightAt));
+
+  /** What a body stands on at a point: a pier's deck (B27), else the drawn ground. */
+  readonly standAt = (x: number, z: number): number => this.water.pierAt(x, z)?.deck ?? this.heightAt(x, z);
 
   /** A tile's heightmap: `n × n` samples, row-major from its north-west corner (n = `def.heightmap`). */
   heightmap(t: Tile): Float32Array {

@@ -101,3 +101,23 @@ export function spentNode(
   }
   return at(g, x, 0, z, k.rr(0, Math.PI * 2));
 }
+
+/**
+ * Wet ground by the water (B27): a dark mud patch with a few reeds; dug for worms. Spent (dug out),
+ * the reeds are gone and the mud is churned.
+ */
+export function mud(k: BuildKit, x: number, z: number, s = 1, dug = false): THREE.Group {
+  const g = new THREE.Group();
+  g.add(at(k.mesh(new THREE.CircleGeometry(0.75 * s, 9).rotateX(-Math.PI / 2), dug ? '#4a3a2c' : '#5b4733'), 0, 0.03, 0));
+  if (!dug)
+    for (let i = 0; i < 6; i++)
+      g.add(
+        at(
+          k.mesh(new THREE.ConeGeometry(0.025 * s, k.rr(0.35, 0.6) * s, 3), k.pick(PALETTE.leaf)),
+          k.rr(-0.5, 0.5) * s,
+          0.2 * s,
+          k.rr(-0.5, 0.5) * s,
+        ),
+      );
+  return at(g, x, 0, z, k.rr(0, Math.PI * 2));
+}

@@ -196,4 +196,32 @@ export const EN_LOOP = {
     swim: 'Swimming: no weapons, and it wears you out',
     breath: 'Out of breath: get to the shore!',
   },
+  /** Fishing (B27, mockup 28). */
+  fishing: {
+    fish: 'Fish',
+    hook: 'Hook!',
+    reel: 'Reel',
+    holdReel: 'Hold to reel',
+    bait: (n: number) => (n > 0 ? `${n} bait` : 'No bait'),
+    waiting: 'Waiting for a bite…',
+    bite: 'Bite!',
+    tapKey: 'the button',
+    biteHow: (key: string) => `Press ${key} to hook it`,
+    reelHow: (key: string) => `Hold ${key} to reel · keep it in the green`,
+    quickHow: (key: string) => `Hold ${key} to reel it in`,
+    slack: 'Slack',
+    sweet: 'Sweet spot',
+    tight: 'Too tight',
+    caught: (name: string, kg: number) => (kg > 0 ? `${name} · ${kg.toFixed(1)} kg` : name),
+    lost: { escaped: 'It got away', snapped: 'The line snapped', missed: 'Missed it' } as Record<string, string>,
+    lostHow: 'Too slack and it slips off; too tight and the line snaps',
+    feed: {
+      caught: (what: string, list: string) => `Caught ${what}: ${list}`,
+      stopped: { moved: 'You reeled in the line', zombie: 'A zombie is close: you reeled in', hurt: 'Hit! You dropped the line' } as Record<
+        string,
+        string
+      >,
+      quickTip: 'Tip: Quick fishing (Settings) skips the tension bar',
+    },
+  },
 };

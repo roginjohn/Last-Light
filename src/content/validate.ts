@@ -178,6 +178,7 @@ function checkBalanceReferences(balance: Partial<Record<string, unknown>>, c: Co
   itemRef('balance/power.json', '.fuel', (balance.power as { fuel?: string } | undefined)?.fuel);
   checkScoutBalance(balance.scout as Balance['scout'] | undefined, c, issues);
   checkRadioBalance(balance.radio as Balance['radio'] | undefined, c, issues);
+  checkFishingBalance(balance.fishing as Balance['fishing'] | undefined, c, issues);
   const director = balance.director as Balance['director'] | undefined;
   if (director) {
     const zombies = new Set(c.zombies.map((z) => z.entry.id));
@@ -190,6 +191,20 @@ function checkBalanceReferences(balance: Partial<Record<string, unknown>>, c: Co
   const site = (balance.scavenge as { site?: string } | undefined)?.site;
   if (site && !c.sites.some((s) => s.entry.id === site))
     issues.push({ file: 'balance/scavenge.json', where: '.site', message: `unknown site "${site}"` });
+}
+
+/** Fishing (B27): bait and catches are real items, junk names real loot tables. */
+function checkFishingBalance(f: Balance['fishing'] | undefined, c: Collected, issues: ContentIssue[]): void {
+  if (!f) return;
+  const file = 'balance/fishing.json';
+  const item = (id: string) => c.items.some((i) => i.entry.id === id);
+  f.bait.forEach((b, i) => item(b) || issues.push({ file, where: `.bait[${i}]`, message: `unknown item "${b}"` }));
+  f.species.forEach((s, i) => item(s.item) || issues.push({ file, where: `.species[${i}].item`, message: `unknown item "${s.item}"` }));
+  f.junkTable.forEach(
+    (j, i) =>
+      c.loot.some((l) => l.entry.id === j.loot) ||
+      issues.push({ file, where: `.junkTable[${i}].loot`, message: `unknown loot table "${j.loot}"` }),
+  );
 }
 
 /** Radio (B25): the bench is a structure; every drop names a real loot table; the weather has a calm default. */
