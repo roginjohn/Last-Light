@@ -56,6 +56,14 @@
     {
       "item": "machete",
       "count": 1
+    },
+    {
+      "item": "seed-potatoes",
+      "count": 6
+    },
+    {
+      "item": "lettuce-seeds",
+      "count": 6
     }
   ],
   "quickbar": ["crowbar", "baseball-bat", "bandage", "canned-food", "water-bottle"]

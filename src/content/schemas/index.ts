@@ -11,6 +11,7 @@ import { WorldBalanceSchema } from './world';
 import { RadioBalanceSchema } from './radio';
 import { WaterBalanceSchema } from './water';
 import { FishingBalanceSchema } from './fishing';
+import { FarmingBalanceSchema } from './farming';
 import { ScoutBalanceSchema } from './scout';
 
 /**
@@ -229,6 +230,7 @@ export const BALANCE_SCHEMAS = {
   radio: RadioBalanceSchema,
   water: WaterBalanceSchema,
   fishing: FishingBalanceSchema,
+  farming: FarmingBalanceSchema,
   /** The open world: the map played, tile streaming and the world checks (B22). */
   world: WorldBalanceSchema,
   /** The day/night cycle (B12, GAME_PLAN §2). Phase lengths in real seconds at 1× speed. */

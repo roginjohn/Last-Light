@@ -12,7 +12,7 @@ export interface CostView {
 export interface PieceView {
   id: string;
   name: string;
-  kind: 'wall' | 'gate' | 'station' | 'power' | 'light' | 'trap';
+  kind: 'wall' | 'gate' | 'station' | 'power' | 'light' | 'trap' | 'bed';
   tier: number;
   hp: number;
   description: string;

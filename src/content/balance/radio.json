@@ -1,11 +1,41 @@
 {
   "bench": "radio-bench",
-  "messages": { "min": 2, "max": 3 },
+  "messages": {
+    "min": 2,
+    "max": 3
+  },
   "table": [
-    { "id": "drop-food", "kind": "drop", "weight": 3, "from": 1, "loot": "supply-food", "danger": 1 },
-    { "id": "drop-tools", "kind": "drop", "weight": 3, "from": 2, "loot": "supply-tools", "danger": 2 },
-    { "id": "drop-rare", "kind": "drop", "weight": 1, "from": 4, "loot": "supply-rare", "danger": 3 },
-    { "id": "horde-warning", "kind": "horde", "weight": 3, "from": 2, "danger": 3 }
+    {
+      "id": "drop-food",
+      "kind": "drop",
+      "weight": 3,
+      "from": 1,
+      "loot": "supply-food",
+      "danger": 1
+    },
+    {
+      "id": "drop-tools",
+      "kind": "drop",
+      "weight": 3,
+      "from": 2,
+      "loot": "supply-tools",
+      "danger": 2
+    },
+    {
+      "id": "drop-rare",
+      "kind": "drop",
+      "weight": 1,
+      "from": 4,
+      "loot": "supply-rare",
+      "danger": 3
+    },
+    {
+      "id": "horde-warning",
+      "kind": "horde",
+      "weight": 3,
+      "from": 2,
+      "danger": 3
+    }
   ],
   "drop": {
     "hours": [9, 14],
@@ -15,20 +45,77 @@
     "zombies": [2, 4],
     "ring": [14, 22],
     "sites": [
-      { "id": "west-road", "name": "the west road", "x": -54, "z": 1 },
-      { "id": "side-road", "name": "the side road", "x": 16, "z": 52 },
-      { "id": "south-fields", "name": "the south fields", "x": -26, "z": 48 },
-      { "id": "north-woods", "name": "the north woods", "x": -8, "z": -40 },
-      { "id": "east-road", "name": "the east road", "x": 60, "z": 1 }
+      {
+        "id": "west-road",
+        "name": "the west road",
+        "x": -54,
+        "z": 1
+      },
+      {
+        "id": "side-road",
+        "name": "the side road",
+        "x": 16,
+        "z": 52
+      },
+      {
+        "id": "south-fields",
+        "name": "the south fields",
+        "x": -26,
+        "z": 48
+      },
+      {
+        "id": "north-woods",
+        "name": "the north woods",
+        "x": -8,
+        "z": -40
+      },
+      {
+        "id": "east-road",
+        "name": "the east road",
+        "x": 60,
+        "z": 1
+      }
     ]
   },
-  "horde": { "budget": 1.25 },
+  "horde": {
+    "budget": 1.25
+  },
   "weather": {
     "forecast": 3,
     "kinds": [
-      { "id": "clear", "name": "Clear", "weight": 5, "sight": 1, "water": 1, "haze": 0 },
-      { "id": "fog", "name": "Fog", "weight": 2, "sight": 0.65, "water": 1, "haze": 1 },
-      { "id": "heat", "name": "Heat", "weight": 2, "sight": 1, "water": 1.5, "haze": 0 }
+      {
+        "id": "clear",
+        "name": "Clear",
+        "weight": 5,
+        "sight": 1,
+        "water": 1,
+        "haze": 0
+      },
+      {
+        "id": "fog",
+        "name": "Fog",
+        "weight": 2,
+        "sight": 0.65,
+        "water": 1,
+        "haze": 1
+      },
+      {
+        "id": "heat",
+        "name": "Heat",
+        "weight": 2,
+        "sight": 1,
+        "water": 1.5,
+        "haze": 0
+      },
+      {
+        "id": "rain",
+        "name": "Rain",
+        "weight": 2,
+        "sight": 0.85,
+        "water": 1,
+        "haze": 0.4,
+        "rain": true
+      }
     ]
   }
 }

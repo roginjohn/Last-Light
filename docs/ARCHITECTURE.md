@@ -6,7 +6,7 @@
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
-├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, power, scout, radio, water, fishing, crafting, progression); index.ts = FEATURES;
+├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, power, scout, radio, water, fishing, farming, crafting, progression); index.ts = FEATURES;
 │                        views/ (craftingView, buildView, progressView: lazy view builders; shared.ts: leaf helpers only, ADR 0023)
 ├─ app/
 │  ├─ game.ts            composes sim + renderer + input + screens + features; runs the loop; layout watcher,
@@ -103,6 +103,7 @@ src/
 │  │                     fuel and refuelling, lit floodlights as a ground field, rating; saves fuel and charge
 │  ├─ scout/             registerScout (ADR 0027): Scout the dog: found on day 2, commands, nose, bond, hunger, hurt/limp
 │  ├─ water/             registerWater (ADR 0031): WaterRules on the sim (depth, bands, body, pier); bodies on the ground; waterBand, crossesDeep
+│  ├─ farming/           registerFarming (ADR 0033): beds (base pieces of kind bed), plant/water/harvest/fill on E, rain, trampling, save part; grow.ts (pure growth and water)
 │  ├─ fishing/           registerFishing (ADR 0032): cast/wait/bite/fight state machine, interruptions, the catch, fish log save part; line.ts (pure tension bar, bite roll, catch count)
 │  ├─ radio/             registerRadio (ADR 0030): weather each day; a bench hears 2–3 seeded messages (roll.ts, pure); supply crate; horde warning → director
 │  │                     (never dies), saves; brain.ts (his behaviour tree), steer.ts (gates and corners), types.ts

@@ -83,6 +83,8 @@ async function boot(): Promise<void> {
         radioDrop: (x, z) => game.sim.commands.push('radio/debugDrop', { x, z }),
         fishKit: () => game.sim.commands.push('fishing/debugKit', {}),
         fishHook: () => game.sim.commands.push('fishing/debugHook', {}),
+        farmKit: () => game.sim.commands.push('farming/debugKit', {}),
+        farmGrow: (days) => game.sim.commands.push('farming/debugGrow', { days }),
       }),
     );
   }

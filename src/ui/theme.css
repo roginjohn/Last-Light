@@ -1489,3 +1489,78 @@ kbd {
   bottom: calc(var(--safe-b) + 96px);
   padding: 6px 10px;
 }
+
+/* Garden bed card (B28, mockup 27): crop, growth, water, harvest, seed picker. */
+.ll-garden {
+  pointer-events: auto;
+  display: grid;
+  gap: 5px;
+  padding: 10px 12px;
+  width: 230px;
+}
+.ll-garden > span {
+  color: var(--ll-muted);
+  font-size: 13px;
+}
+.ll-garden > span.alert {
+  color: var(--ll-accent);
+}
+.ll-garden label {
+  display: grid;
+  gap: 2px;
+}
+.ll-garden .grow > i {
+  background: #6fae4a;
+}
+.ll-garden .water > i {
+  background: #4a90c8;
+}
+.ll-seeds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.ll-seeds button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 2px solid var(--ll-track);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+}
+.ll-seeds button.on {
+  border-color: var(--ll-accent);
+}
+#ui[data-size^='phone'] .ll-garden {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--ll-edge) + var(--safe-t) + 56px);
+  transform: translateX(-50%);
+  width: min(460px, 54vw);
+  grid-template-columns: 1fr 1fr;
+  column-gap: 10px;
+  row-gap: 3px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+#ui[data-size^='phone'] .ll-garden > strong,
+#ui[data-size^='phone'] .ll-garden > span,
+#ui[data-size^='phone'] .ll-garden > small,
+#ui[data-size^='phone'] .ll-seeds {
+  grid-column: 1 / -1;
+}
+#ui[data-size^='phone'] .ll-seeds {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+#ui[data-size^='phone'] .ll-seeds button {
+  flex: none;
+}
+/* The context button names the action; the floating prompt would sit on the card. */
+#ui[data-size^='phone'] .ll-hud:has(.ll-garden) .ll-prompt {
+  display: none;
+}

@@ -158,7 +158,7 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
     walls.active.push(0);
     walls.gate.push(s.kind === 'gate' ? 1 : 0);
     walls.station.push(piece(s) ? 1 : 0);
-    walls.solid.push(s.kind === 'trap' ? 0 : 1);
+    walls.solid.push(s.kind === 'trap' || s.kind === 'bed' ? 0 : 1);
     walls.exists.push(1);
     colliders.push(-1);
     raise(i);
@@ -351,7 +351,7 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
     walls.structure[i] = s.id;
     walls.gate[i] = s.kind === 'gate' ? 1 : 0;
     walls.station[i] = piece(s) ? 1 : 0;
-    walls.solid[i] = s.kind === 'trap' ? 0 : 1;
+    walls.solid[i] = s.kind === 'trap' || s.kind === 'bed' ? 0 : 1;
     walls.max[i] = w.max;
     walls.hp[i] = Math.min(w.max, w.hp);
     walls.exists[i] = w.exists ? 1 : 0;

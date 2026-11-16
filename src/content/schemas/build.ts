@@ -19,9 +19,10 @@ export const StructureSchema = v.strictObject({
   name: Name,
   /**
    * Walls block everyone; gates let Rook through (zombies must break them); stations craft (B18);
-   * power pieces make, store or carry power, lights light the ground at night, traps hurt or warn (B23).
+   * power pieces make, store or carry power, lights light the ground at night, traps hurt or warn (B23);
+   * garden beds grow crops (B28): on the ground like traps, nobody is blocked by them.
    */
-  kind: v.picklist(['wall', 'gate', 'station', 'power', 'light', 'trap']),
+  kind: v.picklist(['wall', 'gate', 'station', 'power', 'light', 'trap', 'bed']),
   /** 1 = wood … 4 = reinforced. */
   tier: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(4)),
   hp: Positive,
@@ -46,6 +47,7 @@ export const StructureSchema = v.strictObject({
       'spikes',
       'barbed',
       'tripwire',
+      'bed',
     ]),
   ),
   depth: v.optional(v.pipe(v.number(), v.gtValue(0), v.maxValue(2))),

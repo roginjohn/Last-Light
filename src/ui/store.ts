@@ -7,6 +7,7 @@ import type { WaveCardView } from './hud/waveTypes';
 import type { DawnView, LevelView, ProgressActions, SkillsView } from './progress/types';
 import type { RadioView } from './radio/types';
 import type { FishingView, FishLogView } from './fishing/types';
+import type { GardenView } from './farming/types';
 import type { InventoryAction, InventoryView } from './inventory/types';
 import type { Layout } from '../platform/device';
 import type { InputMode } from '../platform/input';
@@ -134,6 +135,8 @@ export interface HudStore {
   fishing: Signal<FishingView | null>;
   /** The fish log (B27) for the Character page, or null without fishing. */
   fishLog: Signal<FishLogView | null>;
+  /** The garden bed card (B28) while Rook is at a bed, or null. */
+  garden: Signal<GardenView | null>;
   /** Scout's command menu is open (G, or the HUD's Scout button). */
   scoutMenu: Signal<boolean>;
   /** Saves (B21): when it last saved (ms since 1970), why it can't save now, a problem to show; null without saves (test pages). */
@@ -151,6 +154,8 @@ export interface HudStore {
     saves: { save(): void; exportFile(): void; importFile(file: File): void; newGame(): void };
     /** Scout's commands (B24): `toggle` opens or closes the menu; `command` tells him (and closes it). */
     scout: { toggle(): void; command(c: string): void };
+    /** Farming (B28): the seed the next empty bed gets. */
+    farming: { choose(crop: string): void };
   };
   /** Screen size class, orientation and safe areas (M1). */
   layout: Signal<Layout>;
@@ -187,6 +192,7 @@ export function createHudStore(): HudStore {
     scoutMenu: signal(false),
     fishing: signal(null),
     fishLog: signal(null),
+    garden: signal(null),
     feed,
     prompt: signal(null),
     menu: signal<Menu>('none'),
@@ -220,6 +226,7 @@ export function createHudStore(): HudStore {
       progress: { perk: () => {}, startDay: () => {} },
       saves: { save: () => {}, exportFile: () => {}, importFile: () => {}, newGame: () => {} },
       scout: { toggle: () => {}, command: () => {} },
+      farming: { choose: () => {} },
     },
     layout: signal<Layout>({
       sizeClass: 'desktop',

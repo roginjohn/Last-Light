@@ -1,0 +1,62 @@
+{
+  "bed": "garden-bed",
+  "spots": 6,
+  "reach": 1.4,
+  "can": {
+    "empty": "watering-can",
+    "full": "watering-can-full",
+    "fillDepth": 0.3,
+    "fillReach": 2.5
+  },
+  "water": {
+    "drain": 1.0,
+    "low": 0.7,
+    "medium": 1.0,
+    "high": 1.4
+  },
+  "trample": {
+    "cooldown": 8
+  },
+  "crops": [
+    {
+      "id": "lettuce",
+      "name": "Lettuce",
+      "seed": "lettuce-seeds",
+      "days": 2,
+      "water": "high",
+      "item": "lettuce",
+      "yield": 1,
+      "seedsBack": 1
+    },
+    {
+      "id": "potato",
+      "name": "Potatoes",
+      "seed": "seed-potatoes",
+      "days": 4,
+      "water": "low",
+      "item": "potato",
+      "yield": 2,
+      "seedsBack": 1
+    },
+    {
+      "id": "corn",
+      "name": "Corn",
+      "seed": "corn-seeds",
+      "days": 6,
+      "water": "medium",
+      "item": "corn",
+      "yield": 2,
+      "seedsBack": 1
+    },
+    {
+      "id": "pumpkin",
+      "name": "Pumpkins",
+      "seed": "pumpkin-seeds",
+      "days": 8,
+      "water": "medium",
+      "item": "pumpkin",
+      "yield": 1,
+      "seedsBack": 1
+    }
+  ]
+}

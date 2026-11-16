@@ -189,12 +189,46 @@ export const EN_LOOP = {
       opened: (list: string) => `Supply crate: ${list}`,
       full: 'Supply crate: no room in your bag; the rest is still in the crate',
     },
-    effects: { fog: 'Zombies see less far', heat: 'Water runs low faster' } as Record<string, string>,
+    effects: {
+      fog: 'Zombies see less far',
+      heat: 'Water runs low faster',
+      rain: 'It waters the garden; zombies see a little less far',
+    } as Record<string, string>,
   },
   /** Water (B26). */
   water: {
     swim: 'Swimming: no weapons, and it wears you out',
     breath: 'Out of breath: get to the shore!',
+  },
+  /** Farming (B28, mockup 27). */
+  farming: {
+    bed: 'Garden bed',
+    empty: 'Empty: pick seeds, then plant',
+    noSeeds: 'Empty: no seeds on hand',
+    growing: (day: number, of: number) => `Growing · day ${day} of ${of}`,
+    ready: 'Ready to harvest',
+    dry: 'Dry: water it to keep it growing',
+    water: 'Water',
+    growth: 'Growth',
+    yield: (n: number, item: string, seeds: number) => `~${n} ${item}${seeds > 0 ? ` · ${seeds} seeds` : ''}`,
+    seeds: 'Seeds',
+    act: { plant: 'Plant', water: 'Water', harvest: 'Harvest', fill: 'Fill can' } as Record<string, string>,
+    detail: {
+      plant: (n: number) => `${n} seeds`,
+      water: (pct: number) => `Bed ${pct}% watered`,
+      harvest: (what: string) => what,
+      fill: 'Watering can',
+    },
+    feed: {
+      planted: (n: number, crop: string) => `Planted ${n} ${crop.toLowerCase()}`,
+      harvested: (list: string) => `Harvest: ${list}`,
+      watered: 'Watered the bed',
+      filled: 'Filled the watering can',
+      ready: (crop: string) => `${crop} ready to harvest`,
+      dry: 'A garden bed is dry: water it',
+      trampled: 'Zombies trampled a garden bed',
+      rained: 'Rain watered the garden',
+    },
   },
   /** Fishing (B27, mockup 28). */
   fishing: {

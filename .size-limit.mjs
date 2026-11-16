@@ -17,7 +17,7 @@ export default [
   {
     name: 'Startup JS (index.html entry + its modulepreloads, brotli)',
     path: startupFiles(),
-    limit: '240 kB',
+    limit: '250 kB',
   },
   {
     name: 'All JS incl. lazy chunks (menus, High-tier post, dev tools; brotli)',

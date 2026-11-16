@@ -36,18 +36,18 @@ function Card({ p, selected, onSelect }: { p: PieceView; selected: boolean; onSe
   );
 }
 
-type Tab = 'wall' | 'gate' | 'station' | 'trap' | 'power';
-/** Lights share the Light & power tab (B23). */
+type Tab = 'wall' | 'gate' | 'station' | 'trap' | 'power' | 'bed';
+/** Lights share the Light & power tab (B23). Garden beds have the Food & water tab (B28). */
 const tabOf = (k: PieceView['kind']): Tab => (k === 'light' ? 'power' : k);
 
-/** The piece carousel: Walls, Gates, Stations (B18), Traps and Light & power (B23); the rest of the build menu shows as coming later. */
+/** The piece carousel: Walls, Gates, Stations (B18), Traps and Light & power (B23), Food & water (B28); the rest of the build menu shows as coming later. */
 function Carousel({ v, hud, phone }: { v: BuildView; hud: HudStore; phone: boolean }): JSX.Element {
   const [tab, setTab] = useState<Tab>(tabOf(v.pieces.find((p) => p.id === v.selected)?.kind ?? 'wall'));
   const a = hud.actions.build;
   return (
     <div class="ll-panel ll-build-bar" data-ui-control>
       <nav class="ll-build-tabs" role="tablist" aria-label={B.title}>
-        {(['wall', 'gate', 'station', 'trap', 'power'] as const).map((k) => (
+        {(['wall', 'gate', 'station', 'trap', 'power', 'bed'] as const).map((k) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>
             {B.tabs[k]}
           </button>
