@@ -59,6 +59,24 @@ export function QuickSettings(props: QuickSettingsProps): JSX.Element {
       </section>
 
       <section class="ll-section">
+        <h3>{S.audio}</h3>
+        <Slider label={S.master} min={0} max={1} step={0.05} value={s.masterVolume} onChange={(masterVolume) => set({ masterVolume })} />
+        <Slider label={S.music} min={0} max={1} step={0.05} value={s.musicVolume} onChange={(musicVolume) => set({ musicVolume })} />
+        <Slider label={S.effects} min={0} max={1} step={0.05} value={s.sfxVolume} onChange={(sfxVolume) => set({ sfxVolume })} />
+        <Slider
+          label={S.ambience}
+          min={0}
+          max={1}
+          step={0.05}
+          value={s.ambienceVolume}
+          onChange={(ambienceVolume) => set({ ambienceVolume })}
+        />
+        <Slider label={S.uiSounds} min={0} max={1} step={0.05} value={s.uiVolume} onChange={(uiVolume) => set({ uiVolume })} />
+        <Switch label={S.muteBackground} checked={s.muteInBackground} onChange={(muteInBackground) => set({ muteInBackground })} />
+        <p class="ll-note">{S.audioNote}</p>
+      </section>
+
+      <section class="ll-section">
         <h3>{S.camera}</h3>
         <Choice
           label={S.camera}

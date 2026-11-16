@@ -22,11 +22,18 @@ export default [
   {
     name: 'All JS incl. lazy chunks (menus, High-tier post, dev tools; brotli)',
     path: ['dist/assets/*.js', '!dist/assets/tile.worker-*.js'],
-    limit: '300 kB',
+    limit: '320 kB',
   },
   {
     name: 'Tile worker (its own copy of three.js, loaded beside the game; brotli)',
     path: 'dist/assets/tile.worker-*.js',
     limit: '60 kB',
+  },
+  {
+    name: 'Audio (B29: sounds, ambience and music; AAC, loaded after startup)',
+    path: 'dist/audio/*.m4a',
+    brotli: false,
+    gzip: false,
+    limit: '4 MB',
   },
 ];

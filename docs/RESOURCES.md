@@ -21,7 +21,7 @@
 | Three.js r186 | 3D engine | Rendering, everything visual | ✅ npm (0.186 used by the mockups; 0.187 also available) | — |
 | bitECS 0.4 | Simulation data layer | All game systems | ✅ npm | miniplex |
 | Preact + signals | UI | HUD, menus | ✅ npm (11.x) | React |
-| Howler.js | Audio playback | Audio | ✅ npm (2.2.4) | Raw Web Audio |
+| Howler.js | Audio playback | Audio | ⛔ Not used: plain Web Audio instead (ADR 0034) | — |
 | idb | IndexedDB wrapper | Saves | ✅ npm (8.x) | localForage |
 | valibot | Data schemas | Content, saves | ✅ npm (not yet version-checked; done at B04) | zod |
 | Comlink | Worker RPC | Pathfinding, tile builder, siege sim | ✅ npm (checked at B02) | postMessage |

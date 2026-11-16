@@ -1,0 +1,150 @@
+{
+  "_note": "Every shipped sound (B29): OpenGameArt pack (slug), file in the pack, optional trim (start, dur seconds). build.py downloads each pack only after checking its page says CC0, converts to public/audio/<id>-<n>.m4a and rewrites docs/CREDITS.md's audio table.",
+  "sfx": {
+    "step-soft": [
+      ["fantozzis-footsteps-grasssand-stone", "Fantozzi-footsteps/ogg/Fantozzi-SandL1.ogg"],
+      ["fantozzis-footsteps-grasssand-stone", "Fantozzi-footsteps/ogg/Fantozzi-SandR1.ogg"],
+      ["fantozzis-footsteps-grasssand-stone", "Fantozzi-footsteps/ogg/Fantozzi-SandL2.ogg"],
+      ["fantozzis-footsteps-grasssand-stone", "Fantozzi-footsteps/ogg/Fantozzi-SandR2.ogg"]
+    ],
+    "step-hard": [
+      ["fantozzis-footsteps-grasssand-stone", "Fantozzi-footsteps/ogg/Fantozzi-StoneL1.ogg"],
+      ["fantozzis-footsteps-grasssand-stone", "Fantozzi-footsteps/ogg/Fantozzi-StoneR1.ogg"],
+      ["fantozzis-footsteps-grasssand-stone", "Fantozzi-footsteps/ogg/Fantozzi-StoneL2.ogg"],
+      ["fantozzis-footsteps-grasssand-stone", "Fantozzi-footsteps/ogg/Fantozzi-StoneR2.ogg"]
+    ],
+    "step-wet": [
+      ["100-cc0-sfx-2", "sfx100v2_footstep_wet_01.ogg"],
+      ["100-cc0-sfx-2", "sfx100v2_footstep_wet_02.ogg"],
+      ["100-cc0-sfx-2", "sfx100v2_footstep_wet_03.ogg"]
+    ],
+    "swing": [
+      ["swishes-sound-pack", "swishes/swish-1.wav"],
+      ["swishes-sound-pack", "swishes/swish-3.wav"],
+      ["swishes-sound-pack", "swishes/swish-5.wav"],
+      ["swishes-sound-pack", "swishes/swish-7.wav"]
+    ],
+    "dodge": [
+      ["swishes-sound-pack", "swishes/swish-9.wav"],
+      ["swishes-sound-pack", "swishes/swish-11.wav"]
+    ],
+    "hit": [
+      ["37-hitspunches", "hits/hit04.mp3.flac"],
+      ["37-hitspunches", "hits/hit08.mp3.flac"],
+      ["37-hitspunches", "hits/hit12.mp3.flac"],
+      ["37-hitspunches", "hits/hit16.mp3.flac"]
+    ],
+    "hurt": [
+      ["37-hitspunches", "hits/hit20.mp3.flac"],
+      ["37-hitspunches", "hits/hit24.mp3.flac"],
+      ["37-hitspunches", "hits/hit28.mp3.flac"]
+    ],
+    "zombie-idle": [
+      ["undead-moans", "undead-1.ogg"],
+      ["undead-moans", "undead-2.ogg"],
+      ["undead-moans", "undead-3.ogg"],
+      ["zombie-moans", "darsycho__zombie-moans_0.ogg", 0, 3.0],
+      ["zombie-moans", "darsycho__zombie-moans_0.ogg", 3.6, 2.7]
+    ],
+    "zombie-alert": [
+      ["16-monster-growls", "monster.5.ogg"],
+      ["16-monster-growls", "monster.6.ogg"],
+      ["80-cc0-creature-sfx", "monster_04.ogg"],
+      ["80-cc0-creature-sfx", "monster_07.ogg"]
+    ],
+    "zombie-attack": [
+      ["16-monster-growls", "monster.1.ogg"],
+      ["16-monster-growls", "monster.2.ogg"],
+      ["16-monster-growls", "monster.3.ogg"]
+    ],
+    "zombie-death": [
+      ["80-cc0-creature-sfx", "grunt_04.ogg"],
+      ["80-cc0-creature-sfx", "grunt_05.ogg"],
+      ["hungry-ghoul", "hungry-ghoul_0.ogg", 0, 4.4]
+    ],
+    "brute-roar": [
+      ["cc0-deep-monster-roar", "monster_roar.wav", 0, 3.2],
+      ["80-cc0-creature-sfx", "roar_02.ogg"]
+    ],
+    "wall-hit": [
+      ["100-cc0-metal-and-wood-sfx", "wood_hit_01.ogg"],
+      ["100-cc0-metal-and-wood-sfx", "wood_hit_04.ogg"],
+      ["100-cc0-metal-and-wood-sfx", "wood_hit_08.ogg"],
+      ["100-cc0-metal-and-wood-sfx", "wood_hit_09.ogg"]
+    ],
+    "wall-break": [
+      ["75-cc0-breaking-falling-hit-sfx", "bfh1_wood_breaking_01.ogg"],
+      ["75-cc0-breaking-falling-hit-sfx", "bfh1_wood_breaking_04.ogg"]
+    ],
+    "build": [
+      ["100-cc0-metal-and-wood-sfx", "wood_hammer_01.ogg"],
+      ["100-cc0-metal-and-wood-sfx", "wood_hammer_02.ogg"]
+    ],
+    "repair": [
+      ["100-cc0-metal-and-wood-sfx", "hammer_01.ogg"],
+      ["100-cc0-metal-and-wood-sfx", "hammer_04.ogg"]
+    ],
+    "bell": [["100-cc0-sfx", "bell_01.ogg"]],
+    "alarm": [["30-cc0-sfx-loops", "alarm_01.ogg"]],
+    "trap": [
+      ["75-cc0-breaking-falling-hit-sfx", "bfh1_metal_hit_01.ogg"],
+      ["75-cc0-breaking-falling-hit-sfx", "bfh1_metal_hit_02.ogg"]
+    ],
+    "pry": [
+      ["100-cc0-metal-and-wood-sfx", "metal_open_01.ogg"],
+      ["100-cc0-metal-and-wood-sfx", "tools_04.ogg"]
+    ],
+    "chop": [
+      ["tree-chop-fall-thud", "chop-tree-fall.ogg", 0, 0.7],
+      ["100-cc0-metal-and-wood-sfx", "wood_hit_05.ogg"]
+    ],
+    "mine": [
+      ["breaking-rock", "rock_break_0.ogg"],
+      ["75-cc0-breaking-falling-hit-sfx", "bfh1_rock_hit_01.ogg"]
+    ],
+    "dig": [["shovel-sound", "shovel_0.ogg"]],
+    "rummage": [
+      ["100-cc0-sfx", "paper_01.ogg"],
+      ["100-cc0-sfx", "paper_03.ogg"]
+    ],
+    "crate-land": [["75-cc0-breaking-falling-hit-sfx", "bfh1_metal_falling_01.ogg"]],
+    "static": [["frequency-static-sound-effects", "static1.wav", 0, 1.5]],
+    "splash": [
+      ["6-short-water-splashes", "ezwa-water_splash/water_splash-01.flac"],
+      ["6-short-water-splashes", "ezwa-water_splash/water_splash-02.flac"],
+      ["6-short-water-splashes", "ezwa-water_splash/water_splash-03.flac"]
+    ],
+    "plop": [
+      ["100-cc0-sfx", "plop_01.ogg"],
+      ["100-cc0-sfx", "plop_02.ogg"]
+    ],
+    "pour": [["40-cc0-water-splash-slime-sfx", "loop_water_01.ogg", 0, 1.4]],
+    "bark": [
+      ["dog-sounds", "Dog/Dog Bark 1.wav"],
+      ["dog-sounds", "Dog/Dog Bark 2.wav"],
+      ["dog-sounds", "Dog/Dog Bark 3.wav"]
+    ],
+    "whine": [["dog-sounds", "Dog/Sad Dog.wav"]],
+    "growl": [["dog-growl", "dog-growl.ogg"]],
+    "ui-click": [
+      ["51-ui-sound-effects-buttons-switches-and-clicks", "click1.wav"],
+      ["51-ui-sound-effects-buttons-switches-and-clicks", "click2.wav"]
+    ],
+    "ui-open": [["51-ui-sound-effects-buttons-switches-and-clicks", "switch6.wav"]],
+    "ui-error": [["51-ui-sound-effects-buttons-switches-and-clicks", "switch13.wav"]],
+    "chime": [["100-cc0-sfx", "bell_02.ogg"]],
+    "down": [["75-cc0-breaking-falling-hit-sfx", "bfh1_falling_02.ogg"]]
+  },
+  "loops": {
+    "amb-day": ["ambient-bird-sounds", "birds-isaiah658_0.ogg", 0, 30],
+    "amb-wind": ["mild-wind-background-noise", "wind background noise 2.wav", 0, 30],
+    "amb-night": ["crickets-ambient-noise-loopable", "crickets_1.mp3"],
+    "amb-rain": ["rain-loopable", "1.ogg"],
+    "amb-water": ["40-cc0-water-splash-slime-sfx", "loop_water_02.ogg"],
+    "mus-day": ["calm-fireplace-guitar-song", "calm_fireplace_guitar_song_0.mp3", 0, 60],
+    "mus-night": ["ambient-horror-track-01", "Ambient Horror Track 01/ambient_horror_track01.ogg"],
+    "mus-drums": ["horde-war-drums-loop", "horde_war_drums_by_william_hector.wav"],
+    "mus-tension": ["a-lurking-evil-horror-ambience", "evil_0.ogg", 0, 40],
+    "mus-dawn": ["in-the-middle-of-nowhere", "unknown_space_ambience.mp3", 0, 14]
+  }
+}
