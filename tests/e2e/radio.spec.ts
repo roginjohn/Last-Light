@@ -19,7 +19,7 @@ test('radio: build a bench, read the messages, open a supply crate', async ({ pa
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto('/?debug=1&seed=7&quality=low&day=6&time=day&flags=-zombies');
+  await page.goto('/?debug=1&seed=7&quality=low&day=5&time=day&flags=-zombies');
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
   await expect.poll(() => debug(page, 'radio.weather'), { timeout: 15_000 }).toBe('clear');
   expect(await debug(page, 'radio.events')).toBe(''); // no bench, no radio
@@ -32,7 +32,7 @@ test('radio: build a bench, read the messages, open a supply crate', async ({ pa
   // The Radio tab: the weather report with its forecast, and the rest.
   await page.keyboard.press('Tab');
   await page.getByRole('tab', { name: 'Radio', exact: true }).click();
-  const tab = page.getByRole('region', { name: /Radio bench · Day 6/ });
+  const tab = page.getByRole('region', { name: /Radio bench · Day 5/ });
   await expect(tab.getByRole('heading', { name: 'Weather report' })).toBeVisible({ timeout: 20_000 });
   await expect(tab.getByRole('list', { name: 'Forecast' }).getByRole('listitem')).toHaveCount(3);
   await page.keyboard.press('Escape');
