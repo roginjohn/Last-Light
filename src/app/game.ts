@@ -164,6 +164,7 @@ export class Game {
         night: this.night,
         time: opts.time ?? null,
         setHour: (h) => this.view.lighting.setHour(h),
+        setHaze: (h) => void (this.view.lighting.haze = h),
         setCameraFocus: (eid) => (this.focusEntity = eid),
         cameraFocus: () => this.focusPosition(),
         debugValue: (key, read) => this.debugReaders.set(key, read),
@@ -295,7 +296,6 @@ export class Game {
     this.view.render();
     this.controls.endFrame();
     const frameMs = performance.now() - t0;
-    // Dynamic resolution follows the time between frames; the battery saver's pace is 30 a second.
     if (this.governor) {
       this.governor.targetMs = this.ui.live.batterySaver ? 1000 / 30 : 1000 / 60;
       if (this.governor.update(paced * 1000, paced)) this.resize();

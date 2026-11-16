@@ -1,0 +1,90 @@
+import type { Radio } from '../../sim/radio';
+import type { RadioEvent } from '../../sim/radio/roll';
+import type { Clock } from '../../sim/time';
+import { formatHour } from '../../ui/hud/clockText';
+import type { RadioCard, RadioView } from '../../ui/radio/types';
+import { EN } from '../../ui/strings/en';
+import { EN_RADIO } from '../../ui/strings/enRadio';
+
+const R = EN_RADIO;
+
+/** "4 h 30 m" of clock time. */
+const span = (hours: number) => {
+  const m = Math.max(0, Math.round(hours * 60));
+  return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} m` : `${m} m`;
+};
+/** Compass side of (x, z) seen from home (+x east, +z south). */
+export const sideOf = (home: { x: number; z: number }, x: number, z: number): string => {
+  const dx = x - home.x,
+    dz = z - home.z;
+  return Math.abs(dx) >= Math.abs(dz) ? (dx >= 0 ? 'east' : 'west') : dz >= 0 ? 'south' : 'north';
+};
+
+export interface RadioViewInput {
+  radio: Radio;
+  clock: Clock;
+  home: { x: number; z: number };
+  /** Where each of the base's spawn points is (a horde warning names its side). */
+  points: ReadonlyMap<string, { x: number; z: number }>;
+}
+
+/**
+ * The Radio tab (B25, mockup 19), built from the sim. A chunk of its own, loaded just after startup.
+ */
+export function radioView({ radio, clock, home, points }: RadioViewInput): RadioView {
+  const day = clock.day(),
+    hour = clock.hour();
+  const heading = R.heading(day, formatHour(hour));
+  const frequency = (88 + ((day * 37) % 200) / 10).toFixed(1);
+  if (!radio.hasBench() && radio.events().length === 0) return { heading, frequency, signal: 0, cards: [], empty: R.noBench };
+  if (radio.events().length === 0) return { heading, frequency, signal: 2, cards: [], empty: R.quiet };
+  const cards = radio.events().map((e) => cardOf(e, { radio, clock, home, points }, day, hour));
+  return { heading, frequency, signal: 3, cards, empty: null };
+}
+
+function weatherCard(radio: Radio, forecast: readonly string[], day: number): RadioCard {
+  const w = radio.weather();
+  return {
+    kind: 'weather',
+    title: R.weather.title,
+    body: R.weather.body(w.name, EN.radio.effects[w.id] ?? ''),
+    whenLabel: R.weather.whenLabel,
+    when: w.name,
+    danger: 0,
+    forecast: forecast.map((id, i) => ({ day: R.weather.days[i] ?? `Day ${day + i}`, id, name: radio.weatherOf(id)?.name ?? id })),
+  };
+}
+
+function dropCard(
+  radio: Radio,
+  home: { x: number; z: number },
+  e: { site: string; hour: number; danger: number },
+  hour: number,
+): RadioCard {
+  const d = radio.drop();
+  const dir = d ? R.away(Math.round(Math.hypot(d.x - home.x, d.z - home.z)), sideOf(home, d.x, d.z)) : '';
+  const down = !d || d.landed;
+  const body = !d ? R.drop.emptied : !d.landed ? R.drop.body(formatHour(e.hour), dir) : d.opened ? R.drop.opened(dir) : R.drop.landed(dir);
+  return {
+    kind: 'drop',
+    title: R.drop.title(d?.name ?? e.site),
+    body,
+    whenLabel: down ? R.drop.down : R.drop.in,
+    when: down ? R.drop.now : span(e.hour - hour),
+    danger: e.danger,
+  };
+}
+
+function cardOf(e: RadioEvent, input: RadioViewInput, day: number, hour: number): RadioCard {
+  if (e.kind === 'weather') return weatherCard(input.radio, e.forecast, day);
+  if (e.kind === 'drop') return dropCard(input.radio, input.home, e, hour);
+  const p = input.points.get(e.point);
+  return {
+    kind: 'horde',
+    title: R.horde.title,
+    body: R.horde.body(p ? sideOf(input.home, p.x, p.z) : 'dark'),
+    whenLabel: R.horde.whenLabel,
+    when: R.horde.heavy,
+    danger: e.danger,
+  };
+}

@@ -91,3 +91,36 @@ export function kitchen(k: BuildKit, depth = 1): THREE.Group {
   g.name = 'kitchen';
   return g;
 }
+
+/** A radio bench (B25): a desk with a shortwave set, a handset and a whip antenna on a pole beside it. */
+export function radioBench(k: BuildKit, depth = 0.9): THREE.Group {
+  const g = new THREE.Group();
+  const d = depth * 0.8;
+  g.add(at(k.mesh(box(1.5, 0.08, d), PALETTE.wood2), -0.15, 0.78, 0));
+  for (const x of [-0.8, 0.5])
+    for (const z of [-d / 2 + 0.06, d / 2 - 0.06]) g.add(at(k.mesh(box(0.08, 0.74, 0.08), PALETTE.woodD), x, 0.37, z));
+  // The set: a steel case with a dial and a glowing tuning window.
+  g.add(at(k.mesh(rbox(0.7, 0.34, 0.4, 0.03, 1), PALETTE.steel), -0.3, 0.99, -0.05));
+  g.add(at(k.mesh(box(0.34, 0.1, 0.02), '#e9c45a', { emissive: '#f2b544', emissiveIntensity: 0.6 }), -0.38, 1.04, 0.16));
+  g.add(at(k.mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 12), PALETTE.orange), -0.05, 1.0, 0.16, Math.PI / 2));
+  // The handset on its cord, and a notepad.
+  g.add(at(k.mesh(box(0.08, 0.06, 0.2), PALETTE.wire), 0.22, 0.86, 0.08, 0, 0.4));
+  g.add(at(k.mesh(box(0.22, 0.02, 0.16), PALETTE.trim), 0.2, 0.83, -0.18, 0, -0.2));
+  // The antenna: a pole at the end of the desk and a thin whip with a tip light.
+  g.add(at(k.mesh(box(0.08, 1.6, 0.08), PALETTE.pole), 0.72, 0.8, 0));
+  g.add(at(k.mesh(new THREE.CylinderGeometry(0.012, 0.02, 1.3, 6), PALETTE.steel), 0.72, 2.25, 0));
+  g.add(at(k.mesh(new THREE.SphereGeometry(0.05, 8, 6), '#e0503c', { emissive: '#ff4a2a', emissiveIntensity: 0.8 }), 0.72, 2.92, 0));
+  g.name = 'radio-bench';
+  return g;
+}
+
+/** A supply crate (B25): a banded wooden crate on a crumpled orange parachute. */
+export function supplyCrate(k: BuildKit): THREE.Group {
+  const g = new THREE.Group();
+  g.add(at(k.mesh(box(1.6, 0.04, 1.2), PALETTE.orange, { doubleSide: true }), 0.6, 0.02, 0.5, 0, 0.5));
+  g.add(at(k.mesh(rbox(0.9, 0.7, 0.7, 0.04, 1), PALETTE.wood), 0, 0.35, 0));
+  for (const x of [-0.3, 0.3]) g.add(at(k.mesh(box(0.06, 0.72, 0.72), PALETTE.steel), x, 0.35, 0));
+  g.add(at(k.mesh(box(0.5, 0.18, 0.02), PALETTE.trim), 0, 0.42, 0.36));
+  g.name = 'supply-crate';
+  return g;
+}

@@ -259,5 +259,26 @@
       "count": 1
     },
     "group": "medical"
+  },
+  {
+    "id": "salvage-electronics",
+    "name": "Salvaged electronics",
+    "group": "material",
+    "station": "radio-bench",
+    "time": 10,
+    "inputs": [
+      {
+        "item": "battery",
+        "count": 2
+      },
+      {
+        "item": "wire",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "electronics",
+      "count": 1
+    }
   }
 ]

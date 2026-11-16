@@ -66,6 +66,17 @@ for (const [w, h] of [
         expect(await auditTargets(page), String(pane)).toEqual([]);
       }
     });
+
+    test('radio (B25): the tab with a bench and its messages passes the audit', async ({ page }) => {
+      await page.evaluate(() =>
+        (window as unknown as { __lastLight: { place(s: string, x: number, z: number): void } }).__lastLight.place('radio-bench', 30, 9),
+      );
+      await expect.poll(async () => String(await debug(page, 'radio.events')), { timeout: 15_000 }).toContain('weather');
+      await page.getByRole('button', { name: 'Inventory' }).tap();
+      await page.getByRole('tab', { name: 'Radio', exact: true }).tap();
+      await expect(page.getByRole('heading', { name: 'Weather report' })).toBeVisible({ timeout: 20_000 });
+      expect(await auditTargets(page)).toEqual([]);
+    });
   });
 }
 

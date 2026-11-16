@@ -105,18 +105,29 @@ export interface GroundField {
 const perceptions = new WeakMap<Simulation, Perception>();
 const fields = new WeakMap<Simulation, GroundField[]>();
 const combined = new WeakMap<Simulation, Perception>();
+/** Weather (B25): zombie sight × this everywhere (fog shortens it). */
+const sightScale = new WeakMap<Simulation, number>();
 
 function combine(sim: Simulation): void {
   const base = perceptions.get(sim) ?? NO_PERCEPTION;
   const list = fields.get(sim);
-  if (!list?.length) {
+  const k = sightScale.get(sim) ?? 1;
+  if (!list?.length && k === 1) {
     combined.set(sim, base);
     return;
   }
+  const fieldsHere = list ?? [];
   combined.set(sim, {
-    visibility: (x, z) => (list.some((f) => f.lit(x, z)) ? 1 : base.visibility(x, z)),
-    slowAt: (x, z) => list.reduce((m, f) => m * f.slow(x, z), base.slowAt(x, z)),
+    visibility: (x, z) => (fieldsHere.some((f) => f.lit(x, z)) ? 1 : base.visibility(x, z)) * k,
+    slowAt: (x, z) => fieldsHere.reduce((m, f) => m * f.slow(x, z), base.slowAt(x, z)),
   });
+}
+
+/** Weather (B25): scales every zombie's sight (1 = clear; fog lowers it). */
+export function setSightScale(sim: Simulation, k: number): void {
+  if ((sightScale.get(sim) ?? 1) === k) return;
+  sightScale.set(sim, k);
+  combine(sim);
 }
 
 export function setPerception(sim: Simulation, p: Perception): void {

@@ -177,4 +177,18 @@ export const EN_LOOP = {
       bond: (n: number, name: string) => `Scout's bond: ${name} (level ${n})`,
     },
   },
+  /** Radio events (B25): what plays during the game; the Radio tab's own text is in `enRadio.ts`. */
+  radio: {
+    tab: 'Radio',
+    open: 'Open supply crate',
+    more: 'Take the rest',
+    feed: {
+      morning: (n: number) => `The radio: ${n} message${n === 1 ? '' : 's'} this morning (Bag → Radio)`,
+      weather: (name: string, effect: string) => `Weather today: ${name}${effect ? `. ${effect}` : ''}`,
+      landed: (where: string) => `A supply crate came down at ${where}. Zombies heard it too`,
+      opened: (list: string) => `Supply crate: ${list}`,
+      full: 'Supply crate: no room in your bag; the rest is still in the crate',
+    },
+    effects: { fog: 'Zombies see less far', heat: 'Water runs low faster' } as Record<string, string>,
+  },
 };

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { useFocusTrap } from '../controls';
 import { CraftingPanel } from '../crafting/CraftingPanel';
 import { SkillsPanel } from '../progress/SkillsPanel';
+import { RadioPanel } from '../radio/RadioPanel';
 import { EN } from '../strings/en';
 import type { HudStore } from '../store';
 import { ActionPanel, Details } from './Details';
@@ -20,9 +21,11 @@ interface Shared {
   tab: Tab;
   setTab(t: Tab): void;
   /** The Crafting tab, when crafting exists (B18). */
-  craft: JSX.Element | null;
+  crafting: JSX.Element | null;
   /** The Skills tab, when there's progression (B20). */
   skills: JSX.Element | null;
+  /** The Radio tab, when there's a radio (B25). */
+  radio: JSX.Element | null;
   send(a: InventoryAction): void;
   selected: Ref | null;
   held: Ref | null;
@@ -31,13 +34,18 @@ interface Shared {
   onClose(): void;
 }
 
-type Tab = 'backpack' | 'crafting' | 'skills';
+type Tab = 'backpack' | 'crafting' | 'skills' | 'radio';
+
+/** The panel for a tab other than the backpack, if that tab exists. */
+const panelOf = (p: Shared): JSX.Element | null => (p.tab === 'backpack' ? null : p[p.tab]);
 
 /** Backpack, Crafting (B18) and Skills (B20) switch the screen; Map and Journal come in later batches. */
-function Tabs({ tab, setTab, craft, skills }: { tab: Tab; setTab(t: Tab): void; craft: boolean; skills: boolean }): JSX.Element {
+function Tabs({ p }: { p: Shared }): JSX.Element {
+  const { tab, setTab } = p;
   const tabs: [Tab, string][] = [['backpack', I.backpack]];
-  if (craft) tabs.push(['crafting', I.crafting]);
-  if (skills) tabs.push(['skills', I.skills]);
+  if (p.crafting) tabs.push(['crafting', I.crafting]);
+  if (p.skills) tabs.push(['skills', I.skills]);
+  if (p.radio) tabs.push(['radio', EN.radio.tab]);
   return (
     <nav class="ll-tabs" role="tablist" aria-label={I.tabs}>
       {tabs.map(([t, label]) => (
@@ -110,7 +118,7 @@ function DesktopLayout({ p, sel }: { p: Shared; sel: SlotView | null }): JSX.Ele
     <>
       <header>
         <h2 id="ll-inv-title">{I.title}</h2>
-        <Tabs tab={p.tab} setTab={p.setTab} craft={!!p.craft} skills={!!p.skills} />
+        <Tabs p={p} />
         <span class="ll-note">
           <kbd>Esc</kbd>
           {I.close}
@@ -119,12 +127,8 @@ function DesktopLayout({ p, sel }: { p: Shared; sel: SlotView | null }): JSX.Ele
           {I.done}
         </button>
       </header>
-      {p.tab !== 'backpack' && (p.tab === 'crafting' ? p.craft : p.skills) ? (
-        p.tab === 'crafting' ? (
-          p.craft
-        ) : (
-          p.skills
-        )
+      {panelOf(p) ? (
+        panelOf(p)
       ) : (
         <div class="ll-inv-cols">
           <section class="ll-inv-card" aria-label={I.equipped}>
@@ -180,17 +184,13 @@ function PhoneLayout({
         <h2 id="ll-inv-title" class="ll-sr">
           {I.title}
         </h2>
-        <Tabs tab={p.tab} setTab={p.setTab} craft={!!p.craft} skills={!!p.skills} />
+        <Tabs p={p} />
         <button type="button" class="ll-close" aria-label={I.close2} onClick={p.onClose}>
           ×
         </button>
       </header>
-      {p.tab !== 'backpack' && (p.tab === 'crafting' ? p.craft : p.skills) ? (
-        p.tab === 'crafting' ? (
-          p.craft
-        ) : (
-          p.skills
-        )
+      {panelOf(p) ? (
+        panelOf(p)
       ) : (
         <div class="ll-inv-phone">
           <section class="ll-inv-card ll-inv-main" aria-label={I.backpack}>
@@ -318,7 +318,9 @@ export function InventoryScreen({ hud, onClose, phone = false }: { hud: HudStore
   const craft = craftView ? <CraftingPanel v={craftView} a={hud.actions.craft} phone={phone} /> : null;
   const skillsView = hud.skills.value;
   const skills = skillsView ? <SkillsPanel v={skillsView} take={hud.actions.progress.perk} phone={phone} /> : null;
-  const shared: Shared = { view, send, selected, held, focus, stashOpen, onClose, tab, setTab, craft, skills };
+  const radioView = hud.radio.value;
+  const radio = radioView ? <RadioPanel v={radioView} phone={phone} /> : null;
+  const shared: Shared = { view, send, selected, held, focus, stashOpen, onClose, tab, setTab, crafting: craft, skills, radio };
   const sel = selected && slotAt(selected);
   const ghost = drag.ghost;
   return (

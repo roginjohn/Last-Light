@@ -177,6 +177,7 @@ function checkBalanceReferences(balance: Partial<Record<string, unknown>>, c: Co
   );
   itemRef('balance/power.json', '.fuel', (balance.power as { fuel?: string } | undefined)?.fuel);
   checkScoutBalance(balance.scout as Balance['scout'] | undefined, c, issues);
+  checkRadioBalance(balance.radio as Balance['radio'] | undefined, c, issues);
   const director = balance.director as Balance['director'] | undefined;
   if (director) {
     const zombies = new Set(c.zombies.map((z) => z.entry.id));
@@ -189,6 +190,20 @@ function checkBalanceReferences(balance: Partial<Record<string, unknown>>, c: Co
   const site = (balance.scavenge as { site?: string } | undefined)?.site;
   if (site && !c.sites.some((s) => s.entry.id === site))
     issues.push({ file: 'balance/scavenge.json', where: '.site', message: `unknown site "${site}"` });
+}
+
+/** Radio (B25): the bench is a structure; every drop names a real loot table; the weather has a calm default. */
+function checkRadioBalance(r: Balance['radio'] | undefined, c: Collected, issues: ContentIssue[]): void {
+  if (!r) return;
+  const file = 'balance/radio.json';
+  if (!c.structures.some((s) => s.entry.id === r.bench)) issues.push({ file, where: '.bench', message: `unknown structure "${r.bench}"` });
+  r.table.forEach((t, i) => {
+    if (t.kind === 'drop' && !t.loot) issues.push({ file, where: `.table[${i}].loot`, message: 'a supply drop needs a loot table' });
+    if (t.loot && !c.loot.some((l) => l.entry.id === t.loot))
+      issues.push({ file, where: `.table[${i}].loot`, message: `unknown loot table "${t.loot}"` });
+  });
+  if (r.messages.max > 1 + new Set(r.table.map((t) => t.kind)).size)
+    issues.push({ file, where: '.messages.max', message: 'more messages than kinds of event (one of each a day, plus the weather)' });
 }
 
 /** Scout (B24): his fetch table exists; one bond name per level. */

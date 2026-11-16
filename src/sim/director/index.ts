@@ -67,6 +67,16 @@ export interface NightHandle {
 }
 
 const nights = new WeakMap<Simulation, NightHandle>();
+const warnings = new WeakMap<Simulation, { point: string; budget: number }>();
+
+/**
+ * A horde warning for tonight (B25, the radio): the director plans the night with it at dusk (the
+ * forecast shows it, and it's exactly what comes). Cleared at dawn; null clears it now.
+ */
+export function warnTonight(sim: Simulation, w: { point: string; budget: number } | null): void {
+  if (w) warnings.set(sim, w);
+  else warnings.delete(sim);
+}
 
 /** The simulation's night director, if there's a base to defend (build mode shows the forecast, B19). */
 export function getNight(sim: Simulation): NightHandle | undefined {
@@ -119,7 +129,13 @@ export function registerNight(sim: Simulation, content: Content, nightId: string
   };
   const forecast = () => {
     const base = getBase(sim);
-    plan = planNight(content, nightId, { night: clock.day(), rating: base?.rating() ?? 0, loudSeconds: loud, ...targets(base) });
+    plan = planNight(content, nightId, {
+      night: clock.day(),
+      rating: base?.rating() ?? 0,
+      loudSeconds: loud,
+      ...targets(base),
+      warning: warnings.get(sim) ?? null,
+    });
     sim.events.emit('night/forecast', { night: plan.night, big: plan.big });
   };
 

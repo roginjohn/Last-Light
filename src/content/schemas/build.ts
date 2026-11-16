@@ -33,7 +33,19 @@ export const StructureSchema = v.strictObject({
   tint: Hex,
   /** Every piece that isn't a wall or gate: the model drawn, and the footprint's depth across the 2 m length, metres. */
   model: v.optional(
-    v.picklist(['workbench', 'sawhorse', 'kitchen', 'generator', 'solar', 'battery', 'floodlight', 'spikes', 'barbed', 'tripwire']),
+    v.picklist([
+      'workbench',
+      'sawhorse',
+      'kitchen',
+      'radio',
+      'generator',
+      'solar',
+      'battery',
+      'floodlight',
+      'spikes',
+      'barbed',
+      'tripwire',
+    ]),
   ),
   depth: v.optional(v.pipe(v.number(), v.gtValue(0), v.maxValue(2))),
   /** A tech node that must be known to build it (B18). */
