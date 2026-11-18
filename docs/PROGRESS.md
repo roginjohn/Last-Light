@@ -75,7 +75,7 @@
   - a new interior test: the roof cuts away inside, the search prompt shows, and the roof is back outside;
   - a new visual golden, `?lookdev=interior`;
   - the perf budgets on every tier.
-- The single-core e2e run: E2E_RESULT.
+- The single-core e2e run: 156 passed and 1 failed (the street walk: the new gate lamp stood in its lane). The lamp moved, and that test and the interior test pass on rerun.
 
 ---
 

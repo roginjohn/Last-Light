@@ -32,7 +32,7 @@
 | F25 | Fishing (tension bar, quick-fish, river and lake species, smoker) | 1.0 | B27, B43 | In progress |
 | F26 | Farming (beds, 4 starter crops) | 1.0 | B28, B42 | In progress |
 | F27 | Audio system, adaptive music | 1.0 | B29 | In progress |
-| F28 | Roof cut-away, interiors, slice polish | 1.0 | B30 | In progress |
+| F28 | Roof cut-away, interiors, slice polish | 1.0 | B30 | Done (awaiting G3) |
 | F29 | Full Pinewood Hollow, POIs, landmarks, danger rings | 1.0 | B31 | Planned |
 | F30 | Map screen (diorama style), fog of war, track-on-map | 1.0 | B32 | Planned |
 | F31 | Coast, marsh, Flooded Lowtown, islands, wrecks, the Drowned | 1.0 | B33 | Planned |
