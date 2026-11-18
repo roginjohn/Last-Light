@@ -22,6 +22,43 @@ export function barrel(k: BuildKit, x: number, z: number, color: string = PALETT
   return solid(at(g, x, 0, z), 0.32, 0.32);
 }
 
+/** A rain tank (B30, mockup 30): a dark green drum on a timber stand with a downpipe and a tap. */
+export function rainTank(k: BuildKit, x: number, z: number): THREE.Group {
+  const g = new THREE.Group();
+  for (const [a, b] of [
+    [-0.5, -0.5],
+    [0.5, -0.5],
+    [-0.5, 0.5],
+    [0.5, 0.5],
+  ] as const)
+    g.add(at(k.mesh(box(0.12, 0.6, 0.12), PALETTE.woodD), a, 0.3, b));
+  g.add(at(k.mesh(box(1.25, 0.08, 1.25), PALETTE.wood2), 0, 0.62, 0));
+  g.add(at(k.mesh(new THREE.CylinderGeometry(0.62, 0.62, 1.5, 10), '#3F5A44', { roughness: 0.6, metalness: 0.2 }), 0, 1.41, 0));
+  for (const h of [1.0, 1.9]) g.add(at(k.mesh(new THREE.CylinderGeometry(0.635, 0.635, 0.05, 10, 1, true), '#2F4334'), 0, h, 0));
+  g.add(at(k.mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.2, 6), PALETTE.steel), 0.3, 2.6, -0.3));
+  g.add(at(k.mesh(box(0.1, 0.06, 0.18), PALETTE.steel), 0.55, 0.85, 0));
+  return solid(at(g, x, 0, z), 0.66, 0.66);
+}
+
+/** A woodpile (B30): split logs stacked between two stakes, a chopping block beside it. */
+export function woodpile(k: BuildKit, x: number, z: number, ry = 0): THREE.Group {
+  const g = new THREE.Group();
+  for (let row = 0; row < 3; row++)
+    for (let i = 0; i < 5 - row; i++)
+      g.add(
+        at(
+          k.mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.9, 5, 1, true), k.pick([PALETTE.wood, PALETTE.wood2, PALETTE.woodD])),
+          -0.62 + i * 0.24 + row * 0.12,
+          0.11 + row * 0.2,
+          0,
+          Math.PI / 2,
+        ),
+      );
+  for (const sx of [-0.85, 0.85]) g.add(at(k.mesh(box(0.08, 1.0, 0.08), PALETTE.woodD), sx, 0.5, 0));
+  g.add(at(k.mesh(new THREE.CylinderGeometry(0.25, 0.27, 0.45, 8), PALETTE.wood2), 1.4, 0.23, 0.2));
+  return solid(at(g, x, 0, z, ry), 1.0, 0.5);
+}
+
 export function tire(k: BuildKit, x: number, z: number): THREE.Mesh {
   return at(k.mesh(new THREE.TorusGeometry(0.32, 0.13, 6, 10), PALETTE.tire), x, 0.12, z, 0, Math.PI / 2);
 }

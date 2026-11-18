@@ -16,12 +16,15 @@ import { WorldView } from '../render/worldView';
  * - `?lookdev=crowd`: the same street with an instanced, animated horde frozen at a fixed time (B05).
  * - `?lookdev=water`: Mirror Lake's tile with the water frozen at a fixed time, Rook swimming and a
  *   walker wading at the shore (B26).
+ * - `?lookdev=interior`: the street tile with Rook inside a house: its roof cut away, and the wall
+ *   dither on (B30).
  */
 export async function startLookdev(canvas: HTMLCanvasElement, tier: QualityTier, light: LightPresetName, mode: string): Promise<void> {
   const preset = QUALITY_PRESETS[tier];
   const renderer = createRenderer(canvas, preset);
   const view = new WorldView(renderer, preset, light, { fov: 38, pitch: 42 }, 16.5);
   if (mode === 'water') await lake(view, preset.grassDensity, tier !== 'low');
+  else if (mode === 'interior') await interior(view, preset.grassDensity);
   else {
     const scenery = buildStreet(new BuildKit('pinewood-street'), preset.grassDensity);
     if (mode !== 'crowd') scenery.add(figures(new BuildKit('lookdev-figures')));
@@ -70,6 +73,31 @@ async function lake(view: WorldView, grass: number, waves: boolean): Promise<voi
   walker.rotation.y = 1.2;
   view.scene.add(rook, walker);
   view.rig.snapTo(40, 46, 0);
+}
+
+/** The street tile (B30) with Rook in a house: its roof cut away and the wall dither on. */
+async function interior(view: WorldView, grass: number): Promise<void> {
+  const [{ World }, { buildTile }, { Cutaways }, { ditherAll, setDitherTarget }, { CONTENT }] = await Promise.all([
+    import('../world'),
+    import('../render/world/tileBuilder'),
+    import('../render/world/cutaway'),
+    import('../render/dither'),
+    import('../content'),
+  ]);
+  const world = new World(CONTENT);
+  const tile = buildTile({ map: world.map.def, clearings: world.clearings, tile: 'street', grass });
+  ditherAll(tile);
+  view.scene.add(tile);
+  const at = { x: -10.5, z: -12.5 };
+  const cut = new Cutaways();
+  cut.rescan([tile]);
+  cut.update(at.x, at.z);
+  setDitherTarget(at.x, world.map.heightAt(at.x, at.z), at.z);
+  const rook = character(new BuildKit('lookdev-interior'), 'rook').root;
+  rook.position.set(at.x, world.map.heightAt(at.x, at.z), at.z);
+  rook.rotation.y = 2.4;
+  view.scene.add(rook);
+  view.rig.snapTo(at.x, at.z, 0);
 }
 
 /** 160 zombies on the road around the camera focus, posed at a fixed animation time. */

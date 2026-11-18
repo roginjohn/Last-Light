@@ -16,7 +16,7 @@ export function setDitherTarget(x: number, y: number, z: number): void {
  * line: fully gone near the line, thinning out (a 4×4 ordered dither) towards the edge. Shadows
  * don't use it (the depth pass isn't patched), so walls still shade the ground.
  */
-export const DITHER_GLSL = /* glsl */ `
+const DITHER_GLSL = /* glsl */ `
   {
     vec3 toT = uDitherTarget - cameraPosition;
     float lt = length(toT);

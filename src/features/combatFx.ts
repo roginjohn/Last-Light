@@ -1,6 +1,65 @@
 import { hasComponent } from 'bitecs';
 import type { FeatureModule } from '../app/featureModule';
 import { createCombatFx } from '../render/features/combatFx';
+import type { ParticlePool } from '../render/vfx/particles';
+import { PlayerState, playerOf } from '../sim/player';
+import type { Simulation } from '../sim/simulation';
+
+const DUST = [0.62, 0.55, 0.44] as const;
+const SPRAY = [0.82, 0.9, 0.95] as const;
+
+/**
+ * Motion VFX (B30 polish): a puff of dust when Rook dodges and behind him while he sprints, and spray
+ * when he goes into water and while he swims. Uses the hit particles' pool (one draw for all).
+ */
+function motionFx(sim: Simulation, particles: ParticlePool): (dt: number) => void {
+  const rook = playerOf(sim);
+  const T = sim.c.Transform;
+  let state = -1,
+    band = 0,
+    every = 0;
+  const puff = (n: number, x: number, z: number, y: number, speed: number, up: number, c: readonly number[], size: number) => {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2,
+        v = speed * (0.4 + Math.random() * 0.6);
+      particles.spawn(
+        x,
+        y,
+        z,
+        Math.sin(a) * v,
+        up * (0.5 + Math.random()),
+        Math.cos(a) * v,
+        0.35 + Math.random() * 0.3,
+        size,
+        c[0] ?? 1,
+        c[1] ?? 1,
+        c[2] ?? 1,
+      );
+    }
+  };
+  /** What to throw up this frame, if anything. */
+  const pick = (s: number, w: number, moving: boolean): [number, number, number, number, readonly number[], number] | null => {
+    if (w > band) return [12, 0.3, 1.6, 3, SPRAY, 0.07];
+    if (w === 0 && s === PlayerState.Dodge && state !== PlayerState.Dodge) return [8, 0.1, 1.4, 0.8, DUST, 0.08];
+    if (w === 0 && s === PlayerState.Sprint && every > 0.22) return [2, 0.05, 0.6, 0.6, DUST, 0.06];
+    if (w === 2 && moving && every > 0.8) return [5, 0.4, 1, 1.6, SPRAY, 0.06];
+    return null;
+  };
+  return (dt) => {
+    if (!rook || dt <= 0) return;
+    const e = rook.eid;
+    const s = rook.Player.state[e] ?? 0;
+    const w = rook.Player.water[e] ?? 0;
+    every += dt;
+    const p = pick(s, w, Math.hypot(sim.c.Velocity.x[e] ?? 0, sim.c.Velocity.z[e] ?? 0) > 0.3);
+    if (p) {
+      every = 0;
+      puff(p[0], T.x[e] ?? 0, T.z[e] ?? 0, (T.y[e] ?? 0) + p[1], p[2], p[3], p[4], p[5]);
+    }
+    state = s;
+    band = w;
+  };
+}
 
 export const combatFx: FeatureModule = {
   id: 'combat-fx',
@@ -40,7 +99,11 @@ export const combatFx: FeatureModule = {
         weapon: 'trap',
       });
     });
-    onFrame((dt, camera) => fx.update(dt, camera, overlay.clientWidth, overlay.clientHeight));
+    const motion = motionFx(sim, fx.particles);
+    onFrame((dt, camera) => {
+      motion(dt);
+      fx.update(dt, camera, overlay.clientWidth, overlay.clientHeight);
+    });
     debugValue('combat.hits', () => hits);
     debugValue('combat.kills', () => kills);
     debugValue('fx.particles', () => fx.particles.liveCount);
