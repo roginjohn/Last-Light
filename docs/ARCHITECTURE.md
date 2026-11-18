@@ -114,7 +114,7 @@ src/
 ├─ audio/                sound (ADR 0034; plain Web Audio, never imports sim/render/ui): engine.ts (groups, limiter, effects with voice limits,
 │                        crossfaded loops, first-tap unlock), catalog.ts + files.json (sounds; built by tools/audio/build.py), mix.ts and
 │                        director.ts (pure: placement, voices, threat and music layers)
-├─ render/
+├─ render/               dither.ts (B30: see-through around Rook, a patch on the world's materials)
 │  ├─ renderer.ts        WebGLRenderer per quality preset
 │  ├─ quality.ts         Mobile/Low/Medium/High presets + chooseTier()
 │  ├─ resolution.ts      ResolutionGovernor: scales the pixel ratio from the time between frames (phones; probes up with back-off,
