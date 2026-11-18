@@ -17,10 +17,18 @@ export interface HouseOptions {
   ruined?: boolean;
   chimney?: boolean;
   roofRise?: number;
+  /** B30: hollow walls with a door gap and furnished rooms; the roof hides while Rook is inside. */
+  enterable?: boolean;
 }
+
+/** Wall thickness of an enterable house (B30), metres. */
+const WALL = 0.18;
+/** The door gap of an enterable house: wide enough for Rook and a zombie. */
+const DOOR = 1.3;
 
 /** Single-storey house: foundation, siding courses, trim, framed windows, door, optional porch, gable roof, chimney. */
 export function house(k: BuildKit, x: number, z: number, ry = 0, o: HouseOptions = {}): THREE.Group {
+  if (o.enterable && !o.ruined) return enterableHouse(k, x, z, ry, o);
   const w = o.w ?? 7,
     d = o.d ?? 6,
     h = o.h ?? 3,
@@ -59,6 +67,111 @@ export function house(k: BuildKit, x: number, z: number, ry = 0, o: HouseOptions
   }
   addGableRoof(k, g, w, d, h, roof, wall, o);
   return solid(at(g, x, 0, z, ry), (w + 0.3) / 2, (d + 0.3) / 2);
+}
+
+/**
+ * An enterable house (B30): the same look outside, but hollow. Four walls with a door gap at
+ * `doorX`, a plank floor, furniture inside, and the roof (gable, ridge, chimney) in its own group
+ * marked `userData.cutaway` with the footprint, so the renderer can hide it while Rook is inside.
+ * Colliders follow the walls (and the bed and table), so Rook and zombies walk in through the door.
+ */
+function enterableHouse(k: BuildKit, x: number, z: number, ry: number, o: HouseOptions): THREE.Group {
+  const w = o.w ?? 7,
+    d = o.d ?? 6,
+    h = o.h ?? 3,
+    wall = o.wall ?? PALETTE.sidingA,
+    roof = o.roof ?? PALETTE.roof;
+  const g = new THREE.Group();
+  const base = 0.05;
+  const doorX = Math.max(-w / 2 + DOOR / 2 + 0.3, Math.min(w / 2 - DOOR / 2 - 0.3, o.doorX ?? -w * 0.18));
+  // Floor and a low footing outside the walls.
+  g.add(at(k.mesh(box(w - WALL, 0.04, d - WALL), PALETTE.wood2, { roughness: 0.9 }), 0, base - 0.01, 0));
+  g.add(at(k.mesh(box(w + 0.3, 0.1, 0.2), PALETTE.concrete2), 0, 0.03, -d / 2));
+  g.add(at(k.mesh(box(0.2, 0.1, d + 0.3), PALETTE.concrete2), w / 2, 0.03, 0));
+  g.add(at(k.mesh(box(0.2, 0.1, d + 0.3), PALETTE.concrete2), -w / 2, 0.03, 0));
+  // Walls: back, sides, and the front either side of the door with a lintel over it.
+  const inner = shade(wall, 0.08);
+  const slab = (len: number, cx: number, cz: number, along: boolean, y = base + h / 2, hh = h) => {
+    g.add(at(k.mesh(box(along ? len : WALL, hh, along ? WALL : len), wall, { roughness: 0.95 }), cx, y, cz));
+  };
+  slab(w, 0, -d / 2 + WALL / 2, true);
+  slab(d, -w / 2 + WALL / 2, 0, false);
+  slab(d, w / 2 - WALL / 2, 0, false);
+  const leftLen = doorX - DOOR / 2 + w / 2,
+    rightLen = w / 2 - (doorX + DOOR / 2);
+  slab(leftLen, -w / 2 + leftLen / 2, d / 2 - WALL / 2, true);
+  slab(rightLen, w / 2 - rightLen / 2, d / 2 - WALL / 2, true);
+  slab(DOOR, doorX, d / 2 - WALL / 2, true, base + 2.2 + (h - 2.2) / 2, h - 2.2);
+  // Lighter inside faces (a thin skin) so rooms read from above.
+  g.add(at(k.mesh(box(w - WALL * 2, h * 0.9, 0.02), inner), 0, base + h * 0.45, -d / 2 + WALL + 0.01));
+  const course = shade(wall, -0.05);
+  for (let y = 0.5; y < h; y += 0.45) g.add(at(k.mesh(box(w + 0.02, 0.04, 0.02), course), 0, base + y, d / 2 + 0.01));
+  for (const [a, b] of [
+    [w / 2, d / 2],
+    [-w / 2, d / 2],
+    [w / 2, -d / 2],
+    [-w / 2, -d / 2],
+  ] as const)
+    g.add(at(k.mesh(box(0.16, h, 0.16), PALETTE.trim), a, base + h / 2, b));
+  // Windows and the door frame.
+  const states = Array.isArray(o.windows) ? o.windows : [o.windows ?? 'clean'];
+  const winY = base + h * 0.55;
+  const frontX = Math.abs(-w * 0.36 - doorX) > DOOR ? -w * 0.36 : w * 0.3;
+  g.add(at(windowFrame(k, states[0] ?? 'clean'), frontX, winY, d / 2 + 0.04));
+  [-d * 0.22, d * 0.22].forEach((pz, i) =>
+    g.add(at(windowFrame(k, states[(i + 1) % states.length] ?? 'clean'), w / 2 + 0.04, winY, pz, Math.PI / 2)),
+  );
+  g.add(at(k.mesh(box(DOOR + 0.2, 0.12, 0.08), PALETTE.trim), doorX, base + 2.26, d / 2 + 0.02));
+  g.add(at(k.mesh(box(1.6, 0.06, 0.8), PALETTE.concrete2), doorX, 0.03, d / 2 + 0.45));
+  furnish(k, g, w, d, doorX, base);
+  if (o.porch) {
+    g.add(at(k.mesh(box(w * 0.6, 0.12, 1.6), PALETTE.wood2), doorX, 0.06, d / 2 + 0.85));
+    for (const sd of [-1, 1]) g.add(at(k.mesh(box(0.14, 2.4, 0.14), PALETTE.trim), doorX + sd * w * 0.28, 1.2, d / 2 + 1.55));
+  }
+  // The roof, in its own group: hidden while Rook is inside (B30).
+  const top = new THREE.Group();
+  top.name = 'roof';
+  addGableRoof(k, top, w, d, h - 0.35, roof, wall, o);
+  if (o.porch) top.add(at(k.mesh(box(w * 0.64, 0.1, 1.9), roof), doorX, 2.55, d / 2 + 0.85, 0, -0.18));
+  top.userData.cutaway = { hw: w / 2, hd: d / 2 };
+  g.add(top);
+  // Colliders: each wall, and the bed and table.
+  const t = WALL / 2;
+  solid(g, w / 2, t, 0, -d / 2 + t);
+  solid(g, t, d / 2, -w / 2 + t, 0);
+  solid(g, t, d / 2, w / 2 - t, 0);
+  solid(g, leftLen / 2, t, -w / 2 + leftLen / 2, d / 2 - t);
+  solid(g, rightLen / 2, t, w / 2 - rightLen / 2, d / 2 - t);
+  solid(g, 0.5, 0.95, -w / 2 + WALL + 0.55, -d / 2 + WALL + 1.0);
+  solid(g, 0.45, 0.35, w * 0.18, -d * 0.08);
+  return at(g, x, 0, z, ry);
+}
+
+/** A bed in the back corner, a table and chair, a shelf on the back wall and a rug by the door. */
+function furnish(k: BuildKit, g: THREE.Group, w: number, d: number, doorX: number, y0: number): void {
+  const bx = -w / 2 + WALL + 0.55,
+    bz = -d / 2 + WALL + 1.0;
+  g.add(at(k.mesh(box(1.0, 0.35, 1.9), PALETTE.woodD), bx, y0 + 0.18, bz));
+  g.add(at(k.mesh(box(0.92, 0.12, 1.5), '#C9C2B0'), bx, y0 + 0.41, bz + 0.15));
+  g.add(at(k.mesh(box(0.7, 0.1, 0.32), '#E4DFD2'), bx, y0 + 0.45, bz - 0.72));
+  g.add(at(k.mesh(box(0.94, 0.06, 0.9), '#5E6E7E'), bx, y0 + 0.5, bz + 0.38));
+  const tx = w * 0.18,
+    tz = -d * 0.08;
+  g.add(at(k.mesh(box(0.9, 0.06, 0.7), PALETTE.wood), tx, y0 + 0.75, tz));
+  for (const [a, b] of [
+    [-0.38, -0.28],
+    [0.38, -0.28],
+    [-0.38, 0.28],
+    [0.38, 0.28],
+  ] as const)
+    g.add(at(k.mesh(box(0.06, 0.72, 0.06), PALETTE.woodD), tx + a, y0 + 0.36, tz + b));
+  g.add(at(k.mesh(box(0.42, 0.45, 0.42), PALETTE.woodD), tx, y0 + 0.23, tz + 0.65));
+  g.add(at(k.mesh(box(1.2, 1.4, 0.32), PALETTE.wood2), w / 2 - WALL - 0.75, y0 + 0.7, -d / 2 + WALL + 0.17));
+  for (const sy of [0.45, 0.9])
+    g.add(
+      at(k.mesh(box(1.1, 0.24, 0.26), k.pick(['#8B5A3C', '#5D6E80', '#9A8F6A'])), w / 2 - WALL - 0.75, y0 + sy + 0.12, -d / 2 + WALL + 0.2),
+    );
+  g.add(at(k.mesh(box(1.4, 0.015, 1.0), '#7A3E32'), doorX, y0 + 0.02, d / 2 - WALL - 0.75));
 }
 
 function windowFrame(k: BuildKit, state: WindowState): THREE.Group {

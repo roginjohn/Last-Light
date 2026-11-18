@@ -82,6 +82,7 @@ const BUILDERS: Record<PropKind, Builder> = {
       porch: bool(o, 'porch'),
       ruined: bool(o, 'ruined'),
       chimney: o.chimney !== false,
+      enterable: bool(o, 'enterable'),
       doorX: num(o, 'doorX', 0),
       ...maybe('windows', strs<WindowState>(o, 'windows')),
     }),

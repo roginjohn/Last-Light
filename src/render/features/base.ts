@@ -23,6 +23,7 @@ import { MAX_WALLS, type BaseHandle } from '../../sim/base';
 import type { BoxCollider } from '../../sim/collision';
 import type { Simulation } from '../../sim/simulation';
 import { disposeObject } from '../dispose';
+import { addDither, ditherAll } from '../dither';
 import { bakeStatic } from '../staticBatch';
 import { ParticlePool } from '../vfx/particles';
 
@@ -58,6 +59,7 @@ class SegmentBatch {
   constructor(model: THREE.Object3D, count: number) {
     bakeStatic(model).traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return;
+      addDither(o.material as THREE.Material); // see-through when between Rook and the camera (B30)
       const m = new THREE.InstancedMesh(o.geometry, o.material, count);
       m.castShadow = o.castShadow;
       m.receiveShadow = o.receiveShadow;
@@ -155,6 +157,7 @@ export function createBaseVisuals(
       g.add(o);
     }
     pieces = bakeStatic(g, { coarse: true });
+    ditherAll(pieces);
     pieces.name = 'base-pieces';
     root.add(pieces);
   };

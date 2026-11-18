@@ -11,12 +11,16 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
  * `coarse` (map tiles, B22) snaps roughness and metalness to a few steps first, so the handful of
  * small shiny parts (car paint, chrome, lamp glass) share batches instead of each costing a draw
  * (and a shadow draw) per tile.
+ *
+ * Roofs of enterable buildings (B30: a group with `userData.cutaway = { hw, hd }`) are batched on
+ * their own, one mesh per building, named `cutaway|x|z|hw|hd|rot` with the footprint in world space,
+ * so the renderer can hide one roof while Rook is under it.
  */
 export function bakeStatic(root: THREE.Object3D, o: { coarse?: boolean } = {}): THREE.Group {
   root.updateMatrixWorld(true);
   const buckets = new Map<
     string,
-    { material: THREE.MeshStandardMaterial; cast: boolean; receive: boolean; geos: THREE.BufferGeometry[] }
+    { material: THREE.MeshStandardMaterial; cast: boolean; receive: boolean; geos: THREE.BufferGeometry[]; name: string }
   >();
   const keep: THREE.Object3D[] = [];
   const coarse = o.coarse ?? false;
@@ -32,13 +36,14 @@ export function bakeStatic(root: THREE.Object3D, o: { coarse?: boolean } = {}): 
       return;
     }
     const surface = coarse ? snapped(material) : material;
-    const key = surfaceKey(surface, m.castShadow, m.receiveShadow);
+    const roof = cutawayOf(m);
+    const key = surfaceKey(surface, m.castShadow, m.receiveShadow) + (roof ? `#${roof}` : '');
     let b = buckets.get(key);
     if (!b) {
       const merged = surface.clone();
       merged.color.set(1, 1, 1);
       merged.vertexColors = true;
-      buckets.set(key, (b = { material: merged, cast: m.castShadow, receive: m.receiveShadow, geos: [] }));
+      buckets.set(key, (b = { material: merged, cast: m.castShadow, receive: m.receiveShadow, geos: [], name: roof }));
     }
     b.geos.push(normalise((m.geometry as THREE.BufferGeometry).clone().applyMatrix4(m.matrixWorld), material));
   });
@@ -54,6 +59,7 @@ export function bakeStatic(root: THREE.Object3D, o: { coarse?: boolean } = {}): 
     m.castShadow = b.cast;
     m.receiveShadow = b.receive;
     m.matrixAutoUpdate = false;
+    if (b.name) m.name = b.name;
     out.add(m);
   }
   const kept = new Set(keep);
@@ -67,6 +73,20 @@ export function bakeStatic(root: THREE.Object3D, o: { coarse?: boolean } = {}): 
     if (o instanceof THREE.Mesh && !kept.has(o)) o.geometry.dispose();
   });
   return out;
+}
+
+const at = new THREE.Vector3();
+/** The cut-away name of the roof `m` belongs to (`cutaway|x|z|hw|hd|rot`, world space), or "". */
+function cutawayOf(m: THREE.Object3D): string {
+  for (let o: THREE.Object3D | null = m; o; o = o.parent) {
+    const c = o.userData.cutaway as { hw: number; hd: number } | undefined;
+    if (!c) continue;
+    const e = o.matrixWorld.elements;
+    at.setFromMatrixPosition(o.matrixWorld);
+    const rot = Math.atan2(e[8] ?? 0, e[10] ?? 1);
+    return ['cutaway', at.x, at.z, c.hw, c.hd, rot].map((v) => (typeof v === 'number' ? v.toFixed(2) : v)).join('|');
+  }
+  return '';
 }
 
 const snap = (v: number, steps: readonly number[]): number => steps.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));

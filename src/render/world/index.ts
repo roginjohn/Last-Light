@@ -2,6 +2,8 @@ import type * as THREE from 'three';
 import type { Balance } from '../../content';
 import type { World } from '../../world';
 import { buildBackdrop } from './backdrop';
+import { Cutaways } from './cutaway';
+import { ditherAll, setDitherTarget } from '../dither';
 import { TileStreamer, type StreamStats } from './streaming';
 import { WorkerTileSource } from './tileSource';
 import type { WaterView } from './water';
@@ -18,6 +20,8 @@ export class WorldModels {
   private readonly backdrop: THREE.Group;
   private water: WaterView | null = null;
   private last = 0;
+  private readonly cutaways = new Cutaways();
+  private seen = -1;
 
   constructor(world: World, scene: THREE.Scene, grass: number, rules: Balance['world'], waves = true) {
     const map = world.map;
@@ -31,9 +35,20 @@ export class WorldModels {
     if (map.water.list.length > 0) void import('./water').then((m) => (this.water = m.createWater(scene, map, waves)));
   }
 
-  /** Follows the camera's focus, and moves the water. */
-  update(x: number, z: number): void {
+  /**
+   * Follows the camera's focus (Rook, standing at height y): streams tiles, hides the roof he's
+   * under and sees through what stands between him and the camera (B30), moves the water.
+   */
+  update(x: number, z: number, y = 0): void {
     this.streamer.update(x, z);
+    const churn = this.streamer.stats.loads + this.streamer.stats.unloads;
+    if (churn !== this.seen) {
+      this.seen = churn;
+      this.cutaways.rescan(this.streamer.tiles());
+      for (const t of this.streamer.tiles()) ditherAll(t);
+    }
+    this.cutaways.update(x, z);
+    setDitherTarget(x, y, z);
     const now = performance.now() / 1000;
     if (this.last > 0) this.water?.update(Math.min(0.1, now - this.last));
     this.last = now;
@@ -43,8 +58,8 @@ export class WorldModels {
     return this.streamer.ready();
   }
 
-  get stats(): Readonly<StreamStats & { inline: number }> {
-    return { ...this.streamer.stats, inline: this.source.inline };
+  get stats(): Readonly<StreamStats & { inline: number; roofsHidden: number }> {
+    return { ...this.streamer.stats, inline: this.source.inline, roofsHidden: this.cutaways.count };
   }
 
   dispose(): void {

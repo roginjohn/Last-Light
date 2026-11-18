@@ -291,7 +291,9 @@
               "wall": "sidingB",
               "roof": "roofRust",
               "porch": true,
-              "windows": ["boarded", "clean", "broken"]
+              "windows": ["boarded", "clean", "broken"],
+              "enterable": true,
+              "doorX": 0.5
             }
           },
           {
@@ -433,7 +435,8 @@
               "wall": "sidingA",
               "porch": true,
               "windows": ["clean", "boarded", "broken", "clean"],
-              "doorX": 1
+              "doorX": 1,
+              "enterable": true
             }
           },
           {
@@ -459,7 +462,9 @@
               "d": 6,
               "wall": "sidingB",
               "roof": "roofGrey",
-              "windows": ["boarded", "clean"]
+              "windows": ["boarded", "clean"],
+              "enterable": true,
+              "doorX": 0.5
             }
           },
           {
@@ -662,7 +667,8 @@
               "wall": "sidingA",
               "roof": "roofGrey",
               "windows": ["clean", "boarded", "clean"],
-              "doorX": -1
+              "doorX": -1,
+              "enterable": true
             }
           },
           {

@@ -69,6 +69,19 @@ const inside = (b: BoxCollider, x: number, z: number, pad: number): boolean => {
   return Math.abs(c * dx - s * dz) <= b.hw + pad && Math.abs(s * dx + c * dz) <= b.hd + pad;
 };
 
+/** Enterable buildings' floors (B30: the roof's footprint), so grass keeps out of the rooms. */
+function rooms(o: THREE.Object3D): BoxCollider[] {
+  const out: BoxCollider[] = [];
+  o.updateMatrixWorld(true);
+  o.traverse((c) => {
+    const f = c.userData.cutaway as { hw: number; hd: number } | undefined;
+    if (!f) return;
+    const e = c.matrixWorld.elements;
+    out.push({ x: e[12] ?? 0, z: e[14] ?? 0, hw: f.hw, hd: f.hd, rot: Math.atan2(e[8] ?? 0, e[10] ?? 1) });
+  });
+  return out;
+}
+
 /**
  * Builds a tile's models (B22): its terrain patch from the map's height, the road pieces in it,
  * its props set on the ground, and grass kept off roads and footprints; then batched by surface
@@ -96,7 +109,7 @@ export function buildTile(job: TileJob, kit?: BuildKit): THREE.Group {
   const boxes: BoxCollider[] = [];
   for (const p of assembleTile(map, t, job.clearings)) {
     const o = buildProp(k, p);
-    boxes.push(...extractColliders(o));
+    boxes.push(...extractColliders(o), ...rooms(o));
     o.position.y += map.heightAt(p.x, p.z);
     g.add(o);
   }
