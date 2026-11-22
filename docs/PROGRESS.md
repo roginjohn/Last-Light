@@ -3,10 +3,10 @@
 > Read this first at the start of every session. Newest batch at the top.
 
 ## Current state
-- **Milestone:** Milestone M3 · Vertical slice (B22–B30) is under way. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B30 · Slice polish (Milestone M3's last batch)
+- **Milestone:** Milestone M4 · World and travel (B31–B39) is under way. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
+- **Last completed batch:** B31 · Pinewood Hollow full map (Milestone M4's first batch)
 - **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
-- **Next batch:** **B31 · Pinewood Hollow full map** (Milestone M4), after G3.
+- **Next batch:** **B32 · Map screen and fog of war**, when you say go.
 - **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
@@ -16,6 +16,7 @@
   - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
   - Did crafting and building costs, and food and water, feel right?
   I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) alongside the next batches.
+  - New in B31: the whole of Pinewood Hollow, 144 tiles. Walk west along the main road to Millbrook (houses, shops, the water tower), east to the Route 9 gas stop, south down the side road to Hale Farm, or cross the river by the Route 9 bridge or a ford to the quarry and the relay masts in the north forest. Further out, loot is better and zombies roam by day. Is the walk worth it? Too empty, too busy? (The map screen to find your way comes next, in B32.)
   - New in B30: walk into the street houses (the roof cuts away and the search is inside), and walk behind a house or tree (it turns see-through around Rook). Does it read clearly? The home compound now sits on its own yard where the road ends.
   - New in B29: sound. Play a day and a night with sound on (phone and headphones). Is anything too loud or too quiet? Does the night music build when zombies close in? Any sound that's wrong for what happens?
   - New in B28: learn Farming (Crafting → tech), build a garden bed (build mode → Food & water), plant the starter seeds from the stash, and water with a can filled at the lake. Does a bed feel worth tending? Is the watering trip fair, or a chore? Do rainy days help enough?
@@ -35,9 +36,9 @@
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- **Startup JS is 245.2 of 250 kB and all JS 297.5 of 320 kB.** **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 98.5k of 100k triangles** (B30 trimmed the new props to fit). The next startup lever is loading touch controls only on touch devices (ADR 0028; it needs a second budget for phones).
+- **Startup JS is 247.4 of 250 kB and all JS 307.2 of 320 kB** (B31 loads the map beside startup). **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 98.5k of 100k triangles** (B30 trimmed the new props to fit). The next startup lever is loading touch controls only on touch devices (ADR 0028; it needs a second budget for phones).
 - **The music is a CC0 stand-in** until you decide O6 (CC0, CC-BY with credit, or commissioned); the latest is the polish milestone (B52). The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play.
-- The map ends at invisible walls just inside its tree line (the roads run on out of reach). The full Pinewood Hollow comes in B31.
+- The map ends at invisible walls just inside its tree line (the roads run on out of reach). There's no map screen yet (B32), and the coast, marsh and Flooded Lowtown come in B33 (the east column and south row are meadow until then).
 - The zoomed-out 300-zombie scene is still near its limits: Low 98k of 100k triangles (ADR 0025 has every tier). Draw calls have room again since Rook and Scout became one mesh each (ADR 0029). Grass is a little thinner than the old street's, and the terrain is sampled every 2 m.
 - The mobile UI goldens use the system font. If CI's fonts render differently, the baselines are refreshed from CI's images.
 - The inventory has no Drop (onto the ground) yet: spare materials go to the stash.
@@ -48,6 +49,40 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B31 · Pinewood Hollow full map (2026-11-22)
+**Done** (ADR 0036, mockup 05)
+- **The whole map:** 12 × 12 tiles, 576 m across. The street you know sits in the middle, unchanged.
+  - **Millbrook** (town and centre, with the water tower) lies west along the main road.
+  - **Route 9** runs north to south, with a **gas stop** where the main road meets it and a **bridge** over the river.
+  - **Hale Farm** and its fields are south down the side road. **St. Agnes Clinic** is west along the farm lane.
+  - There's a **campground** by Mirror Lake and a **quarry** north-east past the river.
+  - **Four relay masts** stand out on the edges, and **three substations** sit in the forest and the fields.
+  - **The Alder River** now crosses the whole map, with six fords.
+- **Kits:** 13 new tile kits, dressed from templates with seeded variation. Props that would sit on a road or in water drop out by themselves.
+- **New models:** gas-stop canopy and sign, clinic, barn, hay bales, tents, picnic tables, fire pits, relay mast, transformer and water tower.
+- **New places to search:** medicine cabinets, tool lockers, a fuel pump and campsites. That makes 180 places to search on the map.
+- **Danger rings:**
+  - Loot gets up to 1.8× better with distance from home.
+  - By day, zombies roam the outer tiles: none near home, up to 7 per tile at the edge, more of them runners.
+- **Dev map editor** (`?editor=1`): paint kits onto the grid, place kit props and export the map file.
+- **Under the hood:** colliders for 144 tiles in about 135 ms (built once per kind of prop). The nav grid covers the whole map, stamped as it's used. The map data loads beside the startup bundle.
+
+**Verified**
+- 487 unit tests pass. New for B31:
+  - the editor's draft;
+  - landmarks on their models;
+  - kit props off roads and water;
+  - every place type present;
+  - search spots keyed by tile;
+  - danger rings;
+  - day roamers (none at home, the same on replay, let go when far).
+- **Every one of the 144 tiles passes the world checks:** footprints, road lanes, crossings, and every search spot and spawn point reachable from home.
+- **Full-map soak** (browser): Rook visits all 144 tiles twice; the second lap leaves GPU memory exactly where the first did.
+- The editor's browser test.
+- The single-core e2e run: E2E_RESULT.
 
 ---
 

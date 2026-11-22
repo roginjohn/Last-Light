@@ -61,10 +61,12 @@ src/
 │  ├─ builders/structures.ts  barricade, barricade rubble, backpack (B10); workbench, sawhorse, kitchen (B18)
 │  ├─ builders/dog.ts    Scout's segmented rig (B24); clips/dog.ts his clips as data
 │  ├─ builders/power.ts  generator, solar panel, battery bank, floodlight, spike strip, barbed wire, tripwire (B23)
+│  ├─ builders/places.ts gas canopy, road sign, clinic, barn, hay bale, tent, picnic table, fire pit, relay mast, transformer, water tower (B31)
 │  └─ clips/             clips as data: clip.ts (format: loop/hold/mask, validator, sampler), rook.ts, zombie.ts
 ├─ world/                the open world (ADR 0025; pure: no three, no render): map.ts (WorldMap: tile grid, rings, the height
 │                        function, per-tile heightmaps, heightAt, road pieces), assemble.ts (hand props + seeded Poisson
-│                        scatter per kit), index.ts (World: assembled tiles; clearings; siteSlots for tile deltas),
+│                        scatter per kit; kit template props, B31), index.ts (World: assembled tiles; clearings; worldSites +
+│                        siteSlots for tile deltas; dangerAt, B31),
 │                        validate.ts (overhang, road lanes, home, crossings, reach; run on built footprints in tests),
 │                        water.ts (Water: lakes and rivers carved into the height function; depthAt, bodyAt; piers, pierAt; ADR 0031–0032)
 ├─ save/                 saves (ADR 0024): format.ts (envelope, SAVE_VERSION = 2), migrations.ts (1→2: scavenge tile deltas), codec.ts (gzip JSON),
@@ -110,7 +112,7 @@ src/
 │  ├─ traps/             registerTraps: spike strips, barbed wire (a slow field), tripwire alarms; uses, rearming; saves uses
 │  ├─ crafting/          registerCrafting: recipes by hand (held) and at stations (queued at home, run while away),
 │  │                     atomic crafts, learning tech; tech.ts: the tech known per simulation (ADR 0021)
-│  └─ zombies/           getZombies(sim): stores, AI and spawn(); registerZombies places content spawn groups
+│  └─ zombies/           getZombies(sim): stores, AI and spawn(); registerZombies places content spawn groups; roamers.ts: day roamers by danger ring (B31)
 ├─ audio/                sound (ADR 0034; plain Web Audio, never imports sim/render/ui): engine.ts (groups, limiter, effects with voice limits,
 │                        crossfaded loops, first-tap unlock), catalog.ts + files.json (sounds; built by tools/audio/build.py), mix.ts and
 │                        director.ts (pure: placement, voices, threat and music layers)
@@ -131,6 +133,7 @@ src/
 │  ├─ scenes/street.ts   the mockup-16 street (look-dev; the play scene is now the map's `street` tile)
 │  ├─ world/             the world as drawn (ADR 0025): kitProps.ts (prop kind → builder), tileBuilder.ts (buildTile: terrain
 │  │                     patch, roads, props, grass, coarse batch; tileColliders/worldColliders/boundaryWalls), tile.worker.ts,
+│  │                     propColliders.ts (B31: each distinct prop built once for its footprint, then moved into place),
 │  │                     packTile.ts (transferable arrays ↔ meshes), tileSource.ts (WorkerTileSource, main-thread fallback),
 │  │                     streaming.ts (TileStreamer: load ring 1, unload at 2, dispose), backdrop.ts, index.ts (WorldModels),
 │  │                     water.ts (lazy: lit water per body from a baked depth texture, foam, waves, fish shadows; piers; B26–B27)
@@ -174,7 +177,8 @@ src/
    ├─ debugOverlay.ts    fps, frame/sim ms, draws, triangles, entities, tier, camera, light, AO (?debug=1, F3, F4 shake)
    ├─ lookdev.ts         static scenes for the visual goldens (?lookdev=1, ?lookdev=crowd)
    ├─ benchmark.ts       device benchmark on the 300-zombie scene (?bench=1)
-   └─ animViewer.ts      every clip with blends, Rook + walker (?animdev=1)
+   ├─ animViewer.ts      every clip with blends, Rook + walker (?animdev=1)
+   └─ mapEditor.ts       the dev map editor (?editor=1, B31): paint kits, place kit props, export; mapDraft.ts is its model
 ```
 
 ## How a frame runs
