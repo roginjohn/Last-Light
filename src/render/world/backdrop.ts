@@ -51,16 +51,24 @@ export function buildBackdrop(map: WorldMap, seed: string): THREE.Group {
     exits.some((e) =>
       Math.abs(e.x - minX) < 0.01 || Math.abs(e.x - maxX) < 0.01 ? Math.abs(z - e.z) < e.half : Math.abs(x - e.x) < e.half,
     );
+  // Baked a tile's length at a time (B31): the full map's tree line is over 2 km long, and as one
+  // mesh it would be drawn whole whenever any of it was in view.
   const perimeter = 2 * (maxX - minX + (maxZ - minZ));
+  const chunks = new Map<number, THREE.Group>();
   for (let d = 0; d < perimeter; d += rng.range(3.5, 6)) {
     const out = rng.range(2, 14);
     const [x, z] = edgePoint(map, d, out);
     if (onRoad(x, z)) continue;
-    g.add(pine(k, x, z, rng.range(1.1, 1.7)));
+    const key = Math.floor(d / map.def.tileSize);
+    let chunk = chunks.get(key);
+    if (!chunk) chunks.set(key, (chunk = new THREE.Group()));
+    chunk.add(pine(k, x, z, rng.range(1.1, 1.7)));
   }
-  const baked = bakeStatic(g, { coarse: true });
-  baked.name = 'backdrop';
-  return baked;
+  const out = new THREE.Group();
+  out.name = 'backdrop';
+  out.add(bakeStatic(g, { coarse: true }));
+  for (const chunk of chunks.values()) out.add(bakeStatic(chunk, { coarse: true }));
+  return out;
 }
 
 /** A point `out` metres outside the map's edge, `d` metres along its perimeter (clockwise from the north-west corner). */
