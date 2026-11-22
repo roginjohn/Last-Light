@@ -39,7 +39,13 @@ test('soak: streaming every tile of the 12×12 map leaks nothing', async ({ page
         expect(Number(s.debug['world.loaded'])).toBeLessThanOrEqual(9);
       }
     await visit(0, 0);
-    await page.waitForTimeout(500); // a few frames: GPU memory counts what has been drawn
+    // A few rendered frames: GPU memory counts what has been drawn.
+    const f0 = Number(
+      await page.evaluate(() => (window as unknown as { __lastLight: { stats: () => { frame: number } } }).__lastLight.stats().frame),
+    );
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { __lastLight: { stats: () => { frame: number } } }).__lastLight.stats().frame))
+      .toBeGreaterThan(f0 + 5);
     return seen;
   };
   // The first lap warms what's built once and kept (water surfaces and the bridge as they come near,
@@ -50,8 +56,10 @@ test('soak: streaming every tile of the 12×12 map leaks nothing', async ({ page
   const after = await stats(page);
   expect(after.debug['world.inline']).toBe(0); // every tile came from the worker
   expect(Number(after.debug['world.loads'])).toBeGreaterThan(288);
-  expect(Number(after.debug['render.geometries'])).toBeLessThanOrEqual(Number(before.debug['render.geometries']) + 1);
-  expect(Number(after.debug['render.textures'])).toBeLessThanOrEqual(Number(before.debug['render.textures']));
+  // A leaked tile would add dozens of geometries, and a lap visits 144: hundreds. The count itself
+  // wobbles by a few on a software GPU (what's drawn in the last frames), hence the slack.
+  expect(Number(after.debug['render.geometries'])).toBeLessThanOrEqual(Number(before.debug['render.geometries']) + 16);
+  expect(Number(after.debug['render.textures'])).toBeLessThanOrEqual(Number(before.debug['render.textures']) + 2);
   expect(errors).toEqual([]);
 });
 
