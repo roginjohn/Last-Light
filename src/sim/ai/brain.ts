@@ -10,7 +10,7 @@ import { action, condition, selector, sequence, Status, type Node } from './bt';
 import { createGatePicker } from './gates';
 import { separateFrom } from './separation';
 import { trackStuck } from './stuck';
-import { getNav } from './nav';
+import { getNav, navArea } from './nav';
 import { canSee, chooseTarget, getNoise, getPerception, type NoiseBoard, type SensedPoint } from './senses';
 
 declare module '../../core/events' {
@@ -101,7 +101,11 @@ export function registerZombieAI(
   }));
   const nearPeriod = Math.max(1, Math.round(1 / (ai.decisionHz * SIM_STEP)));
   const farPeriod = Math.max(1, Math.round(1 / (ai.farDecisionHz * SIM_STEP)));
-  const nav = getNav(sim, { fieldSize: ai.flowFieldSize, wallCost: content.balance.base.wallCost });
+  const nav = getNav(sim, {
+    fieldSize: ai.flowFieldSize,
+    wallCost: content.balance.base.wallCost,
+    area: navArea(content.maps.get(content.balance.world.map)),
+  });
   let fieldReady = false;
   const stats = { stuck: 0, flowBuilds: () => (fieldReady ? nav.field().builds : 0) };
   const agent: Agent = { ctx: null as unknown as SimContext, e: 0, def: types[0]!, prey: -1, preyDist: Infinity };

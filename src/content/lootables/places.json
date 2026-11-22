@@ -1,0 +1,44 @@
+[
+  {
+    "id": "medicine-cabinet",
+    "name": "Medicine cabinet",
+    "verb": "Search",
+    "type": "container",
+    "loot": "clinic-loot",
+    "hold": 2.5,
+    "noise": 5,
+    "restock": 2430
+  },
+  {
+    "id": "tool-locker",
+    "name": "Tool locker",
+    "verb": "Pry",
+    "type": "container",
+    "tool": "crowbar",
+    "loot": "locker-loot",
+    "hold": 2.5,
+    "noise": 10,
+    "restock": 2430
+  },
+  {
+    "id": "fuel-pump",
+    "name": "Fuel pump",
+    "verb": "Siphon",
+    "type": "container",
+    "tool": "wrench",
+    "loot": "pump-loot",
+    "hold": 4,
+    "noise": 8,
+    "restock": 3240
+  },
+  {
+    "id": "campsite",
+    "name": "Campsite",
+    "verb": "Search",
+    "type": "container",
+    "loot": "camp-loot",
+    "hold": 2,
+    "noise": 4,
+    "restock": 1620
+  }
+]

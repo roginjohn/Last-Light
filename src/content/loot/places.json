@@ -1,0 +1,47 @@
+[
+  {
+    "id": "clinic-loot",
+    "rolls": 3,
+    "entries": [
+      { "item": "bandage", "weight": 4, "min": 1, "max": 2 },
+      { "item": "antibiotics", "weight": 3, "min": 1, "max": 1 },
+      { "item": "water-bottle", "weight": 2, "min": 1, "max": 2 },
+      { "item": "cloth", "weight": 2, "min": 1, "max": 3 },
+      { "item": "tape", "weight": 1, "min": 1, "max": 1 },
+      { "item": "blueprint-antibiotics", "weight": 1, "min": 1, "max": 1 }
+    ]
+  },
+  {
+    "id": "locker-loot",
+    "rolls": 3,
+    "entries": [
+      { "item": "wire", "weight": 4, "min": 1, "max": 3 },
+      { "item": "electronics", "weight": 3, "min": 1, "max": 2 },
+      { "item": "machine-parts", "weight": 2, "min": 1, "max": 2 },
+      { "item": "battery", "weight": 2, "min": 1, "max": 2 },
+      { "item": "tape", "weight": 2, "min": 1, "max": 1 },
+      { "item": "nails", "weight": 2, "min": 4, "max": 10 },
+      { "item": "blueprint-batteries", "weight": 1, "min": 1, "max": 1 }
+    ]
+  },
+  {
+    "id": "pump-loot",
+    "rolls": 1,
+    "entries": [
+      { "item": "fuel", "weight": 4, "min": 1, "max": 3 },
+      { "item": "scrap-metal", "weight": 1, "min": 1, "max": 2 }
+    ]
+  },
+  {
+    "id": "camp-loot",
+    "rolls": 2,
+    "entries": [
+      { "item": "canned-food", "weight": 3, "min": 1, "max": 2 },
+      { "item": "water-bottle", "weight": 3, "min": 1, "max": 2 },
+      { "item": "cloth", "weight": 2, "min": 1, "max": 2 },
+      { "item": "flashlight", "weight": 1, "min": 1, "max": 1 },
+      { "item": "battery", "weight": 1, "min": 1, "max": 1 },
+      { "item": "worms", "weight": 1, "min": 2, "max": 5 }
+    ]
+  }
+]

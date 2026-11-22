@@ -1,0 +1,92 @@
+import { entityExists, hasComponent } from 'bitecs';
+import type { Content } from '../../content';
+import { Rng } from '../../core/rng';
+import { dangerAt, WorldMap } from '../../world';
+import { getClock } from '../time';
+import type { Simulation } from '../simulation';
+import type { Zombies } from '.';
+
+/** Seconds between looks at where Rook is. */
+const EVERY = 1;
+/** Roamers never appear closer to Rook than this (out of sight), metres. */
+const MIN_GAP = 26;
+/** Roamers further than this from Rook wander off the map (they're let go), metres. */
+const LET_GO = 120;
+/** How far a roamer wanders from where it appeared, metres. */
+const LEASH = 8;
+/** Most roamers about at once. */
+const MAX = 48;
+
+/**
+ * Day roamers (B31, GAME_PLAN §4.1 danger rings): zombies that wander the map by day, more of them
+ * the further a tile is from home. When Rook comes within a tile of one, it gets its ring's number of
+ * walkers and runners (once a day), on open ground out of his sight; roamers he's left far behind
+ * are let go. Home's ring has none, so the start stays calm. Seeded by the map, the tile and the day,
+ * so a tile's roamers are the same on every replay.
+ */
+export function registerRoamers(
+  sim: Simulation,
+  content: Content,
+  zombies: Zombies,
+  rook: number,
+  home: { x: number; z: number },
+): { count(): number } {
+  const def = content.maps.get(content.balance.world.map);
+  if (def.danger.length === 0) return { count: () => 0 };
+  const map = new WorldMap(def);
+  const { Transform: T } = sim.c;
+  const visited = new Map<string, number>();
+  const roamers: number[] = [];
+  const out = { x: 0, z: 0 };
+  let next = 0;
+
+  const open = (x: number, z: number) =>
+    !sim.collision.resolve(x, z, 0.6, out, true) && !(sim.water && sim.water.depth(x, z) >= sim.water.wade);
+
+  const populate = (tile: ReturnType<WorldMap['ring']>[number], day: number, rx: number, rz: number) => {
+    const cx = (tile.minX + tile.maxX) / 2,
+      cz = (tile.minZ + tile.maxZ) / 2;
+    const ring = dangerAt(def, home, cx, cz);
+    const rng = new Rng(`${def.seed}/${tile.id}/roamers/${day}`);
+    let placed = 0;
+    for (let tries = 0; tries < ring.roamers * 12 && placed < ring.roamers && roamers.length < MAX; tries++) {
+      const x = rng.range(tile.minX + 2, tile.maxX - 2),
+        z = rng.range(tile.minZ + 2, tile.maxZ - 2);
+      if (Math.hypot(x - rx, z - rz) < MIN_GAP || !open(x, z)) continue;
+      const kind = rng.next() < ring.runners ? 'runner' : 'walker';
+      roamers.push(zombies.spawn(kind, x, z, LEASH));
+      placed++;
+    }
+  };
+
+  /** Lets go of the dead and the far behind. */
+  const letGo = (rx: number, rz: number) => {
+    for (let i = roamers.length - 1; i >= 0; i--) {
+      const e = roamers[i]!;
+      const here = entityExists(sim.world, e) && hasComponent(sim.world, e, zombies.Zombie);
+      if (!here || Math.hypot((T.x[e] ?? 0) - rx, (T.z[e] ?? 0) - rz) > LET_GO) {
+        if (here) sim.despawn(e);
+        roamers.splice(i, 1);
+      }
+    }
+  };
+
+  sim.addSystem('zombies/roamers', (ctx) => {
+    const now = sim.tick * ctx.dt;
+    if (now < next) return;
+    next = now + EVERY;
+    const rx = T.x[rook] ?? 0,
+      rz = T.z[rook] ?? 0;
+    letGo(rx, rz);
+    const clock = getClock(sim);
+    if (clock && clock.phase() !== 'day') return;
+    const day = clock?.day() ?? 1;
+    const { col, row } = map.cellOf(rx, rz);
+    for (const t of map.ring(col, row, 1)) {
+      if (visited.get(t.id) === day) continue;
+      visited.set(t.id, day);
+      populate(t, day, rx, rz);
+    }
+  });
+  return { count: () => roamers.length };
+}

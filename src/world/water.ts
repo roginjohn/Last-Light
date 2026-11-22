@@ -146,8 +146,12 @@ export class Water {
     return null;
   }
 
-  /** Whether (x, z) is in the water or on a bank within `margin` metres of it (scatter keeps off). */
+  /** Whether (x, z) is in the water, on a bank within `margin` metres of it, or on a pier or bridge (scatter keeps off). */
   near(x: number, z: number, margin: number): boolean {
+    for (const p of this.pierDefs) {
+      const [along, across] = p.axis === 'x' ? [x - p.x, z - p.z] : [z - p.z, x - p.x];
+      if (Math.abs(along) <= p.len / 2 + margin && Math.abs(across) <= p.width / 2 + margin) return true;
+    }
     for (const b of this.bodies) {
       const bb = b.bounds;
       if (x < bb.minX - margin || x > bb.maxX + margin || z < bb.minZ - margin || z > bb.maxZ + margin) continue;

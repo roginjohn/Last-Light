@@ -15,10 +15,10 @@ test('walk across three tiles: streamed by the worker, seamless, no stalls', asy
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?debug=1&seed=4&quality=low&flags=-zombies');
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
-  // Boot waited for the ring around home: the home tile and its five neighbours on the map.
+  // Boot waited for the ring around home: the home tile and its eight neighbours (B31: home is inside the map).
   let s = await stats(page);
   expect(s.debug['world.tile']).toBe('street-east');
-  expect(s.debug['world.loaded']).toBe(6);
+  expect(s.debug['world.loaded']).toBe(9);
   expect(s.debug['world.pending']).toBe(0);
 
   // Start in the west tile, on the road's free lane north of the parked cars.
@@ -66,7 +66,7 @@ test('walk across three tiles: streamed by the worker, seamless, no stalls', asy
   s = await stats(page);
   expect(s.debug['world.inline']).toBe(0); // every tile came from the worker
   expect(Number(s.debug['world.unloads'])).toBeGreaterThan(unloadsBefore); // the west column went
-  expect(s.debug['world.loaded']).toBe(6);
+  expect(s.debug['world.loaded']).toBe(9);
 
   // No stall: the worst frame gap stays far from a main-thread tile build (CI renders on a software GPU).
   const gaps = await page.evaluate(() => (window as unknown as { __gaps: number[] }).__gaps);

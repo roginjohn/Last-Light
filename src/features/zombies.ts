@@ -4,6 +4,8 @@ import { registerZombieCrowds } from '../render/features/zombies';
 import { CROWD_CLIP } from '../render/crowd';
 import { AiState } from '../sim/ai/brain';
 import { registerZombies } from '../sim/zombies';
+import { registerRoamers } from '../sim/zombies/roamers';
+import { playerOf } from '../sim/player';
 import { EN } from '../ui/strings/en';
 
 export const zombies: FeatureModule = {
@@ -13,7 +15,14 @@ export const zombies: FeatureModule = {
   defaultEnabled: true,
   install({ sim, content, bridge, quality, spawnGroups, cameraFocus, debugValue, hud }) {
     const visuals = registerZombieCrowds(bridge, sim, content, { shadows: quality.crowdShadows, focus: cameraFocus });
-    const { brain, Zombie } = registerZombies(sim, content, spawnGroups);
+    const zs = registerZombies(sim, content, spawnGroups);
+    const { brain, Zombie } = zs;
+    // Day roamers by danger ring (B31): none near home, more the further out.
+    const rook = playerOf(sim);
+    if (rook) {
+      const roamers = registerRoamers(sim, content, zs, rook.eid, rook.home);
+      debugValue('zombies.roamers', roamers.count);
+    }
     debugValue('zombies.heroes', () => [...visuals.values()].reduce((n, v) => n + v.heroCount, 0));
     // Hit reactions and deaths on the crowd visuals (B08).
     const byKind = new Map(content.zombies.all.map((z) => [`zombie/${z.id}`, visuals.get(z.visual)]));

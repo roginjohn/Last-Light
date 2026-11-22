@@ -26,12 +26,16 @@ const points: WorldPoints = {
 const checks = CONTENT.balance.world.checks;
 
 describe('the map (B22)', () => {
-  it('is a 3×3 grid of 48 m tiles with the base in the home tile', () => {
-    expect(map.tiles).toHaveLength(9);
+  it('is a 12×12 grid of 48 m tiles (B31) with the base in the home tile', () => {
+    expect(map.tiles).toHaveLength(144);
+    expect(new Set(map.tiles.map((t) => t.id)).size).toBe(144);
     expect(map.tileAt(base.home.x, base.home.z)).toBe(map.home);
-    expect(map.tileAt(-80, 0)).toBeUndefined();
-    expect(map.ring(1, 1, 1)).toHaveLength(9);
-    expect(map.ring(0, 0, 1).map((t) => t.id)).toEqual(['forest-west', 'forest', 'street-west', 'street']);
+    expect(map.tileAt(-270, 0)).toBeUndefined();
+    expect(map.tileAt(-80, 0)?.def.kit).toBe('town'); // Millbrook, west along the main road
+    expect(map.ring(5, 5, 1)).toHaveLength(9);
+    expect(map.ring(0, 0, 1).map((t) => t.id)).toEqual(['forest-0-0', 'forest-1-0', 'forest-0-1', 'forest-1-1']);
+    // The hand-made street keeps its tiles, ids and place (cols and rows 4–6).
+    expect(map.byId('street')).toMatchObject({ col: 5, row: 5, minX: -24, minZ: -24 });
   });
 
   it('shares heightmap edges between neighbours, so terrain meets without seams', () => {
@@ -52,7 +56,7 @@ describe('the map (B22)', () => {
     expect(map.heightAt(-50, 0)).toBe(0);
     expect(map.heightAt(16, 50)).toBe(0); // the side road
     expect(map.heightAt(30, 0)).toBe(0); // the base
-    expect(map.heightAt(-71.9, -40)).toBeCloseTo(0, 2);
+    expect(map.heightAt(-263.9, -120)).toBeCloseTo(0, 2);
     const rolling = map.tiles.flatMap((t) => [...map.heightmap(t)]).filter((h) => Math.abs(h) > 0.05);
     expect(rolling.length).toBeGreaterThan(1000);
   });
@@ -94,12 +98,15 @@ describe('the world checks (B22)', () => {
   });
 
   it('catch a tile walled off, an unreachable site and a blocked home', () => {
-    // A wall all along the forest row's south edge cuts the forest off from home.
-    const walled = (t: Tile) => (t.id === 'street' ? [...boxes(t), [{ x: 0, z: -24, hw: 80, hd: 0.5, rot: 0 }]] : boxes(t));
+    // Walls along the north-west corner tile's east and south edges cut it off from home.
+    const fence = [
+      { x: -216, z: -240, hw: 0.5, hd: 25, rot: 0 },
+      { x: -240, z: -216, hw: 25, hd: 0.5, rot: 0 },
+    ];
+    const walled = (t: Tile) => (t.id === 'street' ? [...boxes(t), fence] : boxes(t));
     const issues = validateWorld(world, walled, points, checks);
     const cut = issues.filter((i) => i.check === 'crossing');
-    expect(new Set(cut.map((i) => i.tile))).toEqual(new Set(['forest-west', 'forest', 'forest-east']));
-    expect(cut).toHaveLength(5); // the row's three edges south and two between its own unreached tiles
+    expect(cut.map((i) => i.tile)).toEqual(['forest-0-0', 'forest-0-0']); // its edges east and south
     const boxed = validateWorld(world, boxes, { home: base.home, targets: [{ x: 0, z: -12, r: 0, label: 'inside a house' }] }, checks);
     expect(boxed.map((i) => i.message)).toEqual(["inside a house can't be reached"]);
     const home = (t: Tile) => (t === map.home ? [...boxes(t), [{ x: 30, z: 0, hw: 1, hd: 1, rot: 0 }]] : boxes(t));
@@ -158,13 +165,13 @@ describe('streaming (B22)', () => {
   it('loads the ring around the camera, nearest first, and unloads tiles two steps away', async () => {
     const scene = new THREE.Scene();
     const s = new TileStreamer(map, fakeSource(), scene, { load: 1, unload: 2 });
-    s.update(-60, -60); // forest-west: a corner
+    s.update(-250, -250); // the north-west corner
     await s.ready();
     expect(s.stats.loaded).toBe(4);
-    s.update(60, 60); // field-east: the opposite corner
+    s.update(300, 300); // the opposite corner
     await s.ready();
-    expect(['forest-west', 'forest', 'street-west'].some((id) => s.has(id))).toBe(false);
-    expect(s.has('street')).toBe(true);
+    expect(['forest-0-0', 'forest-1-0', 'forest-0-1'].some((id) => s.has(id))).toBe(false);
+    expect(s.has('meadow-11-11')).toBe(true);
     expect(s.stats.loaded).toBe(4);
     expect(scene.children).toHaveLength(4);
   });

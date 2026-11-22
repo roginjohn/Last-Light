@@ -10,7 +10,7 @@ import { PlayerState, type PlayerHandle } from '../player';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
 import { rollLoot, type Found } from './loot';
 import { modifiersOf } from '../progression/modifiers';
-import { siteSlots } from '../../world';
+import { dangerAt, siteSlots, worldSites } from '../../world';
 
 declare module '../../core/events' {
   interface GameEventMap {
@@ -90,9 +90,11 @@ export function registerScavenge(sim: Simulation, content: Content, player: Play
   const { Transform: T, Velocity: V } = sim.c;
   const e = player.eid;
   const home = player.home;
-  const sites: SiteData[] = content.sites.get(rules.site).lootables.map((l) => {
+  const map = content.maps.get(content.balance.world.map);
+  const sites: SiteData[] = worldSites(content).map((l) => {
     const kind = content.lootables.get(l.kind);
     const nearHome = Math.hypot(l.x - home.x, l.z - home.z) <= rules.nearHome.radius;
+    // Scarcity pushes you outward: little near home, more and better the further out (danger rings, B31).
     return {
       kind,
       x: l.x,
@@ -105,7 +107,7 @@ export function registerScavenge(sim: Simulation, content: Content, player: Play
       contents: [],
       uses: kind.uses ?? 1,
       readyAt: 0,
-      amount: nearHome ? rules.nearHome.amount : 1,
+      amount: nearHome ? rules.nearHome.amount : dangerAt(map, home, l.x, l.z).loot,
     };
   });
   let target = -1,

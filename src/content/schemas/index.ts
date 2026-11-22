@@ -400,4 +400,15 @@ export { LootableSchema, SiteSchema, type Lootable, type Site } from './scavenge
 export { StructureSchema, type Structure } from './build';
 export { RecipeSchema, TechSchema, type Recipe, type Tech } from './crafting';
 export { PerkSchema, type Perk, type Stat } from './progression';
-export { MapSchema, type MapDef, type TileDef, type Prop, type PropKind, type Road, type WaterDef, type PierDef } from './world';
+export {
+  MapSchema,
+  mapTiles,
+  type MapDef,
+  type TileDef,
+  type Prop,
+  type PropKind,
+  type Road,
+  type WaterDef,
+  type PierDef,
+  type KitProp,
+} from './world';

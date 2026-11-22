@@ -34,6 +34,17 @@ const PROP_KINDS = [
   'rock',
   'rain-tank',
   'woodpile',
+  'gas-canopy',
+  'road-sign',
+  'clinic',
+  'barn',
+  'hay-bale',
+  'tent',
+  'picnic-table',
+  'fire-pit',
+  'relay-mast',
+  'transformer',
+  'water-tower',
 ] as const;
 export type PropKind = (typeof PROP_KINDS)[number];
 /** Props a kit may scatter (nature only: scattered props never block a road, see the validators). */
@@ -68,11 +79,29 @@ const ScatterSchema = v.strictObject({
   roadMargin: v.optional(NonNegative, 2),
 });
 
+/**
+ * A prop a kit places in every tile made from it (B31), in tile-local metres from the tile's
+ * north-west corner. A prop that would land on a road, in water or on ground kept clear is left
+ * out of that tile, so one kit fits tiles with or without a road through them.
+ */
+const KitPropSchema = v.strictObject({
+  ...PropSchema.entries,
+  /** 0..1: the share of tiles that get it (seeded per tile), so tiles of one kit differ. */
+  chance: v.optional(v.pipe(v.number(), v.gtValue(0), v.maxValue(1)), 1),
+  /** Something to search at it: a lootable kind, offset from the prop's anchor in the prop's own frame. */
+  loot: v.optional(v.strictObject({ kind: Id, dx: v.optional(v.number(), 0), dz: v.optional(v.number(), 0) })),
+});
+export type KitProp = v.InferOutput<typeof KitPropSchema>;
+
 const KitSchema = v.strictObject({
   id: Id,
+  /** What the place is called (the map screen and the editor show it). */
+  name: v.optional(v.string()),
   /** Grass tufts per 100 m² at full grass density (the quality tier scales it). */
   grass: NonNegative,
   scatter: v.optional(v.array(ScatterSchema), []),
+  /** Hand-dressed props in tile-local metres (B31). */
+  props: v.optional(v.array(KitPropSchema), []),
 });
 
 const TileSchema = v.strictObject({
@@ -148,6 +177,30 @@ const WaterSchema = v.strictObject({
 });
 export type WaterDef = v.InferOutput<typeof WaterSchema>;
 
+/** A far-seen landmark (B31): it guides the player, and the map screen names it (B32). */
+const LandmarkSchema = v.strictObject({
+  id: Id,
+  name: v.string(),
+  /** mast: a relay mast (the campaign's objectives); tower: a water tower; sign: a tall roadside sign. */
+  kind: v.picklist(['mast', 'tower', 'sign']),
+  x: v.number(),
+  z: v.number(),
+});
+
+/**
+ * Danger rings (B31, GAME_PLAN §4.1): loot gets better and zombies more common the further a place is
+ * from home. A ring holds every point within `r` metres of home and outside the ring before it.
+ */
+const RingSchema = v.strictObject({
+  r: Positive,
+  /** Loot amount: more and bigger finds (1 = as the tables say). */
+  loot: Positive,
+  /** Roaming zombies per tile by day. */
+  roamers: Index,
+  /** Share of roamers that are runners rather than walkers. */
+  runners: v.optional(v.pipe(v.number(), v.minValue(0), v.maxValue(1)), 0),
+});
+
 export const MapSchema = v.strictObject({
   id: Id,
   /** Seeds every tile's variation (scatter, model details): the same map always looks the same. */
@@ -175,7 +228,18 @@ export const MapSchema = v.strictObject({
   roads: v.optional(v.array(RoadSchema), []),
   water: v.optional(WaterSchema, { bank: 4, piers: [], lakes: [], rivers: [] }),
   kits: v.pipe(v.array(KitSchema), v.minLength(1)),
+  /** Hand-placed tiles (ids, props of their own); they take their cells before the layout fills the rest. */
   tiles: v.pipe(v.array(TileSchema), v.minLength(1)),
+  /**
+   * The rest of the grid (B31): one string per row, one character per column, each a key of
+   * `legend` (the kit for that cell); "-" leaves a cell to `tiles`. Layout tiles are named
+   * `<kit>-<col>-<row>`.
+   */
+  layout: v.optional(v.array(v.string()), []),
+  legend: v.optional(v.record(v.pipe(v.string(), v.length(1)), Id), {}),
+  landmarks: v.optional(v.array(LandmarkSchema), []),
+  /** Inner ring first; past the last ring, the last ring's numbers hold. */
+  danger: v.optional(v.array(RingSchema), []),
 });
 export type MapDef = v.InferOutput<typeof MapSchema>;
 
@@ -198,3 +262,21 @@ export const WorldBalanceSchema = v.strictObject({
     reach: Positive,
   }),
 });
+
+/**
+ * Every tile of a map (B31): the hand-placed tiles, then a tile for each layout cell they don't take
+ * (row by row), named `<kit>-<col>-<row>`. Layout cells that aren't in the legend ("-" and anything
+ * unknown) are left out; the map checks report the gaps.
+ */
+export function mapTiles(def: MapDef): TileDef[] {
+  const taken = new Set(def.tiles.map((t) => `${t.col},${t.row}`));
+  const out: TileDef[] = [...def.tiles];
+  def.layout.forEach((line, row) => {
+    [...line].forEach((ch, col) => {
+      const kit = def.legend[ch];
+      if (!kit || taken.has(`${col},${row}`)) return;
+      out.push({ id: `${kit}-${col}-${row}`, col, row, kit, props: [] });
+    });
+  });
+  return out;
+}

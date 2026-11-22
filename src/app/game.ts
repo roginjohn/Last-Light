@@ -149,6 +149,9 @@ export class Game {
       this.debugReaders.set(`world.${k}`, () => this.worldModels.stats[k]);
     this.debugReaders.set('render.scale', () => this.governor?.scale ?? 1);
     this.debugReaders.set('render.cap', () => Math.round(this.governor?.cap ?? 0));
+    // GPU memory (B31's full-map soak test watches these stay flat as tiles come and go).
+    this.debugReaders.set('render.geometries', () => this.renderer.info.memory.geometries);
+    this.debugReaders.set('render.textures', () => this.renderer.info.memory.textures);
     this.bridge = new RenderBridge(this.view.scene, this.sim);
 
     this.night = opts.night ?? (opts.time ? DEFAULT_NIGHT : null);

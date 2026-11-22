@@ -34,7 +34,7 @@ describe('water (B26): the depth query', () => {
     const d = map.depthAt(ford.x, ford.z);
     expect(d).toBeGreaterThanOrEqual(W.wade);
     expect(d).toBeLessThan(W.swim);
-    expect(map.depthAt(71.5, -46)).toBeLessThan(W.wade);
+    expect(map.depthAt(311.5, -47)).toBeLessThan(W.wade);
   });
 
   it('nothing a player needs is under water: home, spawn points, sites and supply drops', () => {

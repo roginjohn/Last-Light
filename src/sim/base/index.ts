@@ -2,7 +2,7 @@ import type { Content } from '../../content';
 import * as v from 'valibot';
 import { persist, S } from '../persist';
 import type { Structure } from '../../content/schemas';
-import { getNav } from '../ai/nav';
+import { getNav, navArea } from '../ai/nav';
 import { modifiersOf } from '../progression/modifiers';
 import type { BoxCollider } from '../collision';
 import { getCombat } from '../combat';
@@ -124,7 +124,11 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
   const rules = content.balance.base;
   const build = content.balance.build;
   const combat = getCombat(sim, content);
-  const nav = getNav(sim, { fieldSize: content.balance.ai.flowFieldSize, wallCost: rules.wallCost });
+  const nav = getNav(sim, {
+    fieldSize: content.balance.ai.flowFieldSize,
+    wallCost: rules.wallCost,
+    area: navArea(content.maps.get(content.balance.world.map)),
+  });
   const { Transform: T, Velocity: V, Body } = sim.c;
   const walls: Walls = { box: [], cell: [], structure: [], hp: [], max: [], active: [], gate: [], station: [], solid: [], exists: [] };
   const bonus: (() => number)[] = [];
