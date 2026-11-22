@@ -49,6 +49,7 @@ Before B31 the map was 9 hand-dressed tiles. Five systems assumed a map that sma
    - **The collider cache** (`render/world/propColliders.ts`): a prop's footprint depends only on its kind and options (and its scale, for things that grow). So each distinct prop is built once at the origin and its boxes are moved into place. Boot builds 2,600 colliders for 4,100 props in about 135 ms, not about 3 s.
    - **The nav grid** covers the whole map. It stamps a 16 m chunk of cells only when first looked at, since play touches a few chunks of the third of a million cells.
    - **Search spots** come from `worldSites()`: the street's in content order (old saves keep their indices), then each tile's kit spots. Saves key them by tile and index, as since B22. There are 180 spots.
+   - **The backdrop tree line** round the map's edge is baked a tile at a time, so only the pieces in view are drawn. As one 2.3 km mesh it put the 300-zombie scene over budget. Low's worst case is now 90.2k of 100k triangles.
    - **The maps load beside the startup bundle** as `virtual:content-maps` (27 kB raw). Boot awaits them before building the world, and tests load them in a setup file.
 7. **The dev map editor** (`?editor=1`, `dev/mapEditor.ts`, `dev/mapDraft.ts`):
    - It shows the grid coloured by kit, with roads, water, landmarks and danger rings.

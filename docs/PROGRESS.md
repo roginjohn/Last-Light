@@ -36,7 +36,7 @@
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- **Startup JS is 247.4 of 250 kB and all JS 307.2 of 320 kB** (B31 loads the map beside startup). **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 98.5k of 100k triangles** (B30 trimmed the new props to fit). The next startup lever is loading touch controls only on touch devices (ADR 0028; it needs a second budget for phones).
+- **Startup JS is 247.4 of 250 kB and all JS 307.2 of 320 kB** (B31 loads the map beside startup). **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 90.2k of 100k triangles** (B31 chunked the backdrop tree line). The next startup lever is loading touch controls only on touch devices (ADR 0028; it needs a second budget for phones).
 - **The music is a CC0 stand-in** until you decide O6 (CC0, CC-BY with credit, or commissioned); the latest is the polish milestone (B52). The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play.
 - The map ends at invisible walls just inside its tree line (the roads run on out of reach). There's no map screen yet (B32), and the coast, marsh and Flooded Lowtown come in B33 (the east column and south row are meadow until then).
 - The zoomed-out 300-zombie scene is still near its limits: Low 98k of 100k triangles (ADR 0025 has every tier). Draw calls have room again since Rook and Scout became one mesh each (ADR 0029). Grass is a little thinner than the old street's, and the terrain is sampled every 2 m.
@@ -82,7 +82,10 @@
 - **Every one of the 144 tiles passes the world checks:** footprints, road lanes, crossings, and every search spot and spawn point reachable from home.
 - **Full-map soak** (browser): Rook visits all 144 tiles twice; the second lap leaves GPU memory exactly where the first did.
 - The editor's browser test.
-- The single-core e2e run: E2E_RESULT.
+- The single-core e2e run: 155 passed and 4 failed.
+  - The 300-zombie scene went over its triangle budget on Low, Medium and High. The map's tree line, now about 2.3 km round, was one mesh drawn whole; it's now baked a tile at a time, and all four tiers pass again.
+  - The water golden changed because scatter now keeps off piers, so it was updated.
+- **Low's worst case is now 90.2k of 100k triangles** (98.5k in B30).
 
 ---
 
