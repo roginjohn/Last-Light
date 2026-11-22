@@ -145,7 +145,7 @@ export class Game {
     this.sim.collision.addBoxes(boundaryWalls(this.world));
     this.worldModels = new WorldModels(this.world, this.view.scene, preset.grassDensity, CONTENT.balance.world, opts.tier !== 'low');
     this.debugReaders.set('world.colliders', () => this.sim.collision.size);
-    for (const k of ['tile', 'loaded', 'pending', 'loads', 'unloads', 'inline'] as const)
+    for (const k of ['tile', 'loaded', 'pending', 'loads', 'unloads', 'inline', 'roofsHidden'] as const)
       this.debugReaders.set(`world.${k}`, () => this.worldModels.stats[k]);
     this.debugReaders.set('render.scale', () => this.governor?.scale ?? 1);
     this.debugReaders.set('render.cap', () => Math.round(this.governor?.cap ?? 0));
@@ -239,7 +239,7 @@ export class Game {
   /** Streams tiles around the camera's focus (Rook, or the map's middle with no one to follow). */
   private streamWorld(): void {
     const f = this.focusPosition();
-    this.worldModels.update(f?.x ?? 0, f?.z ?? 0);
+    this.worldModels.update(f?.x ?? 0, f?.z ?? 0, this.world.map.standAt(f?.x ?? 0, f?.z ?? 0));
   }
 
   /** Debug (`?debug=1`, tests): puts the focus entity (Rook) at (x, z) and the camera with him. */

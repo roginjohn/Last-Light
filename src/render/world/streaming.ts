@@ -83,6 +83,11 @@ export class TileStreamer {
     return new Promise((resolve) => this.waiters.push(resolve));
   }
 
+  /** The tiles in the scene now. */
+  tiles(): IterableIterator<THREE.Object3D> {
+    return this.live.values();
+  }
+
   /** Whether a tile is in the scene now. */
   has(tile: string): boolean {
     return this.live.has(tile);

@@ -4,6 +4,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 
 ## [Unreleased]
 ### Added
+- B30: slice polish: enterable street houses with furnished rooms (walls collide, a door gap; searches inside); roof cut-away while Rook is inside; wall dither so Rook is never hidden behind a house, wall or tree; the home compound on its own dirt yard where the road ends, with a rain tank, woodpile, lamp, crates and barrel; dust and spray VFX; an interior look-dev golden.
 - B29: sound and music: effects for Rook, zombies, the base, scavenging, the radio, fishing, farming, Scout and the UI, placed around Rook (fade and pan) with voice limits; ambience by phase, weather and water; night music in layers that build with the threat (chasers, health, alarms), the guitar by day, a dawn cue, ducking; Settings → Sound (five volumes, mute in the background); sound starts on the first tap; the iPhone silent switch is respected; 93 CC0 recordings from OpenGameArt, built and loudness-checked by script.
 - B28: farming: garden beds (build mode's Food & water tab, Farming tech) with six plants; lettuce, potatoes, corn and pumpkins growing over 2–8 in-game days in four stages while watered; a watering can filled at the lake or river; rain as a new daily weather that waters every bed (and falls on screen); seeds from a starter packet, houses, shops, food crates and harvests; E plants, waters and harvests; the bed card with a seed picker; zombies trample crops back a stage; baked potato and vegetable stew at the kitchen; corn as bait; saved.
 - B27: fishing: an improvised rod (by hand); casting from any shore into water at least 1 m deep, or from the new Mirror Lake pier (a bite bonus); optional bait (worms dug from wet ground near the water, fish chunks) for quicker bites and the rare catches; a tension-bar fight (slack, sweet spot, too tight; darting fish), or quick fishing in Settings (hold to reel, 75% of the catch, no rare fish); perch, trout, carp and the rare golden carp at dawn and dusk, plus junk (a tackle box, a sealed case with a blueprint); raw fish, smoked fish (the new smoker station) and fish stew; the fish log on the Character page (saved); the rod, line, bobber and splashes; fish shadows in the river; touch support through the context button.
@@ -37,6 +38,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 - B01: project scaffold (Vite, TypeScript, Three.js r186), CI with all quality gates, Cloudflare Pages build config, and a "Hello, Last Light" test scene with a build label.
 
 ### Changed
+- B30: the main road stops at the home gate; grass keeps off rooms, yards and paths; the perf pass trimmed new props to keep Low under 100k triangles.
 - B29: audio uses plain Web Audio instead of Howler (ADR 0034); the all-JS budget is 320 kB and audio has its own 4 MB budget.
 - B28: the startup budget is 250 kB; the fishing prompt yields to other uses of E (filling the can).
 - B27: item, structure and tech descriptions load with the menus that show them, not at startup (ADR 0028's first lever); the all-JS budget is 300 kB.

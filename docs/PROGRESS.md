@@ -4,8 +4,9 @@
 
 ## Current state
 - **Milestone:** Milestone M3 · Vertical slice (B22–B30) is under way. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B29 · Audio v1
-- **Next batch:** **B30 · Slice polish**, ending in gate **G3**, when you say go. **Please listen to B29's mix** (headphones and phone speaker) and tell me what's too loud, too quiet or wrong.
+- **Last completed batch:** B30 · Slice polish (Milestone M3's last batch)
+- **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
+- **Next batch:** **B31 · Pinewood Hollow full map** (Milestone M4), after G3.
 - **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
@@ -15,6 +16,7 @@
   - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
   - Did crafting and building costs, and food and water, feel right?
   I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) alongside the next batches.
+  - New in B30: walk into the street houses (the roof cuts away and the search is inside), and walk behind a house or tree (it turns see-through around Rook). Does it read clearly? The home compound now sits on its own yard where the road ends.
   - New in B29: sound. Play a day and a night with sound on (phone and headphones). Is anything too loud or too quiet? Does the night music build when zombies close in? Any sound that's wrong for what happens?
   - New in B28: learn Farming (Crafting → tech), build a garden bed (build mode → Food & water), plant the starter seeds from the stash, and water with a can filled at the lake. Does a bed feel worth tending? Is the watering trip fair, or a chore? Do rainy days help enough?
   - New in B27: craft a rod (by hand), dig worms from the wet ground near the water and fish from the Mirror Lake pier or any shore. Is the tension bar fun or fiddly? Is quick fishing (Settings) a fair trade? Is smoked fish worth building the smoker?
@@ -33,7 +35,7 @@
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- **Startup JS is 242.6 of 250 kB and all JS 294.6 of 320 kB** (all JS raised to 320 kB for B29). **Audio is 3.4 of 4 MB**, loaded after startup. The next startup lever is loading touch controls only on touch devices (ADR 0028; it needs a second budget for phones).
+- **Startup JS is 245.2 of 250 kB and all JS 297.5 of 320 kB.** **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 98.5k of 100k triangles** (B30 trimmed the new props to fit). The next startup lever is loading touch controls only on touch devices (ADR 0028; it needs a second budget for phones).
 - **The music is a CC0 stand-in** until you decide O6 (CC0, CC-BY with credit, or commissioned); the latest is the polish milestone (B52). The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play.
 - The map ends at invisible walls just inside its tree line (the roads run on out of reach). The full Pinewood Hollow comes in B31.
 - The zoomed-out 300-zombie scene is still near its limits: Low 98k of 100k triangles (ADR 0025 has every tier). Draw calls have room again since Rook and Scout became one mesh each (ADR 0029). Grass is a little thinner than the old street's, and the terrain is sampled every 2 m.
@@ -46,6 +48,34 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B30 · Slice polish (2026-11-18)
+**Done** (ADR 0035, mockups 30 and 33)
+- **Interiors:** the four intact street houses are hollow. You walk in through the door into a furnished room: bed, table, shelf and rug. The "Search house" spot is now inside, by the shelf. Zombies follow you in.
+- **Roof cut-away:** step inside and that house's roof disappears, so you see the room from above. Step out and it's back.
+- **Wall dither:** a house, wall or tree between the camera and Rook turns see-through in a soft dithered circle around him, so he's never hidden.
+- **The home compound:**
+  - the road stops at the gate;
+  - the walls stand on a packed-dirt yard with a path out;
+  - a rain tank and woodpile by the north wall, a lamp by the gate, crates and a barrel.
+  - The cabin and the bigger yards come with base levels (B51).
+- **VFX:** dust when Rook dodges and sprints; spray going into water and while swimming.
+- **Perf pass:** every budget holds. Low's worst case is 98.5k of 100k triangles, after trimming the new props.
+
+**Verified**
+- 475 unit tests pass. New for B30:
+  - door gap versus walls (Rook walks in, not through a wall);
+  - the roof baked on its own with its footprint;
+  - cut-away hiding and showing;
+  - the dither shader patch.
+- The world checks pass: every site, including the searches now inside houses, is reachable on foot.
+- Browser tests:
+  - a new interior test: the roof cuts away inside, the search prompt shows, and the roof is back outside;
+  - a new visual golden, `?lookdev=interior`;
+  - the perf budgets on every tier.
+- The single-core e2e run: 156 passed and 1 failed (the street walk: the new gate lamp stood in its lane). The lamp moved, and that test and the interior test pass on rerun.
 
 ---
 

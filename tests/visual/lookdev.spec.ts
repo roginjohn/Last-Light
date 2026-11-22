@@ -32,3 +32,13 @@ test('water look-dev: Mirror Lake renders with depth tint and shore foam', async
   await page.waitForTimeout(300);
   await expect(page).toHaveScreenshot('lookdev-water.png', { mask: [page.locator('#build')], timeout: 30_000 });
 });
+
+/** Golden screenshot of an interior (B30): Rook inside a street house, its roof cut away, furniture and floor showing. */
+test('interior look-dev: a house with its roof cut away and Rook inside', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/?lookdev=interior&quality=high');
+  await expect(page.locator('body')).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
+  await page.waitForTimeout(300);
+  await expect(page).toHaveScreenshot('lookdev-interior.png', { mask: [page.locator('#build')], timeout: 30_000 });
+});

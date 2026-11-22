@@ -7,11 +7,14 @@ import {
   crate,
   deadTree,
   debris,
+  enterableHouse,
   house,
   lampPost,
   PALETTE,
   pine,
   powerPole,
+  rainTank,
+  woodpile,
   rock,
   sandbags,
   shop,
@@ -75,13 +78,14 @@ type Builder = (k: BuildKit, p: Placed) => THREE.Object3D;
 /** Builds each prop kind with the game's builders (BUILD_PLAN §5.3); options as in `content/maps/`. */
 const BUILDERS: Record<PropKind, Builder> = {
   house: (k, { x, z, rot, o }) =>
-    house(k, x, z, rot, {
+    (bool(o, 'enterable') && !bool(o, 'ruined') ? enterableHouse : house)(k, x, z, rot, {
       w: num(o, 'w', 7),
       d: num(o, 'd', 6),
       ...colors(o, 'wall', 'roof'),
       porch: bool(o, 'porch'),
       ruined: bool(o, 'ruined'),
       chimney: o.chimney !== false,
+      enterable: bool(o, 'enterable'),
       doorX: num(o, 'doorX', 0),
       ...maybe('windows', strs<WindowState>(o, 'windows')),
     }),
@@ -104,13 +108,18 @@ const BUILDERS: Record<PropKind, Builder> = {
   debris: (k, { x, z, o, scale }) => debris(k, x, z, num(o, 'n', 6), num(o, 'spread', 1.5) * scale),
   sandbags: (k, { x, z, rot, o }) => sandbags(k, x, z, num(o, 'len', 2), rot),
   'lamp-post': (k, { x, z, rot }) => lampPost(k, x, z, rot),
-  slab: (k, { x, z, rot, o }) =>
-    slab(k, x, z, num(o, 'w', 1), num(o, 'd', 1), color(o, 'color') ?? PALETTE.concrete2, num(o, 'y', 0.02), rot),
+  slab: (k, { x, z, rot, o }) => {
+    const m = slab(k, x, z, num(o, 'w', 1), num(o, 'd', 1), color(o, 'color') ?? PALETTE.concrete2, num(o, 'y', 0.02), rot);
+    m.userData.noGrass = { hw: num(o, 'w', 1) / 2, hd: num(o, 'd', 1) / 2 }; // B30: yards and paths stay bare
+    return m;
+  },
   pine: (k, { x, z, scale }) => pine(k, x, z, scale),
   broadleaf: (k, { x, z, scale }) => broadleaf(k, x, z, scale),
   'dead-tree': (k, { x, z, scale }) => deadTree(k, x, z, scale),
   bush: (k, { x, z, scale }) => bush(k, x, z, scale),
   rock: (k, { x, z, scale }) => rock(k, x, z, scale),
+  'rain-tank': (k, { x, z }) => rainTank(k, x, z),
+  woodpile: (k, { x, z, rot }) => woodpile(k, x, z, rot),
 };
 
 /**
