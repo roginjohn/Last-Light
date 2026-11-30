@@ -1,4 +1,5 @@
 import { fbm2 } from '../core/noise';
+import { mapTiles } from '../content/assemble';
 import type { MapDef, Road, TileDef } from '../content/schemas';
 import { Water } from './water';
 
@@ -35,7 +36,7 @@ export class WorldMap {
 
   constructor(readonly def: MapDef) {
     const s = def.tileSize;
-    this.tiles = def.tiles.map((t) => {
+    this.tiles = mapTiles(def).map((t) => {
       const minX = def.origin.x + t.col * s,
         minZ = def.origin.z + t.row * s;
       return { def: t, id: t.id, col: t.col, row: t.row, minX, minZ, maxX: minX + s, maxZ: minZ + s };
@@ -44,14 +45,18 @@ export class WorldMap {
     for (const t of this.tiles) this.grid[t.row * def.cols + t.col] = t;
     this.bounds = { minX: def.origin.x, minZ: def.origin.z, maxX: def.origin.x + def.cols * s, maxZ: def.origin.z + def.rows * s };
     this.water = new Water(def.water);
+    this.ids = new Map(this.tiles.map((t) => [t.id, t]));
+    this.kits = new Map(def.kits.map((k) => [k.id, k]));
   }
+  private readonly ids: Map<string, Tile>;
+  private readonly kits: Map<string, MapDef['kits'][number]>;
 
   get home(): Tile {
     return this.byId(this.def.home);
   }
 
   byId(id: string): Tile {
-    const t = this.tiles.find((x) => x.id === id);
+    const t = this.ids.get(id);
     if (!t) throw new Error(`unknown tile "${id}"`);
     return t;
   }
@@ -89,7 +94,7 @@ export class WorldMap {
 
   /** The kit a tile is assembled from. */
   kitOf(t: Tile): MapDef['kits'][number] {
-    const k = this.def.kits.find((x) => x.id === t.def.kit);
+    const k = this.kits.get(t.def.kit);
     if (!k) throw new Error(`unknown kit "${t.def.kit}"`);
     return k;
   }

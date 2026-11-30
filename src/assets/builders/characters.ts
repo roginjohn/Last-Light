@@ -3,7 +3,7 @@ import { at, box, rbox, type BuildKit, type MeshOptions } from '../kit';
 import { PALETTE } from '../palette';
 import { crowbar } from './items';
 
-export type CharacterKind = 'rook' | 'survivor' | 'walker' | 'runner' | 'brute';
+export type CharacterKind = 'rook' | 'survivor' | 'walker' | 'runner' | 'brute' | 'drowned';
 
 export interface CharacterOptions {
   /** Walk-cycle phase and stride for a static pose (real animation arrives in B07). */
@@ -80,8 +80,10 @@ interface Look {
 
 /** Colors and pose. The Rng call order is fixed: changing it changes every seeded scene. */
 function resolveLook(k: BuildKit, kind: CharacterKind, o: CharacterOptions): Look {
-  const zombie = kind === 'walker' || kind === 'runner' || kind === 'brute';
-  const skin = zombie ? k.pick([PALETTE.zskin, '#A3B08A', '#93A27E']) : PALETTE.skin;
+  const zombie = kind === 'walker' || kind === 'runner' || kind === 'brute' || kind === 'drowned';
+  // The Drowned (B33) are waterlogged: grey-blue skin.
+  const skin =
+    kind === 'drowned' ? k.pick(['#8FA3A0', '#8597A0', '#97AAA3']) : zombie ? k.pick([PALETTE.zskin, '#A3B08A', '#93A27E']) : PALETTE.skin;
   const shirt =
     o.shirt ??
     {
@@ -90,6 +92,7 @@ function resolveLook(k: BuildKit, kind: CharacterKind, o: CharacterOptions): Loo
       walker: k.pick(['#6E5F78', '#5D6E80', '#7A6A55', '#6A5A4E']),
       runner: k.pick(['#4F6478', '#5E6A52']),
       brute: '#7E3D35',
+      drowned: k.pick(['#45585E', '#3E4F4A']),
     }[kind];
   const pants = kind === 'rook' ? PALETTE.pants : k.pick(['#3E3F48', '#4A4438', '#3B4552']);
   const phase = o.phase ?? k.rr(0, Math.PI * 2);

@@ -5,6 +5,20 @@ export { terrain, slab, road, grassField } from './builders/ground';
 export { pine, broadleaf, deadTree, bush, rock, spentNode, mud } from './builders/vegetation';
 export { crate, barrel, rainTank, woodpile, tire, sandbags, debris, trash, lampPost, powerPole, wires, car } from './builders/props';
 export { house, enterableHouse, shop, woodFence, type WindowState } from './builders/buildings';
+export {
+  gasCanopy,
+  roadSign,
+  clinic,
+  barn,
+  hayBale,
+  tent,
+  picnicTable,
+  firePit,
+  relayMast,
+  transformer,
+  waterTower,
+} from './builders/places';
+export { reeds, lighthouse, wreck, container } from './builders/coast';
 export { attachItem, character, JOINT_NAMES, rigJoints, type CharacterRig } from './builders/characters';
 export { crowbar } from './builders/items';
 export {

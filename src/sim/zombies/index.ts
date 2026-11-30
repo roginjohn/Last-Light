@@ -54,7 +54,7 @@ export function getZombies(sim: Simulation, content: Content): Zombies {
     addComponent(sim.world, eid, Body);
     addComponent(sim.world, eid, Zombie);
     Body.radius[eid] = def.radius;
-    Body.land[eid] = 1; // never into swim-depth water (B26)
+    Body.land[eid] = def.behavior === 'drowned' ? 0 : 1; // never into swim-depth water (B26), except the Drowned (B33)
     Visual.kind[eid] = zombieVisual(def.id);
     Zombie.type[eid] = types.indexOf(def);
     combat.makeHittable(eid, def.health, def.armor, def.knockbackResist);

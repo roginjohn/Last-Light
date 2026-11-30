@@ -74,6 +74,12 @@ export interface Scout {
  * Zombies close to him hurt him, but he **never dies**: badly hurt, he limps home and rests until
  * dawn, when he's whole again (his health never drops below 1).
  */
+const scouts = new WeakMap<Simulation, Scout>();
+/** The simulation's scout, if registered (the map shows it, B32). */
+export function getScout(sim: Simulation): Scout | undefined {
+  return scouts.get(sim);
+}
+
 export function registerScout(sim: Simulation, content: Content, player: PlayerHandle, inventory: Inventory): Scout {
   const rules = content.balance.scout;
   const combat = getCombat(sim, content);
@@ -324,5 +330,6 @@ export function registerScout(sim: Simulation, content: Content, player: PlayerH
     cooldown: (what) => Math.max(0, a.ready[what] - sim.tick * (a.ctx?.dt ?? 0.05)),
     version: () => version,
   };
+  scouts.set(sim, handle);
   return handle;
 }

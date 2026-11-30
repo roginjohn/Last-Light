@@ -1,5 +1,7 @@
 import type { FeatureModule } from '../app/featureModule';
 import { playerOf } from '../sim/player';
+import { weatherToday } from '../sim/radio';
+import { setWaveScale } from '../render/world/waves';
 import { EN } from '../ui/strings/en';
 
 const W = EN.water;
@@ -25,6 +27,7 @@ export const water: FeatureModule = {
       saidBreath = -Infinity,
       winded = false;
     onFrame(() => {
+      setWaveScale(weatherToday(sim)?.waves ?? 1); // storms raise the water (B33)
       const e = rook.eid;
       const now = performance.now() / 1000;
       const b = rook.Player.water[e] ?? 0;

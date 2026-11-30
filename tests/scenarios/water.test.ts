@@ -21,11 +21,15 @@ const ford = river.fords[0]!;
 const seconds = (s: number) => Math.round(s / SIM_STEP);
 
 describe('water (B26): the depth query', () => {
-  it('Mirror Lake is deep in the middle and dry beyond its banks; the ground is carved below the surface', () => {
-    expect(map.depthAt(lake.x, lake.z)).toBeGreaterThan(lake.depth - 0.1);
-    expect(map.heightAt(lake.x, lake.z)).toBeCloseTo(lake.level - map.depthAt(lake.x, lake.z), 5);
+  it('Mirror Lake is deep around its island and dry beyond its banks; the ground is carved below the surface', () => {
+    const deep = { x: lake.x + 7, z: lake.z };
+    expect(map.depthAt(deep.x, deep.z)).toBeGreaterThan(W.swim);
+    expect(map.heightAt(deep.x, deep.z)).toBeCloseTo(lake.level - map.depthAt(deep.x, deep.z), 5);
     expect(map.depthAt(lake.x + lake.rx + 6, lake.z)).toBe(0);
-    expect(map.water.bodyAt(lake.x, lake.z)?.id).toBe('mirror-lake');
+    expect(map.water.bodyAt(deep.x, deep.z)?.id).toBe('mirror-lake');
+    // The island (B33) is dry ground in the middle.
+    expect(map.depthAt(lake.x, lake.z)).toBe(0);
+    expect(map.water.bodyAt(lake.x, lake.z)).toBeNull();
     expect(map.water.bodyAt(30, 0)).toBeNull(); // home is dry
   });
 
@@ -34,7 +38,7 @@ describe('water (B26): the depth query', () => {
     const d = map.depthAt(ford.x, ford.z);
     expect(d).toBeGreaterThanOrEqual(W.wade);
     expect(d).toBeLessThan(W.swim);
-    expect(map.depthAt(71.5, -46)).toBeLessThan(W.wade);
+    expect(map.depthAt(-263.5, -48)).toBeLessThan(W.wade); // the west edge (in the east it runs into Gull Bay, B33)
   });
 
   it('nothing a player needs is under water: home, spawn points, sites and supply drops', () => {

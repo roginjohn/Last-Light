@@ -5,9 +5,10 @@ import type { BoxCollider } from '../../sim/collision';
 import { assembleTile, type Clearing, type Placed } from '../../world/assemble';
 import { WorldMap, type Tile } from '../../world/map';
 import type { World } from '../../world';
-import { extractColliders } from '../colliders';
 import { bakeStatic } from '../staticBatch';
 import { buildProp } from './kitProps';
+import { PropColliders } from './propColliders';
+import { extractColliders } from '../colliders';
 
 /** Everything a tile build needs, as plain data (it crosses to the tile worker). */
 export interface TileJob {
@@ -18,47 +19,20 @@ export interface TileJob {
   grass: number;
 }
 
-/** Gives every geometry under `root` back (props built only for their footprints). */
-function dropGeometry(root: THREE.Object3D): void {
-  root.traverse((o) => {
-    if (o instanceof THREE.Mesh) o.geometry.dispose();
-  });
-}
-
 /**
  * Each prop's colliders, in `propsOf` order (B22). The sim's colliders come from these at boot,
- * built here on the main thread from the same seeds the worker draws with, so the sim never waits
- * on (or depends on) streaming.
+ * made here on the main thread from the same seeds the worker draws with, so the sim never waits
+ * on (or depends on) streaming. Pass one `PropColliders` for many tiles to share its cache (B31).
  */
-export function tileColliders(k: BuildKit, props: readonly Placed[]): BoxCollider[][] {
-  return props.map((p) => {
-    const o = buildProp(k, p);
-    const boxes = extractColliders(o);
-    dropGeometry(o);
-    return boxes;
-  });
+export function tileColliders(k: BuildKit | PropColliders, props: readonly Placed[]): BoxCollider[][] {
+  const pc = k instanceof PropColliders ? k : new PropColliders(k);
+  return props.map((p) => pc.of(p));
 }
 
 /** Every tile's colliders, tile by tile (the sim adds them in this order). */
 export function worldColliders(world: World): BoxCollider[] {
-  const k = new BuildKit('world-colliders');
-  return world.map.tiles.flatMap((t) => tileColliders(k, world.propsOf(t)).flat());
-}
-
-/** The four invisible walls around the map, `thickness` metres thick, just outside it. */
-export function boundaryWalls(world: World, thickness = 2): BoxCollider[] {
-  const { minX, minZ, maxX, maxZ } = world.map.bounds;
-  const cx = (minX + maxX) / 2,
-    cz = (minZ + maxZ) / 2,
-    hx = (maxX - minX) / 2 + thickness,
-    hz = (maxZ - minZ) / 2 + thickness,
-    t = thickness / 2;
-  return [
-    { x: cx, z: minZ - t, hw: hx, hd: t, rot: 0 },
-    { x: cx, z: maxZ + t, hw: hx, hd: t, rot: 0 },
-    { x: minX - t, z: cz, hw: t, hd: hz, rot: 0 },
-    { x: maxX + t, z: cz, hw: t, hd: hz, rot: 0 },
-  ];
+  const pc = new PropColliders(new BuildKit('world-colliders'));
+  return world.map.tiles.flatMap((t) => tileColliders(pc, world.propsOf(t)).flat());
 }
 
 const inside = (b: BoxCollider, x: number, z: number, pad: number): boolean => {

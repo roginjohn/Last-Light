@@ -67,6 +67,26 @@ for (const [w, h] of [
       }
     });
 
+    test('map (B32): the Map tab, a pin card and the HUD minimap pass the audit', async ({ page, browserName }) => {
+      expect(await auditTargets(page), 'HUD with minimap').toEqual([]);
+      // Phones have no Map button: the clock opens it (mockup 37), as does the minimap where it fits.
+      await page.getByRole('button', { name: 'Clock: open the map' }).tap();
+      await expect(page.getByRole('tab', { name: 'Map', exact: true })).toHaveAttribute('aria-selected', 'true');
+      const canvas = page.getByTestId('map-canvas');
+      await expect(canvas).toBeVisible();
+      // Tap Rook's spot: a card for it (a spot, with Set waypoint).
+      const c = await box(canvas);
+      await page.touchscreen.tap(c.x + c.width / 2, c.y + c.height / 2);
+      await expect(page.locator('.ll-map-card')).toBeVisible();
+      expect(await auditTargets(page), 'map with card').toEqual([]);
+      // A drag pans the map, not the page (multi-touch fingers are Chromium's: CDP).
+      if (browserName !== 'chromium') return;
+      const before = await page.evaluate(() => window.scrollY);
+      const f = await Fingers.on(page);
+      await f.drag([c.x + c.width / 2, c.y + c.height / 2], [c.x + c.width / 2 - 80, c.y + c.height / 2 + 20]);
+      expect(await page.evaluate(() => window.scrollY)).toBe(before);
+    });
+
     test('radio (B25): the tab with a bench and its messages passes the audit', async ({ page }) => {
       await page.evaluate(() =>
         (window as unknown as { __lastLight: { place(s: string, x: number, z: number): void } }).__lastLight.place('radio-bench', 30, 9),

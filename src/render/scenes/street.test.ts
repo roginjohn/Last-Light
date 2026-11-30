@@ -5,7 +5,7 @@ import { wallBox } from '../../sim/base';
 import { CollisionWorld } from '../../sim/collision';
 import { buildStreet } from './street';
 import { World } from '../../world';
-import { worldColliders } from '../world';
+import { worldColliders } from '../world/tileBuilder';
 
 const site = CONTENT.sites.get(CONTENT.balance.scavenge.site);
 const base = CONTENT.bases.get('pinewood-home');

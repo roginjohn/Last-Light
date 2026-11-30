@@ -1,0 +1,173 @@
+/* The Map tab (B32, mockups 05 and 41): a paper map filling the menu, tools bottom-left, the pin card right. */
+.ll-map {
+  --ll-text: #262a27;
+  --ll-muted: #6a6f68;
+  position: relative;
+  width: 100%;
+  max-width: 1100px;
+  height: min(72vh, 680px);
+  margin: 0 auto;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #efe9dc;
+  color: var(--ll-text);
+  text-align: left;
+}
+.ll-map.phone {
+  height: calc(100dvh - 86px - env(safe-area-inset-bottom));
+  max-width: none;
+  border-radius: 16px;
+}
+.ll-map-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.ll-map .ll-panel {
+  background: rgba(251, 249, 244, 0.94);
+  color: var(--ll-text);
+}
+.ll-map-goals {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  min-width: 220px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  pointer-events: none;
+}
+.ll-map-goals.phone {
+  min-width: 0;
+  padding: 6px 10px;
+}
+.ll-map-goals h3 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ll-muted);
+}
+.ll-map-goals dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 4px 18px;
+  margin: 0;
+}
+.ll-map-goals dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+}
+.ll-map-goals .ll-note {
+  max-width: 240px;
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+.ll-map-tools {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  right: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  pointer-events: none;
+}
+.ll-map-tools > * {
+  pointer-events: auto;
+}
+.ll-map-tools .ll-ib {
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
+  border: 0;
+  border-radius: 12px;
+}
+.ll-map-layer {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 22px;
+  font-weight: 600;
+  opacity: 0.6;
+}
+.ll-map-layer.on {
+  opacity: 1;
+  box-shadow: inset 0 0 0 2px var(--ll-accent, #e8761c);
+}
+.ll-map-card {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: min(300px, 45%);
+  padding: 14px 16px;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ll-map-card .ll-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+.ll-map-card h3 {
+  margin: 0;
+  padding-right: 48px;
+  font-size: 20px;
+}
+.ll-map-card .ll-note {
+  margin: 0;
+}
+.ll-map-kind {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ll-muted);
+}
+/* The HUD's minimap (B32): a round window heading the right-hand column, under the top-right buttons; tap opens the map. */
+#ui .ll-minimap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+}
+#ui .ll-minimap canvas {
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px rgba(251, 249, 244, 0.9),
+    0 4px 14px rgba(0, 0, 0, 0.25);
+}
+#ui[data-size^='phone'] .ll-minimap canvas {
+  width: 84px;
+  height: 84px;
+}
+#ui .ll-minimap span {
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: rgba(30, 32, 30, 0.75);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+/* Short phones (under 340 pt tall): the action arc needs the right side; the clock opens the map instead. */
+@media (max-height: 339px) {
+  #ui[data-size^='phone'] .ll-minimap {
+    display: none;
+  }
+}
+#ui .ll-night.ll-tap {
+  pointer-events: auto;
+  cursor: pointer;
+}

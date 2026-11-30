@@ -4,7 +4,7 @@ import { Game, type GameOptions } from './app/game';
 import { loadSettings, saveSettings } from './core/settings';
 import { buildInfo, formatBuildLabel } from './core/buildInfo';
 import { CURRENT_BATCH } from './core/batch';
-import { CONTENT } from './content';
+import { CONTENT, loadMaps } from './content';
 import { FEATURES } from './features';
 import { evaluateCapabilities, probeBrowser } from './platform/capabilities';
 import { probeDevice } from './platform/device';
@@ -25,6 +25,7 @@ import { resolveTier, type QualityTier } from './render/quality';
  *   ?bench=1                    device benchmark on the 300-zombie scene (for the gates)
  *   ?lookdev=1 | ?lookdev=crowd the visual-target scenes (static)
  *   ?animdev=1                  animation viewer: every clip with blends (← → step, Space pause)
+ *   ?editor=1                   the dev map editor (B31): paint kits, place kit props, export the map
  */
 async function boot(): Promise<void> {
   const params = new URLSearchParams(location.search);
@@ -33,6 +34,8 @@ async function boot(): Promise<void> {
 
   const caps = evaluateCapabilities(probeBrowser());
   if (!caps.ok) return showUnsupported(caps.reason);
+  // The map (B31) and the prop builders that measure its colliders (B33) load beside the startup bundle.
+  const [, { worldColliders }] = await Promise.all([loadMaps(), import('./render/world/tileBuilder')]);
   const canvas = document.getElementById('game');
   if (!(canvas instanceof HTMLCanvasElement)) throw new Error('Missing #game canvas');
   const device = probeDevice();
@@ -52,6 +55,7 @@ async function boot(): Promise<void> {
     flagOverrides: params.get('flags'),
     settings,
     saveSettings: (s) => saveSettings(safeStorage(), s),
+    colliders: worldColliders,
   });
   // Saves (B21): the normal game continues its save; test and scenario pages (?night=, ?time=, ?day=, ?spawns=…) never touch it.
   const persistent = game.night !== null && !['night', 'time', 'day', 'spawns', 'bench'].some((k) => params.has(k));
@@ -102,10 +106,14 @@ function safeStorage(): Storage | null {
   }
 }
 
-/** The static dev scenes (`?animdev`, `?lookdev`) instead of the game. Returns whether one started. */
+/** The dev scenes (`?animdev`, `?lookdev`, `?editor`) instead of the game. Returns whether one started. */
 function startDevScene(params: URLSearchParams, canvas: HTMLCanvasElement, tier: QualityTier, light: LightPresetName): boolean {
   if (params.has('animdev')) {
     void import('./dev/animViewer').then((m) => m.startAnimViewer(canvas, tier, light));
+    return true;
+  }
+  if (params.has('editor')) {
+    void import('./dev/mapEditor').then((m) => m.startMapEditor());
     return true;
   }
   if (params.has('lookdev')) {

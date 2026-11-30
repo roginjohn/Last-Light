@@ -12,8 +12,16 @@ import type { Simulation } from '../simulation';
  */
 const STAMP_SLACK = 0.15;
 
+/** Cells per side of a chunk the grid stamps at once, on first look (B31). */
+const CHUNK = 16;
+
 export class NavGrid {
   readonly blocked: Uint8Array;
+  /** Per chunk: 1 once its cells are stamped from `fill` (B31: a whole map is stamped only where things go). */
+  private readonly ready: Uint8Array;
+  private readonly chunks: number;
+  /** Whether a cell centre is blocked (static colliders, deep water); null = everything already stamped. */
+  private fill: ((x: number, z: number) => boolean) | null = null;
   /** Breakable wall covering each cell: wall id + 1, or 0 for none (B10). */
   readonly wall: Int32Array;
 
@@ -26,22 +34,40 @@ export class NavGrid {
   ) {
     this.blocked = new Uint8Array(size * size);
     this.wall = new Int32Array(size * size);
+    this.chunks = Math.ceil(size / CHUNK);
+    this.ready = new Uint8Array(this.chunks * this.chunks);
   }
 
-  static fromCollision(world: CollisionWorld, minX: number, minZ: number, size: number, inflate: number): NavGrid {
+  /**
+   * A grid blocked where static colliders (inflated by `inflate`) or swim-depth water cover a cell
+   * centre. Cells are stamped a 16 m chunk at a time when first looked at (B31): a 576 m map has a
+   * third of a million cells, and play only ever looks at a few chunks.
+   */
+  static fromCollision(
+    world: CollisionWorld,
+    minX: number,
+    minZ: number,
+    size: number,
+    inflate: number,
+    water?: { depth(x: number, z: number): number; swim: number } | null,
+  ): NavGrid {
     const g = new NavGrid(minX, minZ, size);
     const out = { x: 0, z: 0 };
-    for (let z = 0; z < size; z++)
-      // Only the static world: breakable walls (tagged) are stamped separately, so a breach can open (B17 fix).
-      for (let x = 0; x < size; x++) if (world.resolve(minX + x + 0.5, minZ + z + 0.5, inflate, out, true)) g.blocked[z * size + x] = 1;
+    // Only the static world: breakable walls (tagged) are stamped separately, so a breach can open (B17 fix).
+    g.fill = (x, z) => world.resolve(x, z, inflate, out, true) || (!!water && water.depth(x, z) >= water.swim);
     return g;
   }
 
-  /** Swim-depth water is a wall for anything on land (B26): those cells are blocked. */
-  blockWater(w: { depth(x: number, z: number): number; swim: number }): void {
-    for (let z = 0; z < this.size; z++)
-      for (let x = 0; x < this.size; x++)
-        if (w.depth(this.minX + x + 0.5, this.minZ + z + 0.5) >= w.swim) this.blocked[z * this.size + x] = 1;
+  /** Stamps a chunk's cells from `fill`, once. */
+  private stamp(chx: number, chz: number): void {
+    const k = chz * this.chunks + chx;
+    if (this.ready[k] || !this.fill) return;
+    this.ready[k] = 1;
+    const x1 = Math.min(this.size, (chx + 1) * CHUNK),
+      z1 = Math.min(this.size, (chz + 1) * CHUNK);
+    for (let cz = chz * CHUNK; cz < z1; cz++)
+      for (let cx = chx * CHUNK; cx < x1; cx++)
+        if (this.fill(this.minX + cx + 0.5, this.minZ + cz + 0.5)) this.blocked[cz * this.size + cx] = 1;
   }
 
   cellX(x: number): number {
@@ -57,7 +83,9 @@ export class NavGrid {
   }
 
   isBlocked(cx: number, cz: number): boolean {
-    return !this.inside(cx, cz) || this.blocked[cz * this.size + cx] === 1;
+    if (!this.inside(cx, cz)) return true;
+    this.stamp((cx / CHUNK) | 0, (cz / CHUNK) | 0);
+    return this.blocked[cz * this.size + cx] === 1;
   }
 
   /** Wall id covering cell (cx, cz), or −1. */
@@ -282,12 +310,16 @@ export interface NavService {
 }
 
 const navs = new WeakMap<Simulation, NavService>();
-/** Area covered by the nav grid (the test street; per-tile grids arrive with the map in B31). */
-const NAV_MIN = -96,
-  NAV_SIZE = 192;
+/** Area covered by the nav grid when nothing names one (scenario tests): 192 m around the origin. */
+const AREA = { minX: -96, minZ: -96, size: 192 };
 const INFLATE = 0.35;
 
-export function getNav(sim: Simulation, opts: { fieldSize: number; wallCost: number }): NavService {
+/** The nav grid's area for a map (B31): the whole map, as a square. */
+export function navArea(map: { origin: { x: number; z: number }; cols: number; rows: number; tileSize: number }): typeof AREA {
+  return { minX: map.origin.x, minZ: map.origin.z, size: Math.max(map.cols, map.rows) * map.tileSize };
+}
+
+export function getNav(sim: Simulation, opts: { fieldSize: number; wallCost: number; area?: typeof AREA }): NavService {
   const existing = navs.get(sim);
   if (existing) return existing;
   let grid: NavGrid | null = null;
@@ -296,8 +328,8 @@ export function getNav(sim: Simulation, opts: { fieldSize: number; wallCost: num
   const svc: NavService = {
     grid() {
       if (!grid) {
-        grid = NavGrid.fromCollision(sim.collision, NAV_MIN, NAV_MIN, NAV_SIZE, INFLATE);
-        if (sim.water) grid.blockWater(sim.water);
+        const a = opts.area ?? AREA;
+        grid = NavGrid.fromCollision(sim.collision, a.minX, a.minZ, a.size, INFLATE, sim.water);
         for (const [id, w] of walls) if (w.active) grid.stampWall(id, w.box, INFLATE, true);
       }
       return grid;

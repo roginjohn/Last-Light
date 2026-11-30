@@ -7,10 +7,11 @@ import { registerPlayer } from '../../src/sim/player';
 import { registerScavenge } from '../../src/sim/scavenge';
 import { SIM_STEP } from '../../src/core/fixedStep';
 import { Simulation } from '../../src/sim/simulation';
+import { worldSites } from '../../src/world';
 
 const HOME = { x: 30, z: 0 };
 const site = (kind: string, n = 0) => {
-  const list = CONTENT.sites.get(CONTENT.balance.scavenge.site).lootables;
+  const list = worldSites(CONTENT); // the street's sites, then the map's kit sites (B31)
   const i = list.map((l, j) => [l, j] as const).filter(([l]) => l.kind === kind)[n]![1];
   return { i, at: list[i]! };
 };

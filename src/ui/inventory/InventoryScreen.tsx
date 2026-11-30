@@ -4,6 +4,7 @@ import { useFocusTrap } from '../controls';
 import { CraftingPanel } from '../crafting/CraftingPanel';
 import { SkillsPanel } from '../progress/SkillsPanel';
 import { RadioPanel } from '../radio/RadioPanel';
+import { lazyComponent } from '../lazy';
 import { EN } from '../strings/en';
 import type { HudStore } from '../store';
 import { ActionPanel, Details } from './Details';
@@ -14,6 +15,8 @@ import { useSlotDrag } from './useSlotDrag';
 import './phone.css';
 
 const I = EN.inventory;
+/** The Map tab (B32) loads with its drawing code the first time it's shown. */
+const MapPanel = lazyComponent(() => import('../map/MapPanel').then((m) => m.MapPanel));
 const used = (list: readonly (SlotView | null)[]) => list.filter(Boolean).length;
 
 interface Shared {
@@ -26,6 +29,8 @@ interface Shared {
   skills: JSX.Element | null;
   /** The Radio tab, when there's a radio (B25). */
   radio: JSX.Element | null;
+  /** The Map tab (B32). */
+  map: JSX.Element | null;
   send(a: InventoryAction): void;
   selected: Ref | null;
   held: Ref | null;
@@ -34,16 +39,17 @@ interface Shared {
   onClose(): void;
 }
 
-type Tab = 'backpack' | 'crafting' | 'skills' | 'radio';
+type Tab = 'backpack' | 'crafting' | 'map' | 'skills' | 'radio';
 
 /** The panel for a tab other than the backpack, if that tab exists. */
 const panelOf = (p: Shared): JSX.Element | null => (p.tab === 'backpack' ? null : p[p.tab]);
 
-/** Backpack, Crafting (B18) and Skills (B20) switch the screen; Map and Journal come in later batches. */
+/** Backpack, Crafting (B18), Map (B32), Skills (B20) and Radio (B25) switch the screen; Journal comes in a later batch. */
 function Tabs({ p }: { p: Shared }): JSX.Element {
   const { tab, setTab } = p;
   const tabs: [Tab, string][] = [['backpack', I.backpack]];
   if (p.crafting) tabs.push(['crafting', I.crafting]);
+  if (p.map) tabs.push(['map', I.map]);
   if (p.skills) tabs.push(['skills', I.skills]);
   if (p.radio) tabs.push(['radio', EN.radio.tab]);
   return (
@@ -226,6 +232,19 @@ function PhoneLayout({
   );
 }
 
+/** The other tabs' panels, each only when its feature is on. */
+function panels(hud: HudStore, phone: boolean): Pick<Shared, 'crafting' | 'skills' | 'radio' | 'map'> {
+  const craft = hud.craft.value,
+    skills = hud.skills.value,
+    radio = hud.radio.value;
+  return {
+    crafting: craft ? <CraftingPanel v={craft} a={hud.actions.craft} phone={phone} /> : null,
+    skills: skills ? <SkillsPanel v={skills} take={hud.actions.progress.perk} phone={phone} /> : null,
+    radio: radio ? <RadioPanel v={radio} phone={phone} /> : null,
+    map: hud.hasMap.value ? <MapPanel.Lazy hud={hud} phone={phone} /> : null,
+  };
+}
+
 /**
  * The inventory (B13, mockup 08; phone layout M2, mockup 38): equipment, the backpack grid and the
  * home stash, with what the selected item can do; the Crafting tab (B18). The game keeps running behind it.
@@ -242,8 +261,9 @@ export function InventoryScreen({ hud, onClose, phone = false }: { hud: HudStore
   const [held, setHeld] = useState<Ref | null>(null);
   const [focus, setFocus] = useState<Record<ContainerName, number>>({ backpack: 0, stash: 0, equipment: 0 });
   const [seg, setSeg] = useState<ContainerName>('backpack');
-  const [tab, setTab] = useState<Tab>('backpack');
-  const craftView = hud.craft.value;
+  // The open tab lives in the store, so M can open the menu on the Map tab (B32).
+  const tab = hud.menuTab.value as Tab;
+  const setTab = (t: Tab) => (hud.menuTab.value = t);
   const slotAt = (r: Ref): SlotView | null =>
     (r.c === 'backpack' ? view?.backpack[r.slot] : r.c === 'stash' ? view?.stash?.[r.slot] : view?.equipment[r.slot]?.item) ?? null;
   const moveTo = (from: Ref, to: Ref) => {
@@ -315,12 +335,7 @@ export function InventoryScreen({ hud, onClose, phone = false }: { hud: HudStore
     return true;
   };
 
-  const craft = craftView ? <CraftingPanel v={craftView} a={hud.actions.craft} phone={phone} /> : null;
-  const skillsView = hud.skills.value;
-  const skills = skillsView ? <SkillsPanel v={skillsView} take={hud.actions.progress.perk} phone={phone} /> : null;
-  const radioView = hud.radio.value;
-  const radio = radioView ? <RadioPanel v={radioView} phone={phone} /> : null;
-  const shared: Shared = { view, send, selected, held, focus, stashOpen, onClose, tab, setTab, crafting: craft, skills, radio };
+  const shared: Shared = { view, send, selected, held, focus, stashOpen, onClose, tab, setTab, ...panels(hud, phone) };
   const sel = selected && slotAt(selected);
   const ghost = drag.ghost;
   return (

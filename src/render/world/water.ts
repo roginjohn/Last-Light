@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { waveScale } from './waves';
 import type { WorldMap } from '../../world';
 
 /** Metres per texel of a body's baked depth texture. */
@@ -20,12 +21,14 @@ uniform sampler2D uDepth;
 uniform vec4 uRect;
 uniform float uTime;
 uniform float uWave;
+uniform float uStorm;
 varying vec2 vWaterUv;
 `;
 const HEADER_F = /* glsl */ `
 uniform sampler2D uDepth;
 uniform float uTime;
 uniform float uWave;
+uniform float uStorm;
 uniform vec3 uShallow;
 uniform vec3 uDeep;
 uniform vec4 uRect;
@@ -38,13 +41,16 @@ function waterMaterial(
   rect: THREE.Vector4,
   time: THREE.IUniform<number>,
   waves: boolean,
+  /** The sea runs rougher than a lake (B33). */
+  rough = 1,
 ): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.25, metalness: 0, transparent: true, depthWrite: false });
   const uniforms = {
     uDepth: { value: depth },
     uRect: { value: rect },
     uTime: time,
-    uWave: { value: waves ? 1 : 0 },
+    uWave: { value: waves ? rough : 0 },
+    uStorm: waveScale,
     uShallow: { value: new THREE.Color('#6fa9a8') },
     uDeep: { value: new THREE.Color('#2f5f7c') },
   };
@@ -56,7 +62,7 @@ function waterMaterial(
         vec4 wWorld = modelMatrix * vec4(position, 1.0);
         vWaterUv = (wWorld.xz - uRect.xy) / uRect.zw;
         float wDepth = texture2D(uDepth, vWaterUv).r * ${DEPTH_RANGE.toFixed(1)};
-        transformed.y += uWave * smoothstep(0.15, 0.8, wDepth) *
+        transformed.y += uWave * uStorm * smoothstep(0.15, 0.8, wDepth) *
           (sin(wWorld.x * 0.7 + uTime * 1.1) * 0.035 + sin(wWorld.z * 0.9 + uTime * 1.6) * 0.025);`,
     );
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${HEADER_F}`).replace(
@@ -67,7 +73,7 @@ function waterMaterial(
       vec3 wc = mix(uShallow, uDeep, smoothstep(0.0, 2.2, wd));
       vec2 wm = vWaterUv * uRect.zw;
       float ripple = sin(wm.x * 1.7 + uTime * 0.9) * sin(wm.y * 2.1 - uTime * 0.7);
-      wc += uWave * 0.018 * smoothstep(0.82, 1.0, ripple);
+      wc += uWave * uStorm * 0.018 * smoothstep(0.82, 1.0, ripple);
       float edge = 0.22 + 0.06 * sin(uTime * 1.3 + wm.x * 0.8 + wm.y * 0.6);
       float foam = 1.0 - smoothstep(0.03, edge, wd);
       diffuseColor.rgb = mix(wc, vec3(0.92, 0.95, 0.92), foam * 0.8);
@@ -94,8 +100,10 @@ export function createWater(scene: THREE.Scene, map: WorldMap, waves: boolean): 
     const b = body.bounds;
     const w = b.maxX - b.minX,
       h = b.maxZ - b.minZ;
-    const nx = Math.max(2, Math.ceil(w / TEXEL)),
-      nz = Math.max(2, Math.ceil(h / TEXEL));
+    // Big bodies (the sea, B33) get coarser texels: the bay at 0.5 m would be half a million samples.
+    const texel = Math.max(TEXEL, Math.max(w, h) / 512);
+    const nx = Math.max(2, Math.ceil(w / texel)),
+      nz = Math.max(2, Math.ceil(h / texel));
     const data = new Uint8Array(nx * nz * 4);
     for (let j = 0; j < nz; j++)
       for (let i = 0; i < nx; i++) {
@@ -111,8 +119,10 @@ export function createWater(scene: THREE.Scene, map: WorldMap, waves: boolean): 
     tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
     tex.needsUpdate = true;
     // Waves need vertices to move; flat water (Low) is one quad.
-    const geo = new THREE.PlaneGeometry(w, h, waves ? Math.ceil(w / 2) : 1, waves ? Math.ceil(h / 2) : 1).rotateX(-Math.PI / 2);
-    const mat = waterMaterial(tex, new THREE.Vector4(b.minX, b.minZ, w, h), time, waves);
+    // At most 96 × 96 cells of waves, however big the body: the sea is one mesh, drawn whole when any of it shows.
+    const seg = (n: number) => (waves ? Math.min(96, Math.ceil(n / 2)) : 1);
+    const geo = new THREE.PlaneGeometry(w, h, seg(w), seg(h)).rotateX(-Math.PI / 2);
+    const mat = waterMaterial(tex, new THREE.Vector4(b.minX, b.minZ, w, h), time, waves, body.kind === 'sea' ? 2.5 : 1);
     const mesh = new THREE.Mesh(geo, mat);
     mesh.position.set(b.minX + w / 2, body.level, b.minZ + h / 2);
     mesh.renderOrder = 2; // after the ground and anything under the surface

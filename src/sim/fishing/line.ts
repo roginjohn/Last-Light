@@ -68,7 +68,7 @@ function pullOf(t: Rules['tension'], s: Species, reel: boolean): number {
 export function rollBite(
   rules: Rules,
   rng: Rng,
-  water: 'lake' | 'river',
+  water: 'lake' | 'river' | 'sea' | 'marsh' | 'flood',
   o: { dawnDusk: boolean; bait: boolean; quick: boolean },
 ): { kind: 'fish'; species: Species } | { kind: 'junk'; junk: Rules['junkTable'][number] } {
   const rareOk = o.dawnDusk && o.bait && !o.quick;

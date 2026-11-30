@@ -10,7 +10,7 @@ import { action, condition, selector, sequence, Status, type Node } from './bt';
 import { createGatePicker } from './gates';
 import { separateFrom } from './separation';
 import { trackStuck } from './stuck';
-import { getNav } from './nav';
+import { getNav, navArea } from './nav';
 import { canSee, chooseTarget, getNoise, getPerception, type NoiseBoard, type SensedPoint } from './senses';
 
 declare module '../../core/events' {
@@ -101,7 +101,11 @@ export function registerZombieAI(
   }));
   const nearPeriod = Math.max(1, Math.round(1 / (ai.decisionHz * SIM_STEP)));
   const farPeriod = Math.max(1, Math.round(1 / (ai.farDecisionHz * SIM_STEP)));
-  const nav = getNav(sim, { fieldSize: ai.flowFieldSize, wallCost: content.balance.base.wallCost });
+  const nav = getNav(sim, {
+    fieldSize: ai.flowFieldSize,
+    wallCost: content.balance.base.wallCost,
+    area: navArea(content.maps.get(content.balance.world.map)),
+  });
   let fieldReady = false;
   const stats = { stuck: 0, flowBuilds: () => (fieldReady ? nav.field().builds : 0) };
   const agent: Agent = { ctx: null as unknown as SimContext, e: 0, def: types[0]!, prey: -1, preyDist: Infinity };
@@ -120,8 +124,14 @@ export function registerZombieAI(
   });
 
   const perception = () => getPerception(sim);
+  // The Drowned (B33): quick in the water, slow out of it.
+  const drowned = new Set(content.zombies.all.flatMap((z, i) => (z.behavior === 'drowned' ? [i] : [])));
+  const waterPace = (e: number): number => {
+    if (!drowned.has(Z.type[e]!) || !sim.water) return 1;
+    return sim.water.depth(T.x[e]!, T.z[e]!) >= sim.water.wade ? content.balance.zombies.drownedWater : content.balance.zombies.drownedLand;
+  };
   const speedTo = (e: number, dx: number, dz: number, speed: number) => {
-    speed *= perception().slowAt(T.x[e]!, T.z[e]!); // caught in a light (B15)
+    speed *= perception().slowAt(T.x[e]!, T.z[e]!) * waterPace(e); // caught in a light (B15); the Drowned (B33)
     const len = Math.hypot(dx, dz);
     V.x[e] = len > 1e-6 ? (dx / len) * speed : 0;
     V.z[e] = len > 1e-6 ? (dz / len) * speed : 0;

@@ -78,6 +78,42 @@
       "pull": 0.45,
       "dart": 0.15,
       "rare": true
+    },
+    {
+      "id": "catfish",
+      "name": "Catfish",
+      "water": ["marsh", "flood"],
+      "weight": 5,
+      "item": "raw-fish",
+      "kg": [1, 3.5],
+      "sweet": 0.3,
+      "time": 5,
+      "pull": 0.2,
+      "dart": 0.2
+    },
+    {
+      "id": "mackerel",
+      "name": "Mackerel",
+      "water": ["sea"],
+      "weight": 6,
+      "item": "raw-fish",
+      "kg": [0.3, 0.9],
+      "sweet": 0.34,
+      "time": 3.5,
+      "pull": 0.12,
+      "dart": 0.5
+    },
+    {
+      "id": "flounder",
+      "name": "Flounder",
+      "water": ["sea"],
+      "weight": 3,
+      "item": "raw-fish",
+      "kg": [0.5, 2],
+      "sweet": 0.32,
+      "time": 4.5,
+      "pull": 0.1,
+      "dart": 0.1
     }
   ],
   "junkTable": [

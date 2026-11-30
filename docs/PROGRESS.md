@@ -3,10 +3,11 @@
 > Read this first at the start of every session. Newest batch at the top.
 
 ## Current state
-- **Milestone:** Milestone M3 · Vertical slice (B22–B30) is under way. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B30 · Slice polish (Milestone M3's last batch)
+- **Milestone:** Milestone M4 · World and travel (B31–B39) is under way. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
+- **Last completed batch:** B33 · Coast, marsh, flooded town, islands, the Drowned
+- **GitHub CI can't run right now:** GitHub gives the CI job no machine (no logs), most likely an Actions minutes or spending limit on the account. B31 is pushed as PR #40, which is unmerged and waiting on CI. Since then, each batch is committed and pushed to the same branch, and merging waits until CI runs again.
 - **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
-- **Next batch:** **B31 · Pinewood Hollow full map** (Milestone M4), after G3.
+- **Next batch:** **B34 · Garage and part slots**, when you say go.
 - **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
@@ -16,6 +17,9 @@
   - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
   - Did crafting and building costs, and food and water, feel right?
   I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) alongside the next batches.
+  - New in B33: the water. Gull Bay along the east (a lighthouse on its isle, wrecks with shipping containers in the shallows), the reed marsh in the south-west, Flooded Lowtown in the south (swim in to search the houses), and a cache on Mirror Lake's island. Watch the shallows: the Drowned wait there, quick in the water, slow out of it. Storms raise the waves. Are the wet places worth the swim? Are the Drowned fair?
+  - New in B32: press M (or the map button, or tap the minimap) for the map. Unexplored tiles are fogged until you go near them. Tap a pin or any spot and Set waypoint: the minimap then points to it with its distance. Can you find your way to Millbrook, the clinic or a relay mast by the map alone?
+  - New in B31: the whole of Pinewood Hollow, 144 tiles. Walk west along the main road to Millbrook (houses, shops, the water tower), east to the Route 9 gas stop, south down the side road to Hale Farm, or cross the river by the Route 9 bridge or a ford to the quarry and the relay masts in the north forest. Further out, loot is better and zombies roam by day. Is the walk worth it? Too empty, too busy? (The map screen to find your way comes next, in B32.)
   - New in B30: walk into the street houses (the roof cuts away and the search is inside), and walk behind a house or tree (it turns see-through around Rook). Does it read clearly? The home compound now sits on its own yard where the road ends.
   - New in B29: sound. Play a day and a night with sound on (phone and headphones). Is anything too loud or too quiet? Does the night music build when zombies close in? Any sound that's wrong for what happens?
   - New in B28: learn Farming (Crafting → tech), build a garden bed (build mode → Food & water), plant the starter seeds from the stash, and water with a can filled at the lake. Does a bed feel worth tending? Is the watering trip fair, or a chore? Do rainy days help enough?
@@ -35,9 +39,9 @@
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- **Startup JS is 245.2 of 250 kB and all JS 297.5 of 320 kB.** **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 98.5k of 100k triangles** (B30 trimmed the new props to fit). The next startup lever is loading touch controls only on touch devices (ADR 0028; it needs a second budget for phones).
+- **Startup JS is 243.9 of 250 kB and all JS 318.5 of 320 kB.** B33 moved the map's prop builders out of startup and stopped the content schemas leaking into it. All JS is the tighter budget now. **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 90.2k of 100k triangles** (B31 chunked the backdrop tree line). The next startup lever is loading touch controls only on touch devices (ADR 0028; it needs a second budget for phones).
 - **The music is a CC0 stand-in** until you decide O6 (CC0, CC-BY with credit, or commissioned); the latest is the polish milestone (B52). The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play.
-- The map ends at invisible walls just inside its tree line (the roads run on out of reach). The full Pinewood Hollow comes in B31.
+- The map ends at invisible walls just inside its tree line (the roads run on out of reach). Boats come in B34–B37; until then the isle, the wrecks and Lowtown are reached by swimming.
 - The zoomed-out 300-zombie scene is still near its limits: Low 98k of 100k triangles (ADR 0025 has every tier). Draw calls have room again since Rook and Scout became one mesh each (ADR 0029). Grass is a little thinner than the old street's, and the terrain is sampled every 2 m.
 - The mobile UI goldens use the system font. If CI's fonts render differently, the baselines are refreshed from CI's images.
 - The inventory has no Drop (onto the ground) yet: spare materials go to the stash.
@@ -48,6 +52,93 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B33 · Coast, marsh, flooded town, islands, the Drowned (2026-11-30)
+**Done** (ADR 0038, mockup 24)
+- **Gull Bay** runs along the east edge, with a sandy shore.
+  - **The lighthouse isle** has the lighthouse and **Relay Mast 4**: all five masts are on the map now.
+  - **The wrecks:** a beached hull and shipping containers in the shallows. Pry them open for machine parts, electronics, cloth, food and fuel.
+- **The reed marsh** (south-west): wading-deep water thick with reeds.
+- **Flooded Lowtown** (south): half-sunk houses, a shop and cars in swim-deep water. Swim in to search them.
+- **Mirror Lake's island** has a cache on it.
+- **The Drowned:** waterlogged zombies lurking in the shallows of the bay, the marsh and Lowtown. They're quick in water, slow on land, and follow you into deep water.
+- **Storms:** a new weather with rain, haze and waves 2.4× higher (the sea is rougher than the lake anyway).
+- **New fish:** catfish in the marsh and Lowtown; mackerel and flounder in the bay.
+- **On the map:** the bay, the marsh, Lowtown and the islands are drawn, and the wrecks, marsh and Lowtown have pins.
+- **Startup trimmed:** the map's prop builders load beside startup now, and a leak of the content schemas into startup (since B31) is fixed. Startup JS is 243.9 of 250 kB.
+
+**Verified**
+- 500 unit tests pass. New for B33:
+  - **the depth map:** the marsh wades throughout, Lowtown and the bay go swim-deep, the islands are dry, the bay deepens offshore;
+  - **every water area by its intended means:** the marsh on foot; the deep bay, Lowtown and both islands only by swimming, never on foot; every place to search reachable, the wet ones by swimming;
+  - **the Drowned:** they lurk in sea, marsh or flood shallows; they're quicker in water and slower on land than their base speed; they go into deep water, where walkers don't.
+- Every tile still passes the world checks.
+- The single-core e2e run: 158 passed, 8 failed. Fixed here: the water spec (it now swims east of the lake's new island) and the water look-dev golden (updated for the island). Four phone visual tests timed out taking screenshots and passed on a rerun. Fishing and the world walk are too slow on one core here; B31's code fails the same way.
+
+---
+
+## B32 · Map screen and fog of war (2026-11-30)
+**Done** (ADR 0037, mockups 05 and 41)
+- **The map:** press M, click the Map button in the top-right (desktop), or tap the clock or the minimap (phones). It's the Map tab of the menu, beside Backpack and Crafting.
+  - A flat, north-up map of the whole of Pinewood Hollow: tiles coloured by place, with roads, the river, the lake and pins.
+  - Drag to pan; wheel or pinch to zoom; + / − / recentre at the bottom-left; layer toggles for Masts, Places, and Scout & drops.
+- **Fog of war:** you know home's tile and its neighbours from the start. Every other tile stays grey with a "?" until you come within 16 m of it, and its pins stay hidden until then. Seen tiles are saved.
+- **Pins and the card:** tap a pin (home, a mast, Millbrook's water tower, the clinic, the gas stop…) or any spot to see what it is and how far away, then Set waypoint.
+- **Waypoint:** one mark, saved. The minimap shows it, with "Waypoint 140 m NE" underneath, and points to it from its rim when it's out of range.
+- **Objectives card:** tiles explored (of 144), relay masts found (of 5), the waypoint, and a hint.
+- **The minimap:** a round window on the right under the top buttons, turning with the camera. 132 px on desktop, 84 px on phones. It's left out on phones under 340 pt tall, where the action buttons need the room; the clock opens the map there.
+
+**Verified**
+- 494 unit tests pass. New for B32:
+  - **fog of war:** known at the start, revealed within 16 m and only once, **kept in the save with the waypoint**, a damaged slice refused;
+  - **the map drawing:** world to screen and back at any turn, compass bearings, pins hidden in the fog, tap hit-testing.
+- **Browser:**
+  - Walking reveals tiles. M opens the Map tab with the explored count. Tapping the Home pin opens its card, and Set waypoint sets it. The minimap then names it.
+  - After saving and reloading, the same tiles and the waypoint are back.
+- **Phones:** the Map tab, a pin card and the HUD with its minimap pass the hit-target audit at three iPhone sizes, in Chromium and WebKit. A drag pans the map, not the page.
+- **The single-core e2e run: 155 passed and 19 failed.**
+  - **On the phone HUD,** the new Map button squeezed the clock on small phones, and the minimap overlapped the context button on very short screens. Phones now have no Map button (the clock and minimap open the map), the minimap is hidden under 340 pt, and the phone HUD golden is updated. The device, layout, menu and visual phone suites all pass on rerun, on Chromium and WebKit.
+  - **The map's updates** now happen only when something changes, and only the map re-renders. The minimap draws only the tiles near Rook. A tap right after opening uses the canvas's real size. The map tests pass on rerun.
+  - **The street walk and fishing** still fail on one core. The B31 code fails them the same way on this machine today: the container runs at about 2 fps on one core, slower than when B31 passed them. With the map turned off the frame rate is the same, so this isn't B32.
+
+---
+
+## B31 · Pinewood Hollow full map (2026-11-22)
+**Done** (ADR 0036, mockup 05)
+- **The whole map:** 12 × 12 tiles, 576 m across. The street you know sits in the middle, unchanged.
+  - **Millbrook** (town and centre, with the water tower) lies west along the main road.
+  - **Route 9** runs north to south, with a **gas stop** where the main road meets it and a **bridge** over the river.
+  - **Hale Farm** and its fields are south down the side road. **St. Agnes Clinic** is west along the farm lane.
+  - There's a **campground** by Mirror Lake and a **quarry** north-east past the river.
+  - **Four relay masts** stand out on the edges, and **three substations** sit in the forest and the fields.
+  - **The Alder River** now crosses the whole map, with six fords.
+- **Kits:** 13 new tile kits, dressed from templates with seeded variation. Props that would sit on a road or in water drop out by themselves.
+- **New models:** gas-stop canopy and sign, clinic, barn, hay bales, tents, picnic tables, fire pits, relay mast, transformer and water tower.
+- **New places to search:** medicine cabinets, tool lockers, a fuel pump and campsites. That makes 180 places to search on the map.
+- **Danger rings:**
+  - Loot gets up to 1.8× better with distance from home.
+  - By day, zombies roam the outer tiles: none near home, up to 7 per tile at the edge, more of them runners.
+- **Dev map editor** (`?editor=1`): paint kits onto the grid, place kit props and export the map file.
+- **Under the hood:** colliders for 144 tiles in about 135 ms (built once per kind of prop). The nav grid covers the whole map, stamped as it's used. The map data loads beside the startup bundle.
+
+**Verified**
+- 487 unit tests pass. New for B31:
+  - the editor's draft;
+  - landmarks on their models;
+  - kit props off roads and water;
+  - every place type present;
+  - search spots keyed by tile;
+  - danger rings;
+  - day roamers (none at home, the same on replay, let go when far).
+- **Every one of the 144 tiles passes the world checks:** footprints, road lanes, crossings, and every search spot and spawn point reachable from home.
+- **Full-map soak** (browser): Rook visits all 144 tiles twice; the second lap leaves GPU memory exactly where the first did.
+- The editor's browser test.
+- The single-core e2e run: 155 passed and 4 failed.
+  - The 300-zombie scene went over its triangle budget on Low, Medium and High. The map's tree line, now about 2.3 km round, was one mesh drawn whole; it's now baked a tile at a time, and all four tiers pass again.
+  - The water golden changed because scatter now keeps off piers, so it was updated.
+- **Low's worst case is now 90.2k of 100k triangles** (98.5k in B30).
 
 ---
 

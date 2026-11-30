@@ -2,7 +2,8 @@ import type * as THREE from 'three';
 import { BuildKit } from '../../assets';
 import { packTile, unpackTile, type PackedTile } from './packTile';
 import type { TileSource } from './streaming';
-import { buildTile, type TileJob } from './tileBuilder';
+import type { TileJob } from './tileBuilder';
+import type * as TileBuilder from './tileBuilder';
 
 type Reply = { id: number; packed: PackedTile } | { id: number; error: string };
 
@@ -65,17 +66,15 @@ export class WorkerTileSource implements TileSource {
     for (const j of waiting) this.buildHere(j.tile).then(j.resolve, j.reject);
   }
 
+  /** The builder for the main thread: only loaded if the worker fails (B33: it's out of the startup bundle). */
+  private builder: Promise<typeof TileBuilder> | null = null;
+
   private buildHere(tile: string): Promise<THREE.Object3D> {
-    return new Promise((resolve, reject) =>
-      setTimeout(() => {
-        try {
-          this.inline++;
-          // Through pack/unpack, so the result is the same as the worker's (materials per tile, grain).
-          resolve(unpackTile(packTile(buildTile(this.job(tile), this.kit)).packed, this.grain));
-        } catch (e) {
-          reject(e);
-        }
-      }, 0),
-    );
+    this.builder ??= import('./tileBuilder');
+    return this.builder.then(({ buildTile }) => {
+      this.inline++;
+      // Through pack/unpack, so the result is the same as the worker's (materials per tile, grain).
+      return unpackTile(packTile(buildTile(this.job(tile), this.kit)).packed, this.grain);
+    });
   }
 }

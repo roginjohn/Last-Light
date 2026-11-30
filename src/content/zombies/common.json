@@ -82,5 +82,26 @@
     "structureDamage": 60,
     "xp": 400,
     "loot": "boss-drops"
+  },
+  {
+    "id": "drowned",
+    "name": "Drowned",
+    "visual": "drowned",
+    "behavior": "drowned",
+    "health": 55,
+    "radius": 0.3,
+    "armor": 0,
+    "knockbackResist": 0.2,
+    "speed": 1.1,
+    "damage": 10,
+    "attackInterval": 1.3,
+    "sightRange": 9,
+    "sightAngle": 160,
+    "hearingRange": 14,
+    "attackRange": 0.75,
+    "attackWindup": 0.4,
+    "structureDamage": 4,
+    "xp": 22,
+    "loot": "walker-drops"
   }
 ]

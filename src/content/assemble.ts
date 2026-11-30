@@ -1,5 +1,6 @@
 import { Registry } from './registry';
 import type {
+  TileDef,
   Balance,
   Base,
   Item,
@@ -62,4 +63,22 @@ export function assembleContent(data: ContentData): Content {
     maps: new Registry('maps', e.maps),
     balance: data.balance,
   };
+}
+
+/**
+ * Every tile of a map (B31): the hand-placed tiles, then a tile for each layout cell they don't take
+ * (row by row), named `<kit>-<col>-<row>`. Layout cells that aren't in the legend ("-" and anything
+ * unknown) are left out; the map checks report the gaps.
+ */
+export function mapTiles(def: MapDef): TileDef[] {
+  const taken = new Set(def.tiles.map((t) => `${t.col},${t.row}`));
+  const out: TileDef[] = [...def.tiles];
+  def.layout.forEach((line, row) => {
+    [...line].forEach((ch, col) => {
+      const kit = def.legend[ch];
+      if (!kit || taken.has(`${col},${row}`)) return;
+      out.push({ id: `${kit}-${col}-${row}`, col, row, kit, props: [] });
+    });
+  });
+  return out;
 }

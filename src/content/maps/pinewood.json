@@ -4,11 +4,11 @@
     "seed": "pinewood-hollow",
     "tileSize": 48,
     "origin": {
-      "x": -72,
-      "z": -72
+      "x": -264,
+      "z": -264
     },
-    "cols": 3,
-    "rows": 3,
+    "cols": 12,
+    "rows": 12,
     "home": "street-east",
     "heightmap": 25,
     "height": {
@@ -25,25 +25,53 @@
     },
     "roads": [
       {
-        "x": -24.5,
+        "x": -120.5,
         "z": 0,
-        "len": 95,
+        "len": 287,
         "width": 7,
         "axis": "x"
       },
       {
-        "x": 54.5,
+        "x": 112.25,
         "z": 0,
-        "len": 35,
+        "len": 150.5,
         "width": 7,
         "axis": "x"
       },
       {
         "x": 16,
-        "z": 37.75,
-        "len": 68.5,
+        "z": 116.75,
+        "len": 226.5,
         "width": 7,
         "axis": "z"
+      },
+      {
+        "x": 192,
+        "z": -161,
+        "len": 206,
+        "width": 9,
+        "axis": "z"
+      },
+      {
+        "x": 192,
+        "z": 139,
+        "len": 346,
+        "width": 9,
+        "axis": "z"
+      },
+      {
+        "x": -168,
+        "z": 30,
+        "len": 120,
+        "width": 7,
+        "axis": "z"
+      },
+      {
+        "x": -88.75,
+        "z": 144,
+        "len": 202.5,
+        "width": 6,
+        "axis": "x"
       }
     ],
     "water": {
@@ -57,6 +85,15 @@
           "width": 2,
           "axis": "x",
           "deck": 0.15
+        },
+        {
+          "id": "route-9-bridge",
+          "x": 192,
+          "z": -46,
+          "len": 24,
+          "width": 9,
+          "axis": "z",
+          "deck": 0.15
         }
       ],
       "lakes": [
@@ -69,7 +106,14 @@
           "rz": 10.5,
           "rot": 15,
           "level": -0.35,
-          "depth": 2.6
+          "depth": 2.6,
+          "islands": [
+            {
+              "x": 48,
+              "z": 47,
+              "r": 3
+            }
+          ]
         }
       ],
       "rivers": [
@@ -77,6 +121,26 @@
           "id": "alder-river",
           "name": "the Alder River",
           "points": [
+            {
+              "x": -264,
+              "z": -48
+            },
+            {
+              "x": -230,
+              "z": -42
+            },
+            {
+              "x": -196,
+              "z": -50
+            },
+            {
+              "x": -150,
+              "z": -45
+            },
+            {
+              "x": -110,
+              "z": -51
+            },
             {
               "x": -72,
               "z": -46
@@ -106,14 +170,46 @@
               "z": -44
             },
             {
-              "x": 72,
+              "x": 100,
+              "z": -50
+            },
+            {
+              "x": 140,
+              "z": -44
+            },
+            {
+              "x": 192,
               "z": -46
+            },
+            {
+              "x": 230,
+              "z": -51
+            },
+            {
+              "x": 270,
+              "z": -44
+            },
+            {
+              "x": 312,
+              "z": -47
             }
           ],
           "width": 9,
           "level": -0.35,
           "depth": 1.9,
           "fords": [
+            {
+              "x": -196,
+              "z": -50,
+              "length": 7,
+              "depth": 0.45
+            },
+            {
+              "x": -110,
+              "z": -51,
+              "length": 7,
+              "depth": 0.45
+            },
             {
               "x": -28,
               "z": -44,
@@ -125,6 +221,185 @@
               "z": -49,
               "length": 7,
               "depth": 0.45
+            },
+            {
+              "x": 100,
+              "z": -50,
+              "length": 7,
+              "depth": 0.45
+            },
+            {
+              "x": 270,
+              "z": -44,
+              "length": 7,
+              "depth": 0.45
+            }
+          ]
+        }
+      ],
+      "regions": [
+        {
+          "id": "gull-bay",
+          "name": "Gull Bay",
+          "kind": "sea",
+          "access": "boat",
+          "level": -0.35,
+          "depth": 4,
+          "shelf": 26,
+          "points": [
+            {
+              "x": 256,
+              "z": -280
+            },
+            {
+              "x": 258,
+              "z": -120
+            },
+            {
+              "x": 250,
+              "z": -40
+            },
+            {
+              "x": 232,
+              "z": 10
+            },
+            {
+              "x": 226,
+              "z": 50
+            },
+            {
+              "x": 234,
+              "z": 90
+            },
+            {
+              "x": 256,
+              "z": 120
+            },
+            {
+              "x": 262,
+              "z": 200
+            },
+            {
+              "x": 266,
+              "z": 320
+            },
+            {
+              "x": 420,
+              "z": 320
+            },
+            {
+              "x": 420,
+              "z": -280
+            }
+          ],
+          "islands": [
+            {
+              "id": "lighthouse-isle",
+              "name": "the lighthouse isle",
+              "points": [
+                {
+                  "x": 310.0,
+                  "z": -104.0
+                },
+                {
+                  "x": 308.3,
+                  "z": -95.0
+                },
+                {
+                  "x": 299.8,
+                  "z": -92.3
+                },
+                {
+                  "x": 291.4,
+                  "z": -89.8
+                },
+                {
+                  "x": 284.4,
+                  "z": -95.6
+                },
+                {
+                  "x": 283.5,
+                  "z": -104.0
+                },
+                {
+                  "x": 283.4,
+                  "z": -113.2
+                },
+                {
+                  "x": 291.9,
+                  "z": -116.7
+                },
+                {
+                  "x": 300.1,
+                  "z": -116.6
+                },
+                {
+                  "x": 308.6,
+                  "z": -113.2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reed-marsh",
+          "name": "the reed marsh",
+          "kind": "marsh",
+          "access": "wade",
+          "level": -0.15,
+          "depth": 0.55,
+          "shelf": 8,
+          "points": [
+            {
+              "x": -270,
+              "z": 250
+            },
+            {
+              "x": -200,
+              "z": 246
+            },
+            {
+              "x": -150,
+              "z": 262
+            },
+            {
+              "x": -136,
+              "z": 290
+            },
+            {
+              "x": -142,
+              "z": 320
+            },
+            {
+              "x": -270,
+              "z": 320
+            }
+          ]
+        },
+        {
+          "id": "flooded-lowtown",
+          "name": "Flooded Lowtown",
+          "kind": "flood",
+          "access": "boat",
+          "level": -0.2,
+          "depth": 1.8,
+          "shelf": 10,
+          "points": [
+            {
+              "x": 22,
+              "z": 266
+            },
+            {
+              "x": 166,
+              "z": 266
+            },
+            {
+              "x": 170,
+              "z": 320
+            },
+            {
+              "x": 18,
+              "z": 320
             }
           ]
         }
@@ -134,7 +409,8 @@
       {
         "id": "street",
         "grass": 60,
-        "scatter": []
+        "scatter": [],
+        "name": "Pinewood Street"
       },
       {
         "id": "outskirts",
@@ -176,7 +452,8 @@
             "scale": [0.8, 1.2],
             "roadMargin": 3
           }
-        ]
+        ],
+        "name": "Pinewood outskirts"
       },
       {
         "id": "forest",
@@ -216,7 +493,8 @@
             "max": 24,
             "scale": [0.8, 1.3]
           }
-        ]
+        ],
+        "name": "Pinewood forest"
       },
       {
         "id": "field",
@@ -260,32 +538,2180 @@
             "max": 16,
             "scale": [0.8, 1.2]
           }
+        ],
+        "name": "Open fields"
+      },
+      {
+        "id": "meadow",
+        "name": "Meadow",
+        "grass": 60,
+        "scatter": [
+          {
+            "kinds": [
+              {
+                "kind": "broadleaf",
+                "weight": 1
+              },
+              {
+                "kind": "dead-tree",
+                "weight": 1
+              }
+            ],
+            "spacing": 14,
+            "max": 4,
+            "scale": [1.0, 1.3],
+            "roadMargin": 4
+          },
+          {
+            "kinds": [
+              {
+                "kind": "bush",
+                "weight": 3
+              },
+              {
+                "kind": "rock",
+                "weight": 1
+              }
+            ],
+            "spacing": 6,
+            "max": 10,
+            "scale": [0.8, 1.2],
+            "roadMargin": 3
+          }
+        ]
+      },
+      {
+        "id": "town",
+        "name": "Millbrook",
+        "grass": 45,
+        "scatter": [
+          {
+            "kinds": [
+              {
+                "kind": "pine",
+                "weight": 3
+              },
+              {
+                "kind": "broadleaf",
+                "weight": 2
+              }
+            ],
+            "spacing": 10,
+            "max": 5,
+            "scale": [1.0, 1.4],
+            "roadMargin": 4
+          },
+          {
+            "kinds": [
+              {
+                "kind": "bush",
+                "weight": 3
+              },
+              {
+                "kind": "rock",
+                "weight": 1
+              }
+            ],
+            "spacing": 6,
+            "max": 6,
+            "scale": [0.8, 1.2],
+            "roadMargin": 3
+          }
+        ],
+        "props": [
+          {
+            "kind": "house",
+            "x": 10,
+            "z": 12.5,
+            "rot": 0,
+            "o": {
+              "w": 7.5,
+              "d": 6.5,
+              "wall": "sidingA",
+              "enterable": true,
+              "doorX": 0.5,
+              "porch": true,
+              "windows": ["clean", "boarded", "broken"]
+            },
+            "loot": {
+              "kind": "house",
+              "dx": 2.65,
+              "dz": -1.95
+            }
+          },
+          {
+            "kind": "house",
+            "x": 24,
+            "z": 12,
+            "rot": 0,
+            "o": {
+              "w": 7.5,
+              "d": 6.5,
+              "wall": "sidingD",
+              "roof": "roofRust",
+              "ruined": true,
+              "chimney": false,
+              "windows": ["broken", "boarded"]
+            },
+            "chance": 0.7
+          },
+          {
+            "kind": "house",
+            "x": 38,
+            "z": 12.5,
+            "rot": 0,
+            "o": {
+              "w": 7.5,
+              "d": 6.5,
+              "wall": "sidingB",
+              "roof": "roofGrey",
+              "enterable": true,
+              "doorX": 0.5,
+              "porch": true,
+              "windows": ["clean", "boarded", "broken"]
+            },
+            "chance": 0.85,
+            "loot": {
+              "kind": "house",
+              "dx": 2.65,
+              "dz": -1.95
+            }
+          },
+          {
+            "kind": "house",
+            "x": 10,
+            "z": 35.5,
+            "rot": 3.1416,
+            "o": {
+              "w": 7.5,
+              "d": 6.5,
+              "wall": "sidingD",
+              "roof": "roofGrey",
+              "enterable": true,
+              "doorX": 0.5,
+              "porch": true,
+              "windows": ["clean", "boarded", "broken"]
+            },
+            "loot": {
+              "kind": "house",
+              "dx": 2.65,
+              "dz": -1.95
+            }
+          },
+          {
+            "kind": "house",
+            "x": 25,
+            "z": 36,
+            "rot": 3.1416,
+            "o": {
+              "w": 7.5,
+              "d": 6.5,
+              "wall": "sidingA",
+              "ruined": true,
+              "chimney": false,
+              "windows": ["broken", "boarded"]
+            },
+            "chance": 0.6
+          },
+          {
+            "kind": "house",
+            "x": 38,
+            "z": 35.5,
+            "rot": 3.1416,
+            "o": {
+              "w": 7.5,
+              "d": 6.5,
+              "wall": "sidingB",
+              "roof": "roofRust",
+              "enterable": true,
+              "doorX": 0.5,
+              "porch": true,
+              "windows": ["clean", "boarded", "broken"]
+            },
+            "chance": 0.85,
+            "loot": {
+              "kind": "house",
+              "dx": 2.65,
+              "dz": -1.95
+            }
+          },
+          {
+            "kind": "fence",
+            "x": 17,
+            "z": 10,
+            "rot": 1.5708,
+            "o": {
+              "len": 5
+            }
+          },
+          {
+            "kind": "fence",
+            "x": 31,
+            "z": 38,
+            "rot": 1.5708,
+            "o": {
+              "len": 5,
+              "broken": true
+            }
+          },
+          {
+            "kind": "car",
+            "x": 30,
+            "z": 18,
+            "o": {
+              "color": "#7D8B95",
+              "rust": true
+            },
+            "chance": 0.7,
+            "loot": {
+              "kind": "car-trunk",
+              "dx": -2.6
+            }
+          },
+          {
+            "kind": "car",
+            "x": 14,
+            "z": 30,
+            "rot": 3.1416,
+            "o": {
+              "color": "#9A5B3F",
+              "rust": true
+            },
+            "chance": 0.5,
+            "loot": {
+              "kind": "car-trunk",
+              "dx": -2.6
+            }
+          },
+          {
+            "kind": "lamp-post",
+            "x": 6,
+            "z": 19.5,
+            "rot": 3.1416
+          },
+          {
+            "kind": "lamp-post",
+            "x": 42,
+            "z": 28.5
+          },
+          {
+            "kind": "trash",
+            "x": 20,
+            "z": 18,
+            "o": {
+              "n": 3
+            },
+            "loot": {
+              "kind": "trash"
+            }
+          },
+          {
+            "kind": "barrel",
+            "x": 44,
+            "z": 18,
+            "loot": {
+              "kind": "barrel"
+            }
+          },
+          {
+            "kind": "crate",
+            "x": 4,
+            "z": 30,
+            "chance": 0.6,
+            "loot": {
+              "kind": "crate"
+            }
+          }
+        ]
+      },
+      {
+        "id": "town-centre",
+        "name": "Millbrook centre",
+        "grass": 30,
+        "scatter": [
+          {
+            "kinds": [
+              {
+                "kind": "bush",
+                "weight": 3
+              },
+              {
+                "kind": "rock",
+                "weight": 1
+              }
+            ],
+            "spacing": 6,
+            "max": 4,
+            "scale": [0.8, 1.2],
+            "roadMargin": 3
+          }
+        ],
+        "props": [
+          {
+            "kind": "shop",
+            "x": 12,
+            "z": 11,
+            "o": {
+              "w": 12,
+              "d": 9,
+              "h": 4.4,
+              "wall": "#C9BFA9",
+              "awning": "#8C5A3C",
+              "airCon": true
+            },
+            "loot": {
+              "kind": "shop",
+              "dz": 5.1
+            }
+          },
+          {
+            "kind": "shop",
+            "x": 36,
+            "z": 11,
+            "o": {
+              "w": 10,
+              "d": 8,
+              "h": 4,
+              "wall": "#A9B3AE",
+              "awning": "#5E7A52"
+            },
+            "loot": {
+              "kind": "tool-locker",
+              "dz": 4.6
+            }
+          },
+          {
+            "kind": "shop",
+            "x": 12,
+            "z": 37,
+            "rot": 3.1416,
+            "o": {
+              "w": 11,
+              "d": 8,
+              "h": 4.2,
+              "wall": "#BDB3A2"
+            },
+            "loot": {
+              "kind": "shop",
+              "dz": 4.6
+            }
+          },
+          {
+            "kind": "water-tower",
+            "x": 38,
+            "z": 39
+          },
+          {
+            "kind": "slab",
+            "x": 12,
+            "z": 19,
+            "o": {
+              "w": 12,
+              "d": 3,
+              "color": "concrete2"
+            }
+          },
+          {
+            "kind": "slab",
+            "x": 36,
+            "z": 19,
+            "o": {
+              "w": 10,
+              "d": 3,
+              "color": "concrete2"
+            }
+          },
+          {
+            "kind": "lamp-post",
+            "x": 19.5,
+            "z": 4,
+            "rot": 3.1416
+          },
+          {
+            "kind": "lamp-post",
+            "x": 28.5,
+            "z": 44
+          },
+          {
+            "kind": "lamp-post",
+            "x": 4,
+            "z": 19.5
+          },
+          {
+            "kind": "car",
+            "x": 6,
+            "z": 29,
+            "o": {
+              "color": "#4E6A7A",
+              "rust": true
+            },
+            "chance": 0.8,
+            "loot": {
+              "kind": "car-trunk",
+              "dx": -2.6
+            }
+          },
+          {
+            "kind": "car",
+            "x": 42,
+            "z": 29.5,
+            "rot": 3.1416,
+            "o": {
+              "color": "#B9B2A2",
+              "rust": true
+            },
+            "chance": 0.6,
+            "loot": {
+              "kind": "car-trunk",
+              "dx": -2.6
+            }
+          },
+          {
+            "kind": "crate",
+            "x": 20,
+            "z": 30,
+            "loot": {
+              "kind": "crate"
+            }
+          },
+          {
+            "kind": "barrel",
+            "x": 29,
+            "z": 7,
+            "loot": {
+              "kind": "barrel"
+            }
+          },
+          {
+            "kind": "trash",
+            "x": 4,
+            "z": 4,
+            "loot": {
+              "kind": "trash"
+            }
+          },
+          {
+            "kind": "picnic-table",
+            "x": 44,
+            "z": 4,
+            "rot": 0.3
+          }
+        ]
+      },
+      {
+        "id": "gas-stop",
+        "name": "Route 9 gas stop",
+        "grass": 30,
+        "scatter": [
+          {
+            "kinds": [
+              {
+                "kind": "bush",
+                "weight": 3
+              },
+              {
+                "kind": "rock",
+                "weight": 1
+              }
+            ],
+            "spacing": 6,
+            "max": 5,
+            "scale": [0.8, 1.2],
+            "roadMargin": 3
+          }
+        ],
+        "props": [
+          {
+            "kind": "gas-canopy",
+            "x": 38,
+            "z": 13,
+            "loot": {
+              "kind": "fuel-pump",
+              "dx": 1.1,
+              "dz": 2.1
+            }
+          },
+          {
+            "kind": "slab",
+            "x": 38,
+            "z": 13,
+            "o": {
+              "w": 16,
+              "d": 13,
+              "color": "concrete2"
+            }
+          },
+          {
+            "kind": "shop",
+            "x": 38,
+            "z": 34,
+            "rot": 3.1416,
+            "o": {
+              "w": 9,
+              "d": 7,
+              "h": 3.8,
+              "wall": "#E2DCCD",
+              "awning": "#E8761C"
+            },
+            "loot": {
+              "kind": "shop",
+              "dz": 4.1
+            }
+          },
+          {
+            "kind": "road-sign",
+            "x": 31,
+            "z": 3
+          },
+          {
+            "kind": "car",
+            "x": 34,
+            "z": 24.5,
+            "o": {
+              "color": "#8C2F2A",
+              "rust": true
+            },
+            "chance": 0.7,
+            "loot": {
+              "kind": "car-trunk",
+              "dx": -2.6
+            }
+          },
+          {
+            "kind": "car",
+            "x": 10,
+            "z": 8,
+            "rot": 1.5708,
+            "o": {
+              "color": "#5B6C52",
+              "rust": true
+            },
+            "chance": 0.6,
+            "loot": {
+              "kind": "car-trunk",
+              "dx": -2.6
+            }
+          },
+          {
+            "kind": "car",
+            "x": 8,
+            "z": 38,
+            "rot": 0.4,
+            "o": {
+              "color": "#3C4A5A",
+              "rust": true
+            },
+            "chance": 0.5,
+            "loot": {
+              "kind": "car-trunk",
+              "dx": -2.6
+            }
+          },
+          {
+            "kind": "barrel",
+            "x": 45,
+            "z": 26,
+            "loot": {
+              "kind": "barrel"
+            }
+          },
+          {
+            "kind": "trash",
+            "x": 44,
+            "z": 42,
+            "loot": {
+              "kind": "trash"
+            }
+          },
+          {
+            "kind": "crate",
+            "x": 4,
+            "z": 30,
+            "chance": 0.7,
+            "loot": {
+              "kind": "crate"
+            }
+          },
+          {
+            "kind": "lamp-post",
+            "x": 29.5,
+            "z": 24
+          }
+        ]
+      },
+      {
+        "id": "highway",
+        "name": "Route 9",
+        "grass": 45,
+        "scatter": [
+          {
+            "kinds": [
+              {
+                "kind": "pine",
+                "weight": 3
+              },
+              {
+                "kind": "broadleaf",
+                "weight": 2
+              }
+            ],
+            "spacing": 10,
+            "max": 8,
+            "scale": [1.0, 1.4],
+            "roadMargin": 7
+          },
+          {
+            "kinds": [
+              {
+                "kind": "bush",
+                "weight": 3
+              },
+              {
+                "kind": "rock",
+                "weight": 1
+              }
+            ],
+            "spacing": 6,
+            "max": 8,
+            "scale": [0.8, 1.2],
+            "roadMargin": 3
+          }
+        ],
+        "props": [
+          {
+            "kind": "car",
+            "x": 17,
+            "z": 8,
+            "rot": 1.5708,
+            "o": {
+              "color": "#6D7A82",
+              "rust": true
+            },
+            "chance": 0.6,
+            "loot": {
+              "kind": "car-trunk",
+              "dx": -2.6
+            }
+          },
+          {
+            "kind": "car",
+            "x": 31,
+            "z": 20,
+            "rot": -1.5708,
+            "o": {
+              "color": "#8B4A36",
+              "rust": true
+            },
+            "chance": 0.5,
+            "loot": {
+              "kind": "car-trunk",
+              "dx": -2.6
+            }
+          },
+          {
+            "kind": "car",
+            "x": 17,
+            "z": 33,
+            "rot": 1.8208,
+            "o": {
+              "color": "#4F5D46",
+              "rust": true
+            },
+            "chance": 0.6,
+            "loot": {
+              "kind": "car-trunk",
+              "dx": -2.6
+            }
+          },
+          {
+            "kind": "car",
+            "x": 31,
+            "z": 42,
+            "rot": -1.5708,
+            "o": {
+              "color": "#A8A39A",
+              "rust": true
+            },
+            "chance": 0.4,
+            "loot": {
+              "kind": "car-trunk",
+              "dx": -2.6
+            }
+          },
+          {
+            "kind": "sandbags",
+            "x": 17,
+            "z": 22,
+            "rot": 1.5708,
+            "o": {
+              "len": 3
+            },
+            "chance": 0.3
+          },
+          {
+            "kind": "debris",
+            "x": 30.5,
+            "z": 30,
+            "o": {
+              "n": 7,
+              "spread": 1.6
+            }
+          },
+          {
+            "kind": "tire",
+            "x": 16.5,
+            "z": 14
+          },
+          {
+            "kind": "barrel",
+            "x": 32,
+            "z": 6,
+            "chance": 0.6,
+            "loot": {
+              "kind": "barrel"
+            }
+          },
+          {
+            "kind": "trash",
+            "x": 16.5,
+            "z": 40,
+            "chance": 0.6,
+            "loot": {
+              "kind": "trash"
+            }
+          }
+        ]
+      },
+      {
+        "id": "clinic",
+        "name": "St. Agnes Clinic",
+        "grass": 30,
+        "scatter": [
+          {
+            "kinds": [
+              {
+                "kind": "bush",
+                "weight": 3
+              },
+              {
+                "kind": "rock",
+                "weight": 1
+              }
+            ],
+            "spacing": 6,
+            "max": 4,
+            "scale": [0.8, 1.2],
+            "roadMargin": 3
+          }
+        ],
+        "props": [
+          {
+            "kind": "clinic",
+            "x": 24,
+            "z": 9,
+            "o": {
+              "w": 16,
+              "d": 10
+            },
+            "loot": {
+              "kind": "medicine-cabinet",
+              "dz": 7.4
+            }
+          },
+          {
+            "kind": "slab",
+            "x": 24,
+            "z": 17,
+            "o": {
+              "w": 10,
+              "d": 4,
+              "color": "concrete2"
+            }
+          },
+          {
+            "kind": "car",
+            "x": 8,
+            "z": 15,
+            "o": {
+              "color": "#E8E6E0",
+              "rust": true
+            },
+            "loot": {
+              "kind": "car-trunk",
+              "dx": -2.6
+            }
+          },
+          {
+            "kind": "car",
+            "x": 40,
+            "z": 15,
+            "rot": 0.2,
+            "o": {
+              "color": "#7E8B92",
+              "rust": true
+            },
+            "chance": 0.6,
+            "loot": {
+              "kind": "car-trunk",
+              "dx": -2.6
+            }
+          },
+          {
+            "kind": "sandbags",
+            "x": 14,
+            "z": 19,
+            "o": {
+              "len": 4
+            }
+          },
+          {
+            "kind": "sandbags",
+            "x": 34,
+            "z": 19,
+            "o": {
+              "len": 4
+            }
+          },
+          {
+            "kind": "sandbags",
+            "x": 6,
+            "z": 34,
+            "rot": 1.5708,
+            "o": {
+              "len": 4
+            },
+            "chance": 0.6
+          },
+          {
+            "kind": "crate",
+            "x": 38,
+            "z": 30,
+            "loot": {
+              "kind": "medicine-cabinet"
+            }
+          },
+          {
+            "kind": "crate",
+            "x": 39,
+            "z": 31.2,
+            "o": {
+              "y": 0.8,
+              "size": 0.6
+            }
+          },
+          {
+            "kind": "barrel",
+            "x": 10,
+            "z": 32,
+            "loot": {
+              "kind": "barrel"
+            }
+          },
+          {
+            "kind": "fence",
+            "x": 40,
+            "z": 36,
+            "o": {
+              "len": 6,
+              "broken": true
+            }
+          },
+          {
+            "kind": "lamp-post",
+            "x": 18,
+            "z": 19.5,
+            "rot": 3.1416
+          },
+          {
+            "kind": "trash",
+            "x": 30,
+            "z": 32,
+            "loot": {
+              "kind": "trash"
+            }
+          }
+        ]
+      },
+      {
+        "id": "farm",
+        "name": "Hale Farm",
+        "grass": 55,
+        "scatter": [
+          {
+            "kinds": [
+              {
+                "kind": "pine",
+                "weight": 3
+              },
+              {
+                "kind": "broadleaf",
+                "weight": 2
+              }
+            ],
+            "spacing": 12,
+            "max": 4,
+            "scale": [1.0, 1.4],
+            "roadMargin": 4
+          },
+          {
+            "kinds": [
+              {
+                "kind": "bush",
+                "weight": 3
+              },
+              {
+                "kind": "rock",
+                "weight": 1
+              }
+            ],
+            "spacing": 6,
+            "max": 5,
+            "scale": [0.8, 1.2],
+            "roadMargin": 3
+          }
+        ],
+        "props": [
+          {
+            "kind": "barn",
+            "x": 14,
+            "z": 10,
+            "o": {
+              "w": 10,
+              "d": 8
+            },
+            "loot": {
+              "kind": "crate",
+              "dx": 2.4,
+              "dz": 4.7
+            }
+          },
+          {
+            "kind": "house",
+            "x": 34,
+            "z": 11,
+            "rot": 0,
+            "o": {
+              "w": 7.5,
+              "d": 6.5,
+              "wall": "sidingD",
+              "roof": "roofRust",
+              "enterable": true,
+              "doorX": 0.5,
+              "porch": true,
+              "windows": ["clean", "boarded", "broken"]
+            },
+            "loot": {
+              "kind": "house",
+              "dx": 2.65,
+              "dz": -1.95
+            }
+          },
+          {
+            "kind": "hay-bale",
+            "x": 6,
+            "z": 34,
+            "rot": 0.3
+          },
+          {
+            "kind": "hay-bale",
+            "x": 9,
+            "z": 37,
+            "rot": 1.2
+          },
+          {
+            "kind": "hay-bale",
+            "x": 12.5,
+            "z": 34.5,
+            "rot": 2.1
+          },
+          {
+            "kind": "hay-bale",
+            "x": 6,
+            "z": 38.5,
+            "rot": 0.8,
+            "chance": 0.5
+          },
+          {
+            "kind": "fence",
+            "x": 24,
+            "z": 32,
+            "o": {
+              "len": 6
+            }
+          },
+          {
+            "kind": "fence",
+            "x": 32,
+            "z": 32,
+            "o": {
+              "len": 6,
+              "broken": true
+            }
+          },
+          {
+            "kind": "fence",
+            "x": 40,
+            "z": 32,
+            "o": {
+              "len": 6
+            }
+          },
+          {
+            "kind": "woodpile",
+            "x": 26,
+            "z": 4
+          },
+          {
+            "kind": "rain-tank",
+            "x": 41,
+            "z": 5
+          },
+          {
+            "kind": "barrel",
+            "x": 22,
+            "z": 14,
+            "loot": {
+              "kind": "barrel"
+            }
+          },
+          {
+            "kind": "car",
+            "x": 30,
+            "z": 40,
+            "rot": 0.2,
+            "o": {
+              "color": "#5E7A3C",
+              "rust": true
+            },
+            "chance": 0.5,
+            "loot": {
+              "kind": "car-trunk",
+              "dx": -2.6
+            }
+          }
+        ]
+      },
+      {
+        "id": "farmland",
+        "name": "Farmland",
+        "grass": 40,
+        "scatter": [
+          {
+            "kinds": [
+              {
+                "kind": "pine",
+                "weight": 3
+              },
+              {
+                "kind": "broadleaf",
+                "weight": 2
+              }
+            ],
+            "spacing": 14,
+            "max": 3,
+            "scale": [1.0, 1.4],
+            "roadMargin": 4,
+            "area": [0, 40, 48, 48]
+          },
+          {
+            "kinds": [
+              {
+                "kind": "bush",
+                "weight": 3
+              },
+              {
+                "kind": "rock",
+                "weight": 1
+              }
+            ],
+            "spacing": 6,
+            "max": 4,
+            "scale": [0.8, 1.2],
+            "roadMargin": 3
+          }
+        ],
+        "props": [
+          {
+            "kind": "slab",
+            "x": 9,
+            "z": 6,
+            "o": {
+              "w": 13,
+              "d": 2.2,
+              "color": "#7A5E3E"
+            }
+          },
+          {
+            "kind": "slab",
+            "x": 25,
+            "z": 6,
+            "o": {
+              "w": 13,
+              "d": 2.2,
+              "color": "#7A5E3E"
+            }
+          },
+          {
+            "kind": "slab",
+            "x": 40,
+            "z": 6,
+            "o": {
+              "w": 13,
+              "d": 2.2,
+              "color": "#7A5E3E"
+            }
+          },
+          {
+            "kind": "slab",
+            "x": 9,
+            "z": 10,
+            "o": {
+              "w": 13,
+              "d": 2.2,
+              "color": "#7A5E3E"
+            }
+          },
+          {
+            "kind": "slab",
+            "x": 25,
+            "z": 10,
+            "o": {
+              "w": 13,
+              "d": 2.2,
+              "color": "#7A5E3E"
+            }
+          },
+          {
+            "kind": "slab",
+            "x": 40,
+            "z": 10,
+            "o": {
+              "w": 13,
+              "d": 2.2,
+              "color": "#7A5E3E"
+            }
+          },
+          {
+            "kind": "slab",
+            "x": 9,
+            "z": 14,
+            "o": {
+              "w": 13,
+              "d": 2.2,
+              "color": "#7A5E3E"
+            }
+          },
+          {
+            "kind": "slab",
+            "x": 25,
+            "z": 14,
+            "o": {
+              "w": 13,
+              "d": 2.2,
+              "color": "#7A5E3E"
+            }
+          },
+          {
+            "kind": "slab",
+            "x": 40,
+            "z": 14,
+            "o": {
+              "w": 13,
+              "d": 2.2,
+              "color": "#7A5E3E"
+            }
+          },
+          {
+            "kind": "slab",
+            "x": 9,
+            "z": 30,
+            "o": {
+              "w": 13,
+              "d": 2.2,
+              "color": "#7A5E3E"
+            }
+          },
+          {
+            "kind": "slab",
+            "x": 25,
+            "z": 30,
+            "o": {
+              "w": 13,
+              "d": 2.2,
+              "color": "#7A5E3E"
+            }
+          },
+          {
+            "kind": "slab",
+            "x": 40,
+            "z": 30,
+            "o": {
+              "w": 13,
+              "d": 2.2,
+              "color": "#7A5E3E"
+            }
+          },
+          {
+            "kind": "slab",
+            "x": 9,
+            "z": 34,
+            "o": {
+              "w": 13,
+              "d": 2.2,
+              "color": "#7A5E3E"
+            }
+          },
+          {
+            "kind": "slab",
+            "x": 25,
+            "z": 34,
+            "o": {
+              "w": 13,
+              "d": 2.2,
+              "color": "#7A5E3E"
+            }
+          },
+          {
+            "kind": "slab",
+            "x": 40,
+            "z": 34,
+            "o": {
+              "w": 13,
+              "d": 2.2,
+              "color": "#7A5E3E"
+            }
+          },
+          {
+            "kind": "slab",
+            "x": 9,
+            "z": 38,
+            "o": {
+              "w": 13,
+              "d": 2.2,
+              "color": "#7A5E3E"
+            }
+          },
+          {
+            "kind": "slab",
+            "x": 25,
+            "z": 38,
+            "o": {
+              "w": 13,
+              "d": 2.2,
+              "color": "#7A5E3E"
+            }
+          },
+          {
+            "kind": "slab",
+            "x": 40,
+            "z": 38,
+            "o": {
+              "w": 13,
+              "d": 2.2,
+              "color": "#7A5E3E"
+            }
+          },
+          {
+            "kind": "slab",
+            "x": 9,
+            "z": 42,
+            "o": {
+              "w": 13,
+              "d": 2.2,
+              "color": "#7A5E3E"
+            }
+          },
+          {
+            "kind": "slab",
+            "x": 25,
+            "z": 42,
+            "o": {
+              "w": 13,
+              "d": 2.2,
+              "color": "#7A5E3E"
+            }
+          },
+          {
+            "kind": "slab",
+            "x": 40,
+            "z": 42,
+            "o": {
+              "w": 13,
+              "d": 2.2,
+              "color": "#7A5E3E"
+            }
+          },
+          {
+            "kind": "fence",
+            "x": 24,
+            "z": 22,
+            "o": {
+              "len": 6,
+              "broken": true
+            }
+          },
+          {
+            "kind": "hay-bale",
+            "x": 44,
+            "z": 24,
+            "rot": 0.6
+          },
+          {
+            "kind": "crate",
+            "x": 4,
+            "z": 24,
+            "chance": 0.5,
+            "loot": {
+              "kind": "crate"
+            }
+          }
+        ]
+      },
+      {
+        "id": "quarry",
+        "name": "Pinewood quarry",
+        "grass": 10,
+        "scatter": [
+          {
+            "kinds": [
+              {
+                "kind": "rock",
+                "weight": 1
+              }
+            ],
+            "spacing": 6,
+            "max": 10,
+            "scale": [1.6, 2.8],
+            "roadMargin": 4
+          }
+        ],
+        "props": [
+          {
+            "kind": "slab",
+            "x": 26,
+            "z": 24,
+            "o": {
+              "w": 30,
+              "d": 26,
+              "color": "#A39C8C"
+            }
+          },
+          {
+            "kind": "rock",
+            "x": 14,
+            "z": 16,
+            "scale": 3.4
+          },
+          {
+            "kind": "rock",
+            "x": 36,
+            "z": 14,
+            "scale": 4
+          },
+          {
+            "kind": "rock",
+            "x": 30,
+            "z": 34,
+            "scale": 3
+          },
+          {
+            "kind": "rock",
+            "x": 12,
+            "z": 34,
+            "scale": 2.6
+          },
+          {
+            "kind": "shop",
+            "x": 40,
+            "z": 40,
+            "rot": 3.1416,
+            "o": {
+              "w": 6,
+              "d": 5,
+              "h": 3,
+              "wall": "#8E8F88"
+            },
+            "loot": {
+              "kind": "tool-locker",
+              "dz": 3.1
+            }
+          },
+          {
+            "kind": "car",
+            "x": 22,
+            "z": 26,
+            "rot": 0.6,
+            "o": {
+              "color": "#C9A227",
+              "rust": true
+            },
+            "chance": 0.7,
+            "loot": {
+              "kind": "car-trunk",
+              "dx": -2.6
+            }
+          },
+          {
+            "kind": "crate",
+            "x": 20,
+            "z": 8,
+            "loot": {
+              "kind": "crate"
+            }
+          },
+          {
+            "kind": "barrel",
+            "x": 8,
+            "z": 26,
+            "loot": {
+              "kind": "barrel"
+            }
+          },
+          {
+            "kind": "debris",
+            "x": 26,
+            "z": 20,
+            "o": {
+              "n": 8,
+              "spread": 2.2
+            }
+          }
+        ]
+      },
+      {
+        "id": "campground",
+        "name": "Mirror Lake campground",
+        "grass": 55,
+        "scatter": [
+          {
+            "kinds": [
+              {
+                "kind": "pine",
+                "weight": 3
+              },
+              {
+                "kind": "broadleaf",
+                "weight": 2
+              }
+            ],
+            "spacing": 9,
+            "max": 10,
+            "scale": [1.0, 1.4],
+            "roadMargin": 4
+          },
+          {
+            "kinds": [
+              {
+                "kind": "bush",
+                "weight": 3
+              },
+              {
+                "kind": "rock",
+                "weight": 1
+              }
+            ],
+            "spacing": 6,
+            "max": 6,
+            "scale": [0.8, 1.2],
+            "roadMargin": 3
+          }
+        ],
+        "props": [
+          {
+            "kind": "tent",
+            "x": 12,
+            "z": 12,
+            "rot": 0.3,
+            "o": {
+              "color": "#5E7F48"
+            },
+            "loot": {
+              "kind": "campsite",
+              "dz": 2
+            }
+          },
+          {
+            "kind": "tent",
+            "x": 22,
+            "z": 9,
+            "rot": -0.4,
+            "o": {
+              "color": "#8C5A3C"
+            },
+            "chance": 0.7
+          },
+          {
+            "kind": "tent",
+            "x": 34,
+            "z": 14,
+            "rot": 0.9,
+            "o": {
+              "color": "#4F6A7E"
+            },
+            "loot": {
+              "kind": "campsite",
+              "dz": 2
+            }
+          },
+          {
+            "kind": "tent",
+            "x": 14,
+            "z": 34,
+            "rot": 2.6,
+            "o": {
+              "color": "#A57A34"
+            },
+            "chance": 0.7
+          },
+          {
+            "kind": "picnic-table",
+            "x": 18,
+            "z": 20,
+            "rot": 0.2
+          },
+          {
+            "kind": "picnic-table",
+            "x": 36,
+            "z": 30,
+            "rot": 1.1,
+            "chance": 0.7
+          },
+          {
+            "kind": "fire-pit",
+            "x": 24,
+            "z": 18
+          },
+          {
+            "kind": "fire-pit",
+            "x": 30,
+            "z": 34
+          },
+          {
+            "kind": "car",
+            "x": 40,
+            "z": 40,
+            "rot": 0.5,
+            "o": {
+              "color": "#D2C8B0",
+              "rust": true
+            },
+            "chance": 0.7,
+            "loot": {
+              "kind": "car-trunk",
+              "dx": -2.6
+            }
+          },
+          {
+            "kind": "trash",
+            "x": 8,
+            "z": 24,
+            "loot": {
+              "kind": "trash"
+            }
+          },
+          {
+            "kind": "barrel",
+            "x": 42,
+            "z": 8,
+            "chance": 0.6,
+            "loot": {
+              "kind": "barrel"
+            }
+          }
+        ]
+      },
+      {
+        "id": "mast-site",
+        "name": "Relay mast",
+        "grass": 40,
+        "scatter": [
+          {
+            "kinds": [
+              {
+                "kind": "pine",
+                "weight": 3
+              },
+              {
+                "kind": "broadleaf",
+                "weight": 2
+              }
+            ],
+            "spacing": 10,
+            "max": 6,
+            "scale": [1.0, 1.4],
+            "roadMargin": 4
+          },
+          {
+            "kinds": [
+              {
+                "kind": "bush",
+                "weight": 3
+              },
+              {
+                "kind": "rock",
+                "weight": 1
+              }
+            ],
+            "spacing": 6,
+            "max": 6,
+            "scale": [0.8, 1.2],
+            "roadMargin": 3
+          }
+        ],
+        "props": [
+          {
+            "kind": "relay-mast",
+            "x": 24,
+            "z": 24,
+            "loot": {
+              "kind": "tool-locker",
+              "dx": 2.6,
+              "dz": 1.5
+            }
+          },
+          {
+            "kind": "fence",
+            "x": 24,
+            "z": 17,
+            "o": {
+              "len": 6
+            }
+          },
+          {
+            "kind": "fence",
+            "x": 17,
+            "z": 24,
+            "rot": 1.5708,
+            "o": {
+              "len": 6
+            }
+          },
+          {
+            "kind": "fence",
+            "x": 31,
+            "z": 24,
+            "rot": 1.5708,
+            "o": {
+              "len": 6,
+              "broken": true
+            }
+          },
+          {
+            "kind": "crate",
+            "x": 31,
+            "z": 30,
+            "loot": {
+              "kind": "crate"
+            }
+          },
+          {
+            "kind": "barrel",
+            "x": 17,
+            "z": 30
+          },
+          {
+            "kind": "lamp-post",
+            "x": 20,
+            "z": 30
+          }
+        ]
+      },
+      {
+        "id": "substation",
+        "name": "Substation",
+        "grass": 35,
+        "scatter": [
+          {
+            "kinds": [
+              {
+                "kind": "pine",
+                "weight": 3
+              },
+              {
+                "kind": "broadleaf",
+                "weight": 2
+              }
+            ],
+            "spacing": 10,
+            "max": 5,
+            "scale": [1.0, 1.4],
+            "roadMargin": 4
+          },
+          {
+            "kinds": [
+              {
+                "kind": "bush",
+                "weight": 3
+              },
+              {
+                "kind": "rock",
+                "weight": 1
+              }
+            ],
+            "spacing": 6,
+            "max": 5,
+            "scale": [0.8, 1.2],
+            "roadMargin": 3
+          }
+        ],
+        "props": [
+          {
+            "kind": "transformer",
+            "x": 18,
+            "z": 20
+          },
+          {
+            "kind": "transformer",
+            "x": 24,
+            "z": 20
+          },
+          {
+            "kind": "transformer",
+            "x": 30,
+            "z": 20
+          },
+          {
+            "kind": "slab",
+            "x": 24,
+            "z": 24,
+            "o": {
+              "w": 20,
+              "d": 14,
+              "color": "#A9A497"
+            }
+          },
+          {
+            "kind": "fence",
+            "x": 24,
+            "z": 16,
+            "o": {
+              "len": 6
+            }
+          },
+          {
+            "kind": "fence",
+            "x": 16,
+            "z": 24,
+            "rot": 1.5708,
+            "o": {
+              "len": 6
+            }
+          },
+          {
+            "kind": "fence",
+            "x": 32,
+            "z": 24,
+            "rot": 1.5708,
+            "o": {
+              "len": 6
+            }
+          },
+          {
+            "kind": "fence",
+            "x": 20,
+            "z": 32,
+            "o": {
+              "len": 6
+            }
+          },
+          {
+            "kind": "shop",
+            "x": 30,
+            "z": 29,
+            "o": {
+              "w": 5,
+              "d": 4,
+              "h": 2.8,
+              "wall": "#9DA39E"
+            },
+            "loot": {
+              "kind": "tool-locker",
+              "dz": 2.6
+            }
+          },
+          {
+            "kind": "lamp-post",
+            "x": 14,
+            "z": 31
+          },
+          {
+            "kind": "crate",
+            "x": 38,
+            "z": 36,
+            "chance": 0.7,
+            "loot": {
+              "kind": "crate"
+            }
+          }
+        ]
+      },
+      {
+        "id": "sea",
+        "name": "Gull Bay",
+        "grass": 0,
+        "scatter": []
+      },
+      {
+        "id": "beach",
+        "name": "Gull Bay shore",
+        "grass": 25,
+        "scatter": [
+          {
+            "kinds": [
+              {
+                "kind": "rock",
+                "weight": 3
+              },
+              {
+                "kind": "dead-tree",
+                "weight": 1
+              },
+              {
+                "kind": "debris",
+                "weight": 1
+              }
+            ],
+            "spacing": 7,
+            "max": 10,
+            "scale": [0.8, 1.6],
+            "roadMargin": 3
+          },
+          {
+            "kinds": [
+              {
+                "kind": "bush",
+                "weight": 2
+              },
+              {
+                "kind": "pine",
+                "weight": 1
+              }
+            ],
+            "spacing": 9,
+            "max": 5,
+            "scale": [0.9, 1.2],
+            "roadMargin": 3
+          }
+        ],
+        "props": [
+          {
+            "kind": "wreck",
+            "x": 24,
+            "z": 30,
+            "rot": 0.5,
+            "chance": 0.5,
+            "wet": true
+          },
+          {
+            "kind": "crate",
+            "x": 14,
+            "z": 12,
+            "loot": {
+              "kind": "crate"
+            }
+          },
+          {
+            "kind": "barrel",
+            "x": 16,
+            "z": 13.4,
+            "chance": 0.6,
+            "loot": {
+              "kind": "barrel"
+            }
+          },
+          {
+            "kind": "picnic-table",
+            "x": 10,
+            "z": 20,
+            "rot": 0.4,
+            "chance": 0.6
+          },
+          {
+            "kind": "tire",
+            "x": 18,
+            "z": 38
+          },
+          {
+            "kind": "debris",
+            "x": 30,
+            "z": 10,
+            "o": {
+              "n": 6,
+              "spread": 1.8
+            }
+          }
+        ]
+      },
+      {
+        "id": "wrecks",
+        "name": "The wrecks",
+        "grass": 0,
+        "scatter": [],
+        "props": [
+          {
+            "kind": "wreck",
+            "x": 4,
+            "z": 24,
+            "rot": 0.4,
+            "wet": true
+          },
+          {
+            "kind": "container",
+            "x": 6,
+            "z": 8,
+            "rot": 0.2,
+            "o": {
+              "color": "#8A4E2E"
+            },
+            "wet": true,
+            "loot": {
+              "kind": "shipping-container",
+              "dx": 3.4
+            }
+          },
+          {
+            "kind": "container",
+            "x": 6,
+            "z": 36,
+            "rot": -0.5,
+            "o": {
+              "color": "#3E6A7A",
+              "tilt": 0.15
+            },
+            "wet": true,
+            "loot": {
+              "kind": "shipping-container",
+              "dx": 3.4
+            }
+          },
+          {
+            "kind": "container",
+            "x": 6,
+            "z": 42,
+            "rot": 1.2,
+            "o": {
+              "color": "#6E7A3E",
+              "tilt": -0.2
+            },
+            "chance": 0.6,
+            "wet": true
+          }
+        ]
+      },
+      {
+        "id": "marsh",
+        "name": "Reed marsh",
+        "grass": 30,
+        "scatter": [
+          {
+            "kinds": [
+              {
+                "kind": "reeds",
+                "weight": 1
+              }
+            ],
+            "spacing": 3,
+            "max": 70,
+            "scale": [0.8, 1.3],
+            "roadMargin": 2,
+            "wet": true
+          },
+          {
+            "kinds": [
+              {
+                "kind": "dead-tree",
+                "weight": 2
+              },
+              {
+                "kind": "bush",
+                "weight": 2
+              }
+            ],
+            "spacing": 8,
+            "max": 8,
+            "scale": [0.9, 1.3],
+            "roadMargin": 3
+          }
+        ],
+        "props": [
+          {
+            "kind": "car",
+            "x": 20,
+            "z": 24,
+            "rot": 0.6,
+            "o": {
+              "color": "#5E6A52",
+              "rust": true
+            },
+            "chance": 0.7,
+            "wet": true,
+            "loot": {
+              "kind": "car-trunk",
+              "dx": -2.6
+            }
+          },
+          {
+            "kind": "crate",
+            "x": 34,
+            "z": 14,
+            "chance": 0.6,
+            "loot": {
+              "kind": "crate"
+            }
+          }
+        ]
+      },
+      {
+        "id": "lowtown",
+        "name": "Flooded Lowtown",
+        "grass": 0,
+        "scatter": [],
+        "props": [
+          {
+            "kind": "house",
+            "x": 10,
+            "z": 12.5,
+            "o": {
+              "w": 7.5,
+              "d": 6.5,
+              "wall": "sidingB",
+              "roof": "roofRust",
+              "enterable": true,
+              "doorX": 0.5,
+              "windows": ["broken", "boarded"]
+            },
+            "wet": true,
+            "loot": {
+              "kind": "house",
+              "dx": 2.65,
+              "dz": -1.95
+            }
+          },
+          {
+            "kind": "house",
+            "x": 26,
+            "z": 12,
+            "o": {
+              "w": 7,
+              "d": 6,
+              "wall": "sidingD",
+              "ruined": true,
+              "chimney": false,
+              "windows": ["broken", "broken"]
+            },
+            "chance": 0.7,
+            "wet": true
+          },
+          {
+            "kind": "house",
+            "x": 40,
+            "z": 12.5,
+            "o": {
+              "w": 7.5,
+              "d": 6.5,
+              "wall": "sidingA",
+              "roof": "roofGrey",
+              "enterable": true,
+              "doorX": 0.5,
+              "windows": ["boarded", "broken"]
+            },
+            "chance": 0.8,
+            "wet": true,
+            "loot": {
+              "kind": "house",
+              "dx": 2.65,
+              "dz": -1.95
+            }
+          },
+          {
+            "kind": "house",
+            "x": 12,
+            "z": 35.5,
+            "rot": 3.1416,
+            "o": {
+              "w": 7.5,
+              "d": 6.5,
+              "wall": "sidingD",
+              "enterable": true,
+              "doorX": 0.5,
+              "windows": ["broken", "clean"]
+            },
+            "wet": true,
+            "loot": {
+              "kind": "house",
+              "dx": 2.65,
+              "dz": -1.95
+            }
+          },
+          {
+            "kind": "shop",
+            "x": 36,
+            "z": 36,
+            "rot": 3.1416,
+            "o": {
+              "w": 10,
+              "d": 8,
+              "h": 4,
+              "wall": "#A9B3AE"
+            },
+            "chance": 0.8,
+            "wet": true,
+            "loot": {
+              "kind": "shop",
+              "dz": 4.6
+            }
+          },
+          {
+            "kind": "car",
+            "x": 25,
+            "z": 24,
+            "rot": 0.3,
+            "o": {
+              "color": "#7D8B95",
+              "rust": true
+            },
+            "chance": 0.6,
+            "wet": true
+          },
+          {
+            "kind": "lamp-post",
+            "x": 6,
+            "z": 24,
+            "wet": true
+          },
+          {
+            "kind": "lamp-post",
+            "x": 42,
+            "z": 24,
+            "chance": 0.6,
+            "wet": true
+          }
         ]
       }
     ],
     "tiles": [
       {
         "id": "forest-west",
-        "col": 0,
-        "row": 0,
+        "col": 4,
+        "row": 4,
         "kit": "forest"
       },
       {
         "id": "forest",
-        "col": 1,
-        "row": 0,
+        "col": 5,
+        "row": 4,
         "kit": "forest"
       },
       {
         "id": "forest-east",
-        "col": 2,
-        "row": 0,
+        "col": 6,
+        "row": 4,
         "kit": "forest"
       },
       {
         "id": "street-west",
-        "col": 0,
-        "row": 1,
+        "col": 4,
+        "row": 5,
         "kit": "outskirts",
         "props": [
           {
@@ -406,8 +2832,8 @@
       },
       {
         "id": "street",
-        "col": 1,
-        "row": 1,
+        "col": 5,
+        "row": 5,
         "kit": "street",
         "props": [
           {
@@ -674,8 +3100,8 @@
       },
       {
         "id": "street-east",
-        "col": 2,
-        "row": 1,
+        "col": 6,
+        "row": 5,
         "kit": "outskirts",
         "props": [
           {
@@ -812,21 +3238,188 @@
       },
       {
         "id": "field-west",
-        "col": 0,
-        "row": 2,
+        "col": 4,
+        "row": 6,
         "kit": "field"
       },
       {
         "id": "field",
-        "col": 1,
-        "row": 2,
+        "col": 5,
+        "row": 6,
         "kit": "field"
       },
       {
         "id": "field-east",
-        "col": 2,
-        "row": 2,
-        "kit": "field"
+        "col": 6,
+        "row": 6,
+        "kit": "field",
+        "props": [
+          {
+            "kind": "crate",
+            "x": 48.6,
+            "z": 47.6
+          },
+          {
+            "kind": "bush",
+            "x": 46.8,
+            "z": 46.2,
+            "scale": 0.9
+          }
+        ]
+      },
+      {
+        "id": "lighthouse-isle",
+        "col": 11,
+        "row": 3,
+        "kit": "sea",
+        "props": [
+          {
+            "kind": "lighthouse",
+            "x": 296,
+            "z": -108,
+            "rot": 0.4
+          },
+          {
+            "kind": "relay-mast",
+            "x": 290,
+            "z": -98
+          },
+          {
+            "kind": "rock",
+            "x": 301,
+            "z": -96,
+            "scale": 1.6
+          },
+          {
+            "kind": "rock",
+            "x": 283,
+            "z": -112,
+            "scale": 1.3
+          },
+          {
+            "kind": "crate",
+            "x": 291,
+            "z": -112
+          }
+        ]
+      }
+    ],
+    "layout": [
+      "FFFFFFFFFHF~",
+      "FFMFFFFFFHQ~",
+      "FFFFPFFFFHF~",
+      "FFffFFFFfHF~",
+      "FTTT---FfHb~",
+      "FTST---ffGb~",
+      "MTTT---AfHb~",
+      "fffCCffAfHb~",
+      "ffKCWWfffHMw",
+      "FffCCCCfPHfw",
+      "mPfffMfffHf~",
+      "mmm...LLLH.~"
+    ],
+    "legend": {
+      ".": "meadow",
+      "F": "forest",
+      "f": "field",
+      "T": "town",
+      "S": "town-centre",
+      "H": "highway",
+      "G": "gas-stop",
+      "K": "clinic",
+      "W": "farm",
+      "C": "farmland",
+      "Q": "quarry",
+      "A": "campground",
+      "M": "mast-site",
+      "P": "substation",
+      "~": "sea",
+      "b": "beach",
+      "w": "wrecks",
+      "m": "marsh",
+      "L": "lowtown"
+    },
+    "landmarks": [
+      {
+        "id": "relay-mast-1",
+        "name": "Relay Mast 1",
+        "kind": "mast",
+        "x": -144,
+        "z": -192
+      },
+      {
+        "id": "relay-mast-2",
+        "name": "Relay Mast 2",
+        "kind": "mast",
+        "x": 0,
+        "z": 240
+      },
+      {
+        "id": "relay-mast-3",
+        "name": "Relay Mast 3",
+        "kind": "mast",
+        "x": 240,
+        "z": 144
+      },
+      {
+        "id": "relay-mast-5",
+        "name": "Relay Mast 5",
+        "kind": "mast",
+        "x": -240,
+        "z": 48
+      },
+      {
+        "id": "millbrook-water-tower",
+        "name": "Millbrook water tower",
+        "kind": "tower",
+        "x": -130,
+        "z": 15
+      },
+      {
+        "id": "route-9-sign",
+        "name": "Route 9 gas stop",
+        "kind": "sign",
+        "x": 199,
+        "z": -21
+      },
+      {
+        "id": "relay-mast-4",
+        "name": "Relay Mast 4",
+        "kind": "mast",
+        "x": 290,
+        "z": -98
+      },
+      {
+        "id": "gull-bay-lighthouse",
+        "name": "Gull Bay lighthouse",
+        "kind": "light",
+        "x": 296,
+        "z": -108
+      }
+    ],
+    "danger": [
+      {
+        "r": 130,
+        "loot": 1,
+        "roamers": 0
+      },
+      {
+        "r": 220,
+        "loot": 1.25,
+        "roamers": 3,
+        "runners": 0.1
+      },
+      {
+        "r": 330,
+        "loot": 1.5,
+        "roamers": 5,
+        "runners": 0.25
+      },
+      {
+        "r": 1000,
+        "loot": 1.8,
+        "roamers": 7,
+        "runners": 0.35
       }
     ]
   }

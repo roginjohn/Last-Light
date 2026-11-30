@@ -77,7 +77,7 @@ export class GameUi {
         return layout.value.sizeClass === 'phone-portrait';
       },
     });
-    this.hud.actions.open = (m) => (m === 'inventory' ? this.toggleInventory() : this.toggleSettings());
+    this.hud.actions.open = (m) => (m === 'settings' ? this.toggleSettings() : m === 'map' ? this.toggleMap() : this.toggleInventory());
     // The dawn report comes up over anything but the content warning; Start day (or Esc) closes it.
     this.stop.push(
       effect(() => {
@@ -127,9 +127,21 @@ export class GameUi {
   }
 
   /** Tab / I: opens or closes the inventory (not over another menu, and only with an inventory). */
-  toggleInventory(): void {
+  toggleInventory(tab?: string): void {
     if (this.screens.has('warning') || this.screens.has('settings') || this.screens.has('dawn') || !this.hud.inventory.peek()) return;
+    const open = this.screens.has('inventory');
+    // M with the menu open on another tab switches to the map rather than closing (B32).
+    if (open && tab && this.hud.menuTab.peek() !== tab) {
+      this.hud.menuTab.value = tab;
+      return;
+    }
+    if (!open) this.hud.menuTab.value = tab ?? 'backpack';
     this.screens.toggle(this.inventoryScreen);
+  }
+
+  /** M (B32): the menu on its Map tab. */
+  toggleMap(): void {
+    if (this.hud.hasMap.peek()) this.toggleInventory('map');
   }
 
   private closeMenu(): void {

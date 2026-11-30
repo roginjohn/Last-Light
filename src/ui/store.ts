@@ -6,6 +6,7 @@ import type { CraftActions, CraftView, TrackView } from './crafting/types';
 import type { WaveCardView } from './hud/waveTypes';
 import type { DawnView, LevelView, ProgressActions, SkillsView } from './progress/types';
 import type { RadioView } from './radio/types';
+import type { MapActions, MapView } from './map/types';
 import type { FishingView, FishLogView } from './fishing/types';
 import type { GardenView } from './farming/types';
 import type { InventoryAction, InventoryView } from './inventory/types';
@@ -93,6 +94,12 @@ export interface HudStore {
   tracking: Signal<TrackView | null>;
   /** The Radio tab (B25), or null without a radio. Rebuilt only while the inventory is open. */
   radio: Signal<RadioView | null>;
+  /** The map (B32): the Map tab and the minimap; null without one. Changes often: read it only where it's drawn. */
+  map: Signal<MapView | null>;
+  /** Whether there's a map (B32): buttons and tabs read this, not `map`, so they don't re-render with it. */
+  hasMap: Signal<boolean>;
+  /** The tab the menu opens on (B32: M opens the Map tab). */
+  menuTab: Signal<string>;
   /** Tonight's forecast at dusk, or the next wave during a gap (B19); null otherwise. */
   waves: Signal<WaveCardView | null>;
   /** Rook's level and XP (B20), or null without progression. */
@@ -144,7 +151,7 @@ export interface HudStore {
   /** Where UI actions go: inventory operations (to the sim), opening menus from on-screen buttons (M1), the flashlight (B15), build mode (B17), crafting (B18). */
   actions: {
     inventory: (a: InventoryAction) => void;
-    open: (m: 'inventory' | 'settings') => void;
+    open: (m: 'inventory' | 'settings' | 'map') => void;
     light: () => void;
     build: BuildActions;
     craft: CraftActions;
@@ -156,6 +163,8 @@ export interface HudStore {
     scout: { toggle(): void; command(c: string): void };
     /** Farming (B28): the seed the next empty bed gets. */
     farming: { choose(crop: string): void };
+    /** The map (B32): set or clear the waypoint. */
+    map: MapActions;
   };
   /** Screen size class, orientation and safe areas (M1). */
   layout: Signal<Layout>;
@@ -203,6 +212,9 @@ export function createHudStore(): HudStore {
     craft: signal<CraftView | null>(null),
     tracking: signal<TrackView | null>(null),
     radio: signal<RadioView | null>(null),
+    map: signal<MapView | null>(null),
+    hasMap: signal(false),
+    menuTab: signal('backpack'),
     waves: signal<WaveCardView | null>(null),
     level: signal<LevelView | null>(null),
     skills: signal<SkillsView | null>(null),
@@ -227,6 +239,7 @@ export function createHudStore(): HudStore {
       saves: { save: () => {}, exportFile: () => {}, importFile: () => {}, newGame: () => {} },
       scout: { toggle: () => {}, command: () => {} },
       farming: { choose: () => {} },
+      map: { waypoint: () => {} },
     },
     layout: signal<Layout>({
       sizeClass: 'desktop',

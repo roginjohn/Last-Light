@@ -17,7 +17,7 @@ test('water: swim in Mirror Lake, wade at the ford', async ({ page }) => {
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
   expect(await debug(page, 'player.water')).toBe(0);
 
-  await teleport(page, 46, 47); // the middle of the lake
+  await teleport(page, 55, 47); // deep water east of the lake's island (B33)
   await expect.poll(() => debug(page, 'player.water'), { timeout: 15_000 }).toBe(2);
   expect(Number(await debug(page, 'water.depth'))).toBeGreaterThan(1);
   await expect(page.locator('#ui .ll-feed')).toContainText('Swimming', { timeout: 15_000 });

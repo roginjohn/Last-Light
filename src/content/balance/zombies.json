@@ -1,1 +1,1 @@
-{ "wanderSpeedScale": 0.35, "wanderTurn": 0.3 }
+{ "wanderSpeedScale": 0.35, "wanderTurn": 0.3, "drownedWater": 1.5, "drownedLand": 0.55, "drownedPerTile": 3 }

@@ -86,6 +86,12 @@ export interface Radio {
  * - **a horde warning:** tonight's horde is bigger and comes from the warned side (the dusk
  *   forecast shows it).
  */
+const radios = new WeakMap<Simulation, Radio>();
+/** The simulation's radio, if registered (the map shows it, B32). */
+export function getRadio(sim: Simulation): Radio | undefined {
+  return radios.get(sim);
+}
+
 export function registerRadio(sim: Simulation, content: Content, base: BaseHandle, inventory: Inventory, player: PlayerHandle): Radio {
   const rules = content.balance.radio;
   const clock = getClock(sim);
@@ -307,5 +313,6 @@ export function registerRadio(sim: Simulation, content: Content, base: BaseHandl
     canOpen,
     version: () => version,
   };
+  radios.set(sim, handle);
   return handle;
 }

@@ -33,7 +33,7 @@ export interface WaterRules {
   /** Speed of land bodies while wading. */
   wadeScale: number;
   /** Which kind of water covers (x, z) (fish differ by it, B27), or null on land. */
-  body(x: number, z: number): 'lake' | 'river' | null;
+  body(x: number, z: number): 'lake' | 'river' | 'sea' | 'marsh' | 'flood' | null;
   /** Whether (x, z) is on a pier's deck (B27). */
   pier(x: number, z: number): boolean;
 }

@@ -4,6 +4,7 @@ import { BaseChips } from './BaseChips';
 import { ScoutButton, ScoutPanel } from './Scout';
 import { FishingPanel } from './Fishing';
 import { GardenCard } from './Garden';
+import { MapHud, MapIcon } from './MapHud';
 import type { HudStore } from '../store';
 import { clockText, type DayPhase } from './clockText';
 import { ItemIcon } from '../inventory/ItemIcon';
@@ -109,13 +110,35 @@ function PhaseIcon({ phase }: { phase: DayPhase }): JSX.Element {
 }
 
 /** Top-centre clock (mockup 06): day and time, what's next, and the cycle bar. Night waves fill the detail line. */
+/** The day bar: its phases, and where in the day it is now. */
+function Cycle({ c }: { c: NonNullable<HudStore['clock']['value']> }): JSX.Element {
+  return (
+    <div class="ll-cycle" aria-hidden="true">
+      {c.segments.map((w, i) => (
+        <i key={i} style={{ width: `${(w * 100).toFixed(2)}%`, background: PHASE_COLORS[i] }} />
+      ))}
+      <b style={{ left: `${(c.cycle * 100).toFixed(2)}%` }} />
+    </div>
+  );
+}
+
+/** On phones the clock opens the map (B32, mockup 37): the top strip has no room for a Map button. */
+const clockTap = (hud: HudStore): (() => void) | undefined =>
+  hud.hasMap.value && hud.layout.value.sizeClass === 'phone-landscape' ? () => hud.actions.open('map') : undefined;
+
 function ClockCard({ hud }: { hud: HudStore }): JSX.Element | null {
   const c = hud.clock.value,
     n = hud.night.value;
   if (!c && !n) return null;
   const t = clockText(c, n);
+  const tap = clockTap(hud);
   return (
-    <section class="ll-panel ll-night" aria-label="Clock" aria-live="polite">
+    <section
+      class={`ll-panel ll-night${tap ? ' ll-tap' : ''}`}
+      aria-label={tap ? EN.top.clockMap : 'Clock'}
+      aria-live="polite"
+      {...(tap ? { role: 'button', tabIndex: 0, 'data-ui-control': true, onClick: tap } : {})}
+    >
       {c && (
         <strong>
           <PhaseIcon phase={c.phase} />
@@ -125,14 +148,7 @@ function ClockCard({ hud }: { hud: HudStore }): JSX.Element | null {
       )}
       <span>{t.detail}</span>
       {t.hint && !n?.repairing && !n?.canRepair && <span>{` · ${t.hint}`}</span>}
-      {c && (
-        <div class="ll-cycle" aria-hidden="true">
-          {c.segments.map((w, i) => (
-            <i key={i} style={{ width: `${(w * 100).toFixed(2)}%`, background: PHASE_COLORS[i] }} />
-          ))}
-          <b style={{ left: `${(c.cycle * 100).toFixed(2)}%` }} />
-        </div>
-      )}
+      {c && <Cycle c={c} />}
     </section>
   );
 }
@@ -270,6 +286,12 @@ function TopButtons({ hud }: { hud: HudStore }): JSX.Element {
       )}
       {play && <LightButton hud={hud} />}
       {play && <ScoutButton hud={hud} />}
+      {/* Phones open the map from the clock or the minimap: the top strip has no room for another button (B32). */}
+      {hud.hasMap.value && !hud.layout.value.sizeClass.startsWith('phone') && (
+        <button type="button" class="ll-panel ll-ib" data-ui-control aria-label={EN.top.map} onClick={() => hud.actions.open('map')}>
+          {MapIcon}
+        </button>
+      )}
       {hud.inventory.value && (
         <button
           type="button"
@@ -391,6 +413,7 @@ export function Hud({ hud }: { hud: HudStore }): JSX.Element {
       <ScoutPanel hud={hud} />
       <GardenCard hud={hud} place="top" />
       <div class="ll-right">
+        <MapHud hud={hud} />
         <Tracking hud={hud} />
         <WaveCard hud={hud} />
         <GardenCard hud={hud} place="right" />

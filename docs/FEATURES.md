@@ -33,9 +33,9 @@
 | F26 | Farming (beds, 4 starter crops) | 1.0 | B28, B42 | In progress |
 | F27 | Audio system, adaptive music | 1.0 | B29 | In progress |
 | F28 | Roof cut-away, interiors, slice polish | 1.0 | B30 | Done (awaiting G3) |
-| F29 | Full Pinewood Hollow, POIs, landmarks, danger rings | 1.0 | B31 | Planned |
-| F30 | Map screen (diorama style), fog of war, track-on-map | 1.0 | B32 | Planned |
-| F31 | Coast, marsh, Flooded Lowtown, islands, wrecks, the Drowned | 1.0 | B33 | Planned |
+| F29 | Full Pinewood Hollow, POIs, landmarks, danger rings | 1.0 | B31 | Done |
+| F30 | Map screen (diorama style), fog of war, track-on-map | 1.0 | B32 | Done |
+| F31 | Coast, marsh, Flooded Lowtown, islands, wrecks, the Drowned | 1.0 | B33 | Done |
 | F32 | Garage, part-slot system, bicycle, pickup | 1.0 | B34 | Planned |
 | F33 | Driving model, fuel, motorbike, trailer, limited ramming | 1.0 | B35 | Planned |
 | F34 | Dock, raft, rowboat, buoyancy | 1.0 | B36 | Planned |

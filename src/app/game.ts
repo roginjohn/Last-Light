@@ -11,8 +11,9 @@ import type { CameraMode } from '../render/cameraRig';
 import type { LightPresetName } from '../render/lighting';
 import { QUALITY_PRESETS, resolutionPlan, type DeviceHints, type QualityTier } from '../render/quality';
 import { createRenderer } from '../render/renderer';
-import { boundaryWalls, worldColliders, WorldModels } from '../render/world';
-import { World } from '../world';
+import { WorldModels } from '../render/world';
+import { boundaryWalls, World } from '../world';
+import type { BoxCollider } from '../sim/collision';
 import { FramePacer } from './framePacer';
 import { WorldView } from '../render/worldView';
 import { Simulation } from '../sim/simulation';
@@ -41,6 +42,11 @@ export interface GameOptions {
   device?: DeviceHints;
   /** Persists settings changes (B11); omitted in tests. */
   saveSettings?: (s: Settings) => void;
+  /**
+   * The world's colliders (B33): `worldColliders` from `render/world/tileBuilder`, which boot loads
+   * beside the startup bundle (it builds props to measure them, so it carries every prop builder).
+   */
+  colliders?: (world: World) => BoxCollider[];
 }
 
 /** The night defended in the day/night loop until more nights exist (B19). */
@@ -141,7 +147,7 @@ export class Game {
     // The map (B22): every tile's colliders now, models streamed. Scavenging draws its own trees and rocks (B14).
     this.world = new World(CONTENT);
     registerWater(this.sim, CONTENT, waterOf(this.world.map)); // before the nav grid is built (B26)
-    this.sim.collision.addBoxes(worldColliders(this.world));
+    this.sim.collision.addBoxes(opts.colliders?.(this.world) ?? []);
     this.sim.collision.addBoxes(boundaryWalls(this.world));
     this.worldModels = new WorldModels(this.world, this.view.scene, preset.grassDensity, CONTENT.balance.world, opts.tier !== 'low');
     this.debugReaders.set('world.colliders', () => this.sim.collision.size);
@@ -149,6 +155,9 @@ export class Game {
       this.debugReaders.set(`world.${k}`, () => this.worldModels.stats[k]);
     this.debugReaders.set('render.scale', () => this.governor?.scale ?? 1);
     this.debugReaders.set('render.cap', () => Math.round(this.governor?.cap ?? 0));
+    // GPU memory (B31's full-map soak test watches these stay flat as tiles come and go).
+    this.debugReaders.set('render.geometries', () => this.renderer.info.memory.geometries);
+    this.debugReaders.set('render.textures', () => this.renderer.info.memory.textures);
     this.bridge = new RenderBridge(this.view.scene, this.sim);
 
     this.night = opts.night ?? (opts.time ? DEFAULT_NIGHT : null);
@@ -312,6 +321,7 @@ export class Game {
       else this.ui.toggleSettings();
     }
     if (input.wasPressed('inventory')) this.ui.toggleInventory();
+    if (input.wasPressed('map')) this.ui.toggleMap();
     if (input.wasPressed('build') && !this.ui.menuOpen && build.available()) build.toggle();
     const menu = this.ui.menuOpen;
     // Build mode on touch: a finger on the game drags the ghost instead of the stick.

@@ -115,6 +115,16 @@
         "water": 1,
         "haze": 0.4,
         "rain": true
+      },
+      {
+        "id": "storm",
+        "name": "Storm",
+        "weight": 1,
+        "sight": 0.75,
+        "water": 1,
+        "haze": 0.5,
+        "rain": true,
+        "waves": 2.4
       }
     ]
   }

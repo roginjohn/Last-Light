@@ -10,3 +10,10 @@ declare module 'virtual:content-text' {
   const text: Record<'items' | 'structures' | 'tech', Record<string, string>>;
   export default text;
 }
+
+/** The maps (B31), served apart from the rest: `loadMaps()` in `index.ts` adds them to the content. */
+declare module 'virtual:content-maps' {
+  // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- an ambient module can't import by relative path
+  const maps: import('./schemas').MapDef[];
+  export default maps;
+}
