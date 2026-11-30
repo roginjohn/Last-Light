@@ -4,10 +4,10 @@
 
 ## Current state
 - **Milestone:** Milestone M4 · World and travel (B31–B39) is under way. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B32 · Map screen and fog of war
+- **Last completed batch:** B33 · Coast, marsh, flooded town, islands, the Drowned
 - **GitHub CI can't run right now:** GitHub gives the CI job no machine (no logs), most likely an Actions minutes or spending limit on the account. B31 is pushed as PR #40, which is unmerged and waiting on CI. Since then, each batch is committed and pushed to the same branch, and merging waits until CI runs again.
 - **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
-- **Next batch:** **B33 · Coast, marsh, flooded town, islands, the Drowned**, when you say go.
+- **Next batch:** **B34 · Garage and part slots**, when you say go.
 - **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
@@ -17,6 +17,7 @@
   - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
   - Did crafting and building costs, and food and water, feel right?
   I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) alongside the next batches.
+  - New in B33: the water. Gull Bay along the east (a lighthouse on its isle, wrecks with shipping containers in the shallows), the reed marsh in the south-west, Flooded Lowtown in the south (swim in to search the houses), and a cache on Mirror Lake's island. Watch the shallows: the Drowned wait there, quick in the water, slow out of it. Storms raise the waves. Are the wet places worth the swim? Are the Drowned fair?
   - New in B32: press M (or the map button, or tap the minimap) for the map. Unexplored tiles are fogged until you go near them. Tap a pin or any spot and Set waypoint: the minimap then points to it with its distance. Can you find your way to Millbrook, the clinic or a relay mast by the map alone?
   - New in B31: the whole of Pinewood Hollow, 144 tiles. Walk west along the main road to Millbrook (houses, shops, the water tower), east to the Route 9 gas stop, south down the side road to Hale Farm, or cross the river by the Route 9 bridge or a ford to the quarry and the relay masts in the north forest. Further out, loot is better and zombies roam by day. Is the walk worth it? Too empty, too busy? (The map screen to find your way comes next, in B32.)
   - New in B30: walk into the street houses (the roof cuts away and the search is inside), and walk behind a house or tree (it turns see-through around Rook). Does it read clearly? The home compound now sits on its own yard where the road ends.
@@ -38,9 +39,9 @@
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- **Startup JS is 249.0 of 250 kB and all JS 314.2 of 320 kB.** The next startup addition needs a lever (touch controls only on touch devices, ADR 0028) or a higher budget. **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 90.2k of 100k triangles** (B31 chunked the backdrop tree line). The next startup lever is loading touch controls only on touch devices (ADR 0028; it needs a second budget for phones).
+- **Startup JS is 243.9 of 250 kB and all JS 318.5 of 320 kB.** B33 moved the map's prop builders out of startup and stopped the content schemas leaking into it. All JS is the tighter budget now. **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 90.2k of 100k triangles** (B31 chunked the backdrop tree line). The next startup lever is loading touch controls only on touch devices (ADR 0028; it needs a second budget for phones).
 - **The music is a CC0 stand-in** until you decide O6 (CC0, CC-BY with credit, or commissioned); the latest is the polish milestone (B52). The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play.
-- The map ends at invisible walls just inside its tree line (the roads run on out of reach). The coast, marsh and Flooded Lowtown come in B33 (the east column and south row are meadow until then).
+- The map ends at invisible walls just inside its tree line (the roads run on out of reach). Boats come in B34–B37; until then the isle, the wrecks and Lowtown are reached by swimming.
 - The zoomed-out 300-zombie scene is still near its limits: Low 98k of 100k triangles (ADR 0025 has every tier). Draw calls have room again since Rook and Scout became one mesh each (ADR 0029). Grass is a little thinner than the old street's, and the terrain is sampled every 2 m.
 - The mobile UI goldens use the system font. If CI's fonts render differently, the baselines are refreshed from CI's images.
 - The inventory has no Drop (onto the ground) yet: spare materials go to the stash.
@@ -51,6 +52,30 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B33 · Coast, marsh, flooded town, islands, the Drowned (2026-11-30)
+**Done** (ADR 0038, mockup 24)
+- **Gull Bay** runs along the east edge, with a sandy shore.
+  - **The lighthouse isle** has the lighthouse and **Relay Mast 4**: all five masts are on the map now.
+  - **The wrecks:** a beached hull and shipping containers in the shallows. Pry them open for machine parts, electronics, cloth, food and fuel.
+- **The reed marsh** (south-west): wading-deep water thick with reeds.
+- **Flooded Lowtown** (south): half-sunk houses, a shop and cars in swim-deep water. Swim in to search them.
+- **Mirror Lake's island** has a cache on it.
+- **The Drowned:** waterlogged zombies lurking in the shallows of the bay, the marsh and Lowtown. They're quick in water, slow on land, and follow you into deep water.
+- **Storms:** a new weather with rain, haze and waves 2.4× higher (the sea is rougher than the lake anyway).
+- **New fish:** catfish in the marsh and Lowtown; mackerel and flounder in the bay.
+- **On the map:** the bay, the marsh, Lowtown and the islands are drawn, and the wrecks, marsh and Lowtown have pins.
+- **Startup trimmed:** the map's prop builders load beside startup now, and a leak of the content schemas into startup (since B31) is fixed. Startup JS is 243.9 of 250 kB.
+
+**Verified**
+- 500 unit tests pass. New for B33:
+  - **the depth map:** the marsh wades throughout, Lowtown and the bay go swim-deep, the islands are dry, the bay deepens offshore;
+  - **every water area by its intended means:** the marsh on foot; the deep bay, Lowtown and both islands only by swimming, never on foot; every place to search reachable, the wet ones by swimming;
+  - **the Drowned:** they lurk in sea, marsh or flood shallows; they're quicker in water and slower on land than their base speed; they go into deep water, where walkers don't.
+- Every tile still passes the world checks.
+- The single-core e2e run: E2E_RESULT.
 
 ---
 

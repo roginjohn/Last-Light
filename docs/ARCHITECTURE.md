@@ -61,6 +61,7 @@ src/
 │  ├─ builders/structures.ts  barricade, barricade rubble, backpack (B10); workbench, sawhorse, kitchen (B18)
 │  ├─ builders/dog.ts    Scout's segmented rig (B24); clips/dog.ts his clips as data
 │  ├─ builders/power.ts  generator, solar panel, battery bank, floodlight, spike strip, barbed wire, tripwire (B23)
+│  ├─ builders/coast.ts  reeds, lighthouse, wreck, shipping container (B33)
 │  ├─ builders/places.ts gas canopy, road sign, clinic, barn, hay bale, tent, picnic table, fire pit, relay mast, transformer, water tower (B31)
 │  └─ clips/             clips as data: clip.ts (format: loop/hold/mask, validator, sampler), rook.ts, zombie.ts
 ├─ world/                the open world (ADR 0025; pure: no three, no render): map.ts (WorldMap: tile grid, rings, the height
@@ -68,7 +69,8 @@ src/
 │                        scatter per kit; kit template props, B31), index.ts (World: assembled tiles; clearings; worldSites +
 │                        siteSlots for tile deltas; dangerAt, B31),
 │                        validate.ts (overhang, road lanes, home, crossings, reach; run on built footprints in tests),
-│                        water.ts (Water: lakes and rivers carved into the height function; depthAt, bodyAt; piers, pierAt; ADR 0031–0032)
+│                        water.ts (Water: lakes and rivers carved into the height function; depthAt, bodyAt; piers, pierAt; ADR 0031–0032;
+│                        regions (sea, marsh, flood) with islands, B33)
 ├─ save/                 saves (ADR 0024): format.ts (envelope, SAVE_VERSION = 2), migrations.ts (1→2: scavenge tile deltas), codec.ts (gzip JSON),
 │                        storage.ts (IndexedDB slot + backup, atomic; memory), index.ts (capture, check, restore, SaveStore)
 ├─ sim/                  (never imports three/ui/audio/render)
@@ -113,7 +115,7 @@ src/
 │  ├─ crafting/          registerCrafting: recipes by hand (held) and at stations (queued at home, run while away),
 │  │                     atomic crafts, learning tech; tech.ts: the tech known per simulation (ADR 0021)
 │  ├─ explore/           fog of war and the waypoint (B32): seen tiles, map/waypoint, saved
-│  └─ zombies/           getZombies(sim): stores, AI and spawn(); registerZombies places content spawn groups; roamers.ts: day roamers by danger ring (B31)
+│  └─ zombies/           getZombies(sim): stores, AI and spawn(); registerZombies places content spawn groups; roamers.ts: day roamers by danger ring (B31) and the Drowned in the shallows (B33)
 ├─ audio/                sound (ADR 0034; plain Web Audio, never imports sim/render/ui): engine.ts (groups, limiter, effects with voice limits,
 │                        crossfaded loops, first-tap unlock), catalog.ts + files.json (sounds; built by tools/audio/build.py), mix.ts and
 │                        director.ts (pure: placement, voices, threat and music layers)
