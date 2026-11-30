@@ -112,6 +112,7 @@ src/
 │  ├─ traps/             registerTraps: spike strips, barbed wire (a slow field), tripwire alarms; uses, rearming; saves uses
 │  ├─ crafting/          registerCrafting: recipes by hand (held) and at stations (queued at home, run while away),
 │  │                     atomic crafts, learning tech; tech.ts: the tech known per simulation (ADR 0021)
+│  ├─ explore/           fog of war and the waypoint (B32): seen tiles, map/waypoint, saved
 │  └─ zombies/           getZombies(sim): stores, AI and spawn(); registerZombies places content spawn groups; roamers.ts: day roamers by danger ring (B31)
 ├─ audio/                sound (ADR 0034; plain Web Audio, never imports sim/render/ui): engine.ts (groups, limiter, effects with voice limits,
 │                        crossfaded loops, first-tap unlock), catalog.ts + files.json (sounds; built by tools/audio/build.py), mix.ts and
@@ -172,6 +173,8 @@ src/
 │  ├─ inventory/         InventoryScreen.tsx (desktop mockup 08 / phone mockup 38 layouts, Backpack and Crafting tabs, keyboard), Slot.tsx,
 │  │                     Details.tsx (details + phone action panel), useSlotDrag.ts (mouse drag, long-press drag),
 │  │                     ItemIcon.tsx, types.ts, phone.css
+│  ├─ map/               the map (B32): draw.ts (flat map drawing, projection, pins, bearings), MapPanel.tsx (the Map tab),
+│  │                     Minimap.tsx (the HUD's minimap), types.ts, map.css
 │  └─ strings/           every UI string: en.ts (+ enLoop.ts, B18 on); enMenus.ts holds the menus' strings, which load with the menus (ADR 0028)
 └─ dev/
    ├─ debugOverlay.ts    fps, frame/sim ms, draws, triangles, entities, tier, camera, light, AO (?debug=1, F3, F4 shake)

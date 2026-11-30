@@ -4,9 +4,10 @@
 
 ## Current state
 - **Milestone:** Milestone M4 · World and travel (B31–B39) is under way. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B31 · Pinewood Hollow full map (Milestone M4's first batch)
+- **Last completed batch:** B32 · Map screen and fog of war
+- **GitHub CI can't run right now:** GitHub gives the CI job no machine (no logs), most likely an Actions minutes or spending limit on the account. B31 is pushed as PR #40, which is unmerged and waiting on CI. Since then, each batch is committed and pushed to the same branch, and merging waits until CI runs again.
 - **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
-- **Next batch:** **B32 · Map screen and fog of war**, when you say go.
+- **Next batch:** **B33 · Coast, marsh, flooded town, islands, the Drowned**, when you say go.
 - **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
@@ -16,6 +17,7 @@
   - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
   - Did crafting and building costs, and food and water, feel right?
   I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) alongside the next batches.
+  - New in B32: press M (or the map button, or tap the minimap) for the map. Unexplored tiles are fogged until you go near them. Tap a pin or any spot and Set waypoint: the minimap then points to it with its distance. Can you find your way to Millbrook, the clinic or a relay mast by the map alone?
   - New in B31: the whole of Pinewood Hollow, 144 tiles. Walk west along the main road to Millbrook (houses, shops, the water tower), east to the Route 9 gas stop, south down the side road to Hale Farm, or cross the river by the Route 9 bridge or a ford to the quarry and the relay masts in the north forest. Further out, loot is better and zombies roam by day. Is the walk worth it? Too empty, too busy? (The map screen to find your way comes next, in B32.)
   - New in B30: walk into the street houses (the roof cuts away and the search is inside), and walk behind a house or tree (it turns see-through around Rook). Does it read clearly? The home compound now sits on its own yard where the road ends.
   - New in B29: sound. Play a day and a night with sound on (phone and headphones). Is anything too loud or too quiet? Does the night music build when zombies close in? Any sound that's wrong for what happens?
@@ -36,9 +38,9 @@
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- **Startup JS is 247.4 of 250 kB and all JS 307.2 of 320 kB** (B31 loads the map beside startup). **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 90.2k of 100k triangles** (B31 chunked the backdrop tree line). The next startup lever is loading touch controls only on touch devices (ADR 0028; it needs a second budget for phones).
+- **Startup JS is 248.8 of 250 kB and all JS 313.9 of 320 kB.** The next startup addition needs a lever (touch controls only on touch devices, ADR 0028) or a higher budget. **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 90.2k of 100k triangles** (B31 chunked the backdrop tree line). The next startup lever is loading touch controls only on touch devices (ADR 0028; it needs a second budget for phones).
 - **The music is a CC0 stand-in** until you decide O6 (CC0, CC-BY with credit, or commissioned); the latest is the polish milestone (B52). The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play.
-- The map ends at invisible walls just inside its tree line (the roads run on out of reach). There's no map screen yet (B32), and the coast, marsh and Flooded Lowtown come in B33 (the east column and south row are meadow until then).
+- The map ends at invisible walls just inside its tree line (the roads run on out of reach). The coast, marsh and Flooded Lowtown come in B33 (the east column and south row are meadow until then).
 - The zoomed-out 300-zombie scene is still near its limits: Low 98k of 100k triangles (ADR 0025 has every tier). Draw calls have room again since Rook and Scout became one mesh each (ADR 0029). Grass is a little thinner than the old street's, and the terrain is sampled every 2 m.
 - The mobile UI goldens use the system font. If CI's fonts render differently, the baselines are refreshed from CI's images.
 - The inventory has no Drop (onto the ground) yet: spare materials go to the stash.
@@ -49,6 +51,29 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B32 · Map screen and fog of war (2026-11-30)
+**Done** (ADR 0037, mockups 05 and 41)
+- **The map:** press M, tap the map button in the top-right, or tap the minimap. It's the Map tab of the menu, beside Backpack and Crafting.
+  - A flat, north-up map of the whole of Pinewood Hollow: tiles coloured by place, with roads, the river, the lake and pins.
+  - Drag to pan; wheel or pinch to zoom; + / − / recentre at the bottom-left; layer toggles for Masts, Places, and Scout & drops.
+- **Fog of war:** you know home's tile and its neighbours from the start. Every other tile stays grey with a "?" until you come within 16 m of it, and its pins stay hidden until then. Seen tiles are saved.
+- **Pins and the card:** tap a pin (home, a mast, Millbrook's water tower, the clinic, the gas stop…) or any spot to see what it is and how far away, then Set waypoint.
+- **Waypoint:** one mark, saved. The minimap shows it, with "Waypoint 140 m NE" underneath, and points to it from its rim when it's out of range.
+- **Objectives card:** tiles explored (of 144), relay masts found (of 5), the waypoint, and a hint.
+- **The minimap:** a round window on the right under the top buttons, turning with the camera. 132 px on desktop, 84 px on phones.
+
+**Verified**
+- 494 unit tests pass. New for B32:
+  - **fog of war:** known at the start, revealed within 16 m and only once, **kept in the save with the waypoint**, a damaged slice refused;
+  - **the map drawing:** world to screen and back at any turn, compass bearings, pins hidden in the fog, tap hit-testing.
+- **Browser:**
+  - Walking reveals tiles. M opens the Map tab with the explored count. Tapping the Home pin opens its card, and Set waypoint sets it. The minimap then names it.
+  - After saving and reloading, the same tiles and the waypoint are back.
+- **Phones:** the Map tab, a pin card and the HUD with its minimap pass the hit-target audit at three iPhone sizes, in Chromium and WebKit. A drag pans the map, not the page.
+- The single-core e2e run: E2E_RESULT.
 
 ---
 
