@@ -271,7 +271,8 @@ function TopButtons({ hud }: { hud: HudStore }): JSX.Element {
       )}
       {play && <LightButton hud={hud} />}
       {play && <ScoutButton hud={hud} />}
-      {hud.map.value && (
+      {/* Phones open the map from the minimap: the top strip has no room for a fourth button (B32). */}
+      {hud.map.value && !hud.layout.value.sizeClass.startsWith('phone') && (
         <button type="button" class="ll-panel ll-ib" data-ui-control aria-label={EN.top.map} onClick={() => hud.actions.open('map')}>
           {MapIcon}
         </button>
