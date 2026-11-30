@@ -1,5 +1,5 @@
 import type { Content } from '../../content';
-import { mapTiles } from '../../content/schemas';
+import { mapTiles } from '../../content/assemble';
 import type { MapBase, MapPin } from '../../ui/map/types';
 
 /** Meadow green: the map's default ground. */
@@ -22,9 +22,14 @@ const COLOURS: Record<string, string> = {
   campground: '#B9D39A',
   'mast-site': '#BCD0A4',
   substation: '#C4CABE',
+  sea: '#8DB8D6',
+  beach: '#E3D7AE',
+  wrecks: '#8DB8D6',
+  marsh: '#A9BE8E',
+  lowtown: '#B9C4B8',
 };
 /** Kits that are places worth a pin (the rest are just ground). */
-const PLACES = new Set(['town-centre', 'gas-stop', 'clinic', 'farm', 'quarry', 'campground', 'substation']);
+const PLACES = new Set(['town-centre', 'gas-stop', 'clinic', 'farm', 'quarry', 'campground', 'substation', 'wrecks', 'marsh', 'lowtown']);
 
 /** The map's fixed shapes, built once from content (B32): tiles with place names and colours, roads, water, pins. */
 export function mapBase(content: Content, home: { x: number; z: number }): MapBase {
@@ -53,7 +58,8 @@ export function mapBase(content: Content, home: { x: number; z: number }): MapBa
     tiles,
     roads: def.roads.map(({ x, z, len, width, axis }) => ({ x, z, len, width, axis })),
     rivers: def.water.rivers.map((r) => ({ points: r.points, width: r.width })),
-    lakes: def.water.lakes.map(({ x, z, rx, rz, rot }) => ({ x, z, rx, rz, rot })),
+    lakes: def.water.lakes.map(({ x, z, rx, rz, rot, islands }) => ({ x, z, rx, rz, rot, islands })),
+    regions: def.water.regions.map((r) => ({ points: r.points, islands: r.islands.map((i) => ({ points: i.points })) })),
     pins,
     home,
   };

@@ -6,7 +6,7 @@ import { CrowdBatch } from './batch';
 export { CrowdBatch } from './batch';
 export { HeroCrowd } from './heroes';
 
-export type CrowdArchetype = 'walker' | 'runner' | 'brute';
+export type CrowdArchetype = 'walker' | 'runner' | 'brute' | 'drowned';
 
 /** Shirt colour in crowd builds; those parts take each instance's tint instead. */
 const TINT_MARKER = '#ffffff';
@@ -16,6 +16,7 @@ export const CROWD_TINTS: Readonly<Record<CrowdArchetype, readonly string[]>> = 
   walker: ['#6E5F78', '#5D6E80', '#7A6A55', '#6A5A4E', '#5E6A52'],
   runner: ['#4F6478', '#5E6A52', '#6A5A4E'],
   brute: ['#7E3D35', '#6B3A33', '#5D4A3A'],
+  drowned: ['#45585E', '#3E4F4A', '#4F5A52'],
 };
 
 /** Clip indices in every zombie crowd bake. */

@@ -110,13 +110,28 @@ function PhaseIcon({ phase }: { phase: DayPhase }): JSX.Element {
 }
 
 /** Top-centre clock (mockup 06): day and time, what's next, and the cycle bar. Night waves fill the detail line. */
+/** The day bar: its phases, and where in the day it is now. */
+function Cycle({ c }: { c: NonNullable<HudStore['clock']['value']> }): JSX.Element {
+  return (
+    <div class="ll-cycle" aria-hidden="true">
+      {c.segments.map((w, i) => (
+        <i key={i} style={{ width: `${(w * 100).toFixed(2)}%`, background: PHASE_COLORS[i] }} />
+      ))}
+      <b style={{ left: `${(c.cycle * 100).toFixed(2)}%` }} />
+    </div>
+  );
+}
+
+/** On phones the clock opens the map (B32, mockup 37): the top strip has no room for a Map button. */
+const clockTap = (hud: HudStore): (() => void) | undefined =>
+  hud.hasMap.value && hud.layout.value.sizeClass === 'phone-landscape' ? () => hud.actions.open('map') : undefined;
+
 function ClockCard({ hud }: { hud: HudStore }): JSX.Element | null {
   const c = hud.clock.value,
     n = hud.night.value;
   if (!c && !n) return null;
   const t = clockText(c, n);
-  // On phones the clock opens the map (B32, mockup 37): the top strip has no room for a Map button.
-  const tap = hud.hasMap.value && hud.layout.value.sizeClass === 'phone-landscape' ? () => hud.actions.open('map') : undefined;
+  const tap = clockTap(hud);
   return (
     <section
       class={`ll-panel ll-night${tap ? ' ll-tap' : ''}`}
@@ -133,14 +148,7 @@ function ClockCard({ hud }: { hud: HudStore }): JSX.Element | null {
       )}
       <span>{t.detail}</span>
       {t.hint && !n?.repairing && !n?.canRepair && <span>{` · ${t.hint}`}</span>}
-      {c && (
-        <div class="ll-cycle" aria-hidden="true">
-          {c.segments.map((w, i) => (
-            <i key={i} style={{ width: `${(w * 100).toFixed(2)}%`, background: PHASE_COLORS[i] }} />
-          ))}
-          <b style={{ left: `${(c.cycle * 100).toFixed(2)}%` }} />
-        </div>
-      )}
+      {c && <Cycle c={c} />}
     </section>
   );
 }

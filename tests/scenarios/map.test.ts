@@ -33,9 +33,9 @@ describe('Pinewood Hollow, the full map (B31)', () => {
       expect(kitOf(id).length, id).toBeGreaterThan(0);
   });
 
-  it('puts every landmark on its model: four relay masts, the water tower and the gas stop sign', () => {
-    expect(def.landmarks.filter((l) => l.kind === 'mast')).toHaveLength(4); // the fifth is on the lighthouse isle (B33)
-    const model = { mast: 'relay-mast', tower: 'water-tower', sign: 'road-sign' } as const;
+  it('puts every landmark on its model: five relay masts, the water tower, the gas stop sign and the lighthouse', () => {
+    expect(def.landmarks.filter((l) => l.kind === 'mast')).toHaveLength(5); // the fifth on the lighthouse isle (B33)
+    const model = { mast: 'relay-mast', tower: 'water-tower', sign: 'road-sign', light: 'lighthouse' } as const;
     for (const l of def.landmarks) {
       const tile = map.tileAt(l.x, l.z);
       expect(tile, l.id).toBeDefined();
@@ -51,7 +51,9 @@ describe('Pinewood Hollow, the full map (B31)', () => {
     for (const t of map.tiles)
       for (const p of world.propsOf(t).filter((x) => !x.scattered && t.def.props.every((h) => h.x !== x.x || h.z !== x.z))) {
         expect(map.roadDistance(p.x, p.z), `${t.id} ${p.kind}`).toBeGreaterThan(0);
-        expect(map.water.bodyAt(p.x, p.z), `${t.id} ${p.kind}`).toBeNull();
+        // Wet props (B33: wrecks, Lowtown's houses) stand in water on purpose; the rest never do.
+        if (p.wet) expect(map.water.bodyAt(p.x, p.z), `${t.id} ${p.kind}`).not.toBeNull();
+        else expect(map.water.bodyAt(p.x, p.z), `${t.id} ${p.kind}`).toBeNull();
       }
     // Millbrook's high street crosses the town centre: the kit's props in its way are left out there.
     const centre = map.byId('town-centre-2-5');

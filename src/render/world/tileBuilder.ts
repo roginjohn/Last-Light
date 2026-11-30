@@ -35,22 +35,6 @@ export function worldColliders(world: World): BoxCollider[] {
   return world.map.tiles.flatMap((t) => tileColliders(pc, world.propsOf(t)).flat());
 }
 
-/** The four invisible walls around the map, `thickness` metres thick, just outside it. */
-export function boundaryWalls(world: World, thickness = 2): BoxCollider[] {
-  const { minX, minZ, maxX, maxZ } = world.map.bounds;
-  const cx = (minX + maxX) / 2,
-    cz = (minZ + maxZ) / 2,
-    hx = (maxX - minX) / 2 + thickness,
-    hz = (maxZ - minZ) / 2 + thickness,
-    t = thickness / 2;
-  return [
-    { x: cx, z: minZ - t, hw: hx, hd: t, rot: 0 },
-    { x: cx, z: maxZ + t, hw: hx, hd: t, rot: 0 },
-    { x: minX - t, z: cz, hw: t, hd: hz, rot: 0 },
-    { x: maxX + t, z: cz, hw: t, hd: hz, rot: 0 },
-  ];
-}
-
 const inside = (b: BoxCollider, x: number, z: number, pad: number): boolean => {
   const dx = x - b.x,
     dz = z - b.z,

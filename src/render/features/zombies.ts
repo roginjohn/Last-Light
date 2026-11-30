@@ -19,7 +19,7 @@ export interface ZombieVisualOptions {
  * Hero slots per archetype, ~16 in total (BUILD_PLAN.md §5.3), weighted to how common each type is.
  * 48 heroes measured 0.63 ms/frame of CPU on the dev machine; 16 keeps it near 0.2 ms.
  */
-const HERO_SLOTS: Record<CrowdArchetype, number> = { walker: 10, runner: 3, brute: 3 };
+const HERO_SLOTS: Record<CrowdArchetype, number> = { walker: 10, runner: 3, brute: 3, drowned: 3 };
 
 /**
  * Zombie visuals: every zombie type draws through the instanced crowd batch of its `visual`

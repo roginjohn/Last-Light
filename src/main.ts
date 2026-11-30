@@ -34,8 +34,8 @@ async function boot(): Promise<void> {
 
   const caps = evaluateCapabilities(probeBrowser());
   if (!caps.ok) return showUnsupported(caps.reason);
-  // The map (B31) loads beside the startup bundle; the world is built from it.
-  await loadMaps();
+  // The map (B31) and the prop builders that measure its colliders (B33) load beside the startup bundle.
+  const [, { worldColliders }] = await Promise.all([loadMaps(), import('./render/world/tileBuilder')]);
   const canvas = document.getElementById('game');
   if (!(canvas instanceof HTMLCanvasElement)) throw new Error('Missing #game canvas');
   const device = probeDevice();
@@ -55,6 +55,7 @@ async function boot(): Promise<void> {
     flagOverrides: params.get('flags'),
     settings,
     saveSettings: (s) => saveSettings(safeStorage(), s),
+    colliders: worldColliders,
   });
   // Saves (B21): the normal game continues its save; test and scenario pages (?night=, ?time=, ?day=, ?spawns=…) never touch it.
   const persistent = game.night !== null && !['night', 'time', 'day', 'spawns', 'bench'].some((k) => params.has(k));

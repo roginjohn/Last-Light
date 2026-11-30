@@ -24,6 +24,7 @@ export const EN_MAP = {
     mast: 'Relay mast',
     tower: 'Landmark',
     sign: 'Landmark',
+    light: 'Landmark',
     place: 'Place',
     drop: 'Supply drop',
     scout: 'Scout',

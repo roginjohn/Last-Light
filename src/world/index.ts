@@ -1,5 +1,6 @@
 import type { Content } from '../content';
 import type { MapDef } from '../content/schemas';
+import type { BoxCollider } from '../sim/collision';
 import { assembleTile, kitProps, type Clearing, type Placed } from './assemble';
 import { WorldMap, type Tile } from './map';
 
@@ -101,4 +102,20 @@ function clearingsOf(content: Content): Clearing[] {
   }
   for (const d of content.balance.radio.drop.sites) out.push({ x: d.x, z: d.z, r: SITE_ROOM + 1 });
   return out;
+}
+
+/** The four invisible walls around the map, `thickness` metres thick, just outside it. */
+export function boundaryWalls(world: World, thickness = 2): BoxCollider[] {
+  const { minX, minZ, maxX, maxZ } = world.map.bounds;
+  const cx = (minX + maxX) / 2,
+    cz = (minZ + maxZ) / 2,
+    hx = (maxX - minX) / 2 + thickness,
+    hz = (maxZ - minZ) / 2 + thickness,
+    t = thickness / 2;
+  return [
+    { x: cx, z: minZ - t, hw: hx, hd: t, rot: 0 },
+    { x: cx, z: maxZ + t, hw: hx, hd: t, rot: 0 },
+    { x: minX - t, z: cz, hw: t, hd: hz, rot: 0 },
+    { x: maxX + t, z: cz, hw: t, hd: hz, rot: 0 },
+  ];
 }

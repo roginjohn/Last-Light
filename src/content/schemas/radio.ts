@@ -75,6 +75,8 @@ export const RadioBalanceSchema = v.strictObject({
           haze: v.pipe(v.number(), v.minValue(0), v.maxValue(1)),
           /** Rain (B28): it falls on screen and waters every garden bed. */
           rain: v.optional(v.boolean(), false),
+          /** Waves × on open water (B33: storms raise the sea; small boats will feel it, B36). */
+          waves: v.optional(v.pipe(v.number(), v.minValue(0)), 1),
         }),
       ),
       v.minLength(1),

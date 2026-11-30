@@ -171,7 +171,7 @@ describe('streaming (B22)', () => {
     s.update(300, 300); // the opposite corner
     await s.ready();
     expect(['forest-0-0', 'forest-1-0', 'forest-0-1'].some((id) => s.has(id))).toBe(false);
-    expect(s.has('meadow-11-11')).toBe(true);
+    expect(s.has('sea-11-11')).toBe(true); // Gull Bay (B33)
     expect(s.stats.loaded).toBe(4);
     expect(scene.children).toHaveLength(4);
   });

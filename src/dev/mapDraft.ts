@@ -1,5 +1,6 @@
 import { checkMaps } from '../content/validateWorld';
-import { mapTiles, type KitProp, type MapDef, type PropKind } from '../content/schemas';
+import { mapTiles } from '../content/assemble';
+import type { KitProp, MapDef, PropKind } from '../content/schemas';
 
 /** Snaps editor positions to half a metre (doors and sites line up with the 1 m world checks on .5). */
 const snap = (v: number): number => Math.round(v * 2) / 2;
@@ -55,7 +56,7 @@ export class MapDraft {
   /** Adds a prop to a kit's template at tile-local (x, z); returns its index. */
   addProp(kit: string, kind: PropKind, x: number, z: number): number {
     const props = this.kit(kit).props;
-    props.push({ kind, x: this.clamp(x), z: this.clamp(z), rot: 0, scale: 1, o: {}, chance: 1 });
+    props.push({ kind, x: this.clamp(x), z: this.clamp(z), rot: 0, scale: 1, o: {}, chance: 1, wet: false });
     return props.length - 1;
   }
 

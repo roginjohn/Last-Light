@@ -14,6 +14,8 @@ export interface Placed {
   seed: string;
   /** Scattered by the kit (true) or placed by hand or by the kit's template. */
   scattered: boolean;
+  /** Stands in water on purpose (B33: wrecks, flooded houses). */
+  wet?: boolean;
   /** Something to search at it (kit props, B31): the lootable kind and where it is. */
   loot?: { kind: string; x: number; z: number };
 }
@@ -50,6 +52,10 @@ const REACH: Partial<Record<PropKind, number>> = {
   'hay-bale': 0.9,
   'road-sign': 0.6,
   'fire-pit': 0.9,
+  lighthouse: 6,
+  wreck: 6,
+  container: 3.3,
+  reeds: 0.5,
 };
 
 /**
@@ -70,10 +76,12 @@ export function kitProps(map: WorldMap, tile: Tile, clear: readonly Clearing[]):
     const x = tile.minX + kp.x,
       z = tile.minZ + kp.z;
     const r = footprint(kp);
-    if (map.roadDistance(x, z) < r - 0.5 || map.water.near(x, z, r)) return;
+    if (map.roadDistance(x, z) < r - 0.5) return;
+    // Wet props (wrecks, flooded houses) need water under them; the rest keep out of it.
+    if (kp.wet ? !map.water.bodyAt(x, z) : map.water.near(x, z, r)) return;
     if (clear.some((c) => Math.hypot(x - c.x, z - c.z) < c.r + r)) return;
     if (hand.some((h) => Math.hypot(x - h.x, z - h.z) < h.r + r)) return;
-    const { kind, rot, scale, o } = kp;
+    const { kind, rot, scale, o } = kp; // `chance` and `wet` are rolled and checked above
     const loot = kp.loot;
     const prop = { kind, rot, scale, o };
     const at = loot ? turn(loot.dx, loot.dz, kp.rot) : null;
@@ -83,6 +91,7 @@ export function kitProps(map: WorldMap, tile: Tile, clear: readonly Clearing[]):
       z,
       seed: `${map.def.seed}/kit/${kit.id}/${i}`,
       scattered: false,
+      ...(kp.wet ? { wet: true } : {}),
       ...(loot && at ? { loot: { kind: loot.kind, x: x + at.x, z: z + at.z } } : {}),
     });
   });
@@ -125,7 +134,8 @@ export function assembleTile(map: WorldMap, tile: Tile, clear: readonly Clearing
       const x = rng.range(x0, x1),
         z = rng.range(z0, z1);
       if (map.roadDistance(x, z) < rule.roadMargin) continue;
-      if (map.water.near(x, z, 1.5)) continue; // nothing grows in the water or on its banks (B26)
+      // Nothing grows in the water or on its banks (B26), except wet scatter (B33: reeds), which grows only in it.
+      if (rule.wet ? !map.water.bodyAt(x, z) || map.water.pierAt(x, z) : map.water.near(x, z, 1.5)) continue;
       if (near.some((c) => Math.hypot(x - c.x, z - c.z) < c.r)) continue;
       if (hand.some((h) => Math.hypot(x - h.x, z - h.z) < h.r)) continue;
       if (placed.some((p) => Math.hypot(x - p.x, z - p.z) < rule.spacing)) continue;

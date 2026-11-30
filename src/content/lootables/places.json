@@ -40,5 +40,16 @@
     "hold": 2,
     "noise": 4,
     "restock": 1620
+  },
+  {
+    "id": "shipping-container",
+    "name": "Shipping container",
+    "verb": "Pry",
+    "type": "container",
+    "tool": "crowbar",
+    "loot": "container-loot",
+    "hold": 3,
+    "noise": 12,
+    "restock": 3240
   }
 ]

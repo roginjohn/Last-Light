@@ -1,4 +1,5 @@
-import { mapTiles, type MapDef } from './schemas';
+import { mapTiles } from './assemble';
+import type { MapDef } from './schemas';
 
 interface Entry<T> {
   file: string;

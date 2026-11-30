@@ -87,7 +87,7 @@ export function base(): Record<string, unknown> {
       },
     ],
     'nights/a.json': [{ id: 'n1', base: 'home', waves: [{ timeout: 60, spawns: [{ zombie: 'walker', count: 3, point: 'road' }] }] }],
-    'balance/zombies.json': { wanderSpeedScale: 0.35, wanderTurn: 0.3 },
+    'balance/zombies.json': { wanderSpeedScale: 0.35, wanderTurn: 0.3, drownedWater: 1.5, drownedLand: 0.55, drownedPerTile: 3 },
     'lootables/a.json': [
       { id: 'crate', name: 'Crate', verb: 'Pry', type: 'container', tool: 'crowbar', loot: 'drops', hold: 2, noise: 8, restock: 100 },
       { id: 'bush', name: 'Brush', verb: 'Gather', type: 'node', loot: 'drops', hold: 1, noise: 2, restock: 100, uses: 2 },

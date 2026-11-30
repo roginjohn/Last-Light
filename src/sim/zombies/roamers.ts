@@ -22,7 +22,8 @@ const MAX = 48;
  * the further a tile is from home. When Rook comes within a tile of one, it gets its ring's number of
  * walkers and runners (once a day), on open ground out of his sight; roamers he's left far behind
  * are let go. Home's ring has none, so the start stays calm. Seeded by the map, the tile and the day,
- * so a tile's roamers are the same on every replay.
+ * so a tile's roamers are the same on every replay. Tiles with sea, marsh or flood shallows also hide
+ * the Drowned (B33), lurking where the water is wading-deep.
  */
 export function registerRoamers(
   sim: Simulation,
@@ -43,6 +44,28 @@ export function registerRoamers(
   const open = (x: number, z: number) =>
     !sim.collision.resolve(x, z, 0.6, out, true) && !(sim.water && sim.water.depth(x, z) >= sim.water.wade);
 
+  const lurk = content.balance.zombies.drownedPerTile;
+  const hasDrowned = content.zombies.has('drowned');
+  /** Wading-deep water of the sea, a marsh or a flood (B33): where the Drowned wait. */
+  const shallows = (x: number, z: number) => {
+    const kind = map.water.bodyAt(x, z)?.kind;
+    if (kind !== 'sea' && kind !== 'marsh' && kind !== 'flood') return false;
+    const d = map.depthAt(x, z);
+    return d >= 0.35 && d <= 1.3 && !sim.collision.resolve(x, z, 0.6, out, true);
+  };
+  /** The Drowned lurking in a tile's shallows, out of Rook's sight. */
+  const drown = (tile: ReturnType<WorldMap['ring']>[number], rng: Rng, rx: number, rz: number) => {
+    if (!hasDrowned) return;
+    let placed = 0;
+    for (let tries = 0; tries < lurk * 20 && placed < lurk && roamers.length < MAX; tries++) {
+      const x = rng.range(tile.minX + 1, tile.maxX - 1),
+        z = rng.range(tile.minZ + 1, tile.maxZ - 1);
+      if (Math.hypot(x - rx, z - rz) < MIN_GAP || !shallows(x, z)) continue;
+      roamers.push(zombies.spawn('drowned', x, z, LEASH / 2));
+      placed++;
+    }
+  };
+
   const populate = (tile: ReturnType<WorldMap['ring']>[number], day: number, rx: number, rz: number) => {
     const cx = (tile.minX + tile.maxX) / 2,
       cz = (tile.minZ + tile.maxZ) / 2;
@@ -57,6 +80,7 @@ export function registerRoamers(
       roamers.push(zombies.spawn(kind, x, z, LEASH));
       placed++;
     }
+    if (ring.roamers > 0) drown(tile, rng, rx, rz);
   };
 
   /** Lets go of the dead and the far behind. */

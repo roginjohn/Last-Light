@@ -84,7 +84,7 @@ export const WeaponSchema = v.pipe(
   v.check((w) => w.windup < w.cooldown, 'windup must be shorter than cooldown'),
 );
 
-const ZOMBIE_VISUALS = ['walker', 'runner', 'brute'] as const;
+const ZOMBIE_VISUALS = ['walker', 'runner', 'brute', 'drowned'] as const;
 
 export const ZombieSchema = v.strictObject({
   id: Id,
@@ -92,7 +92,8 @@ export const ZombieSchema = v.strictObject({
   /** Which character build the renderer uses. */
   visual: v.picklist(ZOMBIE_VISUALS),
   /** Behavior tree archetype (B09): walkers crowd in, runners rush and flank, brutes push through. */
-  behavior: v.picklist(['walker', 'runner', 'brute']),
+  /** drowned (B33): lurks in shallow water, quick in it and slow out of it, and can go into deep water. */
+  behavior: v.picklist(['walker', 'runner', 'brute', 'drowned']),
   health: Positive,
   /** Collision radius, metres. */
   radius: v.pipe(v.number(), v.gtValue(0), v.maxValue(1.5)),
@@ -385,6 +386,11 @@ export const BALANCE_SCHEMAS = {
     wanderSpeedScale: v.pipe(v.number(), v.gtValue(0), v.maxValue(1)),
     /** Largest random heading change per tick while wandering, radians. */
     wanderTurn: NonNegative,
+    /** The Drowned's speed × in water (wading depth or deeper) and out of it (B33). */
+    drownedWater: Positive,
+    drownedLand: Positive,
+    /** Drowned lurking in each tile with wading-deep sea, marsh or flood water, out past home's ring (B33). */
+    drownedPerTile: v.pipe(v.number(), v.integer(), v.minValue(0)),
   }),
 };
 
@@ -402,7 +408,6 @@ export { RecipeSchema, TechSchema, type Recipe, type Tech } from './crafting';
 export { PerkSchema, type Perk, type Stat } from './progression';
 export {
   MapSchema,
-  mapTiles,
   type MapDef,
   type TileDef,
   type Prop,
@@ -411,4 +416,5 @@ export {
   type WaterDef,
   type PierDef,
   type KitProp,
+  type RegionDef,
 } from './world';

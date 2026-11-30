@@ -26,6 +26,10 @@ import {
   relayMast,
   transformer,
   waterTower,
+  reeds,
+  lighthouse,
+  wreck,
+  container,
   rock,
   sandbags,
   shop,
@@ -142,6 +146,10 @@ const BUILDERS: Record<PropKind, Builder> = {
   'relay-mast': (k, { x, z, rot }) => relayMast(k, x, z, rot),
   transformer: (k, { x, z, rot }) => transformer(k, x, z, rot),
   'water-tower': (k, { x, z }) => waterTower(k, x, z),
+  reeds: (k, { x, z, scale }) => reeds(k, x, z, scale),
+  lighthouse: (k, { x, z, rot }) => lighthouse(k, x, z, rot),
+  wreck: (k, { x, z, rot }) => wreck(k, x, z, rot),
+  container: (k, { x, z, rot, o }) => container(k, x, z, rot, color(o, 'color'), num(o, 'tilt', 0)),
 };
 
 /**

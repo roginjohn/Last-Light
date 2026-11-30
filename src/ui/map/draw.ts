@@ -75,6 +75,7 @@ const PIN_COLOUR: Record<MapPin['kind'], string> = {
   mast: '#C23B32',
   tower: '#5E6A72',
   sign: '#E8761C',
+  light: '#B9473E',
   place: '#6E5A44',
   drop: '#2E8BC0',
   scout: '#8C5A3C',
@@ -122,13 +123,27 @@ function inView(v: MapView, cam: MapCamera, col: number, row: number): boolean {
   return Math.hypot(b.origin.x + (col + 0.5) * b.size - cam.cx, b.origin.z + (row + 0.5) * b.size - cam.cz) < reach;
 }
 
-function drawGround(g: CanvasRenderingContext2D, v: MapView, cam: MapCamera): void {
+/** The sea, marshes and floods (B33) with their islands, then lakes with theirs. */
+function drawWater(g: CanvasRenderingContext2D, v: MapView, cam: MapCamera): void {
   const b = v.base;
-  for (let row = 0; row < b.rows; row++)
-    for (let col = 0; col < b.cols; col++) {
-      if (!inView(v, cam, col, row)) continue;
-      g.fillStyle = b.tiles[row * b.cols + col]?.color ?? '#CFDDAA';
-      poly(g, cam, tileCorners(v, col, row));
+  g.fillStyle = g.strokeStyle = '#8DB8D6';
+  for (const r of b.regions) {
+    poly(
+      g,
+      cam,
+      r.points.map((p) => [p.x, p.z]),
+    );
+    g.fill();
+  }
+  g.fillStyle = b.tiles[0]?.color ?? '#CFDDAA';
+  for (const r of b.regions)
+    for (const i of r.islands) {
+      g.fillStyle = '#D9CFA6';
+      poly(
+        g,
+        cam,
+        i.points.map((p) => [p.x, p.z]),
+      );
       g.fill();
     }
   g.fillStyle = g.strokeStyle = '#8DB8D6';
@@ -143,7 +158,27 @@ function drawGround(g: CanvasRenderingContext2D, v: MapView, cam: MapCamera): vo
     }
     poly(g, cam, pts);
     g.fill();
+    g.fillStyle = '#D9CFA6';
+    for (const i of l.islands) {
+      g.beginPath();
+      const [sx, sy] = toScreen(cam, i.x, i.z);
+      g.arc(sx, sy, Math.max(1.5, i.r * cam.scale), 0, Math.PI * 2);
+      g.fill();
+    }
+    g.fillStyle = '#8DB8D6';
   }
+}
+
+function drawGround(g: CanvasRenderingContext2D, v: MapView, cam: MapCamera): void {
+  const b = v.base;
+  for (let row = 0; row < b.rows; row++)
+    for (let col = 0; col < b.cols; col++) {
+      if (!inView(v, cam, col, row)) continue;
+      g.fillStyle = b.tiles[row * b.cols + col]?.color ?? '#CFDDAA';
+      poly(g, cam, tileCorners(v, col, row));
+      g.fill();
+    }
+  drawWater(g, v, cam);
   g.lineCap = g.lineJoin = 'round';
   for (const river of b.rivers) {
     g.lineWidth = Math.max(2, river.width * cam.scale);

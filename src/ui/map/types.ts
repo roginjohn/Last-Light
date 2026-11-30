@@ -9,7 +9,9 @@ export interface MapBase {
   tiles: { name: string; color: string }[];
   roads: { x: number; z: number; len: number; width: number; axis: 'x' | 'z' }[];
   rivers: { points: { x: number; z: number }[]; width: number }[];
-  lakes: { x: number; z: number; rx: number; rz: number; rot: number }[];
+  lakes: { x: number; z: number; rx: number; rz: number; rot: number; islands: { x: number; z: number; r: number }[] }[];
+  /** The sea, the marsh, flooded towns (B33), with their islands. */
+  regions: { points: { x: number; z: number }[]; islands: { points: { x: number; z: number }[] }[] }[];
   /** Named places the map can pin: landmarks, and the places kits name. */
   pins: MapPin[];
   home: { x: number; z: number };
@@ -18,7 +20,7 @@ export interface MapBase {
 export interface MapPin {
   id: string;
   name: string;
-  kind: 'home' | 'mast' | 'tower' | 'sign' | 'place' | 'drop' | 'scout';
+  kind: 'home' | 'mast' | 'tower' | 'sign' | 'light' | 'place' | 'drop' | 'scout';
   x: number;
   z: number;
 }

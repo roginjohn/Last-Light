@@ -76,7 +76,7 @@ export function registerFishing(sim: Simulation, content: Content, player: Playe
   let state: FishingState = 'idle',
     timer = 0,
     bobber: { x: number; z: number } | null = null,
-    water: 'lake' | 'river' = 'lake',
+    water: 'lake' | 'river' | 'sea' | 'marsh' | 'flood' = 'lake',
     baited = false,
     hooked: { kind: 'fish'; species: Species } | { kind: 'junk'; junk: Content['balance']['fishing']['junkTable'][number] } | null = null,
     fight: Fight | null = null,

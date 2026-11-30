@@ -1,5 +1,6 @@
 import { fbm2 } from '../core/noise';
-import { mapTiles, type MapDef, type Road, type TileDef } from '../content/schemas';
+import { mapTiles } from '../content/assemble';
+import type { MapDef, Road, TileDef } from '../content/schemas';
 import { Water } from './water';
 
 /** A tile placed on the map: its definition and world bounds (min inclusive, max exclusive). */

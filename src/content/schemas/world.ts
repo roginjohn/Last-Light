@@ -45,10 +45,14 @@ const PROP_KINDS = [
   'relay-mast',
   'transformer',
   'water-tower',
+  'reeds',
+  'lighthouse',
+  'wreck',
+  'container',
 ] as const;
 export type PropKind = (typeof PROP_KINDS)[number];
 /** Props a kit may scatter (nature only: scattered props never block a road, see the validators). */
-const SCATTER_KINDS = ['pine', 'broadleaf', 'dead-tree', 'bush', 'rock', 'debris', 'tire'] as const;
+const SCATTER_KINDS = ['pine', 'broadleaf', 'dead-tree', 'bush', 'rock', 'debris', 'tire', 'reeds'] as const;
 
 /** Builder options: colours, sizes and flags, passed through to the builder as they are. */
 const PropOptions = v.record(v.string(), v.union([v.number(), v.string(), v.boolean(), v.array(v.union([v.number(), v.string()]))]));
@@ -77,6 +81,8 @@ const ScatterSchema = v.strictObject({
   scale: v.optional(v.tuple([Positive, Positive]), [0.9, 1.3]),
   /** Metres kept free on each side of a road. */
   roadMargin: v.optional(NonNegative, 2),
+  /** Only in the water (B33: reeds in the marsh) rather than only out of it. */
+  wet: v.optional(v.boolean(), false),
 });
 
 /**
@@ -88,6 +94,8 @@ const KitPropSchema = v.strictObject({
   ...PropSchema.entries,
   /** 0..1: the share of tiles that get it (seeded per tile), so tiles of one kit differ. */
   chance: v.optional(v.pipe(v.number(), v.gtValue(0), v.maxValue(1)), 1),
+  /** Stands in water (B33: wrecks, flooded houses): kept only where there's water, not dropped for it. */
+  wet: v.optional(v.boolean(), false),
   /** Something to search at it: a lootable kind, offset from the prop's anchor in the prop's own frame. */
   loot: v.optional(v.strictObject({ kind: Id, dx: v.optional(v.number(), 0), dz: v.optional(v.number(), 0) })),
 });
@@ -145,7 +153,27 @@ const LakeSchema = v.strictObject({
   depth: Positive,
   /** 0..0.4: how much the shore wobbles in and out. */
   wobble: v.optional(v.pipe(v.number(), v.minValue(0), v.maxValue(0.4)), 0.12),
+  /** Round islands (B33): dry ground inside the lake, banks sloping up to it. */
+  islands: v.optional(v.array(v.strictObject({ x: v.number(), z: v.number(), r: Positive })), []),
 });
+const Polygon = v.pipe(v.array(Point), v.minLength(3));
+/**
+ * Water over an area (B33): the sea, a marsh, a flooded town. The ground inside the outline is
+ * carved below `level`, deepening from the shore over `shelf` metres to `depth`; islands are holes
+ * of dry ground. `access` is how a player is meant to reach it (the world checks hold the map to it).
+ */
+const RegionSchema = v.strictObject({
+  id: Id,
+  name: v.string(),
+  kind: v.picklist(['sea', 'marsh', 'flood']),
+  points: Polygon,
+  level: v.number(),
+  depth: Positive,
+  shelf: Positive,
+  access: v.picklist(['wade', 'swim', 'boat']),
+  islands: v.optional(v.array(v.strictObject({ id: Id, name: v.string(), points: Polygon })), []),
+});
+export type RegionDef = v.InferOutput<typeof RegionSchema>;
 const RiverSchema = v.strictObject({
   id: Id,
   name: v.string(),
@@ -174,6 +202,7 @@ const WaterSchema = v.strictObject({
   piers: v.optional(v.array(PierSchema), []),
   lakes: v.optional(v.array(LakeSchema), []),
   rivers: v.optional(v.array(RiverSchema), []),
+  regions: v.optional(v.array(RegionSchema), []),
 });
 export type WaterDef = v.InferOutput<typeof WaterSchema>;
 
@@ -181,8 +210,8 @@ export type WaterDef = v.InferOutput<typeof WaterSchema>;
 const LandmarkSchema = v.strictObject({
   id: Id,
   name: v.string(),
-  /** mast: a relay mast (the campaign's objectives); tower: a water tower; sign: a tall roadside sign. */
-  kind: v.picklist(['mast', 'tower', 'sign']),
+  /** mast: a relay mast (the campaign's objectives); tower: a water tower; sign: a tall roadside sign; light: a lighthouse (B33). */
+  kind: v.picklist(['mast', 'tower', 'sign', 'light']),
   x: v.number(),
   z: v.number(),
 });
@@ -226,7 +255,7 @@ export const MapSchema = v.strictObject({
     flats: v.optional(v.array(v.strictObject({ x: v.number(), z: v.number(), r: Positive })), []),
   }),
   roads: v.optional(v.array(RoadSchema), []),
-  water: v.optional(WaterSchema, { bank: 4, piers: [], lakes: [], rivers: [] }),
+  water: v.optional(WaterSchema, { bank: 4, piers: [], lakes: [], rivers: [], regions: [] }),
   kits: v.pipe(v.array(KitSchema), v.minLength(1)),
   /** Hand-placed tiles (ids, props of their own); they take their cells before the layout fills the rest. */
   tiles: v.pipe(v.array(TileSchema), v.minLength(1)),
@@ -262,21 +291,3 @@ export const WorldBalanceSchema = v.strictObject({
     reach: Positive,
   }),
 });
-
-/**
- * Every tile of a map (B31): the hand-placed tiles, then a tile for each layout cell they don't take
- * (row by row), named `<kit>-<col>-<row>`. Layout cells that aren't in the legend ("-" and anything
- * unknown) are left out; the map checks report the gaps.
- */
-export function mapTiles(def: MapDef): TileDef[] {
-  const taken = new Set(def.tiles.map((t) => `${t.col},${t.row}`));
-  const out: TileDef[] = [...def.tiles];
-  def.layout.forEach((line, row) => {
-    [...line].forEach((ch, col) => {
-      const kit = def.legend[ch];
-      if (!kit || taken.has(`${col},${row}`)) return;
-      out.push({ id: `${kit}-${col}-${row}`, col, row, kit, props: [] });
-    });
-  });
-  return out;
-}

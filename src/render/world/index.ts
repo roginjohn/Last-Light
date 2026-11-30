@@ -8,8 +8,6 @@ import { TileStreamer, type StreamStats } from './streaming';
 import { WorkerTileSource } from './tileSource';
 import type { WaterView } from './water';
 
-export { worldColliders, boundaryWalls } from './tileBuilder';
-
 /**
  * The world as drawn (B22): the backdrop past the map's edge, and the map's tiles streamed in and
  * out around the camera, built in the tile worker.

@@ -22,7 +22,7 @@ const OWN_TURN = new Set<PropKind>([
   'rock',
 ]);
 /** Builders that grow with the prop's scale. */
-const SIZED = new Set<PropKind>(['pine', 'broadleaf', 'dead-tree', 'bush', 'rock', 'debris']);
+const SIZED = new Set<PropKind>(['pine', 'broadleaf', 'dead-tree', 'bush', 'rock', 'debris', 'reeds']);
 
 /** Gives every geometry under `root` back (props built only for their footprints). */
 function dropGeometry(root: THREE.Object3D): void {

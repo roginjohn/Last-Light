@@ -16,7 +16,7 @@ export interface WaterWorld {
   depth(x: number, z: number): number;
   /** What bodies stand on: the drawn ground, or a pier's deck. */
   ground?(x: number, z: number): number;
-  body?(x: number, z: number): 'lake' | 'river' | null;
+  body?(x: number, z: number): 'lake' | 'river' | 'sea' | 'marsh' | 'flood' | null;
   pier?(x: number, z: number): boolean;
 }
 

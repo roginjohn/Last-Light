@@ -8,7 +8,7 @@ const Range = v.pipe(
   v.tuple([Positive, Positive]),
   v.check(([a, b]) => a <= b, 'a range runs low to high'),
 );
-const Waters = v.pipe(v.array(v.picklist(['lake', 'river'])), v.minLength(1));
+const Waters = v.pipe(v.array(v.picklist(['lake', 'river', 'sea', 'marsh', 'flood'])), v.minLength(1));
 
 /**
  * Fishing (B27, GAME_PLAN §12, mockup 28): cast from the shore (or a pier), wait for a bite, hook

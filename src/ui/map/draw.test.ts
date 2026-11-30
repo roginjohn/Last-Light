@@ -15,6 +15,7 @@ const view = (seen: number[]): MapView => ({
     roads: [],
     rivers: [],
     lakes: [],
+    regions: [],
     pins: [
       { id: 'home', name: 'Home', kind: 'home', x: 10, z: 10 },
       { id: 'm', name: 'Mast', kind: 'mast', x: 70, z: 20 },
