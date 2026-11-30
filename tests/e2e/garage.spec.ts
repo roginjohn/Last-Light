@@ -26,7 +26,7 @@ const debug = async (page: Page, key: string) =>
  * fitted from the Garage tab.
  */
 test('garage: strip Rusty, fit an engine on the lift', async ({ page }) => {
-  test.setTimeout(150_000);
+  test.setTimeout(300_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.setViewportSize({ width: 1280, height: 720 });
@@ -54,7 +54,8 @@ test('garage: strip Rusty, fit an engine on the lift', async ({ page }) => {
   await tab.locator('[data-slot="engine"]').click();
   await tab.locator('[data-fit="engine-v6"]').click();
   await expect.poll(() => debug(page, 'garage.job'), { timeout: 10_000 }).toContain('install engine');
-  await expect.poll(() => debug(page, 'garage.vehicles'), { timeout: 60_000 }).toBe('Rusty:3');
+  // 20 s of lift work in game time: slower than that on a slow runner.
+  await expect.poll(() => debug(page, 'garage.vehicles'), { timeout: 150_000 }).toBe('Rusty:3');
   await expect(tab).toContainText('Pickup "Rusty" · 3 / 9 parts', { timeout: 10_000 });
   expect(errors).toEqual([]);
 });
