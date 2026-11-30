@@ -75,7 +75,7 @@
   - **every water area by its intended means:** the marsh on foot; the deep bay, Lowtown and both islands only by swimming, never on foot; every place to search reachable, the wet ones by swimming;
   - **the Drowned:** they lurk in sea, marsh or flood shallows; they're quicker in water and slower on land than their base speed; they go into deep water, where walkers don't.
 - Every tile still passes the world checks.
-- The single-core e2e run: E2E_RESULT.
+- The single-core e2e run: 158 passed, 8 failed. Fixed here: the water spec (it now swims east of the lake's new island) and the water look-dev golden (updated for the island). Four phone visual tests timed out taking screenshots and passed on a rerun. Fishing and the world walk are too slow on one core here; B31's code fails the same way.
 
 ---
 
