@@ -7,6 +7,7 @@ import {
   BuildKit,
   floodlight,
   gardenBed,
+  garageLift,
   generator,
   kitchen,
   radioBench,
@@ -49,6 +50,7 @@ const PIECE_MODELS: Record<PieceModel, (k: BuildKit, depth: number) => THREE.Obj
   barbed: barbedWire,
   tripwire,
   bed: gardenBed,
+  garage: garageLift,
 };
 
 /** One baked model drawn once per wall segment (a few instanced draws for every wall). */

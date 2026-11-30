@@ -1,0 +1,102 @@
+import * as THREE from 'three';
+import { PALETTE } from '../palette';
+import { at, box, rbox, type BuildKit } from '../kit';
+
+/**
+ * Vehicles on the Garage lift (B34, mockup 25), built along +x around the origin. Each part slot is
+ * drawn only when a part fills it, so the lift shows how far a build has got.
+ */
+
+/** Which slots are filled (by slot id). */
+export type FilledSlots = ReadonlySet<string>;
+
+const CYL = (r: number, h: number, seg = 12) => new THREE.CylinderGeometry(r, r, h, seg);
+
+type Paint = { roughness: number; metalness: number };
+const BODY: Paint = { roughness: 0.6, metalness: 0.2 };
+
+/** The hood: shut over an engine, or propped open on an empty bay. */
+function front(k: BuildKit, g: THREE.Group, filled: FilledSlots, paint: string, W: number): void {
+  const hood = k.mesh(box(1.25, 0.08, W - 0.1), paint, BODY);
+  if (filled.has('engine')) {
+    g.add(at(hood, 2.0, 1.12, 0));
+    g.add(at(k.mesh(box(1.2, 0.5, W - 0.12), paint, BODY), 2.0, 0.86, 0));
+    g.add(at(k.mesh(box(0.7, 0.4, 0.9), '#5b5f63', { metalness: 0.5 }), 2.0, 1.0, 0));
+  } else {
+    g.add(at(hood, 1.55, 1.6, 0, 0, 0, 1.1));
+    g.add(at(k.mesh(box(1.2, 0.3, W - 0.12), PALETTE.steel), 2.0, 0.7, 0));
+  }
+}
+
+/** The bed: walls, a floor and a roof rack with a cargo bed fitted, else bare rails. */
+function back(k: BuildKit, g: THREE.Group, filled: FilledSlots, paint: string, W: number): void {
+  if (!filled.has('bed')) {
+    for (const z of [-0.45, 0.45]) g.add(at(k.mesh(box(2.1, 0.1, 0.1), PALETTE.rust), -1.35, 0.6, z));
+    return;
+  }
+  g.add(at(k.mesh(box(2.1, 0.08, W - 0.1), PALETTE.woodD), -1.35, 0.78, 0));
+  for (const z of [-W / 2 + 0.05, W / 2 - 0.05]) g.add(at(k.mesh(box(2.1, 0.45, 0.08), paint, BODY), -1.35, 1.0, z));
+  g.add(at(k.mesh(box(0.08, 0.45, W - 0.1), paint, BODY), -2.38, 1.0, 0));
+  g.add(at(k.mesh(box(1.2, 0.05, 1.5), PALETTE.steel), 0.4, 1.92, 0));
+}
+
+/** The smaller parts: seat, tank, battery, ram bar, armor and the light bar. */
+function extras(k: BuildKit, g: THREE.Group, filled: FilledSlots, W: number): void {
+  if (filled.has('seat')) g.add(at(k.mesh(box(0.5, 0.45, W - 0.4), '#7a4a3a'), 0.15, 1.25, 0));
+  if (filled.has('tank')) g.add(at(k.mesh(CYL(0.25, 0.9), PALETTE.steel), -0.7, 0.48, 0.62, Math.PI / 2, 0, Math.PI / 2));
+  if (filled.has('battery')) g.add(at(k.mesh(box(0.3, 0.22, 0.2), '#2a2c2e'), 2.35, 1.0, -0.6));
+  if (filled.has('ram')) {
+    g.add(at(k.mesh(box(0.1, 0.5, W + 0.1), PALETTE.steel), 2.75, 0.75, 0));
+    for (const z of [-0.6, 0, 0.6]) g.add(at(k.mesh(box(0.25, 0.08, 0.08), PALETTE.steel), 2.68, 0.95, z));
+  }
+  if (filled.has('armor'))
+    for (const z of [-W / 2 - 0.03, W / 2 + 0.03]) g.add(at(k.mesh(box(1.4, 0.6, 0.05), PALETTE.rust, { metalness: 0.4 }), 0.55, 1.05, z));
+  if (filled.has('lights'))
+    g.add(at(k.mesh(box(0.12, 0.1, 1.1), PALETTE.lamp, { emissive: '#ffd27a', emissiveIntensity: 0.5 }), 0.95, 1.95, 0));
+}
+
+/** A pickup (B34): `paint` for the body; a stripped donor shows bare hubs and a rusted frame. */
+export function pickupTruck(k: BuildKit, filled: FilledSlots, paint = '#3F5B52'): THREE.Group {
+  const g = new THREE.Group();
+  const W = 1.9;
+  // The frame and cab are always there: that's the donor.
+  g.add(at(k.mesh(box(4.8, 0.18, 1.2), PALETTE.steel), 0, 0.42, 0));
+  g.add(at(k.mesh(rbox(1.7, 0.75, W, 0.08, 1), paint, BODY), 0.55, 0.98, 0));
+  g.add(at(k.mesh(rbox(1.5, 0.55, W - 0.1, 0.08, 1), paint, BODY), 0.4, 1.6, 0));
+  g.add(at(k.mesh(box(0.08, 0.44, W - 0.3), PALETTE.glass, { roughness: 0.25 }), 1.16, 1.6, 0, 0, 0, -0.35));
+  front(k, g, filled, paint, W);
+  back(k, g, filled, paint, W);
+  extras(k, g, filled, W);
+  // Wheels, or the bare hubs it's sitting on.
+  for (const x of [-1.5, 1.75])
+    for (const z of [-W / 2, W / 2]) {
+      if (filled.has('wheels')) g.add(at(k.mesh(CYL(0.42, 0.32, 14), PALETTE.tire), x, 0.42, z, Math.PI / 2));
+      else g.add(at(k.mesh(CYL(0.18, 0.2, 8), PALETTE.rust), x, 0.32, z, Math.PI / 2));
+    }
+  g.name = 'pickup';
+  return g;
+}
+
+/** A bicycle (B34): the frame, then wheels, chain and pedals, a saddle and a rack as they're fitted. */
+export function bicycle(k: BuildKit, filled: FilledSlots): THREE.Group {
+  const g = new THREE.Group();
+  const tube = (len: number, x: number, y: number, rz: number) =>
+    g.add(at(k.mesh(box(len, 0.05, 0.05), PALETTE.orange), x, y, 0, 0, 0, rz));
+  // The frame (always there).
+  tube(0.62, 0.02, 0.62, 0.25);
+  tube(0.55, -0.2, 0.5, -1.0);
+  tube(0.5, 0.33, 0.52, 1.15);
+  tube(0.42, -0.38, 0.36, 0.1);
+  g.add(at(k.mesh(box(0.05, 0.4, 0.05), PALETTE.steel), 0.42, 0.85, 0, 0, 0, -0.3));
+  g.add(at(k.mesh(box(0.05, 0.05, 0.5), PALETTE.steel), 0.47, 1.04, 0));
+  if (filled.has('wheels'))
+    for (const x of [-0.58, 0.58]) g.add(at(k.mesh(new THREE.TorusGeometry(0.33, 0.035, 6, 18), PALETTE.tire), x, 0.35, 0));
+  if (filled.has('drive')) {
+    g.add(at(k.mesh(CYL(0.1, 0.03, 12), PALETTE.steel), -0.05, 0.3, 0.05, Math.PI / 2));
+    g.add(at(k.mesh(box(0.55, 0.02, 0.02), PALETTE.wire), -0.3, 0.32, 0.06));
+  }
+  if (filled.has('seat')) g.add(at(k.mesh(rbox(0.24, 0.06, 0.12, 0.02, 1), PALETTE.boots), -0.22, 0.86, 0));
+  if (filled.has('rack')) g.add(at(k.mesh(box(0.36, 0.04, 0.22), PALETTE.wood), -0.55, 0.74, 0));
+  g.name = 'bicycle';
+  return g;
+}

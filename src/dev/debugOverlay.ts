@@ -26,6 +26,8 @@ export interface DebugApi {
   farmKit(): void;
   /** Every planted bed grows this many in-game days at once, watered (B28 tests). */
   farmGrow(days: number): void;
+  /** Every vehicle part, a frame and a wrench into the stash, and the slots' tech (B34 tests). */
+  garageKit(): void;
 }
 
 /**

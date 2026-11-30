@@ -89,6 +89,7 @@ async function boot(): Promise<void> {
         fishHook: () => game.sim.commands.push('fishing/debugHook', {}),
         farmKit: () => game.sim.commands.push('farming/debugKit', {}),
         farmGrow: (days) => game.sim.commands.push('farming/debugGrow', { days }),
+        garageKit: () => game.sim.commands.push('garage/debugKit', {}),
       }),
     );
   }

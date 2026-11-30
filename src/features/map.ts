@@ -2,6 +2,7 @@ import type { FeatureModule } from '../app/featureModule';
 import { getExplore, registerExplore } from '../sim/explore';
 import { playerOf } from '../sim/player';
 import { getRadio } from '../sim/radio';
+import { getGarage } from '../sim/garage';
 import { getScout } from '../sim/scout';
 import type { MapBase, MapPin } from '../ui/map/types';
 import type * as MapViews from './views/mapView';
@@ -38,13 +39,20 @@ export const map: FeatureModule = {
       for (let r = 0; r < b.rows; r++) for (let c = 0; c < b.cols; c++) seen[r * b.cols + c] = explore.seen(c, r) ? 1 : 0;
       return seen;
     };
-    /** Scout and a supply drop not yet opened. */
+    /** Scout, a supply drop not yet opened, and donor vehicles seen but not yet stripped (B34). */
     const livePins = (): MapPin[] => {
       const out: MapPin[] = [];
       const s = getScout(sim)?.eid() ?? -1;
       if (s >= 0) out.push({ id: 'scout', name: 'Scout', kind: 'scout', x: T.x[s] ?? 0, z: T.z[s] ?? 0 });
       const drop = getRadio(sim)?.drop();
       if (drop && !drop.opened) out.push({ id: 'drop', name: drop.name, kind: 'drop', x: drop.x, z: drop.z });
+      for (const d of getGarage(sim)?.donors.list() ?? [])
+        if (
+          !d.stripped &&
+          base &&
+          explore.seen(Math.floor((d.def.x - base.origin.x) / base.size), Math.floor((d.def.z - base.origin.z) / base.size))
+        )
+          out.push({ id: d.def.id, name: `${d.def.name} · ${d.def.place}`, kind: 'vehicle', x: d.def.x, z: d.def.z });
       return out;
     };
     const mastsFound = (b: MapBase) =>

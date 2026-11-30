@@ -23,8 +23,8 @@ export const RecipeSchema = v.strictObject({
   time: Positive,
   inputs: v.pipe(v.array(Stack), v.minLength(1)),
   output: Stack,
-  /** The label on the right of the recipe list (mockup 08): Weapon, Medical, Material, Food, Tool. */
-  group: v.picklist(['weapon', 'tool', 'medical', 'material', 'food']),
+  /** The label on the right of the recipe list (mockup 08): Weapon, Medical, Material, Food, Tool, Vehicle (B34). */
+  group: v.picklist(['weapon', 'tool', 'medical', 'material', 'food', 'vehicle']),
 });
 
 /** A tech tree node (B18): learned by paying its cost once its parents are known. Must stay acyclic. */

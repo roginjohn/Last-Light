@@ -29,6 +29,7 @@ export {
   sawhorse,
   kitchen,
   radioBench,
+  garageLift,
   supplyCrate,
   smoker,
   gardenBed,

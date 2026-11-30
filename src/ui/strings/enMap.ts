@@ -28,6 +28,7 @@ export const EN_MAP = {
     place: 'Place',
     drop: 'Supply drop',
     scout: 'Scout',
+    vehicle: 'Donor vehicle',
   },
   minimap: 'Minimap: open the map',
   waypointAt: (where: string) => `Waypoint ${where}`,

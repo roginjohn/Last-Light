@@ -6,6 +6,7 @@ import type { CraftActions, CraftView, TrackView } from './crafting/types';
 import type { WaveCardView } from './hud/waveTypes';
 import type { DawnView, LevelView, ProgressActions, SkillsView } from './progress/types';
 import type { RadioView } from './radio/types';
+import type { GarageActions, GarageView } from './garage/types';
 import type { MapActions, MapView } from './map/types';
 import type { FishingView, FishLogView } from './fishing/types';
 import type { GardenView } from './farming/types';
@@ -94,6 +95,8 @@ export interface HudStore {
   tracking: Signal<TrackView | null>;
   /** The Radio tab (B25), or null without a radio. Rebuilt only while the inventory is open. */
   radio: Signal<RadioView | null>;
+  /** The Garage tab (B34), or null before vehicles are known about. Rebuilt only while the inventory is open. */
+  garage: Signal<GarageView | null>;
   /** The map (B32): the Map tab and the minimap; null without one. Changes often: read it only where it's drawn. */
   map: Signal<MapView | null>;
   /** Whether there's a map (B32): buttons and tabs read this, not `map`, so they don't re-render with it. */
@@ -165,6 +168,8 @@ export interface HudStore {
     farming: { choose(crop: string): void };
     /** The map (B32): set or clear the waypoint. */
     map: MapActions;
+    /** The Garage (B34): fit and take off parts, start a vehicle from a frame. */
+    garage: GarageActions;
   };
   /** Screen size class, orientation and safe areas (M1). */
   layout: Signal<Layout>;
@@ -212,6 +217,7 @@ export function createHudStore(): HudStore {
     craft: signal<CraftView | null>(null),
     tracking: signal<TrackView | null>(null),
     radio: signal<RadioView | null>(null),
+    garage: signal<GarageView | null>(null),
     map: signal<MapView | null>(null),
     hasMap: signal(false),
     menuTab: signal('backpack'),
@@ -240,6 +246,7 @@ export function createHudStore(): HudStore {
       scout: { toggle: () => {}, command: () => {} },
       farming: { choose: () => {} },
       map: { waypoint: () => {} },
+      garage: { install: () => {}, remove: () => {}, cancel: () => {}, start: () => {} },
     },
     layout: signal<Layout>({
       sizeClass: 'desktop',

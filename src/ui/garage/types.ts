@@ -1,0 +1,79 @@
+/** A part Rook could fit in a slot (B34): one line per kind of part he has. */
+export interface GarageChoice {
+  item: string;
+  name: string;
+  /** 1–3. */
+  quality: number;
+  /** The best one's durability left, 0..1. */
+  wear: number;
+  count: number;
+  /** What it adds ("+60 km/h · 2.5 L/km"). */
+  detail: string;
+  /** Why it can't be fitted now, or null. */
+  reason: string | null;
+}
+
+/** One part slot (mockup 25's tiles). */
+export interface GarageSlotView {
+  id: string;
+  name: string;
+  /** The part in it, or null. */
+  part: string | null;
+  /** "V6 · salvaged" style detail, or what an empty slot needs. */
+  detail: string;
+  /** 1–3 bars filled, 0 when empty. */
+  quality: number;
+  /** Durability left, 0..1 (the bars' colour). */
+  wear: number;
+  required: boolean;
+  /** "needs wiring": its tech isn't known yet. */
+  locked: boolean;
+  /** The lift is working on this slot: 0..1, else null. */
+  working: number | null;
+  choices: GarageChoice[];
+  /** Why the fitted part can't be taken off now, or null. */
+  removeReason: string | null;
+}
+
+export interface GarageVehicleView {
+  uid: number;
+  /** "Rusty" */
+  name: string;
+  /** "Pickup" */
+  kind: string;
+  /** The tab's second line ("restore · 24 slots"). */
+  sub: string;
+  /** 'PICKUP "RUSTY" · 7 / 9 PARTS' (shown in capitals by CSS). */
+  title: string;
+  slots: GarageSlotView[];
+  stats: { label: string; value: string; warn?: boolean }[];
+  /** Every required slot is filled. */
+  ready: boolean;
+  /** "Ready to drive" or what's missing. */
+  status: string;
+}
+
+/** The Garage tab (B34, mockup 25). */
+export interface GarageView {
+  heading: string;
+  /** Shown instead of vehicles (none yet: how to get one). */
+  empty: string | null;
+  vehicles: GarageVehicleView[];
+  /** Frames Rook has that could start a vehicle. */
+  starts: { frame: string; label: string; reason: string | null }[];
+  /** The lift's work. */
+  job: { uid: number; slot: string; label: string; progress: number; left: string } | null;
+  /** Fuel, wear and the night: the mockup's note. */
+  note: string;
+  /** Rook is away from home: the stash's parts aren't listed and lift work can't start. */
+  away: boolean;
+  /** Seconds of lift work to fit a part, and to take one off. */
+  times: [number, number];
+}
+
+export interface GarageActions {
+  install(vehicle: number, slot: string, item: string): void;
+  remove(vehicle: number, slot: string): void;
+  cancel(): void;
+  start(frame: string): void;
+}

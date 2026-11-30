@@ -13,6 +13,7 @@ import { WaterBalanceSchema } from './water';
 import { FishingBalanceSchema } from './fishing';
 import { FarmingBalanceSchema } from './farming';
 import { ScoutBalanceSchema } from './scout';
+import { PartSchema, VehiclesBalanceSchema } from './vehicles';
 
 /**
  * Content schemas (BUILD_PLAN.md §3, "content is data"). Every JSON file under `src/content/` is
@@ -51,6 +52,8 @@ export const ItemSchema = v.strictObject({
   use: v.optional(UseEffectSchema),
   /** Blueprints (B20): the recipe it teaches, learned the moment Rook picks it up. */
   blueprint: v.optional(Id),
+  /** A vehicle part (B34): its slot kind, the vehicles it fits, quality and durability, and what it adds. */
+  part: v.optional(PartSchema),
 });
 
 /** Combat stats for an item. `id` is the item's id, and that item must have category "weapon". */
@@ -232,6 +235,8 @@ export const BALANCE_SCHEMAS = {
   water: WaterBalanceSchema,
   fishing: FishingBalanceSchema,
   farming: FarmingBalanceSchema,
+  /** The Garage, part slots and vehicles (B34). */
+  vehicles: VehiclesBalanceSchema,
   /** The open world: the map played, tile streaming and the world checks (B22). */
   world: WorldBalanceSchema,
   /** The day/night cycle (B12, GAME_PLAN §2). Phase lengths in real seconds at 1× speed. */
@@ -406,6 +411,7 @@ export { LootableSchema, SiteSchema, type Lootable, type Site } from './scavenge
 export { StructureSchema, type Structure } from './build';
 export { RecipeSchema, TechSchema, type Recipe, type Tech } from './crafting';
 export { PerkSchema, type Perk, type Stat } from './progression';
+export { type Part, type Vehicle, type VehicleStat } from './vehicles';
 export {
   MapSchema,
   type MapDef,

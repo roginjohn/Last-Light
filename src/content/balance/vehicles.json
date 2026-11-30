@@ -1,0 +1,60 @@
+{
+  "garage": "garage",
+  "install": 20,
+  "remove": 10,
+  "noise": 10,
+  "max": 4,
+  "wornShare": 0.6,
+  "strip": { "tool": "wrench", "hold": 12, "reach": 3.2, "noise": 14 },
+  "vehicles": [
+    {
+      "id": "bicycle",
+      "name": "Bicycle",
+      "obtained": "craft",
+      "frame": "bicycle-frame",
+      "model": "bicycle",
+      "base": { "speed": 0, "cargo": 0, "noise": 0 },
+      "slots": [
+        { "id": "wheels", "name": "Wheels", "kind": "wheels", "required": true },
+        { "id": "drive", "name": "Chain and pedals", "kind": "drive", "required": true },
+        { "id": "seat", "name": "Saddle", "kind": "seat", "required": true },
+        { "id": "rack", "name": "Rack", "kind": "cargo", "required": false }
+      ],
+      "description": "Silent and needs no fuel, but slow, and nothing between Rook and the dead."
+    },
+    {
+      "id": "pickup",
+      "name": "Pickup",
+      "obtained": "restore",
+      "model": "pickup",
+      "base": { "speed": 0, "cargo": 0, "noise": 0 },
+      "slots": [
+        { "id": "engine", "name": "Engine", "kind": "engine", "required": true },
+        { "id": "wheels", "name": "Wheels ×4", "kind": "wheels", "required": true },
+        { "id": "battery", "name": "Battery", "kind": "battery", "required": true },
+        { "id": "tank", "name": "Fuel tank", "kind": "tank", "required": true },
+        { "id": "seat", "name": "Seats", "kind": "seat", "required": true },
+        { "id": "bed", "name": "Cargo bed", "kind": "cargo", "required": false },
+        { "id": "ram", "name": "Ram bar", "kind": "ram", "required": false },
+        { "id": "armor", "name": "Armor plates", "kind": "armor", "required": false },
+        { "id": "lights", "name": "Floodlights", "kind": "lights", "required": false, "tech": "electrics" }
+      ],
+      "description": "The all-rounder: room for cargo and for Scout, but loud and thirsty."
+    }
+  ],
+  "donors": [
+    {
+      "id": "rusty",
+      "vehicle": "pickup",
+      "name": "Rusty",
+      "place": "Hale Farm",
+      "x": -48,
+      "z": 142,
+      "rot": 0.4,
+      "parts": [
+        { "slot": "seat", "item": "bench-seat", "wear": 0.45 },
+        { "slot": "bed", "item": "cargo-bed", "wear": 0.6 }
+      ]
+    }
+  ]
+}

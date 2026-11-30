@@ -42,8 +42,10 @@ function slotView(content: Content, s: Stack | null, wear?: number): SlotView | 
   };
 }
 
-/** A weapon's wear (0..1) and stats; −1 and none for everything else. */
+/** A weapon's wear (0..1) and stats, a vehicle part's wear (B34); −1 and none for everything else. */
 function weaponView(content: Content, id: string, durability: number): Pick<SlotView, 'wear' | 'stats'> {
+  const part = content.items.has(id) ? content.items.get(id).part : undefined;
+  if (part) return { wear: Math.max(0, Math.min(1, durability / part.durability)), stats: [] };
   if (!content.weapons.has(id)) return { wear: -1, stats: [] };
   const w = content.weapons.get(id);
   return { wear: Math.max(0, Math.min(1, durability / w.durability)), stats: weaponStats(w, durability) };

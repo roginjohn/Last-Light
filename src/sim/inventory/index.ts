@@ -79,7 +79,7 @@ export interface Inventory {
   hasTool(tool: string): boolean;
   /** Another module changed the containers directly (a battery used, B15): views refresh. */
   bump(): void;
-  /** A fresh item's wear: a weapon's durability, a flashlight's charge, else 0 (crafted items, B18). */
+  /** A fresh item's wear: a weapon's durability, a flashlight's charge, a part's durability, else 0 (crafted items, B18). */
   wearOf(item: string): number;
   rules: ItemRules;
 }
@@ -137,10 +137,10 @@ export function registerInventory(
   const start = player.attack.weaponId(e);
   if (start) equipment.slots[PRIMARY] = { item: start, count: 1, durability: A.durability[e]! };
 
-  /** A fresh item's wear: a weapon's durability, a flashlight's charge (one battery, B15), else 0. */
+  /** A fresh item's wear: a weapon's durability, a flashlight's charge (one battery, B15), a vehicle part's (B34), else 0. */
   function durabilityOf(id: string): number {
     if (content.weapons.has(id)) return content.weapons.get(id).durability;
-    return items.has(id) ? (items.get(id).charge ?? 0) : 0;
+    return items.has(id) ? (items.get(id).charge ?? items.get(id).part?.durability ?? 0) : 0;
   }
   const container = (id: ContainerId): Container | null => (id === 'backpack' ? backpack : id === 'equipment' ? equipment : stash);
   const stashReachable = () => !!stash && Math.hypot(T.x[e]! - player.home.x, T.z[e]! - player.home.z) <= cfg.stashReach;

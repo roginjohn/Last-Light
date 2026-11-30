@@ -20,7 +20,7 @@ export interface MapBase {
 export interface MapPin {
   id: string;
   name: string;
-  kind: 'home' | 'mast' | 'tower' | 'sign' | 'light' | 'place' | 'drop' | 'scout';
+  kind: 'home' | 'mast' | 'tower' | 'sign' | 'light' | 'place' | 'drop' | 'scout' | 'vehicle';
   x: number;
   z: number;
 }

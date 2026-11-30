@@ -73,5 +73,25 @@
       }
     ],
     "description": "Garden beds and a watering can: plant seeds, keep them watered, harvest."
+  },
+  {
+    "id": "vehicles",
+    "name": "Vehicles",
+    "requires": ["metalworking"],
+    "cost": [
+      {
+        "item": "machine-parts",
+        "count": 2
+      },
+      {
+        "item": "wire",
+        "count": 4
+      },
+      {
+        "item": "scrap-metal",
+        "count": 8
+      }
+    ],
+    "description": "A garage lift and part slots: craft a bicycle, restore a pickup from a found chassis."
   }
 ]

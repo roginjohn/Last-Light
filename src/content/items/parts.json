@@ -1,0 +1,286 @@
+[
+  {
+    "id": "bicycle-frame",
+    "name": "Bicycle frame",
+    "category": "part",
+    "stack": 1,
+    "weight": 6,
+    "description": "Welded tube and a fork. Start a bicycle on the Garage lift."
+  },
+  {
+    "id": "bike-wheels",
+    "name": "Bike wheels",
+    "category": "part",
+    "stack": 1,
+    "weight": 4.0,
+    "description": "Two laced wheels with patched tubes.",
+    "part": {
+      "kind": "wheels",
+      "fits": ["bicycle"],
+      "quality": 2,
+      "durability": 80,
+      "stats": {
+        "speed": 14
+      }
+    }
+  },
+  {
+    "id": "bike-chain",
+    "name": "Chain and pedals",
+    "category": "part",
+    "stack": 1,
+    "weight": 1.5,
+    "description": "A greased chain, cranks and pedals.",
+    "part": {
+      "kind": "drive",
+      "fits": ["bicycle"],
+      "quality": 2,
+      "durability": 80,
+      "stats": {
+        "speed": 8
+      }
+    }
+  },
+  {
+    "id": "bike-saddle",
+    "name": "Saddle",
+    "category": "part",
+    "stack": 1,
+    "weight": 1.0,
+    "description": "Padded with rag and tape.",
+    "part": {
+      "kind": "seat",
+      "fits": ["bicycle"],
+      "quality": 1,
+      "durability": 60,
+      "stats": {
+        "seats": 1
+      }
+    }
+  },
+  {
+    "id": "bike-rack",
+    "name": "Rear rack",
+    "category": "part",
+    "stack": 1,
+    "weight": 2.0,
+    "description": "A plank rack over the back wheel.",
+    "part": {
+      "kind": "cargo",
+      "fits": ["bicycle"],
+      "quality": 1,
+      "durability": 60,
+      "stats": {
+        "cargo": 4
+      }
+    }
+  },
+  {
+    "id": "engine-i4",
+    "name": "Engine · I4, rusty",
+    "category": "part",
+    "stack": 1,
+    "weight": 18.0,
+    "description": "A tired four-cylinder. It runs, mostly.",
+    "part": {
+      "kind": "engine",
+      "fits": ["pickup"],
+      "quality": 1,
+      "durability": 60,
+      "stats": {
+        "speed": 52,
+        "fuel": 2.0,
+        "noise": 36
+      }
+    }
+  },
+  {
+    "id": "engine-v6",
+    "name": "Engine · V6",
+    "category": "part",
+    "stack": 1,
+    "weight": 22.0,
+    "description": "A salvaged V6 with life left in it.",
+    "part": {
+      "kind": "engine",
+      "fits": ["pickup"],
+      "quality": 2,
+      "durability": 90,
+      "stats": {
+        "speed": 60,
+        "fuel": 2.5,
+        "noise": 40
+      }
+    }
+  },
+  {
+    "id": "engine-v8",
+    "name": "Engine · V8",
+    "category": "part",
+    "stack": 1,
+    "weight": 26.0,
+    "description": "A rebuilt V8. Fast, thirsty and loud.",
+    "part": {
+      "kind": "engine",
+      "fits": ["pickup"],
+      "quality": 3,
+      "durability": 120,
+      "stats": {
+        "speed": 70,
+        "fuel": 3.2,
+        "noise": 48
+      }
+    }
+  },
+  {
+    "id": "car-wheels",
+    "name": "Wheels ×4 · road",
+    "category": "part",
+    "stack": 1,
+    "weight": 16.0,
+    "description": "Four road tyres with some tread left.",
+    "part": {
+      "kind": "wheels",
+      "fits": ["pickup"],
+      "quality": 1,
+      "durability": 60,
+      "stats": {
+        "speed": 8
+      }
+    }
+  },
+  {
+    "id": "offroad-wheels",
+    "name": "Wheels ×4 · all-terrain",
+    "category": "part",
+    "stack": 1,
+    "weight": 20.0,
+    "description": "Four chunky all-terrain tyres.",
+    "part": {
+      "kind": "wheels",
+      "fits": ["pickup"],
+      "quality": 3,
+      "durability": 120,
+      "stats": {
+        "speed": 12
+      }
+    }
+  },
+  {
+    "id": "car-battery",
+    "name": "Battery · 12 V",
+    "category": "part",
+    "stack": 1,
+    "weight": 8.0,
+    "description": "A 12 V car battery that still holds a charge.",
+    "part": {
+      "kind": "battery",
+      "fits": ["pickup"],
+      "quality": 2,
+      "durability": 90,
+      "stats": {}
+    }
+  },
+  {
+    "id": "fuel-tank",
+    "name": "Fuel tank · 60 L",
+    "category": "part",
+    "stack": 1,
+    "weight": 7.0,
+    "description": "A riveted 60-litre tank.",
+    "part": {
+      "kind": "tank",
+      "fits": ["pickup"],
+      "quality": 2,
+      "durability": 90,
+      "stats": {
+        "tank": 60
+      }
+    }
+  },
+  {
+    "id": "bench-seat",
+    "name": "Bench seat",
+    "category": "part",
+    "stack": 1,
+    "weight": 9.0,
+    "description": "A split vinyl bench. Room for Rook, Scout and one more.",
+    "part": {
+      "kind": "seat",
+      "fits": ["pickup"],
+      "quality": 2,
+      "durability": 90,
+      "stats": {
+        "seats": 3
+      }
+    }
+  },
+  {
+    "id": "cargo-bed",
+    "name": "Cargo bed + rack",
+    "category": "part",
+    "stack": 1,
+    "weight": 14.0,
+    "description": "A bed liner and a roof rack.",
+    "part": {
+      "kind": "cargo",
+      "fits": ["pickup"],
+      "quality": 2,
+      "durability": 90,
+      "stats": {
+        "cargo": 24
+      }
+    }
+  },
+  {
+    "id": "ram-bar",
+    "name": "Ram bar",
+    "category": "part",
+    "stack": 1,
+    "weight": 10.0,
+    "description": "Welded pipe over the grille. Walkers go under; Brutes don't.",
+    "part": {
+      "kind": "ram",
+      "fits": ["pickup"],
+      "quality": 2,
+      "durability": 90,
+      "stats": {
+        "ram": 1
+      }
+    }
+  },
+  {
+    "id": "armor-plates",
+    "name": "Armor plates",
+    "category": "part",
+    "stack": 1,
+    "weight": 18.0,
+    "description": "Scrap plate bolted over the doors and glass.",
+    "part": {
+      "kind": "armor",
+      "fits": ["pickup"],
+      "quality": 2,
+      "durability": 90,
+      "stats": {
+        "armor": 0.3
+      }
+    }
+  },
+  {
+    "id": "vehicle-lights",
+    "name": "Floodlights",
+    "category": "part",
+    "stack": 1,
+    "weight": 3.0,
+    "description": "A light bar wired to the battery.",
+    "part": {
+      "kind": "lights",
+      "fits": ["pickup"],
+      "quality": 2,
+      "durability": 90,
+      "stats": {
+        "light": 25
+      }
+    }
+  }
+]

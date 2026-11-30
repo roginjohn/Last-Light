@@ -4,6 +4,7 @@ import { useFocusTrap } from '../controls';
 import { CraftingPanel } from '../crafting/CraftingPanel';
 import { SkillsPanel } from '../progress/SkillsPanel';
 import { RadioPanel } from '../radio/RadioPanel';
+import { GaragePanel } from '../garage/GaragePanel';
 import { lazyComponent } from '../lazy';
 import { EN } from '../strings/en';
 import type { HudStore } from '../store';
@@ -31,6 +32,8 @@ interface Shared {
   radio: JSX.Element | null;
   /** The Map tab (B32). */
   map: JSX.Element | null;
+  /** The Garage tab, once vehicles are known about (B34). */
+  garage: JSX.Element | null;
   send(a: InventoryAction): void;
   selected: Ref | null;
   held: Ref | null;
@@ -39,12 +42,12 @@ interface Shared {
   onClose(): void;
 }
 
-type Tab = 'backpack' | 'crafting' | 'map' | 'skills' | 'radio';
+type Tab = 'backpack' | 'crafting' | 'map' | 'skills' | 'radio' | 'garage';
 
 /** The panel for a tab other than the backpack, if that tab exists. */
 const panelOf = (p: Shared): JSX.Element | null => (p.tab === 'backpack' ? null : p[p.tab]);
 
-/** Backpack, Crafting (B18), Map (B32), Skills (B20) and Radio (B25) switch the screen; Journal comes in a later batch. */
+/** Backpack, Crafting (B18), Map (B32), Skills (B20), Radio (B25) and Garage (B34) switch the screen; Journal comes in a later batch. */
 function Tabs({ p }: { p: Shared }): JSX.Element {
   const { tab, setTab } = p;
   const tabs: [Tab, string][] = [['backpack', I.backpack]];
@@ -52,6 +55,7 @@ function Tabs({ p }: { p: Shared }): JSX.Element {
   if (p.map) tabs.push(['map', I.map]);
   if (p.skills) tabs.push(['skills', I.skills]);
   if (p.radio) tabs.push(['radio', EN.radio.tab]);
+  if (p.garage) tabs.push(['garage', EN.garage.tab]);
   return (
     <nav class="ll-tabs" role="tablist" aria-label={I.tabs}>
       {tabs.map(([t, label]) => (
@@ -233,14 +237,16 @@ function PhoneLayout({
 }
 
 /** The other tabs' panels, each only when its feature is on. */
-function panels(hud: HudStore, phone: boolean): Pick<Shared, 'crafting' | 'skills' | 'radio' | 'map'> {
+function panels(hud: HudStore, phone: boolean): Pick<Shared, 'crafting' | 'skills' | 'radio' | 'map' | 'garage'> {
   const craft = hud.craft.value,
     skills = hud.skills.value,
-    radio = hud.radio.value;
+    radio = hud.radio.value,
+    garage = hud.garage.value;
   return {
     crafting: craft ? <CraftingPanel v={craft} a={hud.actions.craft} phone={phone} /> : null,
     skills: skills ? <SkillsPanel v={skills} take={hud.actions.progress.perk} phone={phone} /> : null,
     radio: radio ? <RadioPanel v={radio} phone={phone} /> : null,
+    garage: garage ? <GaragePanel v={garage} a={hud.actions.garage} phone={phone} /> : null,
     map: hud.hasMap.value ? <MapPanel.Lazy hud={hud} phone={phone} /> : null,
   };
 }
