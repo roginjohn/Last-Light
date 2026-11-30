@@ -38,7 +38,7 @@
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- **Startup JS is 248.8 of 250 kB and all JS 313.9 of 320 kB.** The next startup addition needs a lever (touch controls only on touch devices, ADR 0028) or a higher budget. **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 90.2k of 100k triangles** (B31 chunked the backdrop tree line). The next startup lever is loading touch controls only on touch devices (ADR 0028; it needs a second budget for phones).
+- **Startup JS is 249.0 of 250 kB and all JS 314.2 of 320 kB.** The next startup addition needs a lever (touch controls only on touch devices, ADR 0028) or a higher budget. **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 90.2k of 100k triangles** (B31 chunked the backdrop tree line). The next startup lever is loading touch controls only on touch devices (ADR 0028; it needs a second budget for phones).
 - **The music is a CC0 stand-in** until you decide O6 (CC0, CC-BY with credit, or commissioned); the latest is the polish milestone (B52). The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play.
 - The map ends at invisible walls just inside its tree line (the roads run on out of reach). The coast, marsh and Flooded Lowtown come in B33 (the east column and south row are meadow until then).
 - The zoomed-out 300-zombie scene is still near its limits: Low 98k of 100k triangles (ADR 0025 has every tier). Draw calls have room again since Rook and Scout became one mesh each (ADR 0029). Grass is a little thinner than the old street's, and the terrain is sampled every 2 m.
@@ -56,14 +56,14 @@
 
 ## B32 · Map screen and fog of war (2026-11-30)
 **Done** (ADR 0037, mockups 05 and 41)
-- **The map:** press M, tap the map button in the top-right, or tap the minimap. It's the Map tab of the menu, beside Backpack and Crafting.
+- **The map:** press M, click the Map button in the top-right (desktop), or tap the clock or the minimap (phones). It's the Map tab of the menu, beside Backpack and Crafting.
   - A flat, north-up map of the whole of Pinewood Hollow: tiles coloured by place, with roads, the river, the lake and pins.
   - Drag to pan; wheel or pinch to zoom; + / − / recentre at the bottom-left; layer toggles for Masts, Places, and Scout & drops.
 - **Fog of war:** you know home's tile and its neighbours from the start. Every other tile stays grey with a "?" until you come within 16 m of it, and its pins stay hidden until then. Seen tiles are saved.
 - **Pins and the card:** tap a pin (home, a mast, Millbrook's water tower, the clinic, the gas stop…) or any spot to see what it is and how far away, then Set waypoint.
 - **Waypoint:** one mark, saved. The minimap shows it, with "Waypoint 140 m NE" underneath, and points to it from its rim when it's out of range.
 - **Objectives card:** tiles explored (of 144), relay masts found (of 5), the waypoint, and a hint.
-- **The minimap:** a round window on the right under the top buttons, turning with the camera. 132 px on desktop, 84 px on phones.
+- **The minimap:** a round window on the right under the top buttons, turning with the camera. 132 px on desktop, 84 px on phones. It's left out on phones under 340 pt tall, where the action buttons need the room; the clock opens the map there.
 
 **Verified**
 - 494 unit tests pass. New for B32:
@@ -73,7 +73,10 @@
   - Walking reveals tiles. M opens the Map tab with the explored count. Tapping the Home pin opens its card, and Set waypoint sets it. The minimap then names it.
   - After saving and reloading, the same tiles and the waypoint are back.
 - **Phones:** the Map tab, a pin card and the HUD with its minimap pass the hit-target audit at three iPhone sizes, in Chromium and WebKit. A drag pans the map, not the page.
-- The single-core e2e run: E2E_RESULT.
+- **The single-core e2e run: 155 passed and 19 failed.**
+  - **On the phone HUD,** the new Map button squeezed the clock on small phones, and the minimap overlapped the context button on very short screens. Phones now have no Map button (the clock and minimap open the map), the minimap is hidden under 340 pt, and the phone HUD golden is updated. The device, layout, menu and visual phone suites all pass on rerun, on Chromium and WebKit.
+  - **The map's updates** now happen only when something changes, and only the map re-renders. The minimap draws only the tiles near Rook. A tap right after opening uses the canvas's real size. The map tests pass on rerun.
+  - **The street walk and fishing** still fail on one core. The B31 code fails them the same way on this machine today: the container runs at about 2 fps on one core, slower than when B31 passed them. With the map turned off the frame rate is the same, so this isn't B32.
 
 ---
 

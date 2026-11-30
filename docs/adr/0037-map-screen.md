@@ -24,13 +24,13 @@ It's done when you can navigate by the map. MOBILE_PLAN puts the map in the menu
    - A 3D diorama of 144 tiles would cost a second renderer, and a flat map reads better on a phone. Mockup 32's floating diorama stays a menu backdrop idea for the polish milestone.
    - The same drawing code serves the Map tab and the minimap. The minimap turns with the camera, so its up is the screen's up.
 4. **The Map tab** (`ui/map/MapPanel.tsx`) sits in the menu's tab bar:
-   - M or the HUD's Map button opens the menu on it. M also closes it: M is the one key besides Esc that reaches the game from inside a menu, except while typing.
+   - M or the HUD's Map button (desktop) opens the menu on it. On phones, the clock (mockup 37) and the minimap do: the phone's top strip has no room for a fourth button. M also closes it: M is the one key besides Esc that reaches the game from inside a menu, except while typing.
    - **On the map:** drag pans; the wheel or a pinch zooms about the pointer; tapping a pin opens its card. The hit radius is 22 px for touch and 14 px for a mouse.
    - **Tapping a spot** opens a card with the place name if seen, otherwise "Unexplored".
    - **The card** gives distance and direction from Rook and one action: Set or Clear waypoint.
    - **Layer toggles:** Masts, Places, and Scout & drops.
    - **The objectives card** (mockup 05) shows tiles explored, relay masts found of 5, and the waypoint, with a hint.
-   - Phones get the same tab: canvas with `touch-action: none`, 44 pt buttons, and a compact objectives card.
+   - Phones get the same tab: canvas with `touch-action: none`, 44 pt buttons, and a compact objectives card. The minimap is left out on phones under 340 pt tall, where the action arc needs the right side.
 5. **Pins:**
    - home;
    - the B31 landmarks (masts, the water tower, the gas-stop sign);
@@ -39,10 +39,11 @@ It's done when you can navigate by the map. MOBILE_PLAN puts the map in the menu
    - Pins on unseen tiles stay hidden, so the masts are found by exploring.
 6. **Startup weight:**
    - The map's shapes (`features/views/mapView.ts`), the Map tab, the minimap and their text (`strings/enMap.ts`) all load after startup.
-   - Startup carries only the sim module, the feature's frame update (5 times a second) and the store fields.
+   - Startup carries only the sim module, the feature's frame update (5 times a second, publishing only when something changed) and the store fields.
+   - Only the map and the minimap read the fast-changing map signal. Buttons and tabs read a separate `hasMap` flag, so the HUD and the menu don't re-render with every step. The minimap draws only the tiles near Rook.
 
 ## Consequences
-- **Startup JS is 248.8 of 250 kB.** The next startup addition needs a lever. ADR 0028 names one: touch controls only on touch devices. The other option is a higher budget.
+- **Startup JS is 249.0 of 250 kB.** The next startup addition needs a lever. ADR 0028 names one: touch controls only on touch devices. The other option is a higher budget.
 - **Masts are only counted as found.** Restoring them is the campaign's work (B45, GAME_PLAN §15). The objectives card says so.
 - **Threat markers and notes** (mockup 41's other layers) wait for the systems that make them, such as stealth threat memory and a journal.
 - Saves from before B32 load with only home's 3×3 seen. Nothing else changes.

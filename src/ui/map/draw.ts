@@ -115,10 +115,18 @@ function tileCorners(v: MapView, col: number, row: number): [number, number][] {
   ];
 }
 
+/** Whether a tile can show on screen (a circle round the view; the minimap draws a few, not 144). */
+function inView(v: MapView, cam: MapCamera, col: number, row: number): boolean {
+  const b = v.base;
+  const reach = Math.hypot(cam.w, cam.h) / 2 / cam.scale + b.size;
+  return Math.hypot(b.origin.x + (col + 0.5) * b.size - cam.cx, b.origin.z + (row + 0.5) * b.size - cam.cz) < reach;
+}
+
 function drawGround(g: CanvasRenderingContext2D, v: MapView, cam: MapCamera): void {
   const b = v.base;
   for (let row = 0; row < b.rows; row++)
     for (let col = 0; col < b.cols; col++) {
+      if (!inView(v, cam, col, row)) continue;
       g.fillStyle = b.tiles[row * b.cols + col]?.color ?? '#CFDDAA';
       poly(g, cam, tileCorners(v, col, row));
       g.fill();
@@ -168,7 +176,7 @@ function drawFog(g: CanvasRenderingContext2D, v: MapView, cam: MapCamera, marks:
   g.lineWidth = 1;
   for (let row = 0; row < b.rows; row++)
     for (let col = 0; col < b.cols; col++) {
-      if (v.seen[row * b.cols + col]) continue;
+      if (v.seen[row * b.cols + col] || !inView(v, cam, col, row)) continue;
       poly(g, cam, tileCorners(v, col, row));
       g.fill();
       g.stroke();

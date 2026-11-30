@@ -141,7 +141,7 @@ export class GameUi {
 
   /** M (B32): the menu on its Map tab. */
   toggleMap(): void {
-    if (this.hud.map.peek()) this.toggleInventory('map');
+    if (this.hud.hasMap.peek()) this.toggleInventory('map');
   }
 
   private closeMenu(): void {

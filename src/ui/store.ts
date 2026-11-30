@@ -94,8 +94,10 @@ export interface HudStore {
   tracking: Signal<TrackView | null>;
   /** The Radio tab (B25), or null without a radio. Rebuilt only while the inventory is open. */
   radio: Signal<RadioView | null>;
-  /** The map (B32): the Map tab and the minimap; null without one. */
+  /** The map (B32): the Map tab and the minimap; null without one. Changes often: read it only where it's drawn. */
   map: Signal<MapView | null>;
+  /** Whether there's a map (B32): buttons and tabs read this, not `map`, so they don't re-render with it. */
+  hasMap: Signal<boolean>;
   /** The tab the menu opens on (B32: M opens the Map tab). */
   menuTab: Signal<string>;
   /** Tonight's forecast at dusk, or the next wave during a gap (B19); null otherwise. */
@@ -211,6 +213,7 @@ export function createHudStore(): HudStore {
     tracking: signal<TrackView | null>(null),
     radio: signal<RadioView | null>(null),
     map: signal<MapView | null>(null),
+    hasMap: signal(false),
     menuTab: signal('backpack'),
     waves: signal<WaveCardView | null>(null),
     level: signal<LevelView | null>(null),

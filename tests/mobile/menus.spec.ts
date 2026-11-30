@@ -69,7 +69,8 @@ for (const [w, h] of [
 
     test('map (B32): the Map tab, a pin card and the HUD minimap pass the audit', async ({ page, browserName }) => {
       expect(await auditTargets(page), 'HUD with minimap').toEqual([]);
-      await page.getByRole('button', { name: 'Map', exact: true }).tap();
+      // Phones have no Map button: the clock opens it (mockup 37), as does the minimap where it fits.
+      await page.getByRole('button', { name: 'Clock: open the map' }).tap();
       await expect(page.getByRole('tab', { name: 'Map', exact: true })).toHaveAttribute('aria-selected', 'true');
       const canvas = page.getByTestId('map-canvas');
       await expect(canvas).toBeVisible();

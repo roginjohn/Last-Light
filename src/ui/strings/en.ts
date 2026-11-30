@@ -42,6 +42,7 @@ export const EN = {
   },
   top: {
     map: 'Map',
+    clockMap: 'Clock: open the map',
     inventory: 'Inventory',
     pause: 'Pause menu',
     light: 'Flashlight',

@@ -236,13 +236,12 @@ function PhoneLayout({
 function panels(hud: HudStore, phone: boolean): Pick<Shared, 'crafting' | 'skills' | 'radio' | 'map'> {
   const craft = hud.craft.value,
     skills = hud.skills.value,
-    radio = hud.radio.value,
-    map = hud.map.value;
+    radio = hud.radio.value;
   return {
     crafting: craft ? <CraftingPanel v={craft} a={hud.actions.craft} phone={phone} /> : null,
     skills: skills ? <SkillsPanel v={skills} take={hud.actions.progress.perk} phone={phone} /> : null,
     radio: radio ? <RadioPanel v={radio} phone={phone} /> : null,
-    map: map ? <MapPanel.Lazy v={map} a={hud.actions.map} phone={phone} /> : null,
+    map: hud.hasMap.value ? <MapPanel.Lazy hud={hud} phone={phone} /> : null,
   };
 }
 

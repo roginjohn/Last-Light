@@ -115,8 +115,15 @@ function ClockCard({ hud }: { hud: HudStore }): JSX.Element | null {
     n = hud.night.value;
   if (!c && !n) return null;
   const t = clockText(c, n);
+  // On phones the clock opens the map (B32, mockup 37): the top strip has no room for a Map button.
+  const tap = hud.hasMap.value && hud.layout.value.sizeClass === 'phone-landscape' ? () => hud.actions.open('map') : undefined;
   return (
-    <section class="ll-panel ll-night" aria-label="Clock" aria-live="polite">
+    <section
+      class={`ll-panel ll-night${tap ? ' ll-tap' : ''}`}
+      aria-label={tap ? EN.top.clockMap : 'Clock'}
+      aria-live="polite"
+      {...(tap ? { role: 'button', tabIndex: 0, 'data-ui-control': true, onClick: tap } : {})}
+    >
       {c && (
         <strong>
           <PhaseIcon phase={c.phase} />
@@ -271,8 +278,8 @@ function TopButtons({ hud }: { hud: HudStore }): JSX.Element {
       )}
       {play && <LightButton hud={hud} />}
       {play && <ScoutButton hud={hud} />}
-      {/* Phones open the map from the minimap: the top strip has no room for a fourth button (B32). */}
-      {hud.map.value && !hud.layout.value.sizeClass.startsWith('phone') && (
+      {/* Phones open the map from the clock or the minimap: the top strip has no room for another button (B32). */}
+      {hud.hasMap.value && !hud.layout.value.sizeClass.startsWith('phone') && (
         <button type="button" class="ll-panel ll-ib" data-ui-control aria-label={EN.top.map} onClick={() => hud.actions.open('map')}>
           {MapIcon}
         </button>

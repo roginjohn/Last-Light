@@ -27,7 +27,8 @@ export const map: FeatureModule = {
     let base: MapBase | null = null,
       seen = new Uint8Array(0),
       version = -1,
-      wait = 0;
+      wait = 0,
+      last = '';
     const T = sim.c.Transform;
     /** A copy of the seen tiles, remade only when one is revealed. */
     const seenNow = (b: MapBase) => {
@@ -57,14 +58,24 @@ export const map: FeatureModule = {
       wait = EVERY;
       // The camera looks along its local −z: its yaw turns the minimap.
       const e = camera.matrixWorld.elements;
+      const rx = T.x[rook.eid] ?? 0,
+        rz = T.z[rook.eid] ?? 0,
+        heading = T.rot[rook.eid] ?? 0,
+        yaw = Math.atan2(-(e[8] ?? 0), -(e[10] ?? 1));
+      const live = livePins();
+      // Only a change re-renders the map and minimap: standing still costs nothing.
+      const key = `${Math.round(rx * 2)},${Math.round(rz * 2)},${Math.round(heading * 20)},${Math.round(yaw * 50)},${explore.version()},${live.map((p) => `${Math.round(p.x)}:${Math.round(p.z)}`).join(';')}`;
+      if (key === last) return;
+      last = key;
+      hud.hasMap.value = true;
       hud.map.value = {
         base,
         seen: seenNow(base),
         count: explore.count(),
-        rook: { x: T.x[rook.eid] ?? 0, z: T.z[rook.eid] ?? 0, heading: T.rot[rook.eid] ?? 0 },
-        yaw: Math.atan2(-(e[8] ?? 0), -(e[10] ?? 1)),
+        rook: { x: rx, z: rz, heading },
+        yaw,
         waypoint: explore.waypoint(),
-        live: livePins(),
+        live,
         masts: { found: mastsFound(base), total: MASTS },
       };
     });

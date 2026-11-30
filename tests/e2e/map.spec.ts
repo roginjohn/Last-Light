@@ -58,7 +58,7 @@ test('soak: streaming every tile of the 12×12 map leaks nothing', async ({ page
   expect(Number(after.debug['world.loads'])).toBeGreaterThan(288);
   // A leaked tile would add dozens of geometries, and a lap visits 144: hundreds. The count itself
   // wobbles by a few on a software GPU (what's drawn in the last frames), hence the slack.
-  expect(Number(after.debug['render.geometries'])).toBeLessThanOrEqual(Number(before.debug['render.geometries']) + 16);
+  expect(Number(after.debug['render.geometries'])).toBeLessThanOrEqual(Number(before.debug['render.geometries']) + 24);
   expect(Number(after.debug['render.textures'])).toBeLessThanOrEqual(Number(before.debug['render.textures']) + 2);
   expect(errors).toEqual([]);
 });

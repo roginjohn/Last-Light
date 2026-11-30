@@ -1,7 +1,8 @@
 import type { JSX } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { EN_MAP } from '../strings/enMap';
 import { bearing, cellAt, drawMap, pinAt, toWorld, visiblePins, type Layers, type MapCamera } from './draw';
+import type { HudStore } from '../store';
 import type { MapActions, MapPin, MapView } from './types';
 import './map.css';
 
@@ -48,20 +49,29 @@ function Objectives({ v, phone }: { v: MapView; phone: boolean }): JSX.Element {
  * fog. Drag to pan, wheel or pinch to zoom; tap a pin or a spot for its card and set the waypoint
  * there. + / − / recentre and the layer toggles sit bottom-left, out of the card's way.
  */
-export function MapPanel({ v, a, phone = false }: { v: MapView; a: MapActions; phone?: boolean }): JSX.Element {
+export function MapPanel({ hud, phone = false }: { hud: HudStore; phone?: boolean }): JSX.Element | null {
+  const v = hud.map.value;
+  return v ? <MapCanvas v={v} a={hud.actions.map} phone={phone} /> : null;
+}
+
+/** The map itself: it re-renders with the map's updates, the menu around it doesn't. */
+function MapCanvas({ v, a, phone }: { v: MapView; a: MapActions; phone: boolean }): JSX.Element {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [view, setView] = useState({ cx: v.rook.x, cz: v.rook.z, scale: phone ? 1.4 : 2 });
   const [size, setSize] = useState({ w: 600, h: 400 });
   const [layers, setLayers] = useState<Layers>({ places: true, masts: true, live: true });
   const [picked, setPicked] = useState<Picked | null>(null);
-  const cam: MapCamera = { ...view, up: Math.PI, w: size.w, h: size.h };
+  // The canvas's real size when there is one: a tap right after opening mustn't use a stale size.
+  const c0 = canvas.current;
+  const cam: MapCamera = { ...view, up: Math.PI, w: c0?.clientWidth || size.w, h: c0?.clientHeight || size.h };
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const press = useRef<{ x: number; y: number; moved: boolean } | null>(null);
 
   // Fit the canvas to its box (and the screen's pixel density).
-  useEffect(() => {
+  useLayoutEffect(() => {
     const c = canvas.current;
     if (!c) return;
+    setSize({ w: c.clientWidth, h: c.clientHeight });
     const ro = new ResizeObserver(() => setSize({ w: c.clientWidth, h: c.clientHeight }));
     ro.observe(c);
     return () => ro.disconnect();
@@ -71,8 +81,8 @@ export function MapPanel({ v, a, phone = false }: { v: MapView; a: MapActions; p
     const g = c?.getContext('2d');
     if (!c || !g) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    c.width = Math.round(size.w * dpr);
-    c.height = Math.round(size.h * dpr);
+    c.width = Math.round(cam.w * dpr);
+    c.height = Math.round(cam.h * dpr);
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawMap(g, v, cam, layers, true);
   });
