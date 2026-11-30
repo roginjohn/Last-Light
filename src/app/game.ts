@@ -315,6 +315,7 @@ export class Game {
       else this.ui.toggleSettings();
     }
     if (input.wasPressed('inventory')) this.ui.toggleInventory();
+    if (input.wasPressed('map')) this.ui.toggleMap();
     if (input.wasPressed('build') && !this.ui.menuOpen && build.available()) build.toggle();
     const menu = this.ui.menuOpen;
     // Build mode on touch: a finger on the game drags the ghost instead of the stick.

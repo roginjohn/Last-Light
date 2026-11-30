@@ -89,3 +89,49 @@ test('map editor: paints a kit and exports a map that passes the content checks'
   expect((JSON.parse(json) as { layout: string[] }[])[0]?.layout[0]?.[0]).toBe('Q');
   expect(errors).toEqual([]);
 });
+
+/**
+ * The map (B32): M opens the Map tab with the fog of war; walking reveals tiles; a pin's card sets
+ * the waypoint, which the minimap then points to; seen tiles and the waypoint survive a save and reload.
+ */
+test('map: fog reveals as Rook walks, a waypoint set from a pin, both kept across a reload', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/?debug=1&seed=4&quality=low&flags=-zombies,-audio');
+  await expect(page.locator('#ui .ll-vitals')).toBeVisible({ timeout: 60_000 });
+  const debug = async (k: string) => String((await stats(page)).debug[k]);
+  // Home's tile and its eight neighbours (columns 5–7) are known from the start.
+  await expect.poll(() => debug('map.explored')).toBe('9');
+  await expect(page.locator('#ui .ll-minimap canvas')).toBeVisible();
+  // Walk (teleport) west to the street's west end: that tile and Millbrook's first (12 m away) reveal.
+  await teleport(page, -60, 0);
+  await expect.poll(() => debug('map.explored')).toBe('11');
+  const seen = await debug('map.explored');
+  await page.keyboard.press('KeyM');
+  await expect(page.getByRole('tab', { name: 'Map' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('map-explored')).toHaveText(`${seen} / 144`);
+  // Tap the Home pin (it's where the map's projection puts it): its card sets the waypoint.
+  const canvas = page.getByTestId('map-canvas');
+  const box = (await canvas.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
+  // The map opens centred on Rook at 2 px/m, north up: home is 90 m east of him.
+  await page.mouse.click(box.x + box.width / 2 + 90 * 2, box.y + box.height / 2);
+  const card = page.locator('.ll-map-card');
+  await expect(card.getByRole('heading')).toHaveText('Home');
+  await expect(card).toContainText('90 m E');
+  await card.getByRole('button', { name: 'Set waypoint' }).click();
+  await expect.poll(() => debug('map.waypoint')).toBe('30,0');
+  await expect(card.getByRole('button', { name: 'Clear waypoint' })).toBeVisible();
+  // Back in the game the minimap names it.
+  await page.keyboard.press('KeyM');
+  await expect(page.locator('#ui .ll-minimap span')).toHaveText('Waypoint 90 m E');
+  // Save, reload: the same tiles seen, the same waypoint.
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Save', exact: true }).click({ timeout: 20_000 });
+  await page.locator('.ll-save').getByRole('button', { name: 'Save now' }).click();
+  await expect(page.locator('.ll-save')).toContainText(/Saved on day 1/);
+  await page.reload();
+  await expect(page.locator('#ui .ll-vitals')).toBeVisible({ timeout: 60_000 });
+  await page.waitForFunction(() => '__lastLight' in window);
+  await expect.poll(() => debug('map.explored')).toBe(seen);
+  await expect.poll(() => debug('map.waypoint')).toBe('30,0');
+});

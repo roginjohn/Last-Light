@@ -4,6 +4,7 @@ import { BaseChips } from './BaseChips';
 import { ScoutButton, ScoutPanel } from './Scout';
 import { FishingPanel } from './Fishing';
 import { GardenCard } from './Garden';
+import { MapHud, MapIcon } from './MapHud';
 import type { HudStore } from '../store';
 import { clockText, type DayPhase } from './clockText';
 import { ItemIcon } from '../inventory/ItemIcon';
@@ -270,6 +271,11 @@ function TopButtons({ hud }: { hud: HudStore }): JSX.Element {
       )}
       {play && <LightButton hud={hud} />}
       {play && <ScoutButton hud={hud} />}
+      {hud.map.value && (
+        <button type="button" class="ll-panel ll-ib" data-ui-control aria-label={EN.top.map} onClick={() => hud.actions.open('map')}>
+          {MapIcon}
+        </button>
+      )}
       {hud.inventory.value && (
         <button
           type="button"
@@ -391,6 +397,7 @@ export function Hud({ hud }: { hud: HudStore }): JSX.Element {
       <ScoutPanel hud={hud} />
       <GardenCard hud={hud} place="top" />
       <div class="ll-right">
+        <MapHud hud={hud} />
         <Tracking hud={hud} />
         <WaveCard hud={hud} />
         <GardenCard hud={hud} place="right" />

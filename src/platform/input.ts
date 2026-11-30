@@ -30,7 +30,8 @@ export type Action =
   | 'build'
   | 'upgrade'
   | 'bell'
-  | 'scout';
+  | 'scout'
+  | 'map';
 
 /** Which kind of input the player used last (button hints and the touch controls follow it). */
 export type InputMode = 'keyboard' | 'touch';
@@ -68,6 +69,8 @@ const DEFAULT_BINDINGS: Bindings = {
   bell: ['KeyH'],
   /** Scout's command menu (B24); while it's open, 1–5 pick a command. */
   scout: ['KeyG'],
+  /** The map (B32). */
+  map: ['KeyM'],
 };
 
 export class InputState {
@@ -195,6 +198,12 @@ function inDialog(e: Event): boolean {
   return typeof Element !== 'undefined' && t instanceof Element && t.closest('[data-ui-dialog]') !== null;
 }
 
+/** True when a key goes into a text field. */
+function typing(e: Event): boolean {
+  const t = e.target;
+  return typeof Element !== 'undefined' && t instanceof Element && t.closest('input, textarea, [contenteditable]') !== null;
+}
+
 /** True when a pointer event lands on a UI control (a HUD button): it belongs to the control, not the game. */
 function onUiControl(e: Event): boolean {
   const t = e.target;
@@ -210,8 +219,9 @@ export function attachInput(state: InputState, target: Window = window): () => v
     if (!inDialog(e)) state.addWheel(e.deltaY);
   };
   const down = (e: KeyboardEvent): void => {
-    // Keys typed into a menu belong to it (Tab, arrows, Space, digits); only Esc still reaches the game.
-    if (inDialog(e) && e.code !== 'Escape') return;
+    // Keys typed into a menu belong to it (Tab, arrows, Space, digits); only Esc still reaches the game,
+    // and M (B32), which opens and closes the Map tab from inside the menu, unless it's typed into a field.
+    if (inDialog(e) && e.code !== 'Escape' && !(e.code === 'KeyM' && !typing(e))) return;
     if (state.keyDown(e.code, e.repeat)) e.preventDefault();
   };
   const up = (e: KeyboardEvent): void => state.keyUp(e.code);

@@ -41,6 +41,7 @@ export const EN = {
     swap: 'Swap',
   },
   top: {
+    map: 'Map',
     inventory: 'Inventory',
     pause: 'Pause menu',
     light: 'Flashlight',
@@ -146,7 +147,8 @@ export const EN = {
     backpack: 'Backpack',
     crafting: 'Crafting',
     skills: 'Skills',
-    later: ['Map', 'Journal'],
+    map: 'Map',
+    later: ['Journal'],
     soon: 'Coming in a later batch',
     close: 'close · game keeps running',
     done: 'Done',

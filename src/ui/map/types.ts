@@ -1,0 +1,44 @@
+/** The map's fixed shapes (B32): built once from the map's content. */
+export interface MapBase {
+  cols: number;
+  rows: number;
+  /** Tile edge, metres, and the north-west corner of tile (0, 0). */
+  size: number;
+  origin: { x: number; z: number };
+  /** Row by row: each tile's place name and fill colour. */
+  tiles: { name: string; color: string }[];
+  roads: { x: number; z: number; len: number; width: number; axis: 'x' | 'z' }[];
+  rivers: { points: { x: number; z: number }[]; width: number }[];
+  lakes: { x: number; z: number; rx: number; rz: number; rot: number }[];
+  /** Named places the map can pin: landmarks, and the places kits name. */
+  pins: MapPin[];
+  home: { x: number; z: number };
+}
+
+export interface MapPin {
+  id: string;
+  name: string;
+  kind: 'home' | 'mast' | 'tower' | 'sign' | 'place' | 'drop' | 'scout';
+  x: number;
+  z: number;
+}
+
+/** The map as it is now (B32): what's been seen, where Rook is, the waypoint. */
+export interface MapView {
+  base: MapBase;
+  /** One per tile, row by row: 1 once seen. */
+  seen: Uint8Array;
+  count: number;
+  rook: { x: number; z: number; heading: number };
+  /** The camera's yaw (the minimap turns with it). */
+  yaw: number;
+  waypoint: { x: number; z: number } | null;
+  /** Pins that move or come and go: Scout, a supply drop. */
+  live: MapPin[];
+  /** Relay masts found of the campaign's total (B32 counts the ones seen; restoring them comes later). */
+  masts: { found: number; total: number };
+}
+
+export interface MapActions {
+  waypoint(at: { x: number; z: number } | null): void;
+}
