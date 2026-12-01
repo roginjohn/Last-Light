@@ -32,6 +32,8 @@ export interface DebugApi {
   vehicleReady(kind: string): void;
   /** B38: claims an outpost outright. */
   claimOutpost(id: string): void;
+  /** B39: repairs a relay mast outright. */
+  repairMast(id: string): void;
 }
 
 /**

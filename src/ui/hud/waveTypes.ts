@@ -6,6 +6,8 @@ export interface WaveCardView {
   kind: 'tonight' | 'next';
   night: number;
   big: boolean;
+  /** The campaign's Final Night (B39). */
+  final?: boolean;
   /** Whole seconds until it comes (the gap), or until nightfall (the forecast). */
   seconds: number;
   rows: readonly { zombie: string; name: string; count: number; note: string }[];

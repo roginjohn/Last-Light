@@ -147,7 +147,7 @@ function ClockCard({ hud }: { hud: HudStore }): JSX.Element | null {
         <strong>
           <PhaseIcon phase={c.phase} />
           {t.title}
-          {c.phase === 'night' && n?.big && <em class="ll-bigtag">{EN.night.big}</em>}
+          {c.phase === 'night' && n?.big && <em class="ll-bigtag">{n.final ? EN.night.final : EN.night.big}</em>}
         </strong>
       )}
       <span>{t.detail}</span>
@@ -352,11 +352,12 @@ function WaveCard({ hud }: { hud: HudStore }): JSX.Element | null {
   const w = hud.waves.value;
   if (!w) return null;
   const N = EN.night;
-  const title = w.kind === 'next' ? `${N.nextWave} · ${mmss(w.seconds)}` : `${N.tonight} · ${w.big ? N.big : N.waves(w.waves)}`;
+  const title =
+    w.kind === 'next' ? `${N.nextWave} · ${mmss(w.seconds)}` : `${N.tonight} · ${w.final ? N.final : w.big ? N.big : N.waves(w.waves)}`;
   return (
     <section class={`ll-panel ll-waves${w.big ? ' big' : ''}`} aria-label={title} data-ui-control>
       <h3>{title}</h3>
-      {w.kind === 'tonight' && w.big && <p class="ll-waves-big">{N.bigLead}</p>}
+      {w.kind === 'tonight' && w.big && <p class="ll-waves-big">{w.final ? N.finalLead : N.bigLead}</p>}
       <ul>
         {w.rows.map((r) => (
           <li key={r.zombie} data-zombie={r.zombie}>

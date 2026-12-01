@@ -1,5 +1,6 @@
 import type { Content } from '../../content';
 import * as v from 'valibot';
+import { runOf } from '../run';
 import { persist, S } from '../persist';
 import type { Lootable } from '../../content/schemas';
 import { getNoise } from '../ai/senses';
@@ -151,7 +152,7 @@ export function registerScavenge(sim: Simulation, content: Content, player: Play
     const now = sim.tick * ctx.dt;
     if (s.kind.type === 'container') {
       if (s.state === 'ready') {
-        s.contents = [...(s.opened ? [] : s.fixed), ...rollLoot(content.loot.get(s.kind.loot), rng, s.amount)];
+        s.contents = [...(s.opened ? [] : s.fixed), ...rollLoot(content.loot.get(s.kind.loot), rng, s.amount * runOf(sim).loot)];
         s.opened = true;
         changed(i, 'open');
       }
@@ -160,7 +161,7 @@ export function registerScavenge(sim: Simulation, content: Content, player: Play
       ctx.events.emit('scavenge/looted', { site: i, got, left: left.reduce((n, f) => n + f.count, 0) });
       if (left.length === 0) spend(ctx, i, now);
     } else {
-      const { got } = give(rollLoot(content.loot.get(s.kind.loot), rng, s.amount)); // what doesn't fit is left on the ground
+      const { got } = give(rollLoot(content.loot.get(s.kind.loot), rng, s.amount * runOf(sim).loot)); // what doesn't fit is left on the ground
       ctx.events.emit('scavenge/looted', { site: i, got, left: 0 });
       if (--s.uses <= 0) spend(ctx, i, now);
     }

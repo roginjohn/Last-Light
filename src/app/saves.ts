@@ -1,6 +1,7 @@
 import { capture, check, exportText, idbBackend, importBytes, memoryBackend, restore, SaveStore } from '../save';
 import { getCombat } from '../sim/combat';
 import type { Content } from '../content';
+import { NEXT_RUN } from '../sim/run';
 import { playerOf } from '../sim/player';
 import type { Simulation } from '../sim/simulation';
 import { getClock } from '../sim/time';
@@ -109,7 +110,15 @@ export class GameSaves {
       save: () => void this.save(),
       exportFile: () => this.exportFile(),
       importFile: (f) => void this.importFile(f),
-      newGame: () => void this.replace(() => this.store.clear()),
+      newGame: (run) =>
+        void this.replace(async () => {
+          try {
+            if (run) localStorage.setItem(NEXT_RUN, JSON.stringify(run));
+          } catch {
+            /* storage refused: it starts a Campaign */
+          }
+          await this.store.clear();
+        }),
     };
     this.status(null);
   }

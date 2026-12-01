@@ -1,5 +1,7 @@
 import type { TimeStart } from './app/featureModule';
+import * as v from 'valibot';
 import { getClock } from './sim/time';
+import { NEXT_RUN, RunSchema, type RunSettings } from './sim/run';
 import { Game, type GameOptions } from './app/game';
 import { loadSettings, saveSettings } from './core/settings';
 import { buildInfo, formatBuildLabel } from './core/buildInfo';
@@ -62,6 +64,7 @@ async function boot(): Promise<void> {
     saveSettings: (s) => saveSettings(safeStorage(), s),
     colliders: worldColliders,
     touch: TouchControls,
+    run: nextRun(safeStorage()),
   });
   // Saves (B21): the normal game continues its save; test and scenario pages (?night=, ?time=, ?day=, ?spawns=…) never touch it.
   const persistent = game.night !== null && !['night', 'time', 'day', 'spawns', 'bench'].some((k) => params.has(k));
@@ -98,6 +101,7 @@ async function boot(): Promise<void> {
         garageKit: () => game.sim.commands.push('garage/debugKit', {}),
         vehicleReady: (kind) => game.sim.commands.push('vehicle/debugReady', { vehicle: kind }),
         claimOutpost: (id) => game.sim.commands.push('outpost/debugClaim', { id }),
+        repairMast: (id) => game.sim.commands.push('campaign/debugMast', { id }),
       }),
     );
   }
@@ -107,6 +111,19 @@ async function boot(): Promise<void> {
 }
 
 /** localStorage, or null where it's blocked (private modes, sandboxed frames). */
+/** The run New game chose (B39), once: read and cleared. Campaign when there's none. */
+function nextRun(storage: Storage | null): RunSettings | undefined {
+  const raw = storage?.getItem(NEXT_RUN);
+  if (!raw) return undefined;
+  storage?.removeItem(NEXT_RUN);
+  try {
+    const r = v.safeParse(RunSchema, JSON.parse(raw));
+    return r.success ? r.output : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function safeStorage(): Storage | null {
   try {
     return window.localStorage;

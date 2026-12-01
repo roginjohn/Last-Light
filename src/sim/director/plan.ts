@@ -16,6 +16,8 @@ export interface NightPlan {
   /** Zombie health multiplier for the night. */
   health: number;
   waves: PlannedWave[];
+  /** The campaign's Final Night (B39). */
+  final?: boolean | undefined;
 }
 
 /** What the director reads from the world when it plans (at dusk). */
@@ -184,4 +186,22 @@ function place(content: Content, wave: Map<string, number>, focus: number, spots
     else add(zombie, spots.gate, count);
   }
   return [...out.values()];
+}
+
+/**
+ * A planned night as the run plays it (B39): every wave's counts × the run's horde size (never a
+ * group to nothing), and on the Final Night × its scale, tougher, a Big Night led by the boss.
+ */
+export function adjustPlan(
+  plan: NightPlan,
+  horde: number,
+  final: { scale: number; health: number; boss: string; spawn: string } | null,
+): NightPlan {
+  const k = horde * (final ? final.scale : 1);
+  const waves = plan.waves.map((w) => ({ ...w, spawns: w.spawns.map((s) => ({ ...s, count: Math.max(1, Math.round(s.count * k)) })) }));
+  if (final && !waves.some((w) => w.spawns.some((s) => s.zombie === final.boss))) {
+    const last = waves.at(-1);
+    last?.spawns.push({ zombie: final.boss, count: 1, point: last.spawns[0]?.point ?? final.spawn });
+  }
+  return final ? { ...plan, waves, big: true, final: true, health: plan.health * final.health } : { ...plan, waves };
 }

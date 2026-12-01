@@ -1,5 +1,6 @@
 import type { Content } from '../../content';
 import * as v from 'valibot';
+import { runOf } from '../run';
 import { persist, S } from '../persist';
 import type { Simulation } from '../simulation';
 
@@ -70,7 +71,8 @@ export function registerClock(sim: Simulation, content: Content): Clock {
     t = 0,
     day = 1;
   const span = () => SPANS[index]!;
-  const len = () => lengths[index]!;
+  // Custom day length (B39): the day phase × the run's `day`; dusk, night and dawn keep their lengths.
+  const len = () => lengths[index]! * (index === 0 ? runOf(sim).day : 1);
   const speed = () => (span().phase === 'dusk' && slowers.size > 0 ? T.buildSlowdown : 1);
   const enter = (i: number) => {
     if (i === 0 && index === SPANS.length - 1) day++; // dawn → day: a new day
@@ -99,7 +101,8 @@ export function registerClock(sim: Simulation, content: Content): Clock {
     jumpTo(phase, left, onDay) {
       const i = SPANS.findIndex((s) => s.phase === phase);
       if (onDay !== undefined && Number.isInteger(onDay) && onDay >= 1) [day, index] = [onDay, i]; // set first: no day++ on the way
-      t = Math.max(0, lengths[i]! - (left ?? lengths[i]!));
+      const L = lengths[i]! * (i === 0 ? runOf(sim).day : 1);
+      t = Math.max(0, L - (left ?? L));
       enter(i);
     },
     skip(seconds) {

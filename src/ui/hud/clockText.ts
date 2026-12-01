@@ -21,6 +21,8 @@ export interface NightStatus {
   /** Tonight's number (B19) and whether it's a Big Night. */
   night: number;
   big: boolean;
+  /** The campaign's Final Night (B39). */
+  final?: boolean;
   wave: number;
   waves: number;
   timeLeft: number;

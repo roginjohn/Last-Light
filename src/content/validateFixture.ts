@@ -245,6 +245,11 @@ export function base(): Record<string, unknown> {
     },
     'balance/power.json': { ...structuredClone(POWER), fuel: 'cloth' },
     'balance/scout.json': { ...structuredClone(SCOUT), fetch: { ...SCOUT.fetch, loot: 'drops' } },
+    'balance/campaign.json': {
+      mast: { reach: 3, hold: 6, noise: 20, cost: [{ item: 'cloth', count: 1 }] },
+      rescue: { delay: 2 },
+      final: { scale: 1.5, health: 1.2, boss: 'walker' },
+    },
     'balance/outposts.json': {
       size: 12,
       walls: 4,

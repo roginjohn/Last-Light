@@ -6,6 +6,7 @@ import { getCombat } from '../combat';
 import { warnTonight } from '../director';
 import { nightBudget } from '../director/plan';
 import type { Inventory } from '../inventory';
+import { campaignOf } from '../campaign/hook';
 import { persist, S } from '../persist';
 import { PlayerState, type PlayerHandle } from '../player';
 import { modifiersOf } from '../progression/modifiers';
@@ -116,6 +117,11 @@ export function registerRadio(sim: Simulation, content: Content, base: BaseHandl
     version = 0;
   const bump = () => version++;
 
+  /** What the campaign's masts open (B39): more channels, and the rescue frequency once it's called. */
+  const channels = () => {
+    const c = campaignOf(sim);
+    return c ? { channels: c.channels(), rescue: c.rescueAfter() } : {};
+  };
   const applyWeather = (d: number) => setWeather(weatherOn(rules, sim.seed, d));
   const setWeather = (k: WeatherKind) => {
     weather = k;
@@ -127,7 +133,7 @@ export function registerRadio(sim: Simulation, content: Content, base: BaseHandl
   /** Today's messages: the drop is scheduled, a horde warning goes to the director. */
   const hear = (ctx: SimContext | null) => {
     heard = true;
-    events = rollMorning(rules, { seed: sim.seed, day, bigNight: nightBudget(content, day).big, points });
+    events = rollMorning(rules, { seed: sim.seed, day, bigNight: nightBudget(content, day).big, points, ...channels() });
     const d = events.find((x) => x.kind === 'drop');
     const site = d?.kind === 'drop' ? rules.drop.sites.find((s) => s.id === d.site) : undefined;
     drop =
@@ -299,7 +305,7 @@ export function registerRadio(sim: Simulation, content: Content, base: BaseHandl
       day = d.day;
       heard = d.heard;
       // Messages are re-rolled from the world and the day (the same ones); the crate's state is what was saved.
-      events = heard ? rollMorning(rules, { seed: sim.seed, day, bigNight: nightBudget(content, day).big, points }) : [];
+      events = heard ? rollMorning(rules, { seed: sim.seed, day, bigNight: nightBudget(content, day).big, points, ...channels() }) : [];
       drop = d.drop ? { ...d.drop, contents: d.drop.contents.filter((c) => content.items.has(c.item)).map((c) => ({ ...c })) } : null;
       const h = events.find((x) => x.kind === 'horde');
       warnTonight(sim, h?.kind === 'horde' ? { point: h.point, budget: rules.horde.budget } : null);

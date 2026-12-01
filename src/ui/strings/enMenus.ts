@@ -155,6 +155,20 @@ export const EN_MENUS = {
     newGame: 'New game',
     newGameConfirm: 'Start over? This game’s save is deleted (export it first to keep it).',
     confirm: 'Delete and start over',
+    /** The new game's setup (B39, GAME_PLAN §3). */
+    modes: {
+      campaign: ['Campaign', 'Repair the five relay masts, survive the Final Night, be rescued.'],
+      endless: ['Endless', 'No rescue. The nights only get worse: how long can you last?'],
+      custom: ['Custom', 'The campaign your way: days, hordes, scarcity, masts and permadeath.'],
+    } as Record<string, [string, string]>,
+    sliders: {
+      day: 'Day length',
+      horde: 'Horde size',
+      loot: 'What searches give',
+      masts: 'Relay masts to repair',
+      permadeath: 'Permadeath (going down ends the run)',
+    },
+    times: (k: number) => `× ${k.toFixed(2).replace(/0$/, '')}`,
     cancel: 'Keep playing',
     notNow: { night: 'Saves wait for the morning', down: 'Saves wait until Rook is up' } as Record<string, string>,
     fromBackup: 'The last save was damaged: the one before it was loaded.',

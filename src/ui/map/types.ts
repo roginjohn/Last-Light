@@ -38,7 +38,7 @@ export interface MapView {
   /** Pins that move or come and go: Scout, a supply drop. */
   live: MapPin[];
   /** Relay masts found of the campaign's total (B32 counts the ones seen; restoring them comes later). */
-  masts: { found: number; total: number };
+  masts: { found: number; total: number; repaired?: number; needed?: number };
   /** Fast travel (B38), by pin id ('home' or an outpost's): the trip's game minutes, or why not. */
   travel?: Record<string, { minutes: number; why: string | null }>;
 }

@@ -3,6 +3,7 @@ import { getExplore, registerExplore } from '../sim/explore';
 import { playerOf } from '../sim/player';
 import { getRadio } from '../sim/radio';
 import { getGarage } from '../sim/garage/handle';
+import { campaignOf } from '../sim/campaign/hook';
 import { getOutposts } from '../sim/outposts/handle';
 import { getScout } from '../sim/scout';
 import { getClock } from '../sim/time';
@@ -113,7 +114,7 @@ export const map: FeatureModule = {
         yaw,
         waypoint: explore.waypoint(),
         live,
-        masts: { found: mastsFound(base), total: MASTS },
+        masts: { found: mastsFound(base), total: MASTS, ...(campaignOf(sim)?.progress() ?? {}) },
         ...(trips ? { travel: trips } : {}),
       };
     });

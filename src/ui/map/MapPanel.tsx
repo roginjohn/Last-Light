@@ -45,7 +45,11 @@ function Objectives({ v, phone }: { v: MapView; phone: boolean }): JSX.Element {
         <dt>{M.explored}</dt>
         <dd data-testid="map-explored">{`${v.count} / ${total}`}</dd>
         <dt>{M.masts}</dt>
-        <dd>{M.mastsFound(v.masts.found, v.masts.total)}</dd>
+        <dd>
+          {v.masts.repaired === undefined
+            ? M.mastsFound(v.masts.found, v.masts.total)
+            : M.mastsRepaired(v.masts.repaired, v.masts.needed ?? 0, v.masts.found)}
+        </dd>
         {!phone && (
           <>
             <dt>{M.waypoint}</dt>
