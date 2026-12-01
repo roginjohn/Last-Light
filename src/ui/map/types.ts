@@ -20,7 +20,7 @@ export interface MapBase {
 export interface MapPin {
   id: string;
   name: string;
-  kind: 'home' | 'mast' | 'tower' | 'sign' | 'light' | 'place' | 'drop' | 'scout' | 'vehicle';
+  kind: 'home' | 'mast' | 'tower' | 'sign' | 'light' | 'place' | 'drop' | 'scout' | 'vehicle' | 'outpost';
   x: number;
   z: number;
 }
@@ -39,8 +39,12 @@ export interface MapView {
   live: MapPin[];
   /** Relay masts found of the campaign's total (B32 counts the ones seen; restoring them comes later). */
   masts: { found: number; total: number };
+  /** Fast travel (B38), by pin id ('home' or an outpost's): the trip's game minutes, or why not. */
+  travel?: Record<string, { minutes: number; why: string | null }>;
 }
 
 export interface MapActions {
   waypoint(at: { x: number; z: number } | null): void;
+  /** Fast travel there (B38): 'home' or an outpost's id. */
+  travel(to: string): void;
 }

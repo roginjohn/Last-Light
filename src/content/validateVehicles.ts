@@ -88,3 +88,17 @@ function checkBoat(
   if (veh.launch && !b.water.launches.some((l) => l.id === veh.launch)) issue(`${at}.launch`, `unknown launch spot "${veh.launch}"`);
   if (veh.handling?.sea && !veh.handling.draft) issue(`${at}.handling.sea`, 'only boats go on the sea');
 }
+
+/** Outposts (B38): what claiming costs is real items; spot ids are unique. */
+export function checkOutposts(o: Balance['outposts'] | undefined, items: ReadonlySet<string>, issues: Issue[]): void {
+  if (!o) return;
+  const file = 'balance/outposts.json';
+  o.claim.cost.forEach((c, i) => {
+    if (!items.has(c.item)) issues.push({ file, where: `.claim.cost[${i}].item`, message: `unknown item "${c.item}"` });
+  });
+  const ids = new Set<string>();
+  o.spots.forEach((sp, i) => {
+    if (ids.has(sp.id)) issues.push({ file, where: `.spots[${i}].id`, message: `duplicate outpost "${sp.id}"` });
+    ids.add(sp.id);
+  });
+}

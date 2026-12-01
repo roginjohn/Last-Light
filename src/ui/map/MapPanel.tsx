@@ -21,6 +21,20 @@ function describe(v: MapView, p: Picked): { title: string; sub: string; at: { x:
   return { title: cell?.seen ? cell.name || M.spot : M.unexplored, sub: M.spot, at: p };
 }
 
+/** Fast travel to a picked pin (B38): home or a claimed outpost; or why not now. */
+function Travel({ v, picked, go }: { v: MapView; picked: Picked | null; go: (to: string) => void }): JSX.Element | null {
+  const id = picked?.kind === 'pin' ? picked.pin.id : '';
+  const t = id ? v.travel?.[id] : undefined;
+  if (!t) return null;
+  return t.why ? (
+    <p class="ll-note">{M.travelWhy[t.why] ?? ''}</p>
+  ) : (
+    <button type="button" class="ll-btn primary" onClick={() => go(id)} data-travel>
+      {M.travel(t.minutes)}
+    </button>
+  );
+}
+
 /** Region and objectives (mockup 05's card): tiles explored, masts found, the waypoint. */
 function Objectives({ v, phone }: { v: MapView; phone: boolean }): JSX.Element {
   const total = v.base.cols * v.base.rows;
@@ -188,6 +202,7 @@ function MapCanvas({ v, a, phone }: { v: MapView; a: MapActions; phone: boolean 
           <p class="ll-map-kind">{card.sub}</p>
           <h3>{card.title}</h3>
           <p class="ll-note">{bearing(v.rook, card.at)}</p>
+          <Travel v={v} picked={picked} go={(to) => a.travel(to)} />
           {isWaypoint ? (
             <button type="button" class="ll-btn" onClick={() => a.waypoint(null)}>
               {M.clear}

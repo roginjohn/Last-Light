@@ -10,7 +10,8 @@ import { registerClock } from '../time';
 import { getZombies } from '../zombies';
 import { getPerception } from '../ai/senses';
 import { playerOf } from '../player';
-import { applySiege, huntersNear, siegeWave, type SiegeResult } from '../siege';
+import { siegeOf } from '../siege/hook';
+import type { SiegeResult } from '../siege/simulate';
 import { planNight, type NightPlan, type PlannedWave } from './plan';
 
 export type { PlannedWave } from './plan';
@@ -126,6 +127,7 @@ export function registerNight(sim: Simulation, content: Content, nightId: string
   const report = { waves: 0, damage: 0, broken: 0, breaches: 0, stationsHit: 0 };
   const rook = () => playerOf(sim);
   const away = () => {
+    if (!siegeOf(sim)) return false; // not loaded yet: the night is real
     const p = rook(),
       base = getBase(sim);
     if (!p || !base) return false;
@@ -170,12 +172,19 @@ export function registerNight(sim: Simulation, content: Content, nightId: string
   /** Rook is away: the home's wave is simulated (it lands when its time is up), and a share hunts him where he is. */
   const siegeStart = (w: number, planned: PlannedWave) => {
     const base = getBase(sim);
-    pending = base ? siegeWave(content, base, planned, (x, z) => getPerception(sim).slowAt(x, z), atHome) : null;
+    pending = base ? (siegeOf(sim)?.wave(content, base, planned, (x, z) => getPerception(sim).slowAt(x, z), atHome) ?? null) : null;
     report.waves++;
     const p = rook();
     if (p) {
       const T = sim.c.Transform;
-      for (const eid of huntersNear(sim, zombies, planned, SIEGE.hunters, { x: T.x[p.eid] ?? 0, z: T.z[p.eid] ?? 0 }, SIEGE.ring)) {
+      for (const eid of siegeOf(sim)?.hunters(
+        sim,
+        zombies,
+        planned,
+        SIEGE.hunters,
+        { x: T.x[p.eid] ?? 0, z: T.z[p.eid] ?? 0 },
+        SIEGE.ring,
+      ) ?? []) {
         combat.Health.max[eid] = combat.Health.hp[eid] = combat.Health.max[eid]! * plan!.health;
         sent.push({ eid, x: T.x[eid] ?? 0, z: T.z[eid] ?? 0 });
         total++;
@@ -187,7 +196,7 @@ export function registerNight(sim: Simulation, content: Content, nightId: string
   const siegeLand = (ctx: SimContext) => {
     if (!pending) return;
     const before = { breaches, hit: stationsHit };
-    const r = applySiege(ctx, pending);
+    const r = siegeOf(sim)?.land(ctx, pending) ?? { damage: 0, broken: 0 };
     pending = null;
     report.damage += r.damage;
     report.broken += r.broken;
@@ -284,15 +293,15 @@ export function registerNight(sim: Simulation, content: Content, nightId: string
     if ((p !== 'dusk' && p !== 'night') || !away()) return;
     if (!plan) forecast();
     siegeLand(ctx);
-    const from = phase === 'waiting' ? 0 : phase === 'wave' ? wave + 1 : phase === 'gap' ? wave + 1 : plan!.waves.length;
+    const from = { waiting: 0, wave: wave + 1, gap: wave + 1 }[phase as string] ?? plan!.waves.length;
     const base = getBase(sim);
     for (let w = from; w < plan!.waves.length && base; w++) {
-      pending = siegeWave(content, base, plan!.waves[w]!, (x, z) => getPerception(sim).slowAt(x, z), atHome);
+      pending = siegeOf(sim)?.wave(content, base, plan!.waves[w]!, (x, z) => getPerception(sim).slowAt(x, z), atHome) ?? null;
       report.waves++;
       if (phase === 'waiting') phase = 'clear'; // so dawn stands the night down and reports
       siegeLand(ctx);
     }
-    if (phase === 'waiting' || phase === 'gap' || phase === 'wave') phase = 'clear';
+    if (phase !== 'clear' && phase !== 'dawn') phase = 'clear';
     clock.jumpTo('dawn');
   };
 

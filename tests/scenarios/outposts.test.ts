@@ -6,6 +6,7 @@ import { registerBuilding } from '../../src/sim/base/build';
 import { registerNight } from '../../src/sim/director';
 import { registerInventory } from '../../src/sim/inventory';
 import { registerOutposts } from '../../src/sim/outposts';
+import { enableSiege } from '../../src/sim/siege';
 import { loadParts, saveParts } from '../../src/sim/persist';
 import { registerPlayer } from '../../src/sim/player';
 import { Simulation } from '../../src/sim/simulation';
@@ -25,6 +26,7 @@ function scene(seed = 3) {
   inv.backpack.slots.fill(null);
   const survival = registerSurvival(sim, CONTENT, p, inv);
   const night = registerNight(sim, CONTENT, 'first-night');
+  enableSiege(sim);
   const b = registerBuilding(sim, CONTENT, base, inv);
   const o = registerOutposts(sim, CONTENT, inv, base, p)!;
   const T = sim.c.Transform;

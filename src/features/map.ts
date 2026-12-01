@@ -3,7 +3,9 @@ import { getExplore, registerExplore } from '../sim/explore';
 import { playerOf } from '../sim/player';
 import { getRadio } from '../sim/radio';
 import { getGarage } from '../sim/garage/handle';
+import { getOutposts } from '../sim/outposts/handle';
 import { getScout } from '../sim/scout';
+import { getClock } from '../sim/time';
 import type { MapBase, MapPin } from '../ui/map/types';
 import type * as MapViews from './views/mapView';
 
@@ -21,7 +23,10 @@ export const map: FeatureModule = {
     const rook = playerOf(sim);
     if (!rook) return;
     const explore = registerExplore(sim, content, rook.eid, rook.home);
-    hud.actions.map = { waypoint: (at) => sim.commands.push('map/waypoint', { at }) };
+    hud.actions.map = {
+      waypoint: (at) => sim.commands.push('map/waypoint', { at }),
+      travel: (to) => sim.commands.push('outpost/travel', { to }),
+    };
     // The map's shapes load in their own chunk after startup.
     let views: typeof MapViews | null = null;
     void import('./views/mapView').then((m) => (views = m));
@@ -39,6 +44,9 @@ export const map: FeatureModule = {
       for (let r = 0; r < b.rows; r++) for (let c = 0; c < b.cols; c++) seen[r * b.cols + c] = explore.seen(c, r) ? 1 : 0;
       return seen;
     };
+    /** Whether the tile under (x, z) has been seen. */
+    const seenAt = (x: number, z: number) =>
+      !!base && explore.seen(Math.floor((x - base.origin.x) / base.size), Math.floor((z - base.origin.z) / base.size));
     /** Scout, a supply drop not yet opened, and donor vehicles seen but not yet stripped (B34). */
     const livePins = (): MapPin[] => {
       const out: MapPin[] = [];
@@ -46,13 +54,33 @@ export const map: FeatureModule = {
       if (s >= 0) out.push({ id: 'scout', name: 'Scout', kind: 'scout', x: T.x[s] ?? 0, z: T.z[s] ?? 0 });
       const drop = getRadio(sim)?.drop();
       if (drop && !drop.opened) out.push({ id: 'drop', name: drop.name, kind: 'drop', x: drop.x, z: drop.z });
-      for (const d of getGarage(sim)?.donors.list() ?? [])
-        if (
-          !d.stripped &&
-          base &&
-          explore.seen(Math.floor((d.def.x - base.origin.x) / base.size), Math.floor((d.def.z - base.origin.z) / base.size))
-        )
-          out.push({ id: d.def.id, name: `${d.def.name} · ${d.def.place}`, kind: 'vehicle', x: d.def.x, z: d.def.z });
+      return [...out, ...placePins()];
+    };
+    /** Donors seen and not yet stripped (B34); outposts seen, and every claimed one (B38). */
+    const placePins = (): MapPin[] => [
+      ...(getGarage(sim)?.donors.list() ?? [])
+        .filter((d) => !d.stripped && seenAt(d.def.x, d.def.z))
+        .map((d): MapPin => ({ id: d.def.id, name: `${d.def.name} · ${d.def.place}`, kind: 'vehicle', x: d.def.x, z: d.def.z })),
+      ...(getOutposts(sim)?.list() ?? [])
+        .filter((o) => o.claimed || seenAt(o.def.x, o.def.z))
+        .map((o): MapPin => ({ id: o.def.id, name: o.def.name, kind: 'outpost', x: o.def.x, z: o.def.z })),
+    ];
+    /** Fast travel to home and each claimed outpost (B38): the trip in game minutes, or why not now. */
+    const travel = () => {
+      const o = getOutposts(sim);
+      if (!o) return undefined;
+      const perSecond = (12 * 60) / content.balance.time.day; // game minutes per clock second, by day
+      const out: Record<string, { minutes: number; why: string | null }> = {};
+      for (const id of [
+        'home',
+        ...o
+          .list()
+          .filter((x) => x.claimed)
+          .map((x) => x.def.id),
+      ]) {
+        const s = o.travelSeconds(id);
+        out[id] = { minutes: Number.isFinite(s) ? Math.max(1, Math.round(s * perSecond)) : 0, why: o.travelWhy(id) };
+      }
       return out;
     };
     const mastsFound = (b: MapBase) =>
@@ -72,7 +100,8 @@ export const map: FeatureModule = {
         yaw = Math.atan2(-(e[8] ?? 0), -(e[10] ?? 1));
       const live = livePins();
       // Only a change re-renders the map and minimap: standing still costs nothing.
-      const key = `${Math.round(rx * 2)},${Math.round(rz * 2)},${Math.round(heading * 20)},${Math.round(yaw * 50)},${explore.version()},${live.map((p) => `${Math.round(p.x)}:${Math.round(p.z)}`).join(';')}`;
+      const trips = travel();
+      const key = `${JSON.stringify(trips)}${getClock(sim)?.phase()},${Math.round(rx * 2)},${Math.round(rz * 2)},${Math.round(heading * 20)},${Math.round(yaw * 50)},${explore.version()},${live.map((p) => `${Math.round(p.x)}:${Math.round(p.z)}`).join(';')}`;
       if (key === last) return;
       last = key;
       hud.hasMap.value = true;
@@ -85,6 +114,7 @@ export const map: FeatureModule = {
         waypoint: explore.waypoint(),
         live,
         masts: { found: mastsFound(base), total: MASTS },
+        ...(trips ? { travel: trips } : {}),
       };
     });
     debugValue('map.explored', () => getExplore(sim)?.count() ?? 0);

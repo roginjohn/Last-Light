@@ -217,6 +217,9 @@ export function registerBuilding(sim: Simulation, content: Content, base: BaseHa
     return there >= (content.balance.outposts?.walls ?? 0) ? 'limit' : 'ok';
   };
 
+  /** The ground itself: not over another wall, the static world or someone standing there. */
+  const ground = (p: Piece): Refusal | null => (overlaps(p) ? 'overlap' : blocked(p) ? 'blocked' : occupied(p) ? 'occupied' : null);
+
   const check = (p: Piece): Refusal | null => {
     if (!content.structures.has(p.structure) || !Number.isInteger(p.x) || !Number.isInteger(p.z)) return 'unknown';
     const s = content.structures.get(p.structure);
@@ -226,11 +229,7 @@ export function registerBuilding(sim: Simulation, content: Content, base: BaseHa
     const home = Math.hypot(p.x - base.home.x, p.z - base.home.z) <= rules.radius;
     const outpost = home ? 'ok' : outpostRoom(p, s);
     if (outpost !== 'ok') return outpost;
-    if (overlaps(p)) return 'overlap';
-    if (blocked(p)) return 'blocked';
-    if (occupied(p)) return 'occupied';
-    if (home && !mazeSafe(p, s)) return 'maze';
-    return affordable(s) ? null : 'cost';
+    return ground(p) ?? (home && !mazeSafe(p, s) ? 'maze' : affordable(s) ? null : 'cost');
   };
   const checkUpgrade = (i: number): Refusal | null => {
     if (!live(i)) return 'unknown';

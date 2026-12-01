@@ -249,7 +249,7 @@ export function createHudStore(): HudStore {
       saves: { save: () => {}, exportFile: () => {}, importFile: () => {}, newGame: () => {} },
       scout: { toggle: () => {}, command: () => {} },
       farming: { choose: () => {} },
-      map: { waypoint: () => {} },
+      map: { waypoint: () => {}, travel: () => {} },
       garage: { install: () => {}, remove: () => {}, cancel: () => {}, start: () => {}, repair: () => {}, haul: () => {} },
     },
     layout: signal<Layout>({

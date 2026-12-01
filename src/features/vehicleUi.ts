@@ -10,6 +10,7 @@ import type { Driving } from '../sim/vehicles';
 import { rangeOf } from '../sim/vehicles/handling';
 import type { HudStore } from '../ui/store';
 import { EN_DRIVE } from '../ui/strings/enDrive';
+import { feedOf, ownPrompt, type Prompt } from './prompt';
 import type { VehicleHudView } from '../ui/vehicle/types';
 
 const G = EN_DRIVE.garage;
@@ -21,22 +22,6 @@ interface UiDeps {
   hud: HudStore;
   rook: PlayerHandle;
 }
-type Prompt = { key: string; text: string; detail: string; progress?: number };
-
-/** A prompt the module owns: shown while `next` gives one, cleared (if still ours) when it stops. */
-function ownPrompt(hud: HudStore): (next: Prompt | null) => void {
-  let ours = '';
-  return (next) => {
-    if (next) {
-      ours = next.text;
-      hud.set(hud.prompt, next);
-    } else if (ours) {
-      if (hud.prompt.peek()?.text === ours) hud.set(hud.prompt, null);
-      ours = '';
-    }
-  };
-}
-const feedOf = (hud: HudStore) => (text: string) => hud.pushFeed(text, '', performance.now() / 1000);
 
 /**
  * The garage's feed and the donor's prompt (B34). Loaded after startup: it's text and checks, and the

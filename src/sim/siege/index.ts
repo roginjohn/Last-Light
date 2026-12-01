@@ -3,9 +3,8 @@ import type { BaseHandle } from '../base';
 import type { PlannedWave } from '../director/plan';
 import type { SimContext, Simulation } from '../simulation';
 import type { Zombies } from '../zombies';
+import { setSiege } from './hook';
 import { simulateWave, type SiegeGroup, type SiegeResult, type SiegeWall } from './simulate';
-
-export type { SiegeResult } from './simulate';
 
 /** The home's defences as the siege sees them: walls and gates that still exist (by base wall id). */
 export function homeWalls(base: BaseHandle, home: (i: number) => boolean = () => true): { ids: number[]; walls: SiegeWall[] } {
@@ -21,7 +20,7 @@ export function homeWalls(base: BaseHandle, home: (i: number) => boolean = () =>
  * One planned wave against the home's walls (B38): its groups from their spawn points, the zombies'
  * own numbers. The result is by base wall id.
  */
-export function siegeWave(
+function siegeWave(
   content: Content,
   base: BaseHandle,
   wave: PlannedWave,
@@ -49,7 +48,7 @@ export function siegeWave(
 }
 
 /** The siege's blows land as zombies' would (`ai/wallHit`, no zombie): walls break and breaches cost as usual. */
-export function applySiege(ctx: SimContext, r: SiegeResult): { damage: number; broken: number } {
+function applySiege(ctx: SimContext, r: SiegeResult): { damage: number; broken: number } {
   let damage = 0;
   r.damage.forEach((d, wall) => {
     if (d <= 0) return;
@@ -63,7 +62,7 @@ export function applySiege(ctx: SimContext, r: SiegeResult): { damage: number; b
  * The hunters (B38): while the home's siege is simulated, a share of each group comes for Rook where
  * he is, from `ring` metres off, on dry, open ground. Returns their entities.
  */
-export function huntersNear(
+function huntersNear(
   sim: Simulation,
   zombies: Zombies,
   wave: PlannedWave,
@@ -89,4 +88,9 @@ export function huntersNear(
     }
   }
   return out;
+}
+
+/** The night director simulates the home's siege from now on while Rook is away (B38). */
+export function enableSiege(sim: Simulation): void {
+  setSiege(sim, { wave: siegeWave, land: applySiege, hunters: huntersNear });
 }

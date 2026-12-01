@@ -30,6 +30,8 @@ export interface DebugApi {
   garageKit(): void;
   /** A ready vehicle of that kind (best parts, full tank) beside Rook (B35 tests). */
   vehicleReady(kind: string): void;
+  /** B38: claims an outpost outright. */
+  claimOutpost(id: string): void;
 }
 
 /**

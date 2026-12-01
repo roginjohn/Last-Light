@@ -18,6 +18,8 @@ declare module '../../core/commands' {
   interface GameCommandMap {
     /** Fast travel (B38, by day): from home or a claimed outpost to another ('home' or its id). */
     'outpost/travel': { to: string };
+    /** Debug only (`?debug=1`, tests): that outpost is claimed now, for nothing. */
+    'outpost/debugClaim': { id: string };
   }
 }
 
@@ -160,7 +162,16 @@ export function registerOutposts(
   sim.addSystem(
     'outposts',
     (ctx) => {
-      for (const c of ctx.commands) if (c.type === 'outpost/travel') travel(ctx, c.payload.to);
+      for (const c of ctx.commands) {
+        if (c.type === 'outpost/travel') travel(ctx, c.payload.to);
+        const o = c.type === 'outpost/debugClaim' ? byId(c.payload.id) : undefined;
+        if (o && !claimed.has(o.id)) {
+          claimed.add(o.id);
+          stashOf(o.id);
+          bump();
+          ctx.events.emit('outpost/claimed', { id: o.id, name: o.name });
+        }
+      }
       work(ctx);
       const here = areaAt(T.x[e] ?? 0, T.z[e] ?? 0);
       inventory.setSide('outpost', here ? { c: stashOf(here.id), name: here.name } : null);

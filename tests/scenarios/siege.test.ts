@@ -8,7 +8,7 @@ import { registerBase } from '../../src/sim/base';
 import { getCombat } from '../../src/sim/combat';
 import { registerNight } from '../../src/sim/director';
 import { registerPlayer } from '../../src/sim/player';
-import { homeWalls } from '../../src/sim/siege';
+import { enableSiege, homeWalls } from '../../src/sim/siege';
 import { simulateWave, swing, type SiegeGroup, type SiegeWall } from '../../src/sim/siege/simulate';
 import { Simulation } from '../../src/sim/simulation';
 import { registerClock } from '../../src/sim/time';
@@ -135,6 +135,7 @@ function night(rookAt: { x: number; z: number }, seed = 4) {
   const combat = getCombat(sim, CONTENT);
   const clock = registerClock(sim, CONTENT);
   const director = registerNight(sim, CONTENT, 'first-night');
+  enableSiege(sim);
   const T = sim.c.Transform;
   T.x[p.eid] = T.px[p.eid] = rookAt.x; // the base puts him home when it registers
   T.z[p.eid] = T.pz[p.eid] = rookAt.z;

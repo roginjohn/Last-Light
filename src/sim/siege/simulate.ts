@@ -60,7 +60,7 @@ export const swing = (z: SiegeZombie, slow = 1): number => z.attackWindup + 0.25
  * The wall a group batters on its way home: the first one near its straight line (−1 if that one is
  * already down: it walks through the gap), or else the nearest standing one. A Brute goes for a gate.
  */
-export function targetOf(walls: readonly SiegeWall[], g: SiegeGroup, home: { x: number; z: number }, lane: number): number {
+function targetOf(walls: readonly SiegeWall[], g: SiegeGroup, home: { x: number; z: number }, lane: number): number {
   const all = walls.map((w, i) => [w, i] as const);
   const standing = all.filter(([w]) => w.hp > 0);
   if (g.zombie.brute) {
