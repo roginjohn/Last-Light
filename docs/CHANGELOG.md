@@ -4,6 +4,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 
 ## [Unreleased]
 ### Added
+- B39: a winnable game: the five relay masts (one on the lighthouse isle) repaired with electronics, wire and a battery, each opening a radio channel and raising the rescue signal (map objectives); once enough are up the rescue frequency calls the Final Night two nights later (a bigger horde led by the boss); at the next dawn the helicopter waits at home: rescued; the ending screen; New game's setup: Campaign, Endless (no rescue) or Custom (day length, horde size, what searches give, masts needed, permadeath); farming and fishing load after startup.
 - B38: outposts: six camps to claim across the map (Hale Farm, Millbrook, Route 9, the campground, Gull Bay, and Mirror Lake's island once you own a boat), each with a bed (sleep through the night), its own stash and room for four walls or gates; fast travel by day between home and your outposts from the map (the clock moves on; food and water drain); the siege simulation: away from home at night, the home's waves are simulated against its walls (breaches cost as usual) while some of the horde hunts you where you are, and a report at dawn; save parts may register after startup.
 ### Changed
 - B38: the all-JS budget is 360 kB (was 340): everything past startup loads after play begins; startup keeps 250 kB.
