@@ -4,6 +4,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 
 ## [Unreleased]
 ### Added
+- B37: the open sea: the motorboat (Gull, beached on the Gull Bay shore, restored at the Dock) with Outboards Mk I–III (crafted, salvaged from wrecks, found in shipping containers), a boat fuel tank and a spotlight; jetties on the Gull Bay shore and the lighthouse isle (the sea route to Relay Mast 4); wreck salvage from a boat (hold E beside a wreck with a wrench); the boat HUD (mockup 24: knots, engine noise, fuel with minutes left, hull, cargo); rowboats keep to a calm sea and rafts off it; save parts that load after startup (the garage sim now loads after startup).
 - B36: boats: the Dock station (Basic tools) makes boat parts and works on boats; the raft (a log deck and a paddle, crafted) and the rowboat (Molly, beached on Mirror Lake's east shore, restored); boats float on the water (a damped hull that bobs and rolls with the swell, more in storms), run aground in the shallows, and are rowed on stamina (spent, they crawl); getting out only beside land or a pier; moorings at the Mirror Lake pier and the Alder River bank (tied up, a boat stays put and is safe at night; left loose it drifts with the current or the wind); launch spots, and hauling a boat to one from the Garage tab; every vehicle's cargo as its own container, the inventory's side pane beside it; the touch controls load beside startup (a startup lever).
 ### Changed
 - B36: the trailer's cargo is its own (reached beside it), no longer added to the pickup's.
