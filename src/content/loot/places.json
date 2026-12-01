@@ -236,6 +236,66 @@
         "weight": 1,
         "min": 1,
         "max": 1
+      },
+      {
+        "item": "outboard-mk3",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      }
+    ]
+  },
+  {
+    "id": "wreck-salvage",
+    "rolls": 3,
+    "entries": [
+      {
+        "item": "scrap-metal",
+        "weight": 4,
+        "min": 2,
+        "max": 4
+      },
+      {
+        "item": "machine-parts",
+        "weight": 3,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "item": "wire",
+        "weight": 2,
+        "min": 1,
+        "max": 3
+      },
+      {
+        "item": "fuel",
+        "weight": 2,
+        "min": 1,
+        "max": 3
+      },
+      {
+        "item": "boat-tank",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "outboard-mk1",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "outboard-mk2",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "boat-spotlight",
+        "weight": 1,
+        "min": 1,
+        "max": 1
       }
     ]
   }

@@ -2,10 +2,25 @@ import type { SimContext } from '../simulation';
 import { afloat, driftOf, floatStep, mooringAt, restingFloat, rowing, swell } from './buoyancy';
 import { isBoat, launchSpot, park, rideOf, unpark, type CarState, type DriveWorld, type Ride } from './world';
 
-/** The water's depth and surface level at (x, z) (the ground's height on land). */
-export function waterAt(w: DriveWorld, x: number, z: number): { depth: number; level: number; flow: { x: number; z: number } | null } {
+/** The water's depth and surface level at (x, z) (the ground's height on land), whether it's the sea, and its current. */
+export function waterAt(
+  w: DriveWorld,
+  x: number,
+  z: number,
+): { depth: number; level: number; sea: boolean; flow: { x: number; z: number } | null } {
   const s = w.map.water.surfaceAt(x, z);
-  return { depth: w.sim.water?.depth(x, z) ?? 0, level: s?.level ?? w.map.heightAt(x, z), flow: s?.flow ?? null };
+  return { depth: w.sim.water?.depth(x, z) ?? 0, level: s?.level ?? w.map.heightAt(x, z), sea: s?.kind === 'sea', flow: s?.flow ?? null };
+}
+
+/**
+ * Whether a boat may float at (x, z) (B37): deep enough for its draft, and if it's the sea, a boat
+ * made for it: a motorboat any time, a rowboat only while the sea is calm, never a raft.
+ */
+export function floats(w: DriveWorld, h: Ride['h'], x: number, z: number): boolean {
+  const here = waterAt(w, x, z);
+  if (!afloat(here.depth, h.draft ?? 0)) return false;
+  if (!here.sea) return true;
+  return h.sea === 'open' || (h.sea === 'calm' && w.waves() <= w.content.balance.vehicles.water.calm);
 }
 
 /** Where the boat's hull sits: on the water at its heave, or on the ground where it's run aground. */
@@ -14,12 +29,6 @@ export function boatY(w: DriveWorld, c: CarState, draft: number): number {
   const ground = w.map.heightAt(c.x, c.z);
   return afloat(depth, draft) ? level + (c.float?.heave ?? -draft / 2) : Math.max(ground, level - draft);
 }
-
-/**
- * Whether the boat can't go to (x, z): too shallow for its draft (it runs aground at the shore, as
- * a car stops at deep water).
- */
-const aground = (w: DriveWorld, x: number, z: number, draft: number): boolean => !afloat(waterAt(w, x, z).depth, draft);
 
 /** Rowing this tick (B36): stamina spent while the oars pull, and the share of top speed left. */
 export function row(w: DriveWorld, r: Ride, pulling: boolean, dt: number): number {
@@ -48,7 +57,7 @@ export function boatsTick(w: DriveWorld, ctx: SimContext, t: number, waves: numb
     const d = driftOf(here.flow, rules.wind, rules.drift);
     const nx = c.x + d.x * ctx.dt,
       nz = c.z + d.z * ctx.dt;
-    if (aground(w, nx, nz, draft)) continue;
+    if (!floats(w, r.h, nx, nz)) continue;
     c.x = nx;
     c.z = nz;
     r.veh.at = { x: c.x, z: c.z, rot: c.heading };
@@ -90,7 +99,7 @@ export function haul(w: DriveWorld, ctx: SimContext, uid: number, launch: string
   if (!r || !isBoat(r.h) || w.driving === uid) return;
   for (let i = 0; i < 6; i++) {
     const at = launchSpot(w, i, launch);
-    if (!at) return;
+    if (!at || !floats(w, r.h, at.x, at.z)) return; // a raft isn't hauled to the sea
     if ([...w.cars.values()].some((c) => c.uid !== uid && Math.hypot(c.x - at.x, c.z - at.z) < 2)) continue;
     r.veh.at = at;
     r.veh.moored = true;

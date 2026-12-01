@@ -61,9 +61,11 @@ const VehicleSchema = v.strictObject({
   obtained: v.picklist(['craft', 'restore']),
   /** Crafted vehicles: the frame item that starts one on the lift. */
   frame: v.optional(Id),
-  model: v.picklist(['bicycle', 'pickup', 'motorbike', 'trailer', 'raft', 'rowboat']),
+  model: v.picklist(['bicycle', 'pickup', 'motorbike', 'trailer', 'raft', 'rowboat', 'motorboat']),
   /** The station whose lift builds it (B36: boats at the Dock); the Garage when left out. */
   station: v.optional(Id),
+  /** A boat's launch spot when it's first put in the water (B37: the motorboat at Gull Bay); the first when left out. */
+  launch: v.optional(Id),
   base: VehicleStatsSchema,
   /** How it drives (B35): see HandlingSchema. */
   handling: v.optional(
@@ -92,6 +94,8 @@ const VehicleSchema = v.strictObject({
       draft: v.optional(Positive),
       /** Rowed (B36): Rook's stamina per second at full stroke; with none left it creeps at a third. */
       row: v.optional(NonNegative),
+      /** Where on the sea it may go (B37): 'calm' only when the waves are low (a rowboat), 'open' always; left out, never. */
+      sea: v.optional(v.picklist(['calm', 'open'])),
     }),
   ),
   /** Towed, never driven (the trailer, B35): its cargo adds to the vehicle that tows it. */
@@ -139,12 +143,22 @@ export const VehiclesBalanceSchema = v.strictObject({
   vehicles: v.pipe(v.array(VehicleSchema), v.minLength(1)),
   donors: v.array(DonorSchema),
   /**
-   * Boats (B36): launch spots by home (a boat built at the Dock is put in the water at the first; the
+   * Boats (B36): launch spots (a boat built at the Dock is put in the water at its own, or the first; the
    * Garage tab hauls it between them) and the moorings where a boat tied up stays put. Elsewhere an
    * empty boat drifts with the river, or the wind on still water.
    */
   water: v.strictObject({
-    launches: v.array(v.strictObject({ id: Id, name: Name, x: v.number(), z: v.number(), rot: v.optional(v.number(), 0) })),
+    /** `sea`: on the sea (B37), so only boats made for it are hauled there. */
+    launches: v.array(
+      v.strictObject({
+        id: Id,
+        name: Name,
+        x: v.number(),
+        z: v.number(),
+        rot: v.optional(v.number(), 0),
+        sea: v.optional(v.boolean(), false),
+      }),
+    ),
     moorings: v.array(v.strictObject({ id: Id, name: Name, x: v.number(), z: v.number() })),
     /** Within this distance of a mooring a boat left there is tied up, metres. */
     moor: Positive,
@@ -155,6 +169,8 @@ export const VehiclesBalanceSchema = v.strictObject({
     /** How far waves rock a boat, radians at waves × 1 (storms raise it, B37 capsizes), and how fast it settles. */
     roll: NonNegative,
     settle: Positive,
+    /** The sea is calm (B37: a rowboat may go out) while the weather's waves are at most this. */
+    calm: Positive,
   }),
   /** Driving (B35). */
   drive: v.strictObject({

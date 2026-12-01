@@ -39,7 +39,7 @@
 | F32 | Garage, part-slot system, bicycle, pickup | 1.0 | B34 | Done |
 | F33 | Driving model, fuel, motorbike, trailer, limited ramming | 1.0 | B35 | Done (awaiting the feel gate) |
 | F34 | Dock, raft, rowboat, buoyancy | 1.0 | B36 | Done (awaiting the feel gate) |
-| F35 | Motorboat, boat HUD, wreck salvage, lighthouse isle | 1.0 | B37 | Planned |
+| F35 | Motorboat, boat HUD, wreck salvage, lighthouse isle | 1.0 | B37 | Done |
 | F36 | Outposts, fast travel, island outpost, siege simulation | 1.0 | B38 | Planned |
 | F37 | Relay masts, Final Night, rescue, Campaign/Endless/Custom | 1.0 | B39 | Planned |
 | F38 | Survivors (7 roles, needs, injuries, jobs) | 1.0 | B40 | Planned |

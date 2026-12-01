@@ -311,7 +311,8 @@
         "offroad": 1,
         "exposed": true,
         "draft": 0.4,
-        "row": 3
+        "row": 3,
+        "sea": "calm"
       },
       "slots": [
         {
@@ -340,6 +341,73 @@
         }
       ],
       "description": "A quiet wooden boat for the lake, the calm coast and Flooded Lowtown."
+    },
+    {
+      "id": "motorboat",
+      "name": "Motorboat",
+      "obtained": "restore",
+      "model": "motorboat",
+      "station": "dock",
+      "launch": "gull-bay-jetty",
+      "base": {
+        "speed": 0,
+        "cargo": 10,
+        "noise": 0
+      },
+      "handling": {
+        "mass": 450,
+        "length": 4.6,
+        "width": 1.8,
+        "wheelbase": 2.6,
+        "accel": 3.2,
+        "brake": 2.6,
+        "steer": 0.6,
+        "grip": 2.2,
+        "reverse": 0.35,
+        "offroad": 1,
+        "exposed": true,
+        "draft": 0.45,
+        "sea": "open"
+      },
+      "slots": [
+        {
+          "id": "hull",
+          "name": "Hull",
+          "kind": "hull",
+          "required": true
+        },
+        {
+          "id": "outboard",
+          "name": "Outboard",
+          "kind": "engine",
+          "required": true
+        },
+        {
+          "id": "tank",
+          "name": "Fuel tank",
+          "kind": "tank",
+          "required": true
+        },
+        {
+          "id": "seat",
+          "name": "Thwart",
+          "kind": "seat",
+          "required": true
+        },
+        {
+          "id": "crates",
+          "name": "Crates",
+          "kind": "cargo",
+          "required": false
+        },
+        {
+          "id": "spotlight",
+          "name": "Spotlight",
+          "kind": "lights",
+          "required": false
+        }
+      ],
+      "description": "A fibreglass boat with an outboard: the open sea, the wrecks and the lighthouse isle. Fast, thirsty and loud."
     }
   ],
   "donors": [
@@ -405,6 +473,27 @@
           "wear": 0.6
         }
       ]
+    },
+    {
+      "id": "gull",
+      "vehicle": "motorboat",
+      "name": "Gull",
+      "place": "Gull Bay",
+      "x": 249,
+      "z": -92,
+      "rot": 1.5708,
+      "parts": [
+        {
+          "slot": "hull",
+          "item": "motorboat-hull",
+          "wear": 0.4
+        },
+        {
+          "slot": "seat",
+          "item": "thwart",
+          "wear": 0.5
+        }
+      ]
     }
   ],
   "repair": {
@@ -460,6 +549,14 @@
         "x": 20,
         "z": -46,
         "rot": 1.5708
+      },
+      {
+        "id": "gull-bay-jetty",
+        "name": "Gull Bay jetty",
+        "x": 264,
+        "z": -81.8,
+        "rot": 1.5708,
+        "sea": true
       }
     ],
     "moorings": [
@@ -474,12 +571,25 @@
         "name": "Alder River bank",
         "x": 20,
         "z": -46.5
+      },
+      {
+        "id": "gull-bay-jetty",
+        "name": "Gull Bay jetty",
+        "x": 262,
+        "z": -84
+      },
+      {
+        "id": "lighthouse-isle",
+        "name": "Lighthouse isle jetty",
+        "x": 279,
+        "z": -97
       }
     ],
     "moor": 4,
     "drift": 0.03,
     "wind": 0.8,
     "roll": 0.08,
-    "settle": 2.5
+    "settle": 2.5,
+    "calm": 1.2
   }
 }

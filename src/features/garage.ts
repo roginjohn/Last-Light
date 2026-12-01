@@ -1,6 +1,6 @@
 import type { FeatureModule } from '../app/featureModule';
 import { getBase } from '../sim/base';
-import { registerGarage } from '../sim/garage';
+import type { Garage } from '../sim/garage';
 import { getInventory } from '../sim/inventory';
 import { playerOf } from '../sim/player';
 import type * as GarageRender from '../render/features/garage';
@@ -22,16 +22,17 @@ export const garage: FeatureModule = {
       inv = getInventory(sim),
       rook = playerOf(sim);
     if (!base || !inv || !rook) return;
-    const g = registerGarage(sim, content, inv, base, rook);
-
-    // The tab's view and the vehicles' models load in their own chunks after startup.
+    // The garage sim (B37: after startup; its save slice waits for it), the tab's view, the vehicles' models and the text load in chunks of their own.
+    let g: Garage | null = null;
     let views: typeof GarageViews | null = null;
-    void import('./views/garageView').then((m) => (views = m));
     let fx: ReturnType<typeof GarageRender.createGarageFx> | null = null;
-    void import('../render/features/garage').then((m) => (fx = m.createGarageFx(scene, g, groundHeight)));
-
     let ui: { update(): void } | null = null;
-    void import('./vehicleUi').then((m) => (ui = m.garageUi({ sim, content, hud, rook }, g, base)));
+    void import('../sim/garage').then((m) => {
+      const garage = (g = m.registerGarage(sim, content, inv, base, rook));
+      void import('./views/garageView').then((v) => (views = v));
+      void import('../render/features/garage').then((r) => (fx = r.createGarageFx(scene, garage, groundHeight)));
+      void import('./vehicleUi').then((u) => (ui = u.garageUi({ sim, content, hud, rook }, garage, base)));
+    });
 
     hud.actions.garage = {
       install: (vehicle, slot, item) => sim.commands.push('garage/install', { vehicle, slot, item }),
@@ -43,26 +44,25 @@ export const garage: FeatureModule = {
     };
 
     /** The tab shows once vehicles are known about: the tech, a garage or a vehicle. */
-    const shown = () => g.knows('vehicles') || g.hasGarage() || g.vehicles().length > 0;
+    const shown = (g: Garage) => g.knows('vehicles') || g.hasGarage() || g.vehicles().length > 0;
     let key = '';
     onFrame((dt) => {
       fx?.update(dt);
       ui?.update();
-      if (hud.menu.peek() !== 'inventory' || !views) return;
-      if (!shown()) return void (hud.garage.peek() && (hud.garage.value = null));
+      if (hud.menu.peek() !== 'inventory' || !views || !g) return;
+      if (!shown(g)) return void (hud.garage.peek() && (hud.garage.value = null));
       const next = `${g.version()}|${inv.version()}|${Math.floor((g.job()?.progress ?? 0) * 4)}`;
       if (next === key && hud.garage.peek()) return;
       key = next;
       hud.garage.value = views.garageView(content, g);
     });
     debugValue('garage.vehicles', () =>
-      g
-        .vehicles()
-        .map((x) => `${x.name}:${Object.keys(x.parts).length}${g.missing(x.uid).length === 0 ? ':ready' : ''}`)
+      (g?.vehicles() ?? [])
+        .map((x) => `${x.name}:${Object.keys(x.parts).length}${g?.missing(x.uid).length === 0 ? ':ready' : ''}`)
         .join(','),
     );
     debugValue('garage.job', () => {
-      const j = g.job();
+      const j = g?.job();
       return j ? `${j.kind} ${j.slot} ${Math.round((j.progress / j.time) * 100)}%` : 'none';
     });
   },

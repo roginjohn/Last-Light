@@ -1,5 +1,5 @@
 import type { SimContext } from '../simulation';
-import { row, waterAt } from './boats';
+import { floats, row, waterAt } from './boats';
 import { frontSlot, wear } from './contact';
 import { controlsFor, forwardSpeed, fuelUsed, stepCar, type DriveInput, type Surface } from './handling';
 import { isBoat, rideOf, type DriveWorld, type Ride } from './world';
@@ -104,7 +104,8 @@ function collide(w: DriveWorld, ctx: SimContext, r: Ride, px: number, pz: number
 
 /**
  * Whether the way it's going is closed by water: a car stops at swim-depth water ahead; a boat
- * (B36) runs aground where it's shallower than its draft (it may always go toward deeper water).
+ * (B36) runs aground where it's shallower than its draft (it may always go toward deeper water), and
+ * stops at the sea's edge unless it's made for the sea (B37; caught out by a storm, it may head for the shore).
  */
 function blocked(w: DriveWorld, r: Ride, px: number, pz: number): boolean {
   const { c, h } = r;
@@ -112,8 +113,15 @@ function blocked(w: DriveWorld, r: Ride, px: number, pz: number): boolean {
   const bx = c.x + Math.sin(c.heading) * (h.length / 2) * dir,
     bz = c.z + Math.cos(c.heading) * (h.length / 2) * dir;
   if (!isBoat(h)) return (w.sim.water?.depth(bx, bz) ?? 0) >= (w.sim.water?.swim ?? Infinity);
-  const now = waterAt(w, bx, bz).depth;
-  return now < (h.draft ?? 0) && now < waterAt(w, px + bx - c.x, pz + bz - c.z).depth;
+  const ox = px + bx - c.x,
+    oz = pz + bz - c.z;
+  if (floats(w, h, bx, bz)) return false;
+  if (floats(w, h, ox, oz)) return true;
+  // Caught where it can't be (aground, or a rowboat when the storm came): only toward the way out,
+  // deeper off a shoal, shallower (toward the shore) off a rough sea.
+  const now = waterAt(w, bx, bz).depth,
+    was = waterAt(w, ox, oz).depth;
+  return now < (h.draft ?? 0) ? now < was : now > was;
 }
 
 /** The trailer follows its hitch at a fixed distance (a rope-follow trailer). */

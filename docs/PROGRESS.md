@@ -4,12 +4,12 @@
 
 ## Current state
 - **Milestone:** Milestone M4 · World and travel (B31–B39) is under way. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B36 · Dock, raft, rowboat (built; the **boat feel gate** is with you, beside B35's driving feel gate)
+- **Last completed batch:** B37 · Motorboat and wrecks (done: the sea route works). B35's driving and B36's boat feel gates are still with you.
 - **GitHub CI can't run right now:** GitHub won't start the CI job: "recent account payments have failed or your spending limit needs to be increased" (Settings → Billing & plans). At your request B31–B33 were merged (PR #40) on the local checks alone, and each batch since is merged the same way: the full verify, maintenance and single-core e2e run here first.
 - **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
 - **Waiting on you: the driving feel gate (B35).** Drive the pickup and the motorbike on the live build: on the road, off it, into a crowd, and turn round with the stick pointing behind you. Does it feel good? If not, what's wrong: too slidey, too stiff, too slow, the camera? (If it can't be made to feel right, the plan's fallback is a physics engine for vehicles.) A quick way in: `?debug=1`, then in the console `__lastLight.vehicleReady('pickup')` or `('motorbike')` beside you.
 - **Waiting on you: the boat feel gate (B36).** Row on Mirror Lake and the Alder River: pull away from the pier, turn, run into the shallows, tie up at the pier and leave one loose to watch it drift. Does rowing feel right (too slow, too twitchy, too tiring)? Does the bob and roll read as water? A quick way in: `?debug=1`, then `__lastLight.vehicleReady('rowboat')` or `('raft')` and walk to the Mirror Lake pier (the boat waits at its end).
-- **Next batch:** **B37 · Motorboat and wrecks**, when you say go.
+- **Next batch:** **B38 · Outposts, fast travel, siege simulation**, when you say go. It has to start by making room in the all-JS budget (338.8 of 340 kB).
 - **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
@@ -19,6 +19,7 @@
   - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
   - Did crafting and building costs, and food and water, feel right?
   I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) alongside the next batches.
+  - New in B37: the sea. Gull, a motorboat, is beached on the Gull Bay shore: strip it with a wrench and fit it at the Dock (an Outboard Mk I is made there; Mk II comes from wrecks, Mk III from shipping containers). It waits at the new Gull Bay jetty. Cross to the lighthouse isle's jetty and walk to Relay Mast 4. Pull alongside a wreck and hold E to salvage it from the boat. The boat HUD shows knots, how loud you are, fuel with minutes left, the hull and the cargo. Rowboats stay off the sea in a storm; rafts never go out. Is the motorboat fun to drive? Is salvage worth the noise?
   - New in B36: boats. Build a Dock (Basic tools), make a raft's deck and a paddle there and start it on the lift, or take a wrench to Molly, the rowboat beached on Mirror Lake's east shore. Boats wait at the Mirror Lake pier, tied up. Get in from the pier, row with the stick (it costs stamina; spent, you crawl), and get out beside the shore or a pier. Left near a mooring a boat stays put; left loose it drifts. The Garage tab hauls a boat to the river bank. Every vehicle now has its own cargo: stand beside it and open the inventory, where its cargo takes the stash's place. Is the river worth crossing by boat? Is rowing too tiring?
   - New in B35: driving. Get in a ready vehicle with E. The stick points where to go; Space brakes, Click or H sounds the horn, L the headlights, E gets out. Hold E beside it to pour fuel. Ram walkers (Brutes stop you dead), tow a trailer behind the pickup, and find Dusty the motorbike at the Mirror Lake campground. Parts wear: mend them at the Garage (scrap and tape). Park beside the Garage overnight, or the dead batter it.
   - New in B34: the Garage. Learn Vehicles (after Metalworking), build a Garage at home, then open Bag → Garage. Craft a bicycle frame and its parts at the Garage and start it on the lift, or take a wrench to Hale Farm, where Rusty the pickup sits on its rims: hold E to strip it and it's hauled home. Fit parts from car engines and trunks, lockers and shipping containers. Is it clear what each part does and what's still missing? Are the parts too rare or too common? (Driving comes in B35.)
@@ -44,7 +45,7 @@
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- **Startup JS is 248.5 of 250 kB; all JS players can load is 335.4 of 340 kB; dev tools are 7.3 of 14 kB.** B36's lever (the touch controls load beside startup, ADR 0041) freed 2.1 kB, and the boats took 1 kB back. **B37 should start with another startup lever** (more strings or the inventory's views out of startup), and all JS needs room too (or a budget review). **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 90.2k of 100k triangles** (B31 chunked the backdrop tree line).
+- **Startup JS is 246.8 of 250 kB; all JS players can load is 338.8 of 340 kB; dev tools are 7.3 of 14 kB.** B37's lever (the garage sim loads after startup; save slices wait for late parts, ADR 0042) freed 2.4 kB of startup, but chunks cost a little extra in all JS. **B38 must start by making room in all JS** (trim a lazy chunk, or review the budget: lazy chunks don't slow the first load). **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 90.2k of 100k triangles** (B31 chunked the backdrop tree line).
 - **The music is a CC0 stand-in** until you decide O6 (CC0, CC-BY with credit, or commissioned); the latest is the polish milestone (B52). The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play.
 - The map ends at invisible walls just inside its tree line (the roads run on out of reach). Rowing boats came in B36 (lake and river); the motorboat for the sea comes in B37. Until then the isle, the wrecks and Lowtown are reached by swimming.
 - The zoomed-out 300-zombie scene is still near its limits: Low 98k of 100k triangles (ADR 0025 has every tier). Draw calls have room again since Rook and Scout became one mesh each (ADR 0029). Grass is a little thinner than the old street's, and the terrain is sampled every 2 m.
@@ -57,6 +58,28 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B37 · Motorboat and wrecks (2026-12-01)
+**Done** (ADR 0042, mockup 24). The sea route works.
+- **Startup lever first:** the garage sim now loads after startup. A save slice whose part isn't loaded yet waits for it, and is kept in saves meanwhile. Startup went from 248.5 to 246.1 kB.
+- **The motorboat:** Gull, beached on the Gull Bay shore. Strip it with a wrench; it's worked on at the Dock. Hull, outboard, fuel tank and thwart are required; crates (16 cargo) and a spotlight are optional.
+- **Outboards Mk I–III:** 24, 33 and 42 km/h; 1.0, 1.4 and 1.8 L/km; louder each step. Mk I is made at the Dock, Mk II comes from wrecks, Mk III from shipping containers. A 15 L boat tank.
+- **The sea:** the motorboat goes anywhere. A rowboat goes out only on a calm sea (a storm sends it back to shore), and a raft never.
+- **The sea route:** a jetty on the Gull Bay shore (where the motorboat waits) and one on the lighthouse isle. Step out onto the isle jetty and walk to Relay Mast 4.
+- **Wreck salvage:** pull alongside a wreck and hold E (with a wrench) to salvage it from the boat: scrap, machine parts, wire, fuel, outboards, a tank, a spotlight. It's loud.
+- **The boat HUD** (mockup 24): knots, engine noise, fuel with minutes left, the hull and the cargo.
+- **The Garage tab** only hauls a boat to launch spots it may use.
+
+**Verified**
+- 561 unit tests pass. New for B37:
+  - **fuel and range:** range is the tank over the outboard's rate, minutes at its speed; bigger outboards are faster, thirstier and louder; every one has range to spare for the wrecks;
+  - **salvage tables:** every wreck has a salvage site a boat can float beside; salvage only gives what its table lists, the same for the same seed; outboards turn up (rarer than scrap); every outboard has a source;
+  - **the sea route:** the motorboat crosses from the Gull Bay jetty to the isle jetty, burning fuel at its rate; Rook steps out onto the jetty, the boat is tied up, and the mast is a walk on dry ground; a rowboat goes out on a calm sea but not in a storm, a raft never, the motorboat always; salvaging a wreck from the boat;
+  - **saves:** a slice loaded before its part registers is kept and handed over when it does.
+- A new e2e test gets into the motorboat at the Gull Bay jetty, checks the boat HUD and takes it out onto the bay.
+- The verify set and maintenance pass. The single-core e2e run: 170 passed, 7 failed, 14 skipped. The seven were one-core slowness: the garage strip (as in B34), combat, fishing and four phone screenshots. All of them pass on a rerun with normal cores. GitHub CI still can't start (billing).
 
 ---
 

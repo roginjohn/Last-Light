@@ -94,6 +94,24 @@
           "width": 9,
           "axis": "z",
           "deck": 0.15
+        },
+        {
+          "id": "gull-bay-jetty",
+          "x": 257,
+          "z": -84,
+          "len": 12,
+          "width": 2,
+          "axis": "x",
+          "deck": 0.15
+        },
+        {
+          "id": "lighthouse-jetty",
+          "x": 281,
+          "z": -97,
+          "len": 8,
+          "width": 2,
+          "axis": "x",
+          "deck": 0.15
         }
       ],
       "lakes": [
@@ -2400,7 +2418,11 @@
             "z": 30,
             "rot": 0.5,
             "chance": 0.5,
-            "wet": true
+            "wet": true,
+            "loot": {
+              "kind": "wreck",
+              "dz": 2.6
+            }
           },
           {
             "kind": "crate",
@@ -2453,7 +2475,11 @@
             "x": 4,
             "z": 24,
             "rot": 0.4,
-            "wet": true
+            "wet": true,
+            "loot": {
+              "kind": "wreck",
+              "dz": 2.6
+            }
           },
           {
             "kind": "container",

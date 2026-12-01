@@ -1,13 +1,26 @@
 import type { JSX } from 'preact';
 import { EN_DRIVE } from '../strings/enDrive';
 import type { HudStore } from '../store';
+import type { VehicleHudView } from './types';
 import './vehicle.css';
 
 const D = EN_DRIVE.drive;
 
-function Bar({ label, value, text, warn }: { label: string; value: number; text: string; warn: boolean }): JSX.Element {
+function Bar({
+  label,
+  value,
+  text,
+  warn,
+  tone,
+}: {
+  label: string;
+  value: number;
+  text: string;
+  warn: boolean;
+  tone?: string;
+}): JSX.Element {
   return (
-    <div class={`ll-veh-bar${warn ? ' warn' : ''}`}>
+    <div class={`ll-veh-bar${warn ? ' warn' : ''}${tone ? ` ${tone}` : ''}`}>
       <small>{label}</small>
       <i role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={1} aria-valuenow={value}>
         <b style={{ width: `${Math.round(Math.max(0, Math.min(1, value)) * 100)}%` }} />
@@ -25,6 +38,7 @@ export function VehicleHud({ hud }: { hud: HudStore }): JSX.Element | null {
   const v = hud.vehicle.value;
   if (!v) return null;
   const touch = hud.inputMode.value === 'touch';
+  if (v.boat) return <BoatHud v={v} boat={v.boat} touch={touch} />;
   return (
     <section class="ll-panel ll-veh" aria-label={v.name} role="status">
       <header>
@@ -53,6 +67,40 @@ export function VehicleHud({ hud }: { hud: HudStore }): JSX.Element | null {
       </div>
       {v.towing && <p class="ll-veh-tow">{D.towing(v.towing)}</p>}
       {!touch && <p class="ll-veh-hints">{D.hints}</p>}
+    </section>
+  );
+}
+
+/** On the water (B37, mockup 24): knots and how loud it is, fuel with minutes left, the hull and the cargo. */
+function BoatHud({ v, boat, touch }: { v: VehicleHudView; boat: NonNullable<VehicleHudView['boat']>; touch: boolean }): JSX.Element {
+  return (
+    <section class="ll-panel ll-veh ll-boat" aria-label={v.name} role="status">
+      <header>
+        <strong>{v.name}</strong>
+        <small>{boat.sub}</small>
+      </header>
+      <div class="ll-veh-speed">
+        <b>{boat.knots}</b>
+        <small>
+          {D.knots} · {D.noise(boat.noise)}
+        </small>
+      </div>
+      <div class="ll-veh-bars">
+        {boat.fuel && (
+          <Bar label={D.fuel} value={boat.fuel.share} text={D.fuelLeft(boat.fuel.share, boat.fuel.minutes)} warn={boat.fuel.share < 0.15} />
+        )}
+        <Bar label={D.hull} value={boat.hull} text={`${Math.round(boat.hull * 100)}%`} warn={boat.hull < 0.25} />
+        {boat.cargo && (
+          <Bar
+            label={D.cargo}
+            value={boat.cargo.used / Math.max(1, boat.cargo.size)}
+            text={D.slots(boat.cargo.used, boat.cargo.size)}
+            warn={false}
+            tone="cargo"
+          />
+        )}
+      </div>
+      {!touch && <p class="ll-veh-hints">{D.boatHints}</p>}
     </section>
   );
 }

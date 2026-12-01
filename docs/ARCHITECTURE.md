@@ -75,7 +75,8 @@ src/
 ├─ save/                 saves (ADR 0024): format.ts (envelope, SAVE_VERSION = 2), migrations.ts (1→2: scavenge tile deltas), codec.ts (gzip JSON),
 │                        storage.ts (IndexedDB slot + backup, atomic; memory), index.ts (capture, check, restore, SaveStore)
 ├─ sim/                  (never imports three/ui/audio/render)
-│  ├─ persist.ts         save parts: each module registers its slice (key, schema, save, load)
+│  ├─ persist.ts         save parts: each module registers its slice (key, schema, save, load); a slice for a part that
+│  │                     registers later (a chunk after startup, B37) waits for it and is kept in saves meanwhile
 │  ├─ simulation.ts      Simulation: bitECS world, per-sim component stores, ordered systems, step()
 │  ├─ simulation.ts      also: despawn(), collision world, and the core movement system (bodies slide) at MOVEMENT_ORDER
 │  ├─ components.ts      core stores: Transform (+prev for interpolation), Velocity, Body (radius), Visual
@@ -121,14 +122,15 @@ src/
 │  │                     a crafted vehicle from its frame, saves; stats.ts (pure: vehicleStats, missingSlots, fitRefusal);
 │  │                     donors.ts (donor chassis in the world: strip with a wrench, hauled onto the lift, solid until then)
 │  │                     save.ts (the save part: positions, fuel and hitches too, B35; cargo and moorings, B36); types.ts;
-│  │                     a vehicle's station (the Garage, or the Dock for boats, B36) is where its lift work happens
+│  │                     a vehicle's station (the Garage, or the Dock for boats, B36) is where its lift work happens;
+│  │                     api.ts (the Garage interface) and handle.ts (getGarage): B37 loads the garage after startup
 │  ├─ vehicles/          registerDriving (ADR 0040; loaded after startup): handling.ts (pure: point-to-go controls, the bicycle
 │  │                     model with grip, fuel math), motion.ts (the driven vehicle's tick: ground, collisions, fuel, wear, the
 │  │                     trailer, noise and horn), contact.ts (ramming by mass, zombie blows, night wear), world.ts (cars for
 │  │                     owned vehicles: parking colliders, nearest, hitching, launch spots), index.ts (getting in and out,
 │  │                     refuelling, headlights); boats (ADR 0041): buoyancy.ts (pure: the hull's damped heave and roll, swell,
 │  │                     afloat, drift, moorings, rowing on stamina), boats.ts (boats on the water: height, aground, drift, landing,
-│  │                     mooring, hauling), cargo.ts (each vehicle's cargo container, the inventory's side pane), ready.ts (debug)
+│  │                     mooring, hauling; who may go on the sea, B37), cargo.ts (each vehicle's cargo container, the inventory's side pane), ready.ts (debug)
 │  └─ zombies/           getZombies(sim): stores, AI and spawn(); registerZombies places content spawn groups; roamers.ts: day roamers by danger ring (B31) and the Drowned in the shallows (B33)
 ├─ audio/                sound (ADR 0034; plain Web Audio, never imports sim/render/ui): engine.ts (groups, limiter, effects with voice limits,
 │                        crossfaded loops, first-tap unlock), catalog.ts + files.json (sounds; built by tools/audio/build.py), mix.ts and
