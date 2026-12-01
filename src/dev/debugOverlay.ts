@@ -28,6 +28,8 @@ export interface DebugApi {
   farmGrow(days: number): void;
   /** Every vehicle part, a frame and a wrench into the stash, and the slots' tech (B34 tests). */
   garageKit(): void;
+  /** A ready vehicle of that kind (best parts, full tank) beside Rook (B35 tests). */
+  vehicleReady(kind: string): void;
 }
 
 /**

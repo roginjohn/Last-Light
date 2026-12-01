@@ -37,7 +37,7 @@
 | F30 | Map screen (diorama style), fog of war, track-on-map | 1.0 | B32 | Done |
 | F31 | Coast, marsh, Flooded Lowtown, islands, wrecks, the Drowned | 1.0 | B33 | Done |
 | F32 | Garage, part-slot system, bicycle, pickup | 1.0 | B34 | Done |
-| F33 | Driving model, fuel, motorbike, trailer, limited ramming | 1.0 | B35 | Planned |
+| F33 | Driving model, fuel, motorbike, trailer, limited ramming | 1.0 | B35 | Done (awaiting the feel gate) |
 | F34 | Dock, raft, rowboat, buoyancy | 1.0 | B36 | Planned |
 | F35 | Motorboat, boat HUD, wreck salvage, lighthouse isle | 1.0 | B37 | Planned |
 | F36 | Outposts, fast travel, island outpost, siege simulation | 1.0 | B38 | Planned |

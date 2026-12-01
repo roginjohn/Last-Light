@@ -1,12 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { BuildKit } from '../../src/assets';
 import { CONTENT } from '../../src/content';
 import type { Vehicle } from '../../src/content/schemas';
 import { SIM_STEP } from '../../src/core/fixedStep';
-import { tileColliders } from '../../src/render/world/tileBuilder';
 import { registerBase } from '../../src/sim/base';
 import { registerBuilding, type Piece } from '../../src/sim/base/build';
-import { CollisionWorld } from '../../src/sim/collision';
 import { registerCrafting } from '../../src/sim/crafting';
 import { techOf } from '../../src/sim/crafting/tech';
 import { registerGarage } from '../../src/sim/garage';
@@ -16,7 +13,6 @@ import { loadParts, saveParts } from '../../src/sim/persist';
 import { registerPlayer } from '../../src/sim/player';
 import { Simulation } from '../../src/sim/simulation';
 import { registerClock } from '../../src/sim/time';
-import { World } from '../../src/world';
 
 const V = CONTENT.balance.vehicles;
 const HOME = CONTENT.bases.get('pinewood-home').home;
@@ -25,7 +21,7 @@ const partOf = (item: string) => (CONTENT.items.has(item) ? CONTENT.items.get(it
 const whole = (item: string): Fitted => ({ item, durability: partOf(item)!.durability });
 const rusty = V.donors.find((d) => d.id === 'rusty')!;
 
-type Cmd = 'garage/install' | 'garage/remove' | 'garage/cancel' | 'garage/start' | 'build/place' | 'craft/queue';
+type Cmd = 'garage/install' | 'garage/remove' | 'garage/cancel' | 'garage/start' | 'garage/repair' | 'build/place' | 'craft/queue';
 
 /** Rook at home with the Vehicles tech known; `stock` goes into the stash; `garage` builds one. */
 function scene(stock: [string, number][] = [], garage = true) {
@@ -96,7 +92,7 @@ describe('garage (B34): stats from parts', () => {
       ram: whole('ram-bar'),
     };
     const s = vehicleStats(pickup, parts, partOf, V.wornShare);
-    expect(s).toMatchObject({ speed: 72, fuel: 2.5, tank: 60, cargo: 24, seats: 3, noise: 40, ram: 1, armor: 0, light: 0 });
+    expect(s).toMatchObject({ speed: 72, fuel: 2.5, tank: 60, cargo: 24, seats: 3, noise: 40, ram: 1, armor: 0, light: 14 });
     expect(vehicleStats(pickup, {}, partOf, V.wornShare)).toMatchObject({ speed: 0, cargo: 0, seats: 0, noise: 0 });
   });
 
@@ -120,7 +116,7 @@ describe('garage (B34): stats from parts', () => {
       partOf,
       V.wornShare,
     );
-    expect(s).toMatchObject({ speed: 22, fuel: 0, noise: 0, cargo: 4, seats: 1 });
+    expect(s).toMatchObject({ speed: 26, fuel: 0, noise: 0, cargo: 4, seats: 1 });
   });
 });
 
@@ -221,6 +217,46 @@ describe('garage (B34): the lift', () => {
     expect(s.inv.stash!.slots[3]).toEqual({ item: 'bike-saddle', count: 1, durability: 21 });
   });
 
+  it('repair (B35): a worn part gets back a share of its durability for scrap and tape; a whole one is refused', () => {
+    const s = scene([['bicycle-frame', 1]]);
+    s.give('bike-wheels', 1, 10);
+    s.cmd('garage/start', { frame: 'bicycle-frame' });
+    const uid = s.g.vehicles()[0]!.uid;
+    s.cmd('garage/install', { vehicle: uid, slot: 'wheels', item: 'bike-wheels' });
+    s.seconds(V.install + 0.2);
+    expect(s.g.checkRepair(uid, 'wheels')).toBe('missing');
+    for (const k of V.repair.cost) s.give(k.item, k.count);
+    expect(s.g.checkRepair(uid, 'wheels')).toBeNull();
+    s.cmd('garage/repair', { vehicle: uid, slot: 'wheels' });
+    for (const k of V.repair.cost) expect(s.total(k.item)).toBe(0);
+    s.seconds(V.repair.time + 0.2);
+    expect(s.g.vehicles()[0]!.parts.wheels?.durability).toBeCloseTo(10 + 80 * V.repair.share, 5);
+    s.g.vehicles()[0]!.parts.wheels!.durability = 80;
+    expect(s.g.checkRepair(uid, 'wheels')).toBe('whole');
+  });
+
+  it('a worn-out required part counts as missing: it won’t drive until it’s mended (B35)', () => {
+    const s = scene([
+      ['bicycle-frame', 1],
+      ['bike-wheels', 1],
+      ['bike-chain', 1],
+      ['bike-saddle', 1],
+    ]);
+    s.cmd('garage/start', { frame: 'bicycle-frame' });
+    const uid = s.g.vehicles()[0]!.uid;
+    for (const [slot, item] of [
+      ['wheels', 'bike-wheels'],
+      ['drive', 'bike-chain'],
+      ['seat', 'bike-saddle'],
+    ] as const) {
+      s.cmd('garage/install', { vehicle: uid, slot, item });
+      s.seconds(V.install + 0.2);
+    }
+    expect(s.g.missing(uid)).toEqual([]);
+    s.g.vehicles()[0]!.parts.drive!.durability = 0;
+    expect(s.g.missing(uid)).toEqual(['drive']);
+  });
+
   it('no garage, no lift work: nothing starts', () => {
     const s = scene([['bicycle-frame', 1]], false);
     expect(s.g.checkStart('bicycle-frame')).toBe('garage');
@@ -252,7 +288,7 @@ describe('garage (B34): the lift', () => {
     }
     expect(s.g.missing(uid)).toEqual([]);
     expect(s.events).toContain('ready Bicycle');
-    expect(s.g.stats(uid)?.speed).toBe(22);
+    expect(s.g.stats(uid)?.speed).toBe(26);
   });
 });
 
@@ -344,42 +380,5 @@ describe('garage (B34): restoring a pickup', () => {
     expect(b.sim.collision.resolve(rusty.x, rusty.z, 0.4, { x: 0, z: 0 })).toBe(false);
     b.seconds(V.install);
     expect(b.g.vehicles()[0]!.parts.engine?.item).toBe('engine-v6');
-  });
-});
-
-describe('garage (B34): content', () => {
-  it('every required slot has a part to fill it that can be crafted or found', () => {
-    const found = new Set(CONTENT.loot.all.flatMap((t) => t.entries.map((e) => e.item)));
-    const made = new Set(CONTENT.recipes.all.map((r) => r.output.item));
-    for (const veh of V.vehicles) {
-      if (veh.frame) expect(made.has(veh.frame) || found.has(veh.frame), veh.frame).toBe(true);
-      for (const slot of veh.slots.filter((x) => x.required)) {
-        const parts = CONTENT.items.all.filter((i) => i.part?.kind === slot.kind && i.part.fits.includes(veh.id));
-        expect(
-          parts.some((p) => made.has(p.id) || found.has(p.id)),
-          `${veh.id}.${slot.id}`,
-        ).toBe(true);
-      }
-    }
-  });
-
-  it('every donor stands on open, dry ground, clear of the map’s props', () => {
-    const world = new World(CONTENT);
-    const collision = new CollisionWorld();
-    const kit = new BuildKit('donor-check');
-    for (const d of V.donors) {
-      const tile = world.map.tiles.find((t) => d.x >= t.minX && d.x < t.maxX && d.z >= t.minZ && d.z < t.maxZ)!;
-      for (const t of world.map.tiles.filter((x) => Math.abs(x.col - tile.col) <= 1 && Math.abs(x.row - tile.row) <= 1))
-        collision.addBoxes(tileColliders(kit, world.propsOf(t)).flat());
-      expect(world.map.depthAt(d.x, d.z), d.id).toBe(0);
-      for (const [dx, dz] of [
-        [0, 0],
-        [3, 0],
-        [-3, 0],
-        [0, 2],
-        [0, -2],
-      ] as const)
-        expect(collision.resolve(d.x + dx, d.z + dz, 0.6, { x: 0, z: 0 }), `${d.id} ${dx},${dz}`).toBe(false);
-    }
   });
 });

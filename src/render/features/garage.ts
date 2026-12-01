@@ -1,77 +1,51 @@
 import * as THREE from 'three';
 import { BuildKit } from '../../assets/kit';
-import { bicycle, pickupTruck } from '../../assets/builders/vehicles';
-import type { Garage, OwnedVehicle } from '../../sim/garage';
+import { bicycle, motorbike, pickupTruck, trailer } from '../../assets/builders/vehicles';
+import type { Garage } from '../../sim/garage';
 import { disposeObject } from '../dispose';
+import { bakeStatic } from '../staticBatch';
 
 export interface GarageFx {
   update(dt: number): void;
   dispose(): void;
 }
 
-/** Spacing of vehicles parked beside the Garage, metres (across the lift). */
-const PARK = 3.2;
 /** A donor's paint, faded. */
 const RUST = '#6d5a48';
 
 /**
- * Vehicles on screen (B34): the first one at home sits on the Garage lift, the others are parked
- * beside it (by home without one), each drawn with the parts it has; donors not yet stripped stand
- * where they were found. Rebuilt only when the garage or its place changes.
+ * Donors in the world (B34): each one not yet stripped stands where it was found, on its rims with
+ * whatever parts are left on it. Owned vehicles are drawn by the driving render (B35). Rebuilt only
+ * when the donors change.
  */
-export function createGarageFx(
-  scene: THREE.Scene,
-  garage: Garage,
-  home: { x: number; z: number },
-  groundHeight: (x: number, z: number) => number,
-): GarageFx {
+export function createGarageFx(scene: THREE.Scene, garage: Garage, groundHeight: (x: number, z: number) => number): GarageFx {
   const root = new THREE.Group();
   root.name = 'garage-fx';
   scene.add(root);
-  const kit = new BuildKit('garage-vehicles');
-  let key = '';
-
-  const model = (veh: OwnedVehicle, model: 'bicycle' | 'pickup'): THREE.Object3D => {
-    const filled = new Set(Object.keys(veh.parts));
-    return model === 'bicycle' ? bicycle(kit, filled) : pickupTruck(kit, filled);
-  };
-  const place = (o: THREE.Object3D, x: number, z: number, rot: number, lift = 0) => {
-    o.position.set(x, groundHeight(x, z) + lift, z);
-    o.rotation.y = rot;
-    root.add(o);
-  };
+  const kit = new BuildKit('garage-donors');
+  let version = -1;
 
   const rebuild = () => {
     for (const c of [...root.children]) {
       root.remove(c);
       disposeObject(c);
     }
-    const at = garage.garageAt();
-    const rot = at ? at.rot * (Math.PI / 2) : 0;
-    // Across the lift: the garage's depth axis.
-    const ax = Math.sin(rot),
-      az = Math.cos(rot);
-    const ox = at?.x ?? home.x + 6,
-      oz = at?.z ?? home.z + 6;
-    garage.vehicles().forEach((veh, i) => {
-      const def = garage.defOf(veh.vehicle);
-      if (!def) return;
-      const side = i === 0 ? 0 : Math.ceil(i / 2) * (i % 2 ? 1 : -1);
-      place(model(veh, def.model), ox + ax * side * PARK, oz + az * side * PARK, rot, i === 0 && at ? 0.06 : 0);
-    });
     for (const d of garage.donors.list()) {
       if (d.stripped) continue;
+      const model = garage.defOf(d.def.vehicle)?.model ?? 'pickup';
       const filled = new Set(d.def.parts.map((p) => p.slot));
-      place(pickupTruck(kit, filled, RUST), d.def.x, d.def.z, d.def.rot);
+      // Baked into a mesh per material: a few draws and uploads, not one per part.
+      const o = bakeStatic(model === 'pickup' ? pickupTruck(kit, filled, RUST) : { bicycle, motorbike, trailer }[model](kit, filled));
+      o.position.set(d.def.x, groundHeight(d.def.x, d.def.z), d.def.z);
+      o.rotation.y = d.def.rot;
+      root.add(o);
     }
   };
 
   return {
     update: () => {
-      const at = garage.garageAt();
-      const next = `${garage.version()}|${at ? `${at.x},${at.z},${at.rot}` : '-'}`;
-      if (next === key) return;
-      key = next;
+      if (garage.donors.version() === version) return;
+      version = garage.donors.version();
       rebuild();
     },
     dispose: () => {

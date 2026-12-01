@@ -37,6 +37,23 @@ for (const [w, h] of [
   });
 }
 
+test('driving (B35): the arc becomes Horn, Brake and Lights, the context button gets in and out; targets still pass', async ({ page }) => {
+  await page.setViewportSize({ width: 712, height: 327 });
+  await open(page);
+  type Api = { teleport(x: number, z: number): void; vehicleReady(k: string): void };
+  await page.evaluate(() => (window as unknown as { __lastLight: Api }).__lastLight.teleport(188, 40));
+  await expect.poll(async () => String((await stats(page)).debug['vehicle.driving']), { timeout: 30_000 }).toBe('none');
+  await page.evaluate(() => (window as unknown as { __lastLight: Api }).__lastLight.vehicleReady('pickup'));
+  const context = page.locator('.ll-touch [data-touch-action=interact]');
+  await expect(context).toBeVisible({ timeout: 20_000 });
+  await context.tap();
+  await expect(page.locator('.ll-touch [data-touch-action=attack]')).toHaveAttribute('aria-label', 'Horn', { timeout: 20_000 });
+  await expect(page.locator('.ll-touch [data-touch-action=dodge]')).toHaveAttribute('aria-label', 'Brake');
+  await expect(page.locator('.ll-touch [data-touch-action=flashlight]')).toHaveAttribute('aria-label', 'Lights');
+  await expect(page.locator('.ll-touch [data-touch-action=swapWeapon]')).toHaveCount(0);
+  expect(await auditTargets(page)).toEqual([]);
+});
+
 test('portrait shows the rotate card and pauses (menus still open); landscape resumes', async ({ page }) => {
   await open(page);
   const vw = viewport(page);

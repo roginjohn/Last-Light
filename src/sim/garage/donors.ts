@@ -33,8 +33,8 @@ export interface Donors {
   version(): number;
 }
 
-/** Half-size of a donor's collider (a pickup on its rims, its length along its own x), metres. */
-const HALF = { w: 1.05, l: 2.6 };
+/** A donor's collider when its vehicle has no handling (a pickup's size), metres. */
+const SIZE = { width: 2.1, length: 5.2 };
 
 /**
  * Donor chassis in the world (B34, GAME_PLAN §13: "find a donor chassis, never craft it"). Rook holds
@@ -72,8 +72,11 @@ export function registerDonors(
       if (stripped.has(d.id) && box !== undefined) {
         sim.collision.remove(box);
         boxes.delete(d.id);
-      } else if (!stripped.has(d.id) && box === undefined)
-        boxes.set(d.id, sim.collision.addBox({ x: d.x, z: d.z, hw: HALF.l, hd: HALF.w, rot: d.rot }));
+      } else if (!stripped.has(d.id) && box === undefined) {
+        // Its length along its own x, as its model is drawn.
+        const h = rules.vehicles.find((x) => x.id === d.vehicle)?.handling ?? SIZE;
+        boxes.set(d.id, sim.collision.addBox({ x: d.x, z: d.z, hw: h.length / 2, hd: h.width / 2, rot: d.rot }));
+      }
     }
   };
   solid();

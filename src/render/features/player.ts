@@ -28,6 +28,19 @@ interface RookAnim {
 /** Whether Rook holds the fishing rod (B27): the fishing visuals set it. */
 const rodOn = new WeakMap<Simulation, boolean>();
 const rods = new WeakMap<Simulation, THREE.Object3D>();
+const CROUCHED: ReadonlySet<number> = new Set([PlayerState.Crouch, PlayerState.CrouchWalk]);
+
+/**
+ * In a vehicle (B35): out of sight inside a pickup; up on the seat of a bicycle or motorbike
+ * (crouched, weapon away). The weapon shows when `armed` and on foot. Returns whether he rides in the open.
+ */
+function seat(obj: THREE.Object3D, weapon: THREE.Object3D | null | undefined, seated: number, armed: boolean): boolean {
+  obj.visible = seated !== 2;
+  if (seated === 1) obj.position.y += 0.45;
+  if (weapon) weapon.visible = armed && !seated;
+  return seated === 1;
+}
+
 export function holdRod(sim: Simulation, on: boolean): void {
   rodOn.set(sim, on);
 }
@@ -103,9 +116,9 @@ export function rookAnimation(sim: Simulation, player: PlayerHandle, content: Co
       a.swingId = swingId;
       a.animator.play('rook-swing', 0.04, (SWING_IMPACT * swingClip.duration) / windupOf(eid));
     }
-    if (a.weapon) a.weapon.visible = !fishing && (Attack.weapon[eid] ?? -1) >= 0;
+    const seated = seat(obj, a.weapon, Player.seated[eid] ?? 0, !fishing && (Attack.weapon[eid] ?? -1) >= 0);
     a.state = fishing && state === PlayerState.Repair ? PlayerState.Idle : state;
-    a.animator.setLocomotion(speed, state === PlayerState.Crouch || state === PlayerState.CrouchWalk);
+    a.animator.setLocomotion(speed, seated || CROUCHED.has(state));
     if (dt > 0) {
       let turn = obj.rotation.y - a.rot;
       turn = Math.atan2(Math.sin(turn), Math.cos(turn));

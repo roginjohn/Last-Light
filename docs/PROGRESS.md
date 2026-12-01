@@ -4,10 +4,11 @@
 
 ## Current state
 - **Milestone:** Milestone M4 · World and travel (B31–B39) is under way. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B34 · Garage and part slots
+- **Last completed batch:** B35 · Driving (built; the **driving feel gate** is with you)
 - **GitHub CI can't run right now:** GitHub won't start the CI job: "recent account payments have failed or your spending limit needs to be increased" (Settings → Billing & plans). At your request B31–B33 were merged (PR #40) on the local checks alone, and each batch since is merged the same way: the full verify, maintenance and single-core e2e run here first.
 - **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
-- **Next batch:** **B35 · Driving**, when you say go. It ends at the **driving feel gate with you**.
+- **Waiting on you: the driving feel gate (B35).** Drive the pickup and the motorbike on the live build: on the road, off it, into a crowd, and turn round with the stick pointing behind you. Does it feel good? If not, what's wrong: too slidey, too stiff, too slow, the camera? (If it can't be made to feel right, the plan's fallback is a physics engine for vehicles.) A quick way in: `?debug=1`, then in the console `__lastLight.vehicleReady('pickup')` or `('motorbike')` beside you.
+- **Next batch:** **B36 · Dock, raft, rowboat**, when you say go (after the feel gate, or alongside it). It has to start by freeing startup space.
 - **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
@@ -17,6 +18,7 @@
   - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
   - Did crafting and building costs, and food and water, feel right?
   I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) alongside the next batches.
+  - New in B35: driving. Get in a ready vehicle with E. The stick points where to go; Space brakes, Click or H sounds the horn, L the headlights, E gets out. Hold E beside it to pour fuel. Ram walkers (Brutes stop you dead), tow a trailer behind the pickup, and find Dusty the motorbike at the Mirror Lake campground. Parts wear: mend them at the Garage (scrap and tape). Park beside the Garage overnight, or the dead batter it.
   - New in B34: the Garage. Learn Vehicles (after Metalworking), build a Garage at home, then open Bag → Garage. Craft a bicycle frame and its parts at the Garage and start it on the lift, or take a wrench to Hale Farm, where Rusty the pickup sits on its rims: hold E to strip it and it's hauled home. Fit parts from car engines and trunks, lockers and shipping containers. Is it clear what each part does and what's still missing? Are the parts too rare or too common? (Driving comes in B35.)
   - New in B33: the water. Gull Bay along the east (a lighthouse on its isle, wrecks with shipping containers in the shallows), the reed marsh in the south-west, Flooded Lowtown in the south (swim in to search the houses), and a cache on Mirror Lake's island. Watch the shallows: the Drowned wait there, quick in the water, slow out of it. Storms raise the waves. Are the wet places worth the swim? Are the Drowned fair?
   - New in B32: press M (or the map button, or tap the minimap) for the map. Unexplored tiles are fogged until you go near them. Tap a pin or any spot and Set waypoint: the minimap then points to it with its distance. Can you find your way to Millbrook, the clinic or a relay mast by the map alone?
@@ -40,7 +42,7 @@
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- **Startup JS is 248.0 of 250 kB and all JS 327.8 of 340 kB** (B34 raised the all-JS budget; ADR 0039). Startup is the tight one again: the garage's sim and its content load at boot. **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 90.2k of 100k triangles** (B31 chunked the backdrop tree line). The next startup lever is loading touch controls only on touch devices (ADR 0028; it needs a second budget for phones).
+- **Startup JS is 249.5 of 250 kB; all JS players can load is 330.8 of 340 kB; dev tools are 7.3 of 14 kB** (B35 gave them their own budget; ADR 0040). Driving's sim, models, HUD and prompts load after startup, but startup has no room left: **B36 must start with a startup lever** (touch controls only on touch devices, ADR 0028). **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 90.2k of 100k triangles** (B31 chunked the backdrop tree line). The next startup lever is loading touch controls only on touch devices (ADR 0028; it needs a second budget for phones).
 - **The music is a CC0 stand-in** until you decide O6 (CC0, CC-BY with credit, or commissioned); the latest is the polish milestone (B52). The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play.
 - The map ends at invisible walls just inside its tree line (the roads run on out of reach). Boats come in B34–B37; until then the isle, the wrecks and Lowtown are reached by swimming.
 - The zoomed-out 300-zombie scene is still near its limits: Low 98k of 100k triangles (ADR 0025 has every tier). Draw calls have room again since Rook and Scout became one mesh each (ADR 0029). Grass is a little thinner than the old street's, and the terrain is sampled every 2 m.
@@ -53,6 +55,32 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B35 · Driving (2026-12-01)
+**Built** (ADR 0040). The **driving feel gate** is with you.
+- **Arcade handling (no physics engine):** a bicycle model with grip. It can't turn standing still, a longer vehicle turns wider, it slides on the handbrake and rolls to a stop. It's slower off the road (all-terrain wheels help) and in shallow water; deep water stops it.
+- **"Point where you want to go":** the stick or WASD is the way and the throttle. With the stick behind, it brakes, backs up and turns round. Space brakes; Click or H is the horn; L the headlights; E gets in and out. On touch, Attack becomes Horn, Dodge becomes Brake (held), Crouch becomes Lights, and the context button gets in and out.
+- **Fuel:** litres per km (the V6 pickup: 2.5, so a full tank is 24 km), idling burns a little, and a dry tank stops it. Hold E beside a vehicle to pour fuel from the backpack.
+- **Engine noise and the horn:** the engine is heard further the faster it goes; the horn is a lure heard 60 m off.
+- **Limited ramming:** walkers go under a fast pickup (a ram bar hits harder and wears less); slow, they're only pushed. A Brute stops it dead, and a bicycle rams nothing. Every hit wears the front parts.
+- **Wear and repair:** driving wears the engine and wheels, and crashes and zombie blows wear parts. A worn-out required part stops the vehicle until it's mended: the Garage repairs a part for 2 scrap and 1 tape.
+- **Headlights** light a cone ahead and slow zombies in it.
+- **A trailer** (frame crafted at the Garage) hitches to the pickup's tail with E, follows it, costs speed and fuel, and adds its cargo space.
+- **The motorbike:** Dusty, at the Mirror Lake campground. 95 km/h, loud, fragile, one seat.
+- **Parked away from the Garage at night**, vehicles are battered every hour.
+- **The vehicle HUD:** speed, fuel, the most worn part, lights and the trailer, where the weapon card sits on foot.
+- **Budgets:** the driving sim, the models, the HUD and the prompts load after startup. The dev tools have their own budget, so the all-JS figure is what players load.
+
+**Verified**
+- 542+ unit tests pass. New for B35:
+  - **handling regressions:** it pulls away briskly and tops out on its speed; it's slower off the road; coasting rolls to a stop and braking stops far sooner (≈ v²/2a); it can't turn standing still; its turning circle; the stick's direction is where it ends up heading; the three-point turn; the handbrake slide; the same inputs drive the same line; the bicycle turns tighter and the motorbike pulls away faster;
+  - **fuel math:** litres per km, 1 L per 400 m on the V6 (mockup 25), the trailer's extra, idling, the bicycle burning nothing, a 24 km tank;
+  - **ramming:** walkers under a fast pickup, pushed when slow, a Brute stops it, a bicycle rams nothing;
+  - **in the game:** getting in and out (only nearly stopped), a missing part stops it, fuel runs out and rolls to a stop, refuelling by holding E, ramming a walker and stopping at a Brute, the horn and headlights, the trailer hitched and following, night damage away from the Garage, saves; repairs on the lift.
+- The e2e run drives the pickup up the highway, brakes and gets out. The phone audit covers the driving controls.
+- The single-core e2e run: 170 passed, 6 failed, 14 skipped. Fixed here: the map soak counted the donors' many small meshes as new geometry, so donors and vehicles are now baked into a mesh per material; it passes. Farming passed on a single-core rerun. Four phone screenshots timed out on one core and match with normal cores, as in earlier batches. The world walk passed this time.
 
 ---
 

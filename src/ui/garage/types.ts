@@ -33,6 +33,8 @@ export interface GarageSlotView {
   choices: GarageChoice[];
   /** Why the fitted part can't be taken off now, or null. */
   removeReason: string | null;
+  /** A fitted part that's worn (B35): why it can't be repaired now, or null; undefined when it's whole. */
+  repairReason?: string | null;
 }
 
 export interface GarageVehicleView {
@@ -67,8 +69,9 @@ export interface GarageView {
   note: string;
   /** Rook is away from home: the stash's parts aren't listed and lift work can't start. */
   away: boolean;
-  /** Seconds of lift work to fit a part, and to take one off. */
-  times: [number, number];
+  /** Seconds of lift work to fit a part, to take one off, and to repair one; what a repair costs. */
+  times: [number, number, number];
+  repairCost: string;
 }
 
 export interface GarageActions {
@@ -76,4 +79,5 @@ export interface GarageActions {
   remove(vehicle: number, slot: string): void;
   cancel(): void;
   start(frame: string): void;
+  repair(vehicle: number, slot: string): void;
 }

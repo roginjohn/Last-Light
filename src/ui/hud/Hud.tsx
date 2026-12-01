@@ -8,6 +8,10 @@ import { MapHud, MapIcon } from './MapHud';
 import type { HudStore } from '../store';
 import { clockText, type DayPhase } from './clockText';
 import { ItemIcon } from '../inventory/ItemIcon';
+import { lazyComponent } from '../lazy';
+
+/** The vehicle HUD (B35) loads the first time Rook drives. */
+const VehicleHud = lazyComponent(() => import('../vehicle/VehicleHud').then((m) => m.VehicleHud));
 
 const pct = (v: number, max: number) => `${Math.max(0, Math.min(100, (v / Math.max(max, 1e-6)) * 100)).toFixed(1)}%`;
 
@@ -407,8 +411,14 @@ export function Hud({ hud }: { hud: HudStore }): JSX.Element {
       <Prompt hud={hud} />
       <FishingPanel hud={hud} />
       <Down hud={hud} />
-      <WeaponAndQuickbar hud={hud} />
-      <Actions hud={hud} />
+      {hud.vehicle.value ? (
+        <VehicleHud.Lazy hud={hud} />
+      ) : (
+        <>
+          <WeaponAndQuickbar hud={hud} />
+          <Actions hud={hud} />
+        </>
+      )}
       <TopButtons hud={hud} />
       <ScoutPanel hud={hud} />
       <GardenCard hud={hud} place="top" />

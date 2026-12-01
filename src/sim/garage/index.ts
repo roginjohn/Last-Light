@@ -1,4 +1,3 @@
-import * as v from 'valibot';
 import type { Content } from '../../content';
 import type { Vehicle } from '../../content/schemas';
 import { getNoise } from '../ai/senses';
@@ -6,43 +5,37 @@ import type { BaseHandle } from '../base';
 import { techOf } from '../crafting/tech';
 import type { Inventory } from '../inventory';
 import type { Container } from '../inventory/containers';
-import { persist, S } from '../persist';
+import { persist } from '../persist';
 import type { PlayerHandle } from '../player';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
 import { registerDonors, type Donors } from './donors';
+import { GarageSave, loadGarage, saveGarage } from './save';
 import { fitRefusal, missingSlots, vehicleStats, type Fitted, type FullStats } from './stats';
+import type { GarageJob, OwnedVehicle } from './types';
 
 /**
- * Why a garage action can't happen: garage (none standing), home (lift work is started at home),
- * busy (the lift is working), vehicle (no such vehicle), slot / kind / fits / tech (that part can't go
- * there), filled (take the old part off first), empty (nothing to take off), missing (no such part to
- * hand), room (nowhere to put the part taken off), max (no room at home for another vehicle), frame
- * (that isn't a frame of a vehicle).
+ * Why a garage action can't happen: no garage, not at home, lift busy, no such vehicle or slot, the
+ * wrong kind of part, made for another vehicle, its tech unknown, slot taken, empty, no such part on
+ * hand, no room for a part taken off, no room for another vehicle, not a frame, nothing to repair.
  */
 export type GarageRefusal =
-  'garage' | 'home' | 'busy' | 'vehicle' | 'slot' | 'kind' | 'fits' | 'tech' | 'filled' | 'empty' | 'missing' | 'room' | 'max' | 'frame';
+  | 'garage'
+  | 'home'
+  | 'busy'
+  | 'vehicle'
+  | 'slot'
+  | 'kind'
+  | 'fits'
+  | 'tech'
+  | 'filled'
+  | 'empty'
+  | 'missing'
+  | 'room'
+  | 'max'
+  | 'frame'
+  | 'whole';
 
-/** A vehicle kept at home (B34). `uid` is stable for the game; parts are by slot id. */
-export interface OwnedVehicle {
-  uid: number;
-  vehicle: string;
-  name: string;
-  parts: Record<string, Fitted>;
-}
-
-/** The lift's work: fitting a part (taken from Rook's things already) or taking one off. */
-interface GarageJob {
-  uid: number;
-  slot: string;
-  kind: 'install' | 'remove';
-  item: string;
-  durability: number;
-  /** Seconds done of `time`. */
-  progress: number;
-  time: number;
-  /** A part taken off waits here until the stash or the backpack has room. */
-  blocked: boolean;
-}
+export type { OwnedVehicle } from './types';
 
 declare module '../../core/commands' {
   interface GameCommandMap {
@@ -50,6 +43,8 @@ declare module '../../core/commands' {
     'garage/install': { vehicle: number; slot: string; item: string };
     /** Take a fitted part off (it goes to the stash, else the backpack). */
     'garage/remove': { vehicle: number; slot: string };
+    /** Repair a fitted part (B35): its cost is paid now; the lift gives back a share of its durability. */
+    'garage/repair': { vehicle: number; slot: string };
     /** Stop the lift's work: a part being fitted goes back. */
     'garage/cancel': Record<string, never>;
     /** Start a crafted vehicle on the lift from its frame item. */
@@ -83,6 +78,11 @@ export interface Garage {
   checkInstall(uid: number, slot: string, item: string): GarageRefusal | null;
   checkRemove(uid: number, slot: string): GarageRefusal | null;
   checkStart(frame: string): GarageRefusal | null;
+  checkRepair(uid: number, slot: string): GarageRefusal | null;
+  /** Another module changed a vehicle (driving moved it, burned fuel or wore a part, B35): views refresh. */
+  changed(): void;
+  /** Debug (B35): a vehicle of that kind with the given parts, added now. */
+  adopt(vehicle: string, name: string, parts: Record<string, Fitted>): OwnedVehicle | null;
   /** How many of a part Rook can hand the lift now (the backpack, and the stash at home), and the best one's durability. */
   have(item: string): { count: number; best: number };
   knows(tech: string): boolean;
@@ -96,7 +96,6 @@ const garages = new WeakMap<Simulation, Garage>();
 export function getGarage(sim: Simulation): Garage | undefined {
   return garages.get(sim);
 }
-
 /**
  * The Garage and part slots (B34, GAME_PLAN §13, mockup 25). Vehicles are built on the Garage's lift
  * from parts in slots: the same idea as building sockets, and the system boats will use too. A part
@@ -166,6 +165,14 @@ export function registerGarage(sim: Simulation, content: Content, inventory: Inv
     if (!f) return 'empty';
     return lift() ?? (roomFor(f.item) ? null : 'room');
   };
+  const repairCost = rules.repair.cost;
+  const checkRepair = (uid: number, slot: string): GarageRefusal | null => {
+    const f = find(uid)?.parts[slot],
+      p = f && partOf(f.item);
+    if (!f || !p) return find(uid) ? 'empty' : 'vehicle';
+    if (f.durability >= p.durability) return 'whole';
+    return lift() ?? (repairCost.every((k) => have(k.item).count >= k.count) ? null : 'missing');
+  };
   const frameOf = (item: string) => rules.vehicles.find((x) => x.obtained === 'craft' && x.frame === item);
   const checkStart = (frame: string): GarageRefusal | null => {
     if (!frameOf(frame)) return 'frame';
@@ -177,7 +184,7 @@ export function registerGarage(sim: Simulation, content: Content, inventory: Inv
 
   /** A new vehicle at home: a crafted one from its frame, or a stripped donor (with what was left on it). */
   const add = (ctx: SimContext | null, def: Vehicle, name: string, parts: Record<string, Fitted>): OwnedVehicle => {
-    const veh: OwnedVehicle = { uid: next++, vehicle: def.id, name, parts };
+    const veh: OwnedVehicle = { uid: next++, vehicle: def.id, name, parts, fuel: 0 };
     vehicles.push(veh);
     bump();
     (ctx?.events ?? sim.events).emit('garage/started', { uid: veh.uid, vehicle: def.id, name });
@@ -206,6 +213,18 @@ export function registerGarage(sim: Simulation, content: Content, inventory: Inv
     job = { uid, slot, kind: 'remove', item: f.item, durability: f.durability, progress: 0, time: rules.remove, blocked: false };
     bump();
   };
+  const repair = (ctx: SimContext, uid: number, slot: string) => {
+    const why = checkRepair(uid, slot);
+    const f = find(uid)?.parts[slot];
+    if (why || !f) return refuse(ctx, why ?? 'empty');
+    for (const k of repairCost) {
+      const left = k.count - inventory.backpack.remove(k.item, k.count);
+      if (left > 0) stashHere()?.remove(k.item, left);
+    }
+    inventory.bump();
+    job = { uid, slot, kind: 'repair', item: f.item, durability: f.durability, progress: 0, time: rules.repair.time, blocked: false };
+    bump();
+  };
   const start = (ctx: SimContext, frame: string) => {
     const why = checkStart(frame);
     const def = frameOf(frame),
@@ -218,6 +237,7 @@ export function registerGarage(sim: Simulation, content: Content, inventory: Inv
   /** Stops the lift: a part being fitted goes back to Rook's things (the stash first). */
   const cancel = () => {
     if (!job) return;
+    if (job.kind === 'repair') for (const k of repairCost) (roomFor(k.item) ?? inventory.backpack).add(k.item, k.count, inventory.rules);
     if (job.kind === 'install') {
       const into = roomFor(job.item) ?? inventory.backpack;
       if (into.add(job.item, 1, inventory.rules, job.durability) > 0) return; // nowhere to put it: keep working
@@ -236,28 +256,38 @@ export function registerGarage(sim: Simulation, content: Content, inventory: Inv
     if (!hasGarage()) return; // a wrecked garage waits for repair
     j.progress = Math.min(j.time, j.progress + ctx.dt);
     if (j.progress < j.time) return;
+    if (!finish(ctx, j, veh)) return;
     const at = garageAt();
+    if (at) noise.emit(at.x, at.z, rules.noise, sim.tick * ctx.dt);
+    job = null;
+    bump();
+  };
+  /** A finished job takes effect; false while a part taken off waits for room. */
+  const finish = (ctx: SimContext, j: GarageJob, veh: OwnedVehicle): boolean => {
     if (j.kind === 'install') {
       const wasMissing = missing(veh.uid).length > 0;
       veh.parts[j.slot] = { item: j.item, durability: j.durability };
       ctx.events.emit('garage/fitted', { uid: veh.uid, slot: j.slot, item: j.item });
       if (wasMissing && missing(veh.uid).length === 0) ctx.events.emit('garage/ready', { uid: veh.uid, name: veh.name });
+    } else if (j.kind === 'repair') {
+      const f = veh.parts[j.slot],
+        p = f && partOf(f.item);
+      if (f && p) f.durability = Math.min(p.durability, f.durability + rules.repair.share * p.durability);
+      ctx.events.emit('garage/fitted', { uid: veh.uid, slot: j.slot, item: j.item });
     } else {
       const into = [inventory.stash, inventory.backpack].find((c) => !!c && c.room(j.item, inventory.rules) > 0);
-      if (!into) return void (j.blocked || ((j.blocked = true), bump()));
+      if (!into) {
+        if (!j.blocked) bump();
+        j.blocked = true;
+        return false;
+      }
       into.add(j.item, 1, inventory.rules, j.durability);
       inventory.bump();
       veh.parts = Object.fromEntries(Object.entries(veh.parts).filter(([slot]) => slot !== j.slot));
-      ctx.events.emit('garage/removed', {
-        uid: veh.uid,
-        slot: j.slot,
-        item: j.item,
-        where: into === inventory.stash ? 'stash' : 'backpack',
-      });
+      const where = into === inventory.stash ? 'stash' : 'backpack';
+      ctx.events.emit('garage/removed', { uid: veh.uid, slot: j.slot, item: j.item, where });
     }
-    if (at) noise.emit(at.x, at.z, rules.noise, sim.tick * ctx.dt);
-    job = null;
-    bump();
+    return true;
   };
 
   const debugKit = () => {
@@ -265,15 +295,15 @@ export function registerGarage(sim: Simulation, content: Content, inventory: Inv
     const parts = content.items.all.filter((i) => i.part || rules.vehicles.some((x) => x.frame === i.id));
     for (const i of parts) stash.add(i.id, 1, inventory.rules, inventory.wearOf(i.id));
     inventory.backpack.add(rules.strip.tool, 1, inventory.rules, inventory.wearOf(rules.strip.tool));
+    stash.add(rules.drive.fuel, 20, inventory.rules);
     for (const x of rules.vehicles) for (const s of x.slots) if (s.tech) known.add(s.tech);
     inventory.bump();
     bump();
   };
 
   const missing = (uid: number) => {
-    const veh = find(uid),
-      def = veh && defs.get(veh.vehicle);
-    return veh && def ? missingSlots(def, veh.parts) : [];
+    const veh = find(uid);
+    return veh && defs.has(veh.vehicle) ? missingSlots(defs.get(veh.vehicle)!, veh.parts) : [];
   };
 
   const donors = registerDonors(sim, content, inventory, base, player, {
@@ -291,6 +321,7 @@ export function registerGarage(sim: Simulation, content: Content, inventory: Inv
       for (const c of ctx.commands) {
         if (c.type === 'garage/install') install(ctx, c.payload.vehicle, c.payload.slot, c.payload.item);
         else if (c.type === 'garage/remove') remove(ctx, c.payload.vehicle, c.payload.slot);
+        else if (c.type === 'garage/repair') repair(ctx, c.payload.vehicle, c.payload.slot);
         else if (c.type === 'garage/cancel') cancel();
         else if (c.type === 'garage/start') start(ctx, c.payload.frame);
         else if (c.type === 'garage/debugKit') debugKit();
@@ -300,41 +331,31 @@ export function registerGarage(sim: Simulation, content: Content, inventory: Inv
     MOVEMENT_ORDER - 3,
   );
 
-  // Saves (B34): the vehicles with their parts, the lift's job and the next id. Parts and vehicles
-  // no longer in the content are dropped.
-  const FittedS = v.object({ item: v.string(), durability: S.num });
+  // Saves (B34, B35): see save.ts.
   persist(sim, {
     key: 'garage',
-    schema: v.object({
-      next: S.int,
-      vehicles: v.array(v.object({ uid: S.int, vehicle: v.string(), name: v.string(), parts: v.record(v.string(), FittedS) })),
-      job: v.nullable(
-        v.object({
-          uid: S.int,
-          slot: v.string(),
-          kind: v.picklist(['install', 'remove']),
-          item: v.string(),
-          durability: S.num,
-          progress: S.num,
-          time: S.num,
-          blocked: v.boolean(),
-        }),
-      ),
-    }),
-    save: () => ({
-      next,
-      vehicles: vehicles.map((x) => ({ ...x, parts: Object.fromEntries(Object.entries(x.parts).map(([k, f]) => [k, { ...f }])) })),
-      job: job ? { ...job } : null,
-    }),
+    schema: GarageSave,
+    save: () => saveGarage(next, vehicles, job),
     load: (d) => {
-      next = d.next;
-      vehicles = d.vehicles
-        .filter((x) => defs.has(x.vehicle))
-        .map((x) => ({ ...x, parts: Object.fromEntries(Object.entries(x.parts).filter(([, f]) => partOf(f.item))) }));
-      job = d.job && find(d.job.uid) && content.items.has(d.job.item) ? { ...d.job } : null;
+      ({ next, vehicles, job } = loadGarage(d, {
+        vehicle: (id) => defs.has(id),
+        part: (item) => !!partOf(item),
+        item: (id) => content.items.has(id),
+      }));
       bump();
     },
   });
+
+  /** A vehicle's stats from its parts; a hitched trailer's cargo space counts as its own (B35). */
+  const statsOf = (uid: number, towed = false): FullStats | null => {
+    const veh = find(uid),
+      def = veh && defs.get(veh.vehicle);
+    if (!veh || !def) return null;
+    const s = vehicleStats(def, veh.parts, partOf, rules.wornShare);
+    const trailer = !towed && veh.tow !== undefined ? statsOf(veh.tow, true) : null;
+    if (trailer) s.cargo += trailer.cargo;
+    return s;
+  };
 
   const handle: Garage = {
     hasGarage,
@@ -342,15 +363,14 @@ export function registerGarage(sim: Simulation, content: Content, inventory: Inv
     vehicles: () => vehicles,
     defOf: (id) => defs.get(id),
     job: () => job,
-    stats: (uid) => {
-      const veh = find(uid),
-        def = veh && defs.get(veh.vehicle);
-      return veh && def ? vehicleStats(def, veh.parts, partOf, rules.wornShare) : null;
-    },
+    stats: (uid) => statsOf(uid),
     missing,
     checkInstall,
     checkRemove,
     checkStart,
+    checkRepair,
+    changed: bump,
+    adopt: (id, name, parts) => (defs.has(id) ? add(null, defs.get(id)!, name, parts) : null),
     have,
     knows: (t) => known.has(t),
     atHome: () => inventory.stashReachable(),

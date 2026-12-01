@@ -13,6 +13,9 @@ function startupFiles() {
   return tags.map((t) => 'dist/' + t.slice(t.lastIndexOf('="') + 2, -1).replace(/^\.\//, ''));
 }
 
+/** Chunks only the dev tools load (never in play). */
+const DEV = ['mapEditor', 'lookdev', 'animViewer', 'debugOverlay'];
+
 export default [
   {
     name: 'Startup JS (index.html entry + its modulepreloads, brotli)',
@@ -20,9 +23,15 @@ export default [
     limit: '250 kB',
   },
   {
-    name: 'All JS incl. lazy chunks (menus, High-tier post, dev tools; brotli)',
-    path: ['dist/assets/*.js', '!dist/assets/tile.worker-*.js'],
+    name: 'All JS players can load (incl. lazy chunks: menus, High-tier post; brotli)',
+    path: ['dist/assets/*.js', '!dist/assets/tile.worker-*.js', ...DEV.map((d) => `!dist/assets/${d}-*.js`)],
     limit: '340 kB',
+  },
+  {
+    // B35 (ADR 0040): tools that only load behind ?editor=1, ?lookdev=, ?anim=, ?debug=1.
+    name: 'Dev tools (map editor, look-dev, animation viewer, debug overlay; brotli)',
+    path: DEV.map((d) => `dist/assets/${d}-*.js`),
+    limit: '14 kB',
   },
   {
     name: 'Tile worker (its own copy of three.js, loaded beside the game; brotli)',

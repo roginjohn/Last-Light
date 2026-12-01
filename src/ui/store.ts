@@ -7,6 +7,7 @@ import type { WaveCardView } from './hud/waveTypes';
 import type { DawnView, LevelView, ProgressActions, SkillsView } from './progress/types';
 import type { RadioView } from './radio/types';
 import type { GarageActions, GarageView } from './garage/types';
+import type { VehicleHudView } from './vehicle/types';
 import type { MapActions, MapView } from './map/types';
 import type { FishingView, FishLogView } from './fishing/types';
 import type { GardenView } from './farming/types';
@@ -97,6 +98,8 @@ export interface HudStore {
   radio: Signal<RadioView | null>;
   /** The Garage tab (B34), or null before vehicles are known about. Rebuilt only while the inventory is open. */
   garage: Signal<GarageView | null>;
+  /** The vehicle HUD (B35): non-null while Rook drives. */
+  vehicle: Signal<VehicleHudView | null>;
   /** The map (B32): the Map tab and the minimap; null without one. Changes often: read it only where it's drawn. */
   map: Signal<MapView | null>;
   /** Whether there's a map (B32): buttons and tabs read this, not `map`, so they don't re-render with it. */
@@ -218,6 +221,7 @@ export function createHudStore(): HudStore {
     tracking: signal<TrackView | null>(null),
     radio: signal<RadioView | null>(null),
     garage: signal<GarageView | null>(null),
+    vehicle: signal<VehicleHudView | null>(null),
     map: signal<MapView | null>(null),
     hasMap: signal(false),
     menuTab: signal('backpack'),
@@ -246,7 +250,7 @@ export function createHudStore(): HudStore {
       scout: { toggle: () => {}, command: () => {} },
       farming: { choose: () => {} },
       map: { waypoint: () => {} },
-      garage: { install: () => {}, remove: () => {}, cancel: () => {}, start: () => {} },
+      garage: { install: () => {}, remove: () => {}, cancel: () => {}, start: () => {}, repair: () => {} },
     },
     layout: signal<Layout>({
       sizeClass: 'desktop',

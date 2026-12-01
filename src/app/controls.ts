@@ -85,23 +85,49 @@ export class GameControls {
    * build mode (B17) the click places instead of swinging, X demolishes instead of swapping, and on
    * touch Rook stands while a finger drags the ghost.
    */
-  read(menu: boolean, building = false, scoutMenu = false): FrameInput {
+  read(menu: boolean, building = false, scoutMenu = false, driving = false): FrameInput {
     const i = this.input;
     const yaw = this.d.view.rig.settings.yaw;
     const touch = i.mode === 'touch';
     const still = menu || (building && touch);
     const axis = still ? { x: 0, y: 0 } : i.moveAxis();
+    const move = screenToWorldMove(axis.x, axis.y, yaw);
+    if (driving) return this.driveInput(move, menu);
     return {
-      move: screenToWorldMove(axis.x, axis.y, yaw),
+      move,
       ...this.buttons(!menu && !building, menu, touch, scoutMenu),
       sprint: !still && !building && i.isHeld('sprint'),
       aim: touch ? this.touchAim(yaw) : this.cursorAim(),
       build: building && !menu ? this.buildInput(touch) : null,
+      drive: null,
+    };
+  }
+
+  /** Driving (B35): the stick steers; Dodge brakes (held), Attack or H sounds the horn, L the headlights; E gets out. */
+  private driveInput(move: { x: number; z: number }, menu: boolean): FrameInput {
+    const i = this.input;
+    const off = { crouch: false, dodge: false, attack: false, quick: 0, swap: false, light: false, bell: false };
+    return {
+      move,
+      ...off,
+      interact: !menu && (i.isHeld('interact') || i.wasPressed('interact')),
+      scout: { toggle: false, pick: 0 },
+      sprint: false,
+      aim: { x: 0, z: 0 },
+      build: null,
+      drive: menu
+        ? { brake: true, horn: false, lights: false }
+        : { brake: i.isHeld('dodge'), horn: i.wasPressed('attack') || i.wasPressed('bell'), lights: i.wasPressed('flashlight') },
     };
   }
 
   /** Action buttons: off with a menu open; in build mode the swing, swap, quickbar, crouch and dodge are off too. */
-  private buttons(play: boolean, menu: boolean, touch: boolean, scoutMenu: boolean): Omit<FrameInput, 'move' | 'sprint' | 'aim' | 'build'> {
+  private buttons(
+    play: boolean,
+    menu: boolean,
+    touch: boolean,
+    scoutMenu: boolean,
+  ): Omit<FrameInput, 'move' | 'sprint' | 'aim' | 'build' | 'drive'> {
     const i = this.input;
     const digit = this.digit();
     return {
@@ -109,7 +135,8 @@ export class GameControls {
       dodge: play && i.wasPressed('dodge'),
       // On touch, holding Attack keeps swinging (each swing starts when the last one ends).
       attack: play && (i.wasPressed('attack') || (touch && i.isHeld('attack'))),
-      interact: !menu && i.isHeld('interact'),
+      // A press released within the frame still counts (a quick tap on E or the context button).
+      interact: !menu && (i.isHeld('interact') || i.wasPressed('interact')),
       // With Scout's menu open (B24) the number keys pick his command instead of the quickbar.
       quick: play && !scoutMenu ? digit : 0,
       scout: this.scoutKeys(menu, scoutMenu, digit),
