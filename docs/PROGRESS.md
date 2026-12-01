@@ -79,7 +79,7 @@
   - **outposts:** claiming (cost, the island's boat), the stash in the bag and in saves, the wall budget (no stations; not home's defences), sleeping through to dawn with the report, fast travel (time, food, and every refusal);
   - **saves:** outposts load after startup through held slices.
 - A new e2e test claims Hale Farm and checks its camp, prompt and stash.
-- The verify set and maintenance pass; the single-core e2e run is below. GitHub CI still can't start (billing).
+- The verify set and maintenance pass. The single-core e2e run: 172 passed, 6 failed, 14 skipped. The six were one-core slowness (combat, the garage strip, four phone screenshots), as in B37; all pass on a rerun with normal cores. GitHub CI still can't start (billing).
 
 ---
 
