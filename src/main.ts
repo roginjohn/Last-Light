@@ -102,6 +102,7 @@ async function boot(): Promise<void> {
         vehicleReady: (kind) => game.sim.commands.push('vehicle/debugReady', { vehicle: kind }),
         claimOutpost: (id) => game.sim.commands.push('outpost/debugClaim', { id }),
         repairMast: (id) => game.sim.commands.push('campaign/debugMast', { id }),
+        survivorJoin: (role) => game.sim.commands.push('survivors/debugJoin', { role: role as never }),
       }),
     );
   }

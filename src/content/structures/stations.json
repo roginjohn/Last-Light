@@ -101,7 +101,7 @@
     "model": "radio",
     "depth": 0.9,
     "tech": "electrics",
-    "description": "A shortwave set on a desk. Every morning it hears 2–3 messages: supply drops, horde warnings, the weather."
+    "description": "A shortwave set on a desk. Every morning it hears 2\u20133 messages: supply drops, horde warnings, the weather."
   },
   {
     "id": "smoker",
@@ -202,5 +202,31 @@
     "depth": 2,
     "tech": "basic-tools",
     "description": "A slipway and a tool rack. Builds and mends small boats, which it puts in the water nearby."
+  },
+  {
+    "id": "bunk",
+    "name": "Bunk",
+    "kind": "station",
+    "tier": 1,
+    "hp": 80,
+    "cost": [
+      {
+        "item": "planks",
+        "count": 6
+      },
+      {
+        "item": "nails",
+        "count": 8
+      },
+      {
+        "item": "cloth",
+        "count": 4
+      }
+    ],
+    "tint": "#7a6a52",
+    "model": "bunk",
+    "depth": 1,
+    "tech": "workbench-1",
+    "description": "A two-high bunk with a blanket. One survivor sleeps here; up to four can live at the base."
   }
 ]

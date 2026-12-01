@@ -102,3 +102,20 @@ export function checkOutposts(o: Balance['outposts'] | undefined, items: Readonl
     ids.add(sp.id);
   });
 }
+
+/** Survivors (B40): the bunk is a structure, the finds a loot table, the catch an item; names unique. */
+export function checkSurvivors(
+  s: Balance['survivors'] | undefined,
+  known: { items: ReadonlySet<string>; structures: ReadonlySet<string>; loot: ReadonlySet<string> },
+  issues: Issue[],
+): void {
+  if (!s) return;
+  const file = 'balance/survivors.json';
+  if (!known.structures.has(s.bed)) issues.push({ file, where: '.bed', message: `unknown structure "${s.bed}"` });
+  if (!known.loot.has(s.roles.scavenger.loot))
+    issues.push({ file, where: '.roles.scavenger.loot', message: `unknown loot table "${s.roles.scavenger.loot}"` });
+  if (!known.items.has(s.roles.fisher.item))
+    issues.push({ file, where: '.roles.fisher.item', message: `unknown item "${s.roles.fisher.item}"` });
+  if (new Set(s.names).size !== s.names.length) issues.push({ file, where: '.names', message: 'names repeat' });
+  if (s.names.length < s.cap + 1) issues.push({ file, where: '.names', message: 'fewer names than survivors (plus one waiting)' });
+}

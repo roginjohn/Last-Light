@@ -26,6 +26,8 @@ export interface RadioViewInput {
   home: { x: number; z: number };
   /** Where each of the base's spawn points is (a horde warning names its side). */
   points: ReadonlyMap<string, { x: number; z: number }>;
+  /** The radio's named sites (B40: where a distress call comes from). */
+  sites?: readonly { id: string; name: string }[];
 }
 
 /**
@@ -78,6 +80,17 @@ function dropCard(
 function cardOf(e: RadioEvent, input: RadioViewInput, day: number, hour: number): RadioCard {
   if (e.kind === 'weather') return weatherCard(input.radio, e.forecast, day);
   if (e.kind === 'drop') return dropCard(input.radio, input.home, e, hour);
+  if (e.kind === 'distress') {
+    const site = input.sites?.find((s) => s.id === e.site);
+    return {
+      kind: 'distress',
+      title: R.distress.title,
+      body: R.distress.body(site?.name ?? e.site),
+      whenLabel: R.distress.whenLabel,
+      when: R.distress.when,
+      danger: e.danger,
+    };
+  }
   if (e.kind === 'rescue')
     return {
       kind: 'rescue',

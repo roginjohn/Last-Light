@@ -27,8 +27,8 @@ export const RadioBalanceSchema = v.strictObject({
     v.array(
       v.strictObject({
         id: Id,
-        /** A supply drop (with its loot table) or a horde warning for tonight. */
-        kind: v.picklist(['drop', 'horde']),
+        /** A supply drop (with its loot table), a horde warning for tonight, or a distress call (B40: a survivor to find). */
+        kind: v.picklist(['drop', 'horde', 'distress']),
         weight: Positive,
         /** First day it can come. */
         from: Day,

@@ -26,6 +26,13 @@ const Icon: Record<RadioCard['kind'], JSX.Element> = {
       <rect x="9" y="17" width="6" height="3" rx="1" fill="#6f7d60" />
     </svg>
   ),
+  distress: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="7" r="3" fill="#c9a27a" />
+      <path d="M6 20c0-4 3-7 6-7s6 3 6 7Z" fill="#7c6a55" />
+      <path d="M18 4l2-2M19 8h3" stroke="#e8761c" stroke-width="1.6" stroke-linecap="round" />
+    </svg>
+  ),
   rescue: (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M12 21V9" stroke="#5e6a72" stroke-width="2" />

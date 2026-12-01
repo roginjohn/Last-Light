@@ -3,14 +3,14 @@
 > Read this first at the start of every session. Newest batch at the top.
 
 ## Current state
-- **Milestone:** Milestone M4 · World and travel (B31–B39) is under way. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B39 · Campaign, masts, modes (built; **G4 is with you: finish a short campaign**). Milestone M4 · World and travel is built. B35's driving and B36's boat feel gates are still with you.
+- **Milestone:** Milestone M5 · Depth (B40–B51) is under way. Milestone M4 · World and travel (B31–B39) is built. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
+- **Last completed batch:** B40 · Survivors (done). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
 - **GitHub CI can't run right now:** GitHub won't start the CI job: "recent account payments have failed or your spending limit needs to be increased" (Settings → Billing & plans). At your request B31–B33 were merged (PR #40) on the local checks alone, and each batch since is merged the same way: the full verify, maintenance and single-core e2e run here first.
 - **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
 - **Waiting on you: the driving feel gate (B35).** Drive the pickup and the motorbike on the live build: on the road, off it, into a crowd, and turn round with the stick pointing behind you. Does it feel good? If not, what's wrong: too slidey, too stiff, too slow, the camera? (If it can't be made to feel right, the plan's fallback is a physics engine for vehicles.) A quick way in: `?debug=1`, then in the console `__lastLight.vehicleReady('pickup')` or `('motorbike')` beside you.
 - **Waiting on you: the boat feel gate (B36).** Row on Mirror Lake and the Alder River: pull away from the pier, turn, run into the shallows, tie up at the pier and leave one loose to watch it drift. Does rowing feel right (too slow, too twitchy, too tiring)? Does the bob and roll read as water? A quick way in: `?debug=1`, then `__lastLight.vehicleReady('rowboat')` or `('raft')` and walk to the Mirror Lake pier (the boat waits at its end).
 - **Waiting on you: G4, finish a short campaign.** Pause → Save → New game → **Custom**, set *Relay masts to repair* to 1 or 2 (shorter days if you like), Start. Find the masts (map), repair them (2 electronics, 3 wire, 1 battery each; hold E; it's loud), hold out through the Final Night two nights later, and be home at dawn. Was it worth it? Too long, too short, too hard? A quick way in: `?debug=1`, then `__lastLight.repairMast('relay-mast-1')`.
-- **Next batch:** **B40 · Survivors** (Milestone M5 · Depth), when you say go.
+- **Next batch:** **B41 · Wandering trader**, when you say go.
 - **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
@@ -20,6 +20,7 @@
   - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
   - Did crafting and building costs, and food and water, feel right?
   I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) alongside the next batches.
+  - New in B40: survivors. With a radio bench, some mornings bring a distress call (the Radio tab says where; they wait until dusk). Build a Bunk at home (Workbench I), go there and hold E beside them. Each does a job you'll see at dawn (the dawn report has a row each): the mechanic mends walls, the medic heals you, the cook stretches food, the guard shoots at night, the scavenger, farmer and fisher fill the stash and water the beds. Keep food in the stash: hungry or without a bunk they do half. Bag → Survivors shows everyone. Are they worth their food? A quick way in: `?debug=1`, then `__lastLight.survivorJoin('mechanic')` (build a bunk first).
   - New in B39: you can win. Repair the relay masts (map: Relay masts; 2 electronics, 3 wire and a battery each, hold E, loud). Each one opens a radio channel; when they're all up the rescue frequency calls the Final Night, and at the next dawn the helicopter waits at home. New game (pause → Save) now lets you choose Campaign, Endless or Custom (day length, horde size, scarcity, masts, permadeath).
   - New in B38: outposts. Six camps wait across the map (Hale Farm, Millbrook, Route 9, the campground, Gull Bay; Mirror Lake's island once you own a boat): hold E at one with 6 planks, 8 nails and 2 cloth to claim it. It has a bed (hold E at dusk or night to sleep until dawn), its own stash (open your bag there) and room for four walls. By day, tap home or an outpost on the map for Fast travel. Away from home at night, your base defends itself: a report at dawn says how it went, and some of the horde comes for you where you are unless you're asleep. Is the siege fair? Is staying out worth it?
   - New in B37: the sea. Gull, a motorboat, is beached on the Gull Bay shore: strip it with a wrench and fit it at the Dock (an Outboard Mk I is made there; Mk II comes from wrecks, Mk III from shipping containers). It waits at the new Gull Bay jetty. Cross to the lighthouse isle's jetty and walk to Relay Mast 4. Pull alongside a wreck and hold E to salvage it from the boat. The boat HUD shows knots, how loud you are, fuel with minutes left, the hull and the cargo. Rowboats stay off the sea in a storm; rafts never go out. Is the motorboat fun to drive? Is salvage worth the noise?
@@ -48,7 +49,7 @@
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- **Startup JS is 244.2 of 250 kB; all JS players can load is 351.9 of 360 kB; dev tools are 7.3 of 14 kB.** B39's lever: farming and fishing load after startup (ADR 0044). All JS is filling again: the next batches should move or trim chunks (or review that budget). **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 90.2k of 100k triangles** (B31 chunked the backdrop tree line).
+- **Startup JS is 244.8 of 250 kB; all JS players can load is 359.6 of 420 kB; the largest lazy chunk is 6.8 of 10 kB; dev tools are 7.3 of 14 kB.** B40's policy (ADR 0045): the total has room for Milestone M5, and each lazy chunk is capped instead. **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 90.2k of 100k triangles** (B31 chunked the backdrop tree line).
 - **The music is a CC0 stand-in** until you decide O6 (CC0, CC-BY with credit, or commissioned); the latest is the polish milestone (B52). The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play.
 - The map ends at invisible walls just inside its tree line (the roads run on out of reach). Rowing boats came in B36 (lake and river); the motorboat for the sea comes in B37. Until then the isle, the wrecks and Lowtown are reached by swimming.
 - The zoomed-out 300-zombie scene is still near its limits: Low 98k of 100k triangles (ADR 0025 has every tier). Draw calls have room again since Rook and Scout became one mesh each (ADR 0029). Grass is a little thinner than the old street's, and the terrain is sampled every 2 m.
@@ -61,6 +62,34 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B40 · Survivors (2026-12-01)
+**Done** (ADR 0045). Survivors matter at dawn.
+- **Budget policy first:** all JS 360 → 420 kB, with a new 10 kB cap on each lazy chunk (what a feature loads mid-game). Startup keeps 250 kB.
+- **Distress calls:** a new radio message. Someone waits at a drop site until dusk; hold E beside them with a free bunk at home and they come to live at the base. The new **Bunk** station (Workbench I) houses one each, up to four.
+- **Seven roles, at dawn:**
+  - **Mechanic:** undoes 30% of the night's damage to standing walls.
+  - **Medic:** heals Rook 40, mends the injured, cures infection.
+  - **Cook:** hunger × 0.75 and stamina regen × 1.25 for Rook; cheaper upkeep for everyone.
+  - **Guard:** at night, a shot every 3 s at zombies near the walls.
+  - **Scavenger:** a bundle of finds in the stash.
+  - **Farmer:** every bed watered.
+  - **Fisher:** 2 fish in the stash.
+- **Needs:** each eats 30 food points from the stash at dawn and needs a bunk. Hungry, bunkless or injured, they do half; their mood shows it. They never leave and never die.
+- **Injuries:** a breach near one at night can hurt them for 2 dawns (they rest); a medic mends them.
+- **On screen:** figures that walk to their jobs and sleep in their bunks, with a label over their heads; the Survivors tab (mockup 18); a dawn report row each; feed lines for calls, joins and injuries.
+
+**Verified**
+- 596 unit tests pass. New for B40:
+  - **recruitment:** a distress call puts someone at a site; no bunk, no recruit (it says so); a bunk, and holding E brings them home; an unanswered call goes at dusk; the cap is four;
+  - **role effects:** the mechanic undoes 30% of the walls' night damage; the medic heals Rook and cures; the cook's modifiers; the scavenger's bundle, the fisher's catch and the farmer's watering; the guard shoots zombies in range at night; survivors sleep in their bunks;
+  - **neglect → half effect, never leave:** hungry and bunkless, half the catch, mood low; twenty neglected dawns later they're all still there;
+  - **injuries:** a breach beside one at night hurts them (half effect, resting); a medic mends them; the roster is saved;
+  - **the radio:** distress calls come up and name a real site.
+- A new e2e test: bunks, a mechanic and a cook join, their labels show in the world, and the Survivors tab lists them.
+- The verify set and maintenance pass. The single-core e2e run follows. GitHub CI still can't start (billing).
 
 ---
 

@@ -19,6 +19,8 @@ declare module '../../core/commands' {
     'farming/debugKit': Record<string, never>;
     /** Debug only: every planted bed grows this many in-game days at once (watered). */
     'farming/debugGrow': { days: number };
+    /** A farmer's morning (B40): every planted bed is watered up to `water` (0..1). */
+    'farming/tend': { water: number };
   }
 }
 
@@ -272,11 +274,19 @@ export function registerFarming(sim: Simulation, content: Content, base: BaseHan
     }
     bump();
   };
+  const water = (to: number) => {
+    for (const i of beds()) {
+      const b = bedOf(i);
+      if (b.crop) b.water = Math.max(b.water, Math.min(1, to));
+    }
+    bump();
+  };
   const commands = (ctx: SimContext) => {
     for (const c of ctx.commands) {
       if (c.type === 'farming/choose' && crops.has(c.payload.crop)) [chosen] = [c.payload.crop, bump()];
       if (c.type === 'farming/debugKit') debugKit();
       if (c.type === 'farming/debugGrow') debugGrow(c.payload.days);
+      if (c.type === 'farming/tend') water(c.payload.water);
     }
   };
 

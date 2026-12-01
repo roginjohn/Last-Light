@@ -17,7 +17,7 @@ declare module '../../core/events' {
     /** A breached wall stands again. */
     'base/wallRebuilt': { wall: number };
     /** Walls were built, upgraded or demolished (B17): views rebuild. */
-    'base/changed': { wall: number; what: 'built' | 'upgraded' | 'demolished' | 'damaged' | 'loaded' };
+    'base/changed': { wall: number; what: 'built' | 'upgraded' | 'demolished' | 'damaged' | 'repaired' | 'loaded' };
   }
 }
 

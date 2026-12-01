@@ -16,8 +16,11 @@ import { useSlotDrag } from './useSlotDrag';
 import './phone.css';
 
 const I = EN.inventory;
+const SURVIVORS_TAB = 'Survivors';
 /** The Map tab (B32) loads with its drawing code the first time it's shown. */
 const MapPanel = lazyComponent(() => import('../map/MapPanel').then((m) => m.MapPanel));
+/** The Survivors tab (B40) loads the first time it's shown. */
+const SurvivorsPanel = lazyComponent(() => import('../survivors/SurvivorsPanel').then((m) => m.SurvivorsPanel));
 const used = (list: readonly (SlotView | null)[]) => list.filter(Boolean).length;
 
 interface Shared {
@@ -34,6 +37,8 @@ interface Shared {
   map: JSX.Element | null;
   /** The Garage tab, once vehicles are known about (B34). */
   garage: JSX.Element | null;
+  /** The Survivors tab (B40). */
+  survivors: JSX.Element | null;
   send(a: InventoryAction): void;
   selected: Ref | null;
   held: Ref | null;
@@ -42,7 +47,7 @@ interface Shared {
   onClose(): void;
 }
 
-type Tab = 'backpack' | 'crafting' | 'map' | 'skills' | 'radio' | 'garage';
+type Tab = 'backpack' | 'crafting' | 'map' | 'skills' | 'radio' | 'garage' | 'survivors';
 
 /** The panel for a tab other than the backpack, if that tab exists. */
 const panelOf = (p: Shared): JSX.Element | null => (p.tab === 'backpack' ? null : p[p.tab]);
@@ -56,6 +61,7 @@ function Tabs({ p }: { p: Shared }): JSX.Element {
   if (p.skills) tabs.push(['skills', I.skills]);
   if (p.radio) tabs.push(['radio', EN.radio.tab]);
   if (p.garage) tabs.push(['garage', EN.garage.tab]);
+  if (p.survivors) tabs.push(['survivors', SURVIVORS_TAB]);
   return (
     <nav class="ll-tabs" role="tablist" aria-label={I.tabs}>
       {tabs.map(([t, label]) => (
@@ -237,17 +243,19 @@ function PhoneLayout({
 }
 
 /** The other tabs' panels, each only when its feature is on. */
-function panels(hud: HudStore, phone: boolean): Pick<Shared, 'crafting' | 'skills' | 'radio' | 'map' | 'garage'> {
+function panels(hud: HudStore, phone: boolean): Pick<Shared, 'crafting' | 'skills' | 'radio' | 'map' | 'garage' | 'survivors'> {
   const craft = hud.craft.value,
     skills = hud.skills.value,
     radio = hud.radio.value,
-    garage = hud.garage.value;
+    garage = hud.garage.value,
+    survivors = hud.survivors.value;
   return {
     crafting: craft ? <CraftingPanel v={craft} a={hud.actions.craft} phone={phone} /> : null,
     skills: skills ? <SkillsPanel v={skills} take={hud.actions.progress.perk} phone={phone} /> : null,
     radio: radio ? <RadioPanel v={radio} phone={phone} /> : null,
     garage: garage ? <GaragePanel v={garage} a={hud.actions.garage} phone={phone} /> : null,
     map: hud.hasMap.value ? <MapPanel.Lazy hud={hud} phone={phone} /> : null,
+    survivors: survivors ? <SurvivorsPanel.Lazy v={survivors} phone={phone} /> : null,
   };
 }
 

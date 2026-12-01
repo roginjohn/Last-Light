@@ -1,0 +1,19 @@
+{
+  "cap": 4,
+  "bed": "bunk",
+  "recruit": { "reach": 3, "hold": 2 },
+  "upkeep": 30,
+  "neglect": 0.5,
+  "speed": 1.4,
+  "injury": { "reach": 10, "chance": 0.5, "days": 2 },
+  "roles": {
+    "mechanic": { "share": 0.3 },
+    "medic": { "heal": 40 },
+    "cook": { "food": 0.75, "stamina": 1.25 },
+    "guard": { "range": 18, "damage": 14, "every": 3 },
+    "scavenger": { "loot": "survivor-finds" },
+    "farmer": { "water": 1 },
+    "fisher": { "item": "raw-fish", "count": 2 }
+  },
+  "names": ["Mara", "Ellis", "Tobi", "June", "Ash", "Rosa", "Wes", "Nadia", "Cole", "Pia", "Hank", "Lena"]
+}

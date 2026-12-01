@@ -84,6 +84,7 @@ describe('radio (B25): the morning messages', () => {
           if (e.kind === 'weather') continue;
           expect(R.table.find((t) => t.id === e.id)!.from).toBeLessThanOrEqual(day);
           if (e.kind === 'horde') expect(nightBudget(CONTENT, day).big).toBe(false); // a Big Night is announced anyway
+          if (e.kind === 'drop' || e.kind === 'distress') expect(R.drop.sites.some((s) => s.id === e.site)).toBe(true);
           if (e.kind === 'drop') {
             expect(R.drop.sites.some((s) => s.id === e.site)).toBe(true);
             expect(e.hour).toBeGreaterThanOrEqual(R.drop.hours[0]);
@@ -92,7 +93,7 @@ describe('radio (B25): the morning messages', () => {
         }
       }
     }
-    expect([...kinds].sort()).toEqual(['drop-food', 'drop-rare', 'drop-tools', 'horde-warning', 'weather']); // every event comes up
+    expect([...kinds].sort()).toEqual(['distress-call', 'drop-food', 'drop-rare', 'drop-tools', 'horde-warning', 'weather']); // every event comes up
   });
 
   it('needs a standing radio bench; one built later in the day hears that day’s messages', () => {
