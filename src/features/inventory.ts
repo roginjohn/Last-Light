@@ -51,14 +51,23 @@ function weaponView(content: Content, id: string, durability: number): Pick<Slot
   return { wear: Math.max(0, Math.min(1, durability / w.durability)), stats: weaponStats(w, durability) };
 }
 
+/** The stash pane: the home stash, or (beside a vehicle, B36) its cargo under its name. */
+function stashPane(
+  inv: Inventory,
+  slots: (c: Container) => (SlotView | null)[],
+): Pick<InventoryView, 'stash' | 'stashReachable' | 'stashName'> {
+  const side = inv.side();
+  if (side) return { stash: slots(side.c), stashReachable: true, stashName: side.name };
+  return { stash: inv.stash ? slots(inv.stash) : null, stashReachable: inv.stashReachable() };
+}
+
 function buildView(content: Content, inv: Inventory, primaryWear: number): InventoryView {
   const slots = (c: Container) => c.slots.map((s) => slotView(content, s));
   const primary = EQUIP_SLOTS.indexOf('primary');
   const total = (id: string) => inv.backpack.count(id) + inv.equipment.count(id);
   return {
     backpack: slots(inv.backpack),
-    stash: inv.stash ? slots(inv.stash) : null,
-    stashReachable: inv.stashReachable(),
+    ...stashPane(inv, slots),
     equipment: EQUIP_SLOTS.map((slot, i) => ({
       slot,
       label: SLOT_LABELS[slot],

@@ -238,3 +238,9 @@
 .ll-garage.phone .ll-garage-choice .ll-garage-bars {
   display: none;
 }
+.ll-garage-hauls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+}

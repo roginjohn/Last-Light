@@ -256,7 +256,7 @@ describe('driving (B35): in the game', () => {
     expect(gap).toBeGreaterThan(3);
     expect(gap).toBeLessThan(5.5);
     expect(t.z).toBeLessThan(s.carOf().z);
-    expect(s.g.stats(s.truck.uid)?.cargo).toBe(24 + 24); // its bed and the trailer's
+    expect(s.g.stats(trailer.uid)?.cargo).toBe(24); // the trailer's own cargo space (B36: reached beside it)
   });
 
   it('parked away from the Garage, a vehicle is battered every night hour; beside the Garage it is safe', () => {

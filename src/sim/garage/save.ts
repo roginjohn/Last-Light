@@ -19,6 +19,8 @@ export const GarageSave = v.object({
       at: v.optional(v.object({ x: S.num, z: S.num, rot: S.num })),
       fuel: v.optional(S.num, 0),
       tow: v.optional(S.int),
+      cargo: v.optional(v.array(v.nullable(v.object({ item: v.string(), count: S.int, durability: S.num })))),
+      moored: v.optional(v.boolean()),
     }),
   ),
   job: v.nullable(
@@ -43,6 +45,7 @@ export function saveGarage(next: number, vehicles: readonly OwnedVehicle[], job:
       ...x,
       parts: Object.fromEntries(Object.entries(x.parts).map(([k, f]) => [k, { ...f }])),
       ...(x.at ? { at: { ...x.at } } : {}),
+      ...(x.cargo ? { cargo: x.cargo.map((s) => (s ? { ...s } : null)) } : {}),
     })),
     job: job ? { ...job } : null,
   };
@@ -55,11 +58,13 @@ export function loadGarage(
 ): { next: number; vehicles: OwnedVehicle[]; job: GarageJob | null } {
   const vehicles = d.vehicles
     .filter((x) => known.vehicle(x.vehicle))
-    .map(({ at, tow, ...x }) => ({
+    .map(({ at, tow, cargo, moored, ...x }) => ({
       ...x,
       parts: Object.fromEntries(Object.entries(x.parts).filter(([, f]) => known.part(f.item))),
       ...(at ? { at: { ...at } } : {}),
       ...(tow !== undefined ? { tow } : {}),
+      ...(cargo ? { cargo: cargo.map((s) => (s && known.item(s.item) ? { ...s } : null)) } : {}),
+      ...(moored !== undefined ? { moored } : {}),
     }));
   const job = d.job && vehicles.some((x) => x.uid === d.job?.uid) && known.item(d.job.item) ? { ...d.job } : null;
   return { next: d.next, vehicles, job };

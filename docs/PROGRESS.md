@@ -4,11 +4,12 @@
 
 ## Current state
 - **Milestone:** Milestone M4 · World and travel (B31–B39) is under way. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B35 · Driving (built; the **driving feel gate** is with you)
+- **Last completed batch:** B36 · Dock, raft, rowboat (built; the **boat feel gate** is with you, beside B35's driving feel gate)
 - **GitHub CI can't run right now:** GitHub won't start the CI job: "recent account payments have failed or your spending limit needs to be increased" (Settings → Billing & plans). At your request B31–B33 were merged (PR #40) on the local checks alone, and each batch since is merged the same way: the full verify, maintenance and single-core e2e run here first.
 - **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
 - **Waiting on you: the driving feel gate (B35).** Drive the pickup and the motorbike on the live build: on the road, off it, into a crowd, and turn round with the stick pointing behind you. Does it feel good? If not, what's wrong: too slidey, too stiff, too slow, the camera? (If it can't be made to feel right, the plan's fallback is a physics engine for vehicles.) A quick way in: `?debug=1`, then in the console `__lastLight.vehicleReady('pickup')` or `('motorbike')` beside you.
-- **Next batch:** **B36 · Dock, raft, rowboat**, when you say go (after the feel gate, or alongside it). It has to start by freeing startup space.
+- **Waiting on you: the boat feel gate (B36).** Row on Mirror Lake and the Alder River: pull away from the pier, turn, run into the shallows, tie up at the pier and leave one loose to watch it drift. Does rowing feel right (too slow, too twitchy, too tiring)? Does the bob and roll read as water? A quick way in: `?debug=1`, then `__lastLight.vehicleReady('rowboat')` or `('raft')` and walk to the Mirror Lake pier (the boat waits at its end).
+- **Next batch:** **B37 · Motorboat and wrecks**, when you say go.
 - **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
@@ -18,6 +19,7 @@
   - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
   - Did crafting and building costs, and food and water, feel right?
   I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) alongside the next batches.
+  - New in B36: boats. Build a Dock (Basic tools), make a raft's deck and a paddle there and start it on the lift, or take a wrench to Molly, the rowboat beached on Mirror Lake's east shore. Boats wait at the Mirror Lake pier, tied up. Get in from the pier, row with the stick (it costs stamina; spent, you crawl), and get out beside the shore or a pier. Left near a mooring a boat stays put; left loose it drifts. The Garage tab hauls a boat to the river bank. Every vehicle now has its own cargo: stand beside it and open the inventory, where its cargo takes the stash's place. Is the river worth crossing by boat? Is rowing too tiring?
   - New in B35: driving. Get in a ready vehicle with E. The stick points where to go; Space brakes, Click or H sounds the horn, L the headlights, E gets out. Hold E beside it to pour fuel. Ram walkers (Brutes stop you dead), tow a trailer behind the pickup, and find Dusty the motorbike at the Mirror Lake campground. Parts wear: mend them at the Garage (scrap and tape). Park beside the Garage overnight, or the dead batter it.
   - New in B34: the Garage. Learn Vehicles (after Metalworking), build a Garage at home, then open Bag → Garage. Craft a bicycle frame and its parts at the Garage and start it on the lift, or take a wrench to Hale Farm, where Rusty the pickup sits on its rims: hold E to strip it and it's hauled home. Fit parts from car engines and trunks, lockers and shipping containers. Is it clear what each part does and what's still missing? Are the parts too rare or too common? (Driving comes in B35.)
   - New in B33: the water. Gull Bay along the east (a lighthouse on its isle, wrecks with shipping containers in the shallows), the reed marsh in the south-west, Flooded Lowtown in the south (swim in to search the houses), and a cache on Mirror Lake's island. Watch the shallows: the Drowned wait there, quick in the water, slow out of it. Storms raise the waves. Are the wet places worth the swim? Are the Drowned fair?
@@ -42,9 +44,9 @@
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- **Startup JS is 249.5 of 250 kB; all JS players can load is 330.8 of 340 kB; dev tools are 7.3 of 14 kB** (B35 gave them their own budget; ADR 0040). Driving's sim, models, HUD and prompts load after startup, but startup has no room left: **B36 must start with a startup lever** (touch controls only on touch devices, ADR 0028). **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 90.2k of 100k triangles** (B31 chunked the backdrop tree line). The next startup lever is loading touch controls only on touch devices (ADR 0028; it needs a second budget for phones).
+- **Startup JS is 248.5 of 250 kB; all JS players can load is 335.4 of 340 kB; dev tools are 7.3 of 14 kB.** B36's lever (the touch controls load beside startup, ADR 0041) freed 2.1 kB, and the boats took 1 kB back. **B37 should start with another startup lever** (more strings or the inventory's views out of startup), and all JS needs room too (or a budget review). **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 90.2k of 100k triangles** (B31 chunked the backdrop tree line).
 - **The music is a CC0 stand-in** until you decide O6 (CC0, CC-BY with credit, or commissioned); the latest is the polish milestone (B52). The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play.
-- The map ends at invisible walls just inside its tree line (the roads run on out of reach). Boats come in B34–B37; until then the isle, the wrecks and Lowtown are reached by swimming.
+- The map ends at invisible walls just inside its tree line (the roads run on out of reach). Rowing boats came in B36 (lake and river); the motorboat for the sea comes in B37. Until then the isle, the wrecks and Lowtown are reached by swimming.
 - The zoomed-out 300-zombie scene is still near its limits: Low 98k of 100k triangles (ADR 0025 has every tier). Draw calls have room again since Rook and Scout became one mesh each (ADR 0029). Grass is a little thinner than the old street's, and the terrain is sampled every 2 m.
 - The mobile UI goldens use the system font. If CI's fonts render differently, the baselines are refreshed from CI's images.
 - The inventory has no Drop (onto the ground) yet: spare materials go to the stash.
@@ -55,6 +57,25 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B36 · Dock, raft, rowboat (2026-12-01)
+**Built** (ADR 0041). The **boat feel gate** is with you.
+- **Startup lever first:** the touch controls load beside startup instead of inside it, and the touch overlay loads only in touch mode (249.6 → 247.5 kB before the boats).
+- **The Dock** (Basic tools; planks, nails, logs): a station that makes boat parts (a raft's deck, a paddle, oars, crates, a thwart, a rowboat hull) and does boat lift work, as the Garage does for cars.
+- **The raft (craft):** a log deck and a paddle, 7 km/h, 6 cargo. **The rowboat (restore):** Molly, beached on Mirror Lake's east shore; strip her with a wrench. With oars, 12 km/h.
+- **Buoyancy:** each hull bobs and rolls on a damped spring that always settles. The swell rolls it more in storms, and it leans into hard turns. Rook sits on the water with it.
+- **Rowing on stamina:** the oars drain stamina while they pull; spent, the boat crawls. Shallow water runs it aground.
+- **Getting out** only beside the shore or a pier ("Row to the shore or a pier" otherwise).
+- **Mooring:** left within 4 m of the Mirror Lake pier or the Alder River bank, a boat is tied up: it stays put and is safe at night. Left loose it drifts with the current, or the wind on the lake. New boats wait at a launch spot; the Garage tab hauls one to either launch.
+- **Cargo for every vehicle:** its own container, saved with it. Beside it (or in it), its cargo takes the stash's place in the inventory, under its name. The trailer's cargo is now its own instead of adding to the pickup's.
+
+**Verified**
+- 552 unit tests pass. New for B36:
+  - **buoyancy stability:** from any knock the hull settles to rest without blowing up at any tick length (1/60 s to 0.5 s); a steady lean is held without overshoot; afloat by draft; drift down a river or with the wind; moorings by reach; rowing's cost and the tired crawl;
+  - **in the game:** a boat waits floating at its launch spot; E from the pier gets in, rowing spends stamina, Rook sits at the hull's height; no getting out on open water; it runs aground in the shallows instead of onto land; **mooring:** left by the pier it's tied up and stays put, left loose it drifts, and the drift and the knot are saved; the cargo pane beside it, saved with the boat; hauling to the river launch.
+- The verify set and maintenance pass. The single-core e2e run: 171 passed, 5 failed, 14 skipped. The five were timeouts on one core (the world walk and four phone screenshots); all of them pass on a rerun with normal cores, as in earlier batches. GitHub CI still can't start (billing).
 
 ---
 

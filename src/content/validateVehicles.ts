@@ -33,8 +33,13 @@ export function checkVehicles(
   };
   itemRef('.drive.fuel', b.drive.fuel);
   b.repair.cost.forEach((k, i) => itemRef(`.repair.cost[${i}].item`, k.item));
+  const stations = new Set(c.structures.filter((s) => s.entry.kind === 'station').map((s) => s.entry.id));
   b.vehicles.forEach((veh, i) => {
     const at = `.vehicles[${i}]`;
+    if (veh.station && !stations.has(veh.station))
+      issues.push({ file, where: `${at}.station`, message: `"${veh.station}" isn't a station structure` });
+    if (veh.handling?.draft && !b.water.launches.length)
+      issues.push({ file, where: `${at}`, message: 'boats need a launch spot (water.launches)' });
     if (!veh.handling) issues.push({ file, where: `${at}.handling`, message: 'every vehicle needs its handling (B35)' });
     if (veh.obtained === 'craft' && !veh.frame)
       issues.push({ file, where: `${at}.frame`, message: 'a crafted vehicle needs a frame item' });

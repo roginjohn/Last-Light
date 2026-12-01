@@ -58,6 +58,7 @@ function setup(view: GarageView = VIEW, phone = false) {
     cancel: () => calls.push('cancel'),
     start: (f) => calls.push(`start ${f}`),
     repair: (v, s) => calls.push(`repair ${v} ${s}`),
+    haul: (v, l) => calls.push(`haul ${v} ${l}`),
   };
   const root = document.createElement('div');
   act(() => render(<GaragePanel v={view} a={a} phone={phone} />, root));

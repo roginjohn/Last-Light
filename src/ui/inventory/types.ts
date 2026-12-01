@@ -30,6 +30,8 @@ export interface InventoryView {
   /** Null when there's no home (the sandbox). */
   stash: readonly (SlotView | null)[] | null;
   stashReachable: boolean;
+  /** Beside a vehicle (B36), its cargo stands in for the stash: its name heads the pane. */
+  stashName?: string;
   equipment: readonly { slot: string; label: string; item: SlotView | null }[];
   quickbar: readonly { key: number; item: SlotView | null; total: number; active: boolean }[];
 }

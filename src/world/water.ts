@@ -16,6 +16,8 @@ interface Body {
   at(x: number, z: number): { inside: number; depth: number };
   /** Bounds of the water and its banks. */
   bounds: { minX: number; minZ: number; maxX: number; maxZ: number };
+  /** Which way the water runs at (x, z) (a river's points run downstream, B36); still water has none. */
+  flow?(x: number, z: number): { x: number; z: number };
 }
 
 export interface WaterBody {
@@ -88,6 +90,21 @@ function river(rv: WaterDef['rivers'][number], bank: number): Body {
         deep = Math.min(deep, f.depth + (rv.depth - f.depth) * k);
       }
       return { inside, depth: deep * smooth(inside / (half * 0.7)) };
+    },
+    flow(x, z) {
+      let d = Infinity,
+        out = { x: 0, z: 1 };
+      for (let i = 0; i + 1 < pts.length; i++) {
+        const p = pts[i],
+          q = pts[i + 1];
+        if (!p || !q) continue;
+        const vx = q.x - p.x,
+          vz = q.z - p.z;
+        const t = Math.max(0, Math.min(1, ((x - p.x) * vx + (z - p.z) * vz) / (vx * vx + vz * vz || 1)));
+        const e = Math.hypot(x - (p.x + vx * t), z - (p.z + vz * t));
+        if (e < d) [d, out] = [e, { x: vx, z: vz }];
+      }
+      return out;
     },
   };
 }
@@ -210,6 +227,16 @@ export class Water {
       const bb = b.bounds;
       if (x < bb.minX || x > bb.maxX || z < bb.minZ || z > bb.maxZ) continue;
       if (b.at(x, z).inside >= 0) return b;
+    }
+    return null;
+  }
+
+  /** The surface over (x, z) (B36 boats): its level, and which way it runs (null on still water); null on land. */
+  surfaceAt(x: number, z: number): { level: number; flow: { x: number; z: number } | null } | null {
+    for (const b of this.bodies) {
+      const bb = b.bounds;
+      if (x < bb.minX || x > bb.maxX || z < bb.minZ || z > bb.maxZ) continue;
+      if (b.at(x, z).inside >= 0) return { level: b.level, flow: b.flow ? b.flow(x, z) : null };
     }
     return null;
   }

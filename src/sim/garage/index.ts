@@ -20,6 +20,7 @@ import type { GarageJob, OwnedVehicle } from './types';
  */
 export type GarageRefusal =
   | 'garage'
+  | 'dock'
   | 'home'
   | 'busy'
   | 'vehicle'
@@ -67,6 +68,8 @@ declare module '../../core/events' {
 
 export interface Garage {
   hasGarage(): boolean;
+  /** The lift that builds this vehicle (the Garage, or the Dock for boats, B36) stands. */
+  hasStation(vehicle: string): boolean;
   /** Where the (first standing) Garage is, or null. */
   garageAt(): { x: number; z: number; rot: 0 | 1 } | null;
   vehicles(): readonly OwnedVehicle[];
@@ -118,6 +121,8 @@ export function registerGarage(sim: Simulation, content: Content, inventory: Inv
   const bump = () => version++;
 
   const hasGarage = () => base.standingOf(rules.garage) > 0;
+  const stationOf = (def: Vehicle | undefined) => def?.station ?? rules.garage;
+  const hasStation = (vehicle: string) => base.standingOf(stationOf(defs.get(vehicle))) > 0;
   const garageAt = () => {
     const w = base.walls;
     const i = w.structure.findIndex((s, j) => s === rules.garage && w.exists[j] && w.active[j]);
@@ -141,8 +146,8 @@ export function registerGarage(sim: Simulation, content: Content, inventory: Inv
     return { count, best: bestOf(item)?.durability ?? 0 };
   };
 
-  const lift = (): GarageRefusal | null => {
-    if (!hasGarage()) return 'garage';
+  const lift = (def: Vehicle): GarageRefusal | null => {
+    if (!hasStation(def.id)) return stationOf(def) === rules.garage ? 'garage' : 'dock';
     if (!inventory.stashReachable()) return 'home';
     return job ? 'busy' : null;
   };
@@ -153,30 +158,34 @@ export function registerGarage(sim: Simulation, content: Content, inventory: Inv
     const fit = fitRefusal(def, slot, partOf(item), (t) => known.has(t));
     if (fit) return fit;
     if (veh.parts[slot]) return 'filled';
-    return lift() ?? (bestOf(item) ? null : 'missing');
+    return lift(def) ?? (bestOf(item) ? null : 'missing');
   };
   /** Room for a part taken off: the stash first, then the backpack. */
   const roomFor = (item: string): Container | null =>
     [stashHere(), inventory.backpack].find((c) => !!c && c.room(item, inventory.rules) > 0) ?? null;
   const checkRemove = (uid: number, slot: string): GarageRefusal | null => {
-    const veh = find(uid);
-    if (!veh) return 'vehicle';
+    const veh = find(uid),
+      def = veh && defs.get(veh.vehicle);
+    if (!veh || !def) return 'vehicle';
     const f = veh.parts[slot];
     if (!f) return 'empty';
-    return lift() ?? (roomFor(f.item) ? null : 'room');
+    return lift(def) ?? (roomFor(f.item) ? null : 'room');
   };
   const repairCost = rules.repair.cost;
   const checkRepair = (uid: number, slot: string): GarageRefusal | null => {
-    const f = find(uid)?.parts[slot],
+    const veh = find(uid),
+      def = veh && defs.get(veh.vehicle);
+    const f = veh?.parts[slot],
       p = f && partOf(f.item);
-    if (!f || !p) return find(uid) ? 'empty' : 'vehicle';
+    if (!def || !f || !p) return def ? 'empty' : 'vehicle';
     if (f.durability >= p.durability) return 'whole';
-    return lift() ?? (repairCost.every((k) => have(k.item).count >= k.count) ? null : 'missing');
+    return lift(def) ?? (repairCost.every((k) => have(k.item).count >= k.count) ? null : 'missing');
   };
   const frameOf = (item: string) => rules.vehicles.find((x) => x.obtained === 'craft' && x.frame === item);
   const checkStart = (frame: string): GarageRefusal | null => {
-    if (!frameOf(frame)) return 'frame';
-    if (!hasGarage()) return 'garage';
+    const def = frameOf(frame);
+    if (!def) return 'frame';
+    if (!hasStation(def.id)) return stationOf(def) === rules.garage ? 'garage' : 'dock';
     if (!inventory.stashReachable()) return 'home';
     if (vehicles.length >= rules.max) return 'max';
     return bestOf(frame) ? null : 'missing';
@@ -253,7 +262,7 @@ export function registerGarage(sim: Simulation, content: Content, inventory: Inv
     if (!j) return;
     const veh = find(j.uid);
     if (!veh) return void ((job = null), bump());
-    if (!hasGarage()) return; // a wrecked garage waits for repair
+    if (!hasStation(veh.vehicle)) return; // a wrecked garage or dock waits for repair
     j.progress = Math.min(j.time, j.progress + ctx.dt);
     if (j.progress < j.time) return;
     if (!finish(ctx, j, veh)) return;
@@ -308,7 +317,7 @@ export function registerGarage(sim: Simulation, content: Content, inventory: Inv
 
   const donors = registerDonors(sim, content, inventory, base, player, {
     full: () => vehicles.length >= rules.max,
-    hasGarage,
+    hasStation,
     add: (ctx, donor, parts) => {
       const def = defs.get(donor.vehicle);
       if (def) add(ctx, def, donor.name, parts);
@@ -346,19 +355,16 @@ export function registerGarage(sim: Simulation, content: Content, inventory: Inv
     },
   });
 
-  /** A vehicle's stats from its parts; a hitched trailer's cargo space counts as its own (B35). */
-  const statsOf = (uid: number, towed = false): FullStats | null => {
+  /** A vehicle's stats from its parts. */
+  const statsOf = (uid: number): FullStats | null => {
     const veh = find(uid),
       def = veh && defs.get(veh.vehicle);
-    if (!veh || !def) return null;
-    const s = vehicleStats(def, veh.parts, partOf, rules.wornShare);
-    const trailer = !towed && veh.tow !== undefined ? statsOf(veh.tow, true) : null;
-    if (trailer) s.cargo += trailer.cargo;
-    return s;
+    return veh && def ? vehicleStats(def, veh.parts, partOf, rules.wornShare) : null;
   };
 
   const handle: Garage = {
     hasGarage,
+    hasStation,
     garageAt,
     vehicles: () => vehicles,
     defOf: (id) => defs.get(id),

@@ -1,6 +1,6 @@
 import type { Content } from '../../content';
-import * as v from 'valibot';
-import { persist, S } from '../persist';
+import { persist } from '../persist';
+import { bagOf, fill, InventorySave, slots } from './save';
 import { EQUIP_SLOTS } from '../../content/slots';
 import type { PlayerHandle } from '../player';
 import { modifiersOf } from '../progression/modifiers';
@@ -69,6 +69,9 @@ export interface Inventory {
   drop(x: number, z: number, items: readonly { item: string; count: number }[]): void;
   /** Whether Rook is close enough to home to use the stash. */
   stashReachable(): boolean;
+  /** B36: the container shown (and moved to and from) instead of the stash, a vehicle's cargo, or null. */
+  side(): { c: Container; name: string } | null;
+  setSide(s: { c: Container; name: string } | null): void;
   /** Bumps on every change, so views can skip rebuilding when nothing changed. */
   version(): number;
   /** Runs an operation now (tests; the game sends `inventory/op` commands). Returns whether anything changed. */
@@ -142,9 +145,12 @@ export function registerInventory(
     if (content.weapons.has(id)) return content.weapons.get(id).durability;
     return items.has(id) ? (items.get(id).charge ?? items.get(id).part?.durability ?? 0) : 0;
   }
-  const container = (id: ContainerId): Container | null => (id === 'backpack' ? backpack : id === 'equipment' ? equipment : stash);
+  // B36: beside a vehicle, its cargo takes the stash's place (the "stash" side of every operation).
+  let side: { c: Container; name: string } | null = null;
+  const pane = () => side?.c ?? stash;
+  const container = (id: ContainerId): Container | null => (id === 'backpack' ? backpack : id === 'equipment' ? equipment : pane());
   const stashReachable = () => !!stash && Math.hypot(T.x[e]! - player.home.x, T.z[e]! - player.home.z) <= cfg.stashReach;
-  const usable = (c: Container | null) => !!c && (c !== stash || stashReachable());
+  const usable = (c: Container | null) => !!c && (c !== stash || stashReachable() || c === side?.c);
 
   /** The swing system keeps durability on Rook; write it back to the item before the item moves. */
   const syncWear = () => {
@@ -189,7 +195,7 @@ export function registerInventory(
 
   /** Shift-click: worn or stashed things go to the backpack; backpack things to the stash at home, or onto Rook. */
   const quick = (from: Container, slot: number): boolean => {
-    const to = from === equipment || from === stash ? backpack : usable(stash) ? stash : null;
+    const to = from === equipment || from === pane() ? backpack : usable(pane()) ? pane() : null;
     if (to) return quickMove(from, slot, to, rules) > 0;
     // Away from the stash, Shift-click wears or wields; it never eats or drinks by accident (B17 review fix).
     const s = from.slots[slot];
@@ -329,6 +335,11 @@ export function registerInventory(
     quickbar,
     bags,
     stashReachable,
+    side: () => side,
+    setSide: (s) => {
+      if (s?.c !== side?.c) version++;
+      side = s;
+    },
     drops,
     drop: (x, z, items) => {
       if (items.length === 0) return;
@@ -351,27 +362,9 @@ export function registerInventory(
     rules,
   };
   // Saves (B21): every container's slots (the backpack may have grown), the quickbar, bags and drops.
-  const slots = (c: Container) => c.slots.map((x) => (x ? { ...x } : null));
-  const fill = (c: Container, list: readonly (Stack | null)[]) => {
-    c.grow(list.length);
-    c.slots.forEach((_, i) => (c.slots[i] = list[i] ? { ...list[i] } : null));
-  };
-  const bagOf = (x: number, z: number, list: readonly (Stack | null)[]) => {
-    const items = new Container('bag', list.length);
-    fill(items, list);
-    return { x, z, items };
-  };
-  const Bag = v.object({ x: S.num, z: S.num, items: v.array(S.slot) });
   persist(sim, {
     key: 'inventory',
-    schema: v.object({
-      backpack: v.array(S.slot),
-      stash: v.nullable(v.array(S.slot)),
-      equipment: v.array(S.slot),
-      quickbar: v.array(v.string()),
-      bags: v.array(Bag),
-      drops: v.array(v.object({ ...Bag.entries, age: S.num })),
-    }),
+    schema: InventorySave,
     save: () => {
       syncWear();
       return {

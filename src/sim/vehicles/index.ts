@@ -9,10 +9,28 @@ import { PlayerState, type PlayerHandle } from '../player';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
 import { getClock } from '../time';
 import { getZombies } from '../zombies';
+import { getRadio } from '../radio';
+import type { Container } from '../inventory/containers';
+import { boatsTick, boatY, haul, landing, moor } from './boats';
+import { debugReady } from './ready';
+import { cargoSide } from './cargo';
 import { batter, ram } from './contact';
 import { forwardSpeed } from './handling';
 import { driveTick, type HeldInput } from './motion';
-import { keep, nearest, park, rideOf, syncCars, towCandidate, towerOf, unpark, type CarState, type DriveWorld, type Ride } from './world';
+import {
+  isBoat,
+  keep,
+  nearest,
+  park,
+  rideOf,
+  syncCars,
+  towCandidate,
+  towerOf,
+  unpark,
+  type CarState,
+  type DriveWorld,
+  type Ride,
+} from './world';
 
 export type { CarState } from './world';
 
@@ -20,6 +38,8 @@ declare module '../../core/commands' {
   interface GameCommandMap {
     /** The driver's input this frame (B35): where to go, the brake (held), the horn and lights (pressed). */
     'vehicle/drive': { mx: number; mz: number; brake: boolean; horn: boolean; lights: boolean };
+    /** Hauls a boat, not in use, to a launch spot (B36, from the Garage tab). */
+    'vehicle/haul': { uid: number; launch: string };
     /** Debug only (`?debug=1`, tests): a vehicle of that kind with its best parts and a full tank, beside Rook. */
     'vehicle/debugReady': { vehicle: string };
   }
@@ -37,6 +57,10 @@ declare module '../../core/events' {
     'vehicle/hitched': { uid: number; trailer: number; on: boolean };
     'vehicle/broke': { uid: number; name: string; slot: string };
     'vehicle/horn': { x: number; z: number };
+    /** Out on open water there's nowhere to step out (B36). */
+    'vehicle/noLand': { uid: number };
+    'vehicle/moored': { uid: number; moored: boolean };
+    'vehicle/hauled': { uid: number; launch: string };
   }
 }
 
@@ -61,6 +85,8 @@ export interface Driving {
   actionAt(x: number, z: number): VehicleAction | null;
   /** 0..1 toward pouring the next litre while E is held. */
   pouring(): number;
+  /** Whether Rook could step out of what he's in now: a boat (B36) only beside land. */
+  canExit(): boolean;
   version(): number;
 }
 
@@ -109,6 +135,13 @@ export function registerDriving(
     driving: null,
     timers: { noise: 0, horn: -1e9, blow: 0, nightHour: -1 },
     statsOf: (uid) => garage.stats(uid),
+    stamina: {
+      get: () => player.Player.stamina[e] ?? 0,
+      spend: (n) => {
+        player.Player.stamina[e] = Math.max(0, (player.Player.stamina[e] ?? 0) - n);
+        player.Player.regenWait[e] = content.balance.player.regenDelay;
+      },
+    },
     bump: () => {
       version++;
       garage.changed();
@@ -120,6 +153,16 @@ export function registerDriving(
   };
   const input: HeldInput = { mx: 0, mz: 0, brake: false, horn: false, lights: false };
   const hitAt = new Map<number, number>();
+  const boxes = new Map<number, Container>();
+  /** How hard the driven boat turns (rad/s), for its lean. */
+  let lastHeading = 0;
+  const turnOf = () => {
+    const c = w.driving !== null ? w.cars.get(w.driving) : undefined;
+    if (!c) return 0;
+    const d = Math.atan2(Math.sin(c.heading - lastHeading), Math.cos(c.heading - lastHeading));
+    lastHeading = c.heading;
+    return d * 20;
+  };
   let wasHeld = false,
     held = 0,
     pourLeft = 0;
@@ -150,6 +193,7 @@ export function registerDriving(
     const t = trailerOf(r.veh);
     if (t) unpark(w, t.c);
     player.Player.seated[e] = r.h.exposed ? 1 : 2;
+    if (r.veh.moored) r.veh.moored = false;
     w.bump();
     ctx.events.emit('vehicle/entered', { uid: r.c.uid, name: r.veh.name });
   };
@@ -175,14 +219,23 @@ export function registerDriving(
       return;
     }
   };
-  const exit = (ctx: SimContext) => {
+  const free = (x: number, z: number) => !w.sim.collision.resolve(x, z, 0.35, { x: 0, z: 0 }, true);
+  /** Out of a boat only onto land (or a pier); `force` (he died) drops him where it is. */
+  const exit = (ctx: SimContext, force = false) => {
     const r = w.driving !== null ? rideOf(w, w.driving) : null;
+    const land = r && isBoat(r.h) ? landing(w, r, free) : null;
+    if (r && isBoat(r.h) && !land && !force) return void ctx.events.emit('vehicle/noLand', { uid: r.c.uid });
     w.driving = null;
     player.Player.seated[e] = 0;
     if (!r) return;
     r.c.vx = r.c.vz = 0;
     r.c.lights = false;
-    stepOut(r);
+    if (land) {
+      T.x[e] = T.px[e] = land.x;
+      T.z[e] = T.pz[e] = land.z;
+      moor(w, r);
+      ctx.events.emit('vehicle/moored', { uid: r.c.uid, moored: !!r.veh.moored });
+    } else if (!isBoat(r.h)) stepOut(r);
     keep(r.c, r.veh);
     park(w, r.c, r.h);
     const t = trailerOf(r.veh);
@@ -228,8 +281,9 @@ export function registerDriving(
     onFoot(ctx, on, released, press);
   };
   const whileDriving = (ctx: SimContext, pressed: boolean) => {
-    if (w.driving === null || !(w.combat.isDead(e) || (pressed && Math.abs(speedOf(w.driving)) < EXIT_BELOW))) return;
-    exit(ctx);
+    const dead = w.combat.isDead(e);
+    if (w.driving === null || !(dead || (pressed && Math.abs(speedOf(w.driving)) < EXIT_BELOW))) return;
+    exit(ctx, dead);
     held = Infinity; // this press got him out: letting go mustn't get him back in
   };
   const onFoot = (ctx: SimContext, on: boolean, released: boolean, press: number) => {
@@ -258,25 +312,10 @@ export function registerDriving(
   addGroundField(sim, { lit, slow: (x, z) => (lit(x, z) ? rules.lightSlow : 1) });
 
   /** Debug: a vehicle with the best part for every slot, a full tank, parked beside Rook. */
-  const debugReady = (id: string) => {
-    const def = garage.defOf(id);
-    if (!def) return;
-    const parts = Object.fromEntries(
-      def.slots.flatMap((s) => {
-        const best = content.items.all
-          .filter((i) => i.part?.kind === s.kind && i.part.fits.includes(id))
-          .sort((a, b) => (b.part?.quality ?? 0) - (a.part?.quality ?? 0))[0];
-        return best?.part ? [[s.id, { item: best.id, durability: best.part.durability }]] : [];
-      }),
-    );
-    const veh = garage.adopt(id, def.name, parts);
-    if (!veh) return;
-    veh.fuel = garage.stats(veh.uid)?.tank ?? 0;
-    veh.at = { x: (T.x[e] ?? 0) + 2.5, z: T.z[e] ?? 0, rot: 0 };
-  };
   const readInput = (ctx: SimContext) => {
     for (const cmd of ctx.commands) {
-      if (cmd.type === 'vehicle/debugReady') debugReady(cmd.payload.vehicle);
+      if (cmd.type === 'vehicle/debugReady') debugReady(w, cmd.payload.vehicle, T.x[e] ?? 0, T.z[e] ?? 0);
+      if (cmd.type === 'vehicle/haul') haul(w, ctx, cmd.payload.uid, cmd.payload.launch);
       if (cmd.type !== 'vehicle/drive') continue;
       const p = cmd.payload;
       Object.assign(input, { mx: p.mx, mz: p.mz, brake: p.brake, horn: input.horn || p.horn, lights: input.lights || p.lights });
@@ -299,16 +338,19 @@ export function registerDriving(
         }
       }
       batter(w, ctx, t, clock?.phase() === 'night' ? Math.floor(clock.hour()) : null);
+      boatsTick(w, ctx, t, getRadio(sim)?.weather().waves ?? 0, turnOf());
+      cargoSide(w, boxes, inventory, T.x[e] ?? 0, T.z[e] ?? 0);
       for (const c of w.cars.values()) {
+        const h = rideOf(w, c.uid)?.h;
         T.x[c.eid] = c.x;
         T.z[c.eid] = c.z;
-        T.y[c.eid] = w.map.heightAt(c.x, c.z);
+        T.y[c.eid] = h && isBoat(h) ? boatY(w, c, h.draft ?? 0) : w.map.heightAt(c.x, c.z);
         T.rot[c.eid] = c.heading;
       }
     },
     MOVEMENT_ORDER - 2,
   );
-  // After movement: Rook sits where the vehicle is.
+  // After movement and the water's heights: Rook sits where the vehicle is (on a boat, on the water).
   sim.addSystem(
     'vehicles/seat',
     () => {
@@ -316,11 +358,12 @@ export function registerDriving(
       if (!c) return;
       T.x[e] = c.x;
       T.z[e] = c.z;
+      if (c.float) T.y[e] = T.y[c.eid] ?? 0;
       T.rot[e] = c.heading;
       V.x[e] = V.z[e] = 0;
       player.Player.state[e] = PlayerState.Seated;
     },
-    MOVEMENT_ORDER + 2,
+    MOVEMENT_ORDER + 3,
   );
 
   const handle: Driving = {
@@ -329,6 +372,10 @@ export function registerDriving(
     speed: speedOf,
     actionAt: (x, z) => (w.driving === null ? actionAt(x, z) : null),
     pouring: () => (held >= TAP ? Math.min(1, pourLeft / rules.pour) : 0),
+    canExit: () => {
+      const r = w.driving !== null ? rideOf(w, w.driving) : null;
+      return !r || !isBoat(r.h) || !!landing(w, r, free);
+    },
     version: () => version,
   };
   drivings.set(sim, handle);

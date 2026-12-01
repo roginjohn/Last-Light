@@ -24,7 +24,10 @@ export const EN_GARAGE = {
   working: (what: string, slot: string, left: string) => `${what} ${slot.toLowerCase()} · ${left}`,
   fitting: 'Fitting the',
   removing: 'Taking off the',
-  ready: 'Ready to drive (driving comes next).',
+  ready: 'Ready to drive.',
+  readyBoat: 'Ready to row. Launch it from its spot by the water.',
+  haul: (place: string) => `Haul to ${place}`,
+  hauledHere: (place: string) => `At ${place}`,
   missing: (slots: string) => `Needs: ${slots}.`,
   note: 'Fuel comes from gas pumps and siphoning. Every part wears; worn parts pull less. At night a vehicle parked outside the walls can be hit: the garage keeps it safe.',
   stats: {
@@ -61,6 +64,7 @@ export const EN_GARAGE = {
   },
   reasons: {
     garage: 'No garage',
+    dock: 'No dock',
     home: 'At home only',
     busy: 'Lift busy',
     vehicle: 'Gone',

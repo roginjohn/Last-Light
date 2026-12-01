@@ -39,7 +39,7 @@ It's done when the driving feels good to you. Tests cover handling regressions a
      - In the pickup he's shut inside, where hits can't reach him. On the bicycle and motorbike he rides in the open.
    - A vehicle missing a part (or with one worn out) says what it needs.
    - Holding E pours fuel from the backpack (1 L per can, every half second).
-   - A trailer hitches with E when the pickup's tail is at its hitch. It follows on a fixed-length tow (a rope-follow trailer), costs a quarter of the acceleration and 30% more fuel, and its cargo adds to the pickup's.
+   - A trailer hitches with E when the pickup's tail is at its hitch. It follows on a fixed-length tow (a rope-follow trailer), costs a quarter of the acceleration and 30% more fuel. (B35 added its cargo to the pickup's; since B36 it has its own cargo, reached beside it: ADR 0041.)
 4. **Fuel, noise, ramming and wear:**
    - Fuel: litres per km at the engine's rate (×1.3 towing), plus 0.4 L/h idling. A dry tank gives no throttle. A full pickup tank is 24 km.
    - Noise: the engine is heard at its noise × (40% idling … 100% at top speed), twice a second. The horn is heard 60 m off, at most every 1.5 s: a lure.
@@ -68,5 +68,5 @@ It's done when the driving feels good to you. Tests cover handling regressions a
 ## Consequences
 - **The feel gate:** drive the pickup and the motorbike on the road, off it, through a crowd, and into a three-point turn. Every number to tune is in `balance/vehicles.json` (`handling`, `drive`).
 - **Boats (B36)** reuse the seated state, the driving input, the HUD and the slots; their handling is buoyancy, not wheels.
-- **Cargo storage** (putting things in a vehicle's cargo space) comes with boat cargo (B36), shared by both. Until then cargo is a stat.
+- **Cargo storage** (putting things in a vehicle's cargo space) came with boat cargo in B36 (ADR 0041): each vehicle has its own.
 - **Not modelled yet:** wheels that spin with speed, skid marks, engine sound (B29's mixer has no engine loop yet), and zombies deliberately going for parked vehicles (they batter what they touch).

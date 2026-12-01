@@ -145,3 +145,36 @@ export function trailer(k: BuildKit, filled: FilledSlots): THREE.Group {
   g.name = 'trailer';
   return g;
 }
+
+/** A raft (B36): logs lashed side by side, then a paddle and crates as they're fitted. Built along +x, at the waterline. */
+export function raft(k: BuildKit, filled: FilledSlots): THREE.Group {
+  const g = new THREE.Group();
+  for (let i = 0; i < 6; i++)
+    g.add(at(k.mesh(CYL(0.17, 2.6, 8), k.pick([PALETTE.bark, PALETTE.woodD])), 0, 0.12, -0.85 + i * 0.34, 0, 0, Math.PI / 2));
+  for (const x of [-0.9, 0.9]) g.add(at(k.mesh(box(0.1, 0.06, 2.1), PALETTE.woodGrey), x, 0.3, 0));
+  if (filled.has('oars')) g.add(at(k.mesh(box(1.5, 0.05, 0.12), PALETTE.wood), -0.3, 0.38, 0.75, 0, 0.3));
+  if (filled.has('crates')) g.add(at(k.mesh(rbox(0.7, 0.45, 0.6, 0.03, 1), PALETTE.wood2), -0.7, 0.5, -0.3));
+  g.name = 'raft';
+  return g;
+}
+
+/** A rowboat (B36): the hull (or its bare ribs), a thwart, oars and crates as they're fitted. Built along +x, at the waterline. */
+export function rowboat(k: BuildKit, filled: FilledSlots, paint = '#6f8a8c'): THREE.Group {
+  const g = new THREE.Group();
+  const L = 3.6,
+    W = 1.4;
+  if (filled.has('hull')) {
+    g.add(at(k.mesh(box(L * 0.8, 0.12, W * 0.7), PALETTE.woodD), 0, 0.02, 0));
+    for (const z of [-W / 2 + 0.05, W / 2 - 0.05])
+      g.add(at(k.mesh(box(L * 0.85, 0.5, 0.08), paint, { roughness: 0.7 }), 0, 0.25, z * 0.92, 0, z > 0 ? -0.08 : 0.08));
+    g.add(at(k.mesh(box(0.08, 0.5, W * 0.6), paint), -L * 0.42, 0.25, 0));
+    g.add(at(k.mesh(new THREE.ConeGeometry(W * 0.42, 0.8, 4), paint), L * 0.47, 0.28, 0, 0, Math.PI / 4, -Math.PI / 2));
+  } else
+    for (const x of [-1.2, -0.4, 0.4, 1.2])
+      g.add(at(k.mesh(new THREE.TorusGeometry(0.6, 0.05, 4, 8, Math.PI), PALETTE.woodD), x, 0.55, 0, Math.PI, Math.PI / 2));
+  if (filled.has('seat')) g.add(at(k.mesh(box(0.3, 0.06, W * 0.85), PALETTE.wood), -0.2, 0.42, 0));
+  if (filled.has('oars')) for (const z of [-1, 1]) g.add(at(k.mesh(box(2.2, 0.05, 0.1), PALETTE.wood), -0.2, 0.45, z * 0.95, 0, z * 0.35));
+  if (filled.has('crates')) g.add(at(k.mesh(rbox(0.6, 0.4, 0.6, 0.03, 1), PALETTE.wood2), 0.8, 0.3, 0));
+  g.name = 'rowboat';
+  return g;
+}

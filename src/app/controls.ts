@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Settings } from '../core/settings';
 import { attachInput, InputState } from '../platform/input';
-import { TouchControls, type TouchView } from '../platform/touch';
+import type { TouchControls, TouchView } from '../platform/touch';
 import { screenToWorldMove } from '../render/cameraMath';
 import type { WorldView } from '../render/worldView';
 import type { Combat } from '../sim/combat';
@@ -25,6 +25,8 @@ interface ControlsDeps {
   /** Reach used by aim assist, metres. */
   reach: number;
   onTouchView(v: TouchView): void;
+  /** The touch controls' class (B36: boot loads it beside the startup bundle); left out, there are none (tests). */
+  touch?: typeof TouchControls;
 }
 
 /**
@@ -35,7 +37,7 @@ interface ControlsDeps {
  */
 export class GameControls {
   readonly input = new InputState();
-  readonly touch: TouchControls;
+  readonly touch: TouchControls | null;
   private wasTurning = false;
   private readonly aim = { x: 0, z: 0 };
   private readonly ray = new THREE.Raycaster();
@@ -45,16 +47,18 @@ export class GameControls {
 
   constructor(private readonly d: ControlsDeps) {
     const s = d.settings;
-    this.touch = new TouchControls(
-      this.input,
-      { leftHanded: () => s.leftHanded, sprintLock: () => s.sprintLock, scale: () => TOUCH_SCALE[s.touchSize] },
-      d.onTouchView,
-    );
+    this.touch = d.touch
+      ? new d.touch(
+          this.input,
+          { leftHanded: () => s.leftHanded, sprintLock: () => s.sprintLock, scale: () => TOUCH_SCALE[s.touchSize] },
+          d.onTouchView,
+        )
+      : null;
   }
 
   attach(): () => void {
     const a = attachInput(this.input),
-      b = this.touch.attach();
+      b = this.touch?.attach() ?? (() => {});
     return () => {
       a();
       b();
@@ -160,7 +164,7 @@ export class GameControls {
   /** Build mode: the ghost follows the mouse, or the finger dragging it; keys act on it. */
   private buildInput(touch: boolean): NonNullable<FrameInput['build']> {
     const i = this.input;
-    const screen = touch ? this.touch.ghost : i.pointer;
+    const screen = touch ? (this.touch?.ghost ?? null) : i.pointer;
     const hit = screen ? this.groundAt(screen.x, screen.y) : null;
     if (hit) [this.cursor.x, this.cursor.z] = [hit.x, hit.z];
     return {
@@ -183,7 +187,7 @@ export class GameControls {
 
   endFrame(): void {
     this.input.endFrame();
-    this.touch.flush();
+    this.touch?.flush();
   }
 
   /** Touch: the direction Attack is dragged in, else the nearest zombie in front (aim assist), else facing. */
