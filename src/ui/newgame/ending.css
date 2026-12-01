@@ -1,0 +1,23 @@
+/* The run's end (B39): a card over a darkened game. */
+.ll-ending {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(10, 12, 14, 0.62);
+  z-index: 40;
+  pointer-events: auto;
+}
+.ll-ending-card {
+  max-width: min(520px, 92vw);
+  padding: 22px 24px;
+  text-align: center;
+}
+.ll-ending-card h2 {
+  margin: 0 0 8px;
+  font-size: 30px;
+}
+.ll-ending-card .ll-save-row {
+  justify-content: center;
+  margin-top: 12px;
+}

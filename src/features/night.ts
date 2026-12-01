@@ -54,6 +54,7 @@ function card(content: Content, base: BaseHandle, director: NightHandle, nightId
     kind: next ? 'next' : 'tonight',
     night: plan.night,
     big: plan.big,
+    final: !!plan.final,
     seconds: Math.ceil(next ? director.timeLeft() : clock.phaseLeft()),
     rows: r,
     total: r.reduce((n, x) => n + x.count, 0),
@@ -72,6 +73,7 @@ function status(sim: Simulation, base: BaseHandle, director: NightHandle, canRep
     phase: director.phase(),
     night: plan?.night ?? getClock(sim)?.day() ?? 1,
     big: plan?.big ?? false,
+    final: !!plan?.final,
     wave: director.wave(),
     waves: director.waves(),
     timeLeft: Math.ceil(director.timeLeft()), // whole seconds: the card re-renders once a second

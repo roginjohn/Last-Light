@@ -23,6 +23,12 @@ export const EN_RADIO = {
     down: 'landed',
     now: 'now',
   },
+  rescue: {
+    title: 'Rescue frequency',
+    body: (night: number) => `"Pinewood Hollow, we hear you. Hold out through night ${night}: we land at your base at first light."`,
+    whenLabel: 'final night',
+    when: (night: number) => `Night ${night}`,
+  },
   horde: {
     title: 'Horde warning',
     body: (side: string) => `A large horde is moving in from the ${side}. Expect a heavy night from that side.`,

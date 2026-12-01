@@ -199,3 +199,44 @@
   border-radius: 12px;
   background: rgba(178, 58, 34, 0.18);
 }
+/* New game's setup (B39): the three modes as cards, Custom's sliders under them. */
+.ll-newgame-modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.ll-newgame-modes .ll-btn {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  white-space: normal;
+  height: auto;
+  padding: 10px 12px;
+}
+.ll-newgame-modes small {
+  font-weight: 400;
+  opacity: 0.85;
+}
+.ll-newgame-custom {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 4px;
+}
+.ll-newgame-slider {
+  display: grid;
+  grid-template-columns: 11em minmax(0, 1fr) 3.5em;
+  align-items: center;
+  gap: 10px;
+}
+.ll-newgame-check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+}
+[data-size^='phone'] .ll-newgame-modes {
+  grid-template-columns: 1fr;
+}
+[data-size^='phone'] .ll-newgame-slider {
+  grid-template-columns: 1fr 1fr 3em;
+}

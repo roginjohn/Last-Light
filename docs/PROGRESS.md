@@ -4,12 +4,13 @@
 
 ## Current state
 - **Milestone:** Milestone M4 · World and travel (B31–B39) is under way. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B38 · Outposts, fast travel, siege simulation (done; staying out is a real choice). B35's driving and B36's boat feel gates are still with you.
+- **Last completed batch:** B39 · Campaign, masts, modes (built; **G4 is with you: finish a short campaign**). Milestone M4 · World and travel is built. B35's driving and B36's boat feel gates are still with you.
 - **GitHub CI can't run right now:** GitHub won't start the CI job: "recent account payments have failed or your spending limit needs to be increased" (Settings → Billing & plans). At your request B31–B33 were merged (PR #40) on the local checks alone, and each batch since is merged the same way: the full verify, maintenance and single-core e2e run here first.
 - **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
 - **Waiting on you: the driving feel gate (B35).** Drive the pickup and the motorbike on the live build: on the road, off it, into a crowd, and turn round with the stick pointing behind you. Does it feel good? If not, what's wrong: too slidey, too stiff, too slow, the camera? (If it can't be made to feel right, the plan's fallback is a physics engine for vehicles.) A quick way in: `?debug=1`, then in the console `__lastLight.vehicleReady('pickup')` or `('motorbike')` beside you.
 - **Waiting on you: the boat feel gate (B36).** Row on Mirror Lake and the Alder River: pull away from the pier, turn, run into the shallows, tie up at the pier and leave one loose to watch it drift. Does rowing feel right (too slow, too twitchy, too tiring)? Does the bob and roll read as water? A quick way in: `?debug=1`, then `__lastLight.vehicleReady('rowboat')` or `('raft')` and walk to the Mirror Lake pier (the boat waits at its end).
-- **Next batch:** **B39 · Campaign, masts, modes**, when you say go. Startup is 248.1 of 250 kB: it should start with a startup lever.
+- **Waiting on you: G4, finish a short campaign.** Pause → Save → New game → **Custom**, set *Relay masts to repair* to 1 or 2 (shorter days if you like), Start. Find the masts (map), repair them (2 electronics, 3 wire, 1 battery each; hold E; it's loud), hold out through the Final Night two nights later, and be home at dawn. Was it worth it? Too long, too short, too hard? A quick way in: `?debug=1`, then `__lastLight.repairMast('relay-mast-1')`.
+- **Next batch:** **B40 · Survivors** (Milestone M5 · Depth), when you say go.
 - **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
@@ -19,6 +20,7 @@
   - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
   - Did crafting and building costs, and food and water, feel right?
   I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) alongside the next batches.
+  - New in B39: you can win. Repair the relay masts (map: Relay masts; 2 electronics, 3 wire and a battery each, hold E, loud). Each one opens a radio channel; when they're all up the rescue frequency calls the Final Night, and at the next dawn the helicopter waits at home. New game (pause → Save) now lets you choose Campaign, Endless or Custom (day length, horde size, scarcity, masts, permadeath).
   - New in B38: outposts. Six camps wait across the map (Hale Farm, Millbrook, Route 9, the campground, Gull Bay; Mirror Lake's island once you own a boat): hold E at one with 6 planks, 8 nails and 2 cloth to claim it. It has a bed (hold E at dusk or night to sleep until dawn), its own stash (open your bag there) and room for four walls. By day, tap home or an outpost on the map for Fast travel. Away from home at night, your base defends itself: a report at dawn says how it went, and some of the horde comes for you where you are unless you're asleep. Is the siege fair? Is staying out worth it?
   - New in B37: the sea. Gull, a motorboat, is beached on the Gull Bay shore: strip it with a wrench and fit it at the Dock (an Outboard Mk I is made there; Mk II comes from wrecks, Mk III from shipping containers). It waits at the new Gull Bay jetty. Cross to the lighthouse isle's jetty and walk to Relay Mast 4. Pull alongside a wreck and hold E to salvage it from the boat. The boat HUD shows knots, how loud you are, fuel with minutes left, the hull and the cargo. Rowboats stay off the sea in a storm; rafts never go out. Is the motorboat fun to drive? Is salvage worth the noise?
   - New in B36: boats. Build a Dock (Basic tools), make a raft's deck and a paddle there and start it on the lift, or take a wrench to Molly, the rowboat beached on Mirror Lake's east shore. Boats wait at the Mirror Lake pier, tied up. Get in from the pier, row with the stick (it costs stamina; spent, you crawl), and get out beside the shore or a pier. Left near a mooring a boat stays put; left loose it drifts. The Garage tab hauls a boat to the river bank. Every vehicle now has its own cargo: stand beside it and open the inventory, where its cargo takes the stash's place. Is the river worth crossing by boat? Is rowing too tiring?
@@ -46,7 +48,7 @@
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- **Startup JS is 248.1 of 250 kB; all JS players can load is 345.1 of 360 kB (B38 reviewed that budget, ADR 0043); dev tools are 7.3 of 14 kB.** The siege model and outposts load after startup. **B39 should start with a startup lever** (strings or the HUD's rarer cards out of startup). **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 90.2k of 100k triangles** (B31 chunked the backdrop tree line).
+- **Startup JS is 244.2 of 250 kB; all JS players can load is 351.9 of 360 kB; dev tools are 7.3 of 14 kB.** B39's lever: farming and fishing load after startup (ADR 0044). All JS is filling again: the next batches should move or trim chunks (or review that budget). **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 90.2k of 100k triangles** (B31 chunked the backdrop tree line).
 - **The music is a CC0 stand-in** until you decide O6 (CC0, CC-BY with credit, or commissioned); the latest is the polish milestone (B52). The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play.
 - The map ends at invisible walls just inside its tree line (the roads run on out of reach). Rowing boats came in B36 (lake and river); the motorboat for the sea comes in B37. Until then the isle, the wrecks and Lowtown are reached by swimming.
 - The zoomed-out 300-zombie scene is still near its limits: Low 98k of 100k triangles (ADR 0025 has every tier). Draw calls have room again since Rook and Scout became one mesh each (ADR 0029). Grass is a little thinner than the old street's, and the terrain is sampled every 2 m.
@@ -59,6 +61,24 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B39 · Campaign, masts, modes (2026-12-01)
+**Built** (ADR 0044). **G4, finishing a short campaign, is with you.**
+- **Startup lever first:** farming and fishing load after startup (248.1 → 243.4 kB).
+- **Relay masts:** the five on the map (Relay Mast 4 on the lighthouse isle). Repair one by holding E with 2 electronics, 3 wire and a battery; it's loud. A red beacon blinks on each repaired mast, the map shows "repaired · signal %", and each opens a radio channel (a message more each morning).
+- **The rescue:** when the run's masts are up, the rescue frequency calls the Final Night two nights later (heard every morning on the radio). The Final Night: every wave ×1.6, tougher, led by the horde boss ("Final Night" on the clock and the forecast). At the next dawn the helicopter is at home and waits for Rook: home, rescued, and the ending screen (Keep playing or New game).
+- **Modes:** New game (pause → Save) offers Campaign, Endless (no rescue, the nights only get worse) and Custom (day length, horde size, what searches give, masts needed, permadeath). The run is saved with the game.
+
+**Verified**
+- 586 unit tests pass. New for B39:
+  - **campaign completion (a scripted bot run in the sim):** the bot repairs all five masts (the signal climbs 20% a mast), the rescue is called, the nights before are ordinary, the Final Night is bigger and led by the boss, Rook holds out at home, the helicopter arrives at dawn, and he's rescued; away at dawn, it waits until he's home; a mast without parts does nothing;
+  - **modes:** Endless never calls a rescue; Custom calls it after its masts, doubles the horde, lengthens the day, and permadeath ends the run when Rook goes down; the run and the campaign are saved;
+  - **the radio:** more channels give more messages, never fewer; the rescue frequency once it's called;
+  - **UI:** the new-game setup (Campaign by default, Custom's sliders, Endless) and the ending (rescued: keep playing or new game; lost: new game).
+- A new e2e test starts a Custom game with two masts through the menu, repairs them, sees the rescue called and a mast's prompt; the save e2e still passes.
+- The verify set and maintenance pass. The single-core e2e run: 174 passed, 5 failed, 14 skipped. The five were one-core timeouts (the garage strip and four phone screenshots), as in B37–B38; all pass on a rerun with normal cores. GitHub CI still can't start (billing).
 
 ---
 

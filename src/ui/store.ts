@@ -8,6 +8,7 @@ import type { DawnView, LevelView, ProgressActions, SkillsView } from './progres
 import type { RadioView } from './radio/types';
 import type { GarageActions, GarageView } from './garage/types';
 import type { VehicleHudView } from './vehicle/types';
+import type { EndingView, RunChoice } from './newgame/types';
 import type { MapActions, MapView } from './map/types';
 import type { FishingView, FishLogView } from './fishing/types';
 import type { GardenView } from './farming/types';
@@ -48,7 +49,7 @@ interface FeedItem {
 }
 
 /** Which menu is open over the game, if any. */
-type Menu = 'none' | 'settings' | 'warning' | 'inventory' | 'dawn';
+type Menu = 'none' | 'settings' | 'warning' | 'inventory' | 'dawn' | 'ending';
 
 /** Build mode's buttons and keys (B17). `available` is false without a base (the sandbox). */
 interface BuildActions {
@@ -114,6 +115,8 @@ export interface HudStore {
   skills: Signal<SkillsView | null>;
   /** The dawn report (B20): shown (and the game paused) while not null. */
   dawn: Signal<DawnView | null>;
+  /** The run's end (B39): rescued, or permadeath; shown (paused) while not null. */
+  ending: Signal<EndingView | null>;
   /**
    * Power and traps at home (B23, mockup 14): the generator's fuel (0..1) and whether it runs, the
    * batteries' charge, lights lit of standing, traps armed of standing; each null when there's none.
@@ -164,7 +167,7 @@ export interface HudStore {
     /** Ring the bell (B19): the next wave now. */
     bell: () => void;
     progress: ProgressActions;
-    saves: { save(): void; exportFile(): void; importFile(file: File): void; newGame(): void };
+    saves: { save(): void; exportFile(): void; importFile(file: File): void; newGame(run?: RunChoice): void };
     /** Scout's commands (B24): `toggle` opens or closes the menu; `command` tells him (and closes it). */
     scout: { toggle(): void; command(c: string): void };
     /** Farming (B28): the seed the next empty bed gets. */
@@ -229,6 +232,7 @@ export function createHudStore(): HudStore {
     level: signal<LevelView | null>(null),
     skills: signal<SkillsView | null>(null),
     dawn: signal<DawnView | null>(null),
+    ending: signal<EndingView | null>(null),
     saves: signal(null),
     actions: {
       inventory: () => {},

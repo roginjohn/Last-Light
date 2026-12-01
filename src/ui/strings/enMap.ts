@@ -6,9 +6,13 @@ export const EN_MAP = {
   explored: 'Explored',
   masts: 'Relay masts',
   mastsFound: (found: number, total: number) => `${found} / ${total} found`,
+  mastsRepaired: (repaired: number, needed: number, found: number) =>
+    needed
+      ? `${repaired} / ${needed} repaired · signal ${Math.round((Math.min(repaired, needed) / needed) * 100)}%`
+      : `${repaired} repaired · ${found} found`,
   waypoint: 'Waypoint',
   none: 'none',
-  nextMasts: 'Find the relay masts: they stand tall at the map’s edges. Restoring them comes later.',
+  nextMasts: 'Find the relay masts and repair them (electronics, wire, a battery): every one strengthens the rescue signal.',
   nextDone: 'Every mast on land is found. The last one is out on the lighthouse isle.',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',

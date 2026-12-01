@@ -125,6 +125,10 @@ src/
 │  │                     save.ts (the save part: positions, fuel and hitches too, B35; cargo and moorings, B36); types.ts;
 │  │                     a vehicle's station (the Garage, or the Dock for boats, B36) is where its lift work happens;
 │  │                     api.ts (the Garage interface) and handle.ts (getGarage): B37 loads the garage after startup
+│  ├─ run/               the run (B39, ADR 0044): Campaign, Endless or Custom (day, horde, loot, masts, permadeath), saved;
+│  │                     runOf(sim) for the clock, the director and scavenging
+│  ├─ campaign/          registerCampaign (ADR 0044; after startup): relay masts (repair, signal, channels), the rescue call,
+│  │                     the Final Night, the rescue at home, permadeath; hook.ts (the director and the radio read it)
 │  ├─ siege/             the siege simulation (ADR 0043): simulate.ts (pure: a wave against the walls, calibrated against real
 │  │                     nights), index.ts (home's walls, landing the blows, hunters near Rook), hook.ts (the director finds it;
 │  │                     it loads after startup)

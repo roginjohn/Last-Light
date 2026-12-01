@@ -41,7 +41,7 @@
 | F34 | Dock, raft, rowboat, buoyancy | 1.0 | B36 | Done (awaiting the feel gate) |
 | F35 | Motorboat, boat HUD, wreck salvage, lighthouse isle | 1.0 | B37 | Done |
 | F36 | Outposts, fast travel, island outpost, siege simulation | 1.0 | B38 | Done |
-| F37 | Relay masts, Final Night, rescue, Campaign/Endless/Custom | 1.0 | B39 | Planned |
+| F37 | Relay masts, Final Night, rescue, Campaign/Endless/Custom | 1.0 | B39 | Done (awaiting G4) |
 | F38 | Survivors (7 roles, needs, injuries, jobs) | 1.0 | B40 | Planned |
 | F39 | Wandering trader | 1.0 | B41 | Planned |
 | F40 | Full farming (fields, soil, compost, sprinkler, greenhouse winter, crows, trampling, 8 crops, oil press, biodiesel) | 1.0 | B42 | Planned |

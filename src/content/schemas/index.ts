@@ -13,6 +13,7 @@ import { WaterBalanceSchema } from './water';
 import { FishingBalanceSchema } from './fishing';
 import { FarmingBalanceSchema } from './farming';
 import { ScoutBalanceSchema } from './scout';
+import { CampaignBalanceSchema } from './campaign';
 import { OutpostsBalanceSchema } from './outposts';
 import { PartSchema, VehiclesBalanceSchema } from './vehicles';
 
@@ -240,6 +241,8 @@ export const BALANCE_SCHEMAS = {
   vehicles: VehiclesBalanceSchema,
   /** Outposts and fast travel (B38). */
   outposts: v.optional(OutpostsBalanceSchema),
+  /** The campaign: relay masts, the Final Night, the rescue (B39). */
+  campaign: v.optional(CampaignBalanceSchema),
   /** The open world: the map played, tile streaming and the world checks (B22). */
   world: WorldBalanceSchema,
   /** The day/night cycle (B12, GAME_PLAN §2). Phase lengths in real seconds at 1× speed. */

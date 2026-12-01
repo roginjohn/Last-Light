@@ -12,7 +12,9 @@ import { getPerception } from '../ai/senses';
 import { playerOf } from '../player';
 import { siegeOf } from '../siege/hook';
 import type { SiegeResult } from '../siege/simulate';
-import { planNight, type NightPlan, type PlannedWave } from './plan';
+import { adjustPlan, planNight, type NightPlan, type PlannedWave } from './plan';
+import { campaignOf } from '../campaign/hook';
+import { runOf } from '../run';
 
 export type { PlannedWave } from './plan';
 
@@ -35,7 +37,7 @@ declare module '../../core/events' {
     /** The night moved on: `wave` is 0-based (the wave starting, or the one just survived during a gap). */
     'night/phase': { phase: NightState; wave: number; waves: number };
     /** Tonight's plan is set (at dusk): the forecast. */
-    'night/forecast': { night: number; big: boolean };
+    'night/forecast': { night: number; big: boolean; final?: boolean };
     /** The bell was rung: wave `wave` (0-based) comes early. */
     'night/bell': { wave: number };
     /** A wall or gate broke during the night (stations don't count): the second cost of a breach is the dawn bonus. */
@@ -166,7 +168,10 @@ export function registerNight(sim: Simulation, content: Content, nightId: string
       ...targets(base),
       warning: warnings.get(sim) ?? null,
     });
-    sim.events.emit('night/forecast', { night: plan.night, big: plan.big });
+    const F = content.balance.campaign?.final;
+    const finalNight = !!F && !!campaignOf(sim)?.finalTonight(plan.night);
+    plan = adjustPlan(plan, runOf(sim).horde, finalNight && F ? { ...F, spawn: baseDef.spawnPoints[0]?.id ?? '' } : null);
+    sim.events.emit('night/forecast', { night: plan.night, big: plan.big, final: !!plan.final });
   };
 
   /** Rook is away: the home's wave is simulated (it lands when its time is up), and a share hunts him where he is. */
@@ -348,7 +353,9 @@ export function registerNight(sim: Simulation, content: Content, nightId: string
     key: 'night',
     schema: v.object({
       loud: S.num,
-      plan: v.nullable(v.object({ night: S.int, big: v.boolean(), budget: S.num, health: S.num, waves: v.array(Wave) })),
+      plan: v.nullable(
+        v.object({ night: S.int, big: v.boolean(), budget: S.num, health: S.num, waves: v.array(Wave), final: v.optional(v.boolean()) }),
+      ),
     }),
     save: () => ({ loud, plan }),
     load: (d) => {

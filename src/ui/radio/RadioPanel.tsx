@@ -26,6 +26,13 @@ const Icon: Record<RadioCard['kind'], JSX.Element> = {
       <rect x="9" y="17" width="6" height="3" rx="1" fill="#6f7d60" />
     </svg>
   ),
+  rescue: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 21V9" stroke="#5e6a72" stroke-width="2" />
+      <path d="M6 7a8 8 0 0 1 12 0M8.5 9.5a4.5 4.5 0 0 1 7 0" fill="none" stroke="#e8761c" stroke-width="1.8" stroke-linecap="round" />
+      <circle cx="12" cy="9" r="1.6" fill="#e8761c" />
+    </svg>
+  ),
 };
 
 function Dots({ n, of, label }: { n: number; of: number; label: string }): JSX.Element {

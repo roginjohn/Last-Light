@@ -8,7 +8,9 @@ export type WeatherKind = Rules['weather']['kinds'][number];
 export type RadioEvent =
   | { kind: 'weather'; id: 'weather'; danger: 0; forecast: string[] }
   | { kind: 'drop'; id: string; danger: number; site: string; hour: number; loot: string }
-  | { kind: 'horde'; id: string; danger: number; point: string };
+  | { kind: 'horde'; id: string; danger: number; point: string }
+  /** The rescue frequency (B39): the helicopter comes the dawn after night `final`. */
+  | { kind: 'rescue'; id: 'rescue'; danger: 0; final: number };
 
 function weighted<T extends { weight: number }>(rng: Rng, list: readonly T[]): T | undefined {
   const total = list.reduce((n, x) => n + x.weight, 0);
@@ -31,6 +33,10 @@ export interface RollInputs {
   bigNight: boolean;
   /** The base's spawn points (where a warned horde comes from). */
   points: readonly string[];
+  /** Channels the repaired relay masts opened (B39): each adds a message a morning. */
+  channels?: number;
+  /** The rescue's Final Night, once it's called (B39): the rescue frequency is heard too. */
+  rescue?: number | null;
 }
 
 /**
@@ -42,9 +48,10 @@ export function rollMorning(rules: Rules, input: RollInputs): RadioEvent[] {
   const rng = new Rng(`${input.seed}|radio|${input.day}`);
   const forecast = Array.from({ length: rules.weather.forecast }, (_, i) => weatherOn(rules, input.seed, input.day + i).id);
   const out: RadioEvent[] = [{ kind: 'weather', id: 'weather', danger: 0, forecast }];
-  const want = rng.int(rules.messages.min, rules.messages.max);
+  const want = rng.int(rules.messages.min, rules.messages.max) + (input.channels ?? 0);
+  if (input.rescue) out.push({ kind: 'rescue', id: 'rescue', danger: 0, final: input.rescue });
   let open = rules.table.filter((t) => t.from <= input.day && !(t.kind === 'horde' && (input.bigNight || input.points.length === 0)));
-  while (out.length < want && open.length > 0) {
+  while (out.length < want + (input.rescue ? 1 : 0) && open.length > 0) {
     const t = weighted(rng, open);
     if (!t) break;
     open = open.filter((x) => x.kind !== t.kind);

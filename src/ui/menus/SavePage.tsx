@@ -1,4 +1,5 @@
 import type { JSX } from 'preact';
+import { NewGameSetup } from '../newgame/NewGameSetup';
 import { useState } from 'preact/hooks';
 import { EN_MENUS } from '../strings/enMenus';
 import type { HudStore } from '../store';
@@ -46,17 +47,7 @@ export function SavePage({ v, a }: { v: SavesView; a: SaveActions }): JSX.Elemen
       </div>
       <p class="ll-note">{S.exportHelp}</p>
       {confirm ? (
-        <div class="ll-save-confirm" role="alert">
-          <p>{S.newGameConfirm}</p>
-          <div class="ll-save-row">
-            <button type="button" class="ll-btn danger" onClick={a.newGame}>
-              {S.confirm}
-            </button>
-            <button type="button" class="ll-btn" onClick={() => setConfirm(false)}>
-              {S.cancel}
-            </button>
-          </div>
-        </div>
+        <NewGameSetup start={(run) => a.newGame(run)} cancel={() => setConfirm(false)} />
       ) : (
         <button type="button" class="ll-btn" onClick={() => setConfirm(true)}>
           {S.newGame}

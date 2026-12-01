@@ -78,6 +78,15 @@ function dropCard(
 function cardOf(e: RadioEvent, input: RadioViewInput, day: number, hour: number): RadioCard {
   if (e.kind === 'weather') return weatherCard(input.radio, e.forecast, day);
   if (e.kind === 'drop') return dropCard(input.radio, input.home, e, hour);
+  if (e.kind === 'rescue')
+    return {
+      kind: 'rescue',
+      title: R.rescue.title,
+      body: R.rescue.body(e.final),
+      whenLabel: R.rescue.whenLabel,
+      when: R.rescue.when(e.final),
+      danger: 0,
+    };
   const p = input.points.get(e.point);
   return {
     kind: 'horde',

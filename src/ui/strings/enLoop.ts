@@ -42,6 +42,8 @@ export const EN_LOOP = {
     nextWave: 'Next wave',
     big: 'Big Night',
     bigLead: 'The horde boss leads it',
+    final: 'Final Night',
+    finalLead: 'Hold out until dawn: the rescue lands at first light',
     bell: 'Ring the bell',
     bellKey: 'H',
     bellHint: (pct: number) => `call it early for +${pct}% XP`,

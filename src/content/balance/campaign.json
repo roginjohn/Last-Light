@@ -1,0 +1,29 @@
+{
+  "mast": {
+    "reach": 3.5,
+    "hold": 8,
+    "noise": 26,
+    "cost": [
+      {
+        "item": "electronics",
+        "count": 2
+      },
+      {
+        "item": "wire",
+        "count": 3
+      },
+      {
+        "item": "battery",
+        "count": 1
+      }
+    ]
+  },
+  "rescue": {
+    "delay": 2
+  },
+  "final": {
+    "scale": 1.6,
+    "health": 1.25,
+    "boss": "horde-boss"
+  }
+}

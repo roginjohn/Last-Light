@@ -27,7 +27,7 @@ export class GameUi {
   readonly paused = computed(() => {
     const menu = this.hud.menu.value;
     if (menu === 'none' || menu === 'inventory') return false;
-    if (menu === 'warning' || menu === 'dawn') return true;
+    if (menu === 'warning' || menu === 'dawn' || menu === 'ending') return true;
     // Night pause off: a menu doesn't stop the night (nightfall to dawn), so the horde keeps coming.
     return this.settings.settings.value.nightPause || this.hud.clock.value?.phase !== 'night';
   });
@@ -68,6 +68,12 @@ export class GameUi {
       onEnter: () => (this.hud.menu.value = 'dawn'),
       onExit: () => (this.hud.menu.value = 'none'),
     };
+    const ending: Screen = {
+      id: 'ending',
+      pausesSim: true,
+      onEnter: () => (this.hud.menu.value = 'ending'),
+      onExit: () => (this.hud.menu.value = 'none'),
+    };
     // Portrait on a phone pauses play behind the "turn sideways" card (M1). A base screen whose
     // pause follows the layout, so it never sits on top of a menu (menus work in portrait).
     const layout = this.hud.layout;
@@ -86,6 +92,11 @@ export class GameUi {
           for (const s of [this.inventoryScreen, this.settingsScreen]) if (this.screens.has(s.id)) this.screens.toggle(s);
           this.screens.push(this.dawnScreen);
         } else if (!d && this.screens.has('dawn')) this.screens.toggle(this.dawnScreen);
+      }),
+      // The run's end (B39) comes up over everything but the content warning, until it's closed.
+      effect(() => {
+        const on = !!this.hud.ending.value;
+        if (on !== this.screens.has('ending') && !this.screens.has('warning')) this.screens.toggle(ending);
       }),
     );
     this.stop.push(
@@ -147,6 +158,7 @@ export class GameUi {
   private closeMenu(): void {
     const top = this.screens.top;
     if (top === this.dawnScreen) return this.hud.actions.progress.startDay();
+    if (top?.id === 'ending') return void (this.hud.ending.value = null);
     if (top === this.settingsScreen || top === this.warningScreen || top === this.inventoryScreen) this.screens.pop();
   }
 

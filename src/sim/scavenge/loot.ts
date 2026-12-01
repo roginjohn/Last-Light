@@ -8,7 +8,7 @@ export interface Found {
 
 /**
  * Rolls a loot table (B14, GAME_PLAN §9): `rolls` weighted picks, each a count in [min, max].
- * `amount` (0..1] scales both the number of rolls and the counts, never below one of each (scarcity
+ * `amount` (0..1] near home, × the run's scarcity knob, B39) scales both the number of rolls and the counts, never below one of each (scarcity
  * near home). The same item from several rolls is merged. Deterministic for a given `rng` state.
  */
 export function rollLoot(table: LootTable, rng: Rng, amount = 1): Found[] {

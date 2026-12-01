@@ -16,6 +16,7 @@ import { boundaryWalls, World } from '../world';
 import type { BoxCollider } from '../sim/collision';
 import { FramePacer } from './framePacer';
 import { WorldView } from '../render/worldView';
+import { registerRun, type RunSettings } from '../sim/run';
 import { Simulation } from '../sim/simulation';
 import { getCombat } from '../sim/combat';
 import { ResolutionGovernor } from '../render/resolution';
@@ -50,6 +51,8 @@ export interface GameOptions {
   colliders?: (world: World) => BoxCollider[];
   /** The touch controls (B36): boot loads them beside the startup bundle, with the map. */
   touch?: typeof TouchControls;
+  /** The run (B39): Campaign, Endless or Custom, chosen at New game; a loaded save's replaces it. */
+  run?: RunSettings | undefined;
 }
 
 /** The night defended in the day/night loop until more nights exist (B19). */
@@ -124,6 +127,7 @@ export class Game {
     this.renderer = createRenderer(canvas, preset);
     this.view = new WorldView(this.renderer, preset, opts.light);
     this.sim = new Simulation(opts.seed);
+    registerRun(this.sim, opts.run);
     this.driver = new SimDriver(this.sim);
     this.screens = new ScreenStack(() => this.driver.clock.reset());
     this.screens.push({ id: 'game', pausesSim: false });
