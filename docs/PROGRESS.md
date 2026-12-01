@@ -4,12 +4,12 @@
 
 ## Current state
 - **Milestone:** Milestone M4 · World and travel (B31–B39) is under way. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B37 · Motorboat and wrecks (done: the sea route works). B35's driving and B36's boat feel gates are still with you.
+- **Last completed batch:** B38 · Outposts, fast travel, siege simulation (done; staying out is a real choice). B35's driving and B36's boat feel gates are still with you.
 - **GitHub CI can't run right now:** GitHub won't start the CI job: "recent account payments have failed or your spending limit needs to be increased" (Settings → Billing & plans). At your request B31–B33 were merged (PR #40) on the local checks alone, and each batch since is merged the same way: the full verify, maintenance and single-core e2e run here first.
 - **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
 - **Waiting on you: the driving feel gate (B35).** Drive the pickup and the motorbike on the live build: on the road, off it, into a crowd, and turn round with the stick pointing behind you. Does it feel good? If not, what's wrong: too slidey, too stiff, too slow, the camera? (If it can't be made to feel right, the plan's fallback is a physics engine for vehicles.) A quick way in: `?debug=1`, then in the console `__lastLight.vehicleReady('pickup')` or `('motorbike')` beside you.
 - **Waiting on you: the boat feel gate (B36).** Row on Mirror Lake and the Alder River: pull away from the pier, turn, run into the shallows, tie up at the pier and leave one loose to watch it drift. Does rowing feel right (too slow, too twitchy, too tiring)? Does the bob and roll read as water? A quick way in: `?debug=1`, then `__lastLight.vehicleReady('rowboat')` or `('raft')` and walk to the Mirror Lake pier (the boat waits at its end).
-- **Next batch:** **B38 · Outposts, fast travel, siege simulation**, when you say go. It has to start by making room in the all-JS budget (338.8 of 340 kB).
+- **Next batch:** **B39 · Campaign, masts, modes**, when you say go. Startup is 248.1 of 250 kB: it should start with a startup lever.
 - **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
@@ -19,6 +19,7 @@
   - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
   - Did crafting and building costs, and food and water, feel right?
   I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) alongside the next batches.
+  - New in B38: outposts. Six camps wait across the map (Hale Farm, Millbrook, Route 9, the campground, Gull Bay; Mirror Lake's island once you own a boat): hold E at one with 6 planks, 8 nails and 2 cloth to claim it. It has a bed (hold E at dusk or night to sleep until dawn), its own stash (open your bag there) and room for four walls. By day, tap home or an outpost on the map for Fast travel. Away from home at night, your base defends itself: a report at dawn says how it went, and some of the horde comes for you where you are unless you're asleep. Is the siege fair? Is staying out worth it?
   - New in B37: the sea. Gull, a motorboat, is beached on the Gull Bay shore: strip it with a wrench and fit it at the Dock (an Outboard Mk I is made there; Mk II comes from wrecks, Mk III from shipping containers). It waits at the new Gull Bay jetty. Cross to the lighthouse isle's jetty and walk to Relay Mast 4. Pull alongside a wreck and hold E to salvage it from the boat. The boat HUD shows knots, how loud you are, fuel with minutes left, the hull and the cargo. Rowboats stay off the sea in a storm; rafts never go out. Is the motorboat fun to drive? Is salvage worth the noise?
   - New in B36: boats. Build a Dock (Basic tools), make a raft's deck and a paddle there and start it on the lift, or take a wrench to Molly, the rowboat beached on Mirror Lake's east shore. Boats wait at the Mirror Lake pier, tied up. Get in from the pier, row with the stick (it costs stamina; spent, you crawl), and get out beside the shore or a pier. Left near a mooring a boat stays put; left loose it drifts. The Garage tab hauls a boat to the river bank. Every vehicle now has its own cargo: stand beside it and open the inventory, where its cargo takes the stash's place. Is the river worth crossing by boat? Is rowing too tiring?
   - New in B35: driving. Get in a ready vehicle with E. The stick points where to go; Space brakes, Click or H sounds the horn, L the headlights, E gets out. Hold E beside it to pour fuel. Ram walkers (Brutes stop you dead), tow a trailer behind the pickup, and find Dusty the motorbike at the Mirror Lake campground. Parts wear: mend them at the Garage (scrap and tape). Park beside the Garage overnight, or the dead batter it.
@@ -45,7 +46,7 @@
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- **Startup JS is 246.8 of 250 kB; all JS players can load is 338.8 of 340 kB; dev tools are 7.3 of 14 kB.** B37's lever (the garage sim loads after startup; save slices wait for late parts, ADR 0042) freed 2.4 kB of startup, but chunks cost a little extra in all JS. **B38 must start by making room in all JS** (trim a lazy chunk, or review the budget: lazy chunks don't slow the first load). **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 90.2k of 100k triangles** (B31 chunked the backdrop tree line).
+- **Startup JS is 248.1 of 250 kB; all JS players can load is 345.1 of 360 kB (B38 reviewed that budget, ADR 0043); dev tools are 7.3 of 14 kB.** The siege model and outposts load after startup. **B39 should start with a startup lever** (strings or the HUD's rarer cards out of startup). **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 90.2k of 100k triangles** (B31 chunked the backdrop tree line).
 - **The music is a CC0 stand-in** until you decide O6 (CC0, CC-BY with credit, or commissioned); the latest is the polish milestone (B52). The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play.
 - The map ends at invisible walls just inside its tree line (the roads run on out of reach). Rowing boats came in B36 (lake and river); the motorboat for the sea comes in B37. Until then the isle, the wrecks and Lowtown are reached by swimming.
 - The zoomed-out 300-zombie scene is still near its limits: Low 98k of 100k triangles (ADR 0025 has every tier). Draw calls have room again since Rook and Scout became one mesh each (ADR 0029). Grass is a little thinner than the old street's, and the terrain is sampled every 2 m.
@@ -58,6 +59,27 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B38 · Outposts, fast travel, siege simulation (2026-12-01)
+**Done** (ADR 0043). Staying out is a real choice.
+- **Budget review first:** all JS is now 360 kB (it was 340). Everything past startup loads after play begins; startup keeps its 250 kB.
+- **The siege simulation:** away from home (over 40 m) when a wave comes, the wave is simulated against the home's walls. The groups head for the walls in their way (Brutes for the gate); only a few hit one wall at once; breaches spread to the next walls and draw the rest of the horde. Its blows land when the wave's time is up, as zombie blows, so breaches cost as usual. Meanwhile 30% of the wave comes for Rook where he is. At dawn the feed reports what happened at home.
+- **Calibrated against real nights:** the model's wall damage comes within bands of a real night with Rook hiding inside (on average 0.94× across ten nights).
+- **Outposts:** six camps (Hale Farm, Millbrook, Route 9, the campground, Gull Bay, Mirror Lake's island once you own a boat). Hold E with 6 planks, 8 nails and 2 cloth to claim one. Each has a bed (sleep through to dawn at dusk or night: the siege is simulated, nobody comes for you), its own stash (your bag's side pane there) and room for four walls or gates. Outpost walls aren't the home's defences.
+- **Fast travel by day:** between home and your outposts, from the map's pin card. The clock moves on by the trip, and food and water drain. Refused at night, too late in the day, from the middle of nowhere, or from a vehicle.
+- **On screen:** the camps (a flag on a post, a bedroll, a stash crate), outpost pins on the map, the prompts and the feed.
+
+**Verified**
+- 577 unit tests pass. New for B38:
+  - **siege outcomes match a simulated real night within bands:** nights 2, 4, 7, 12 and 20 played headless with Rook hiding inside home, against the model on the same plan; each within 0.35–1.75×, the mean within 0.7–1.3×, walls broken within 7;
+  - **the siege model:** blows at the zombies' rate once they arrive, the crowd cap, light, the gate for Brutes, breaks and open gaps, determinism;
+  - **the night away:** simulated waves land on time, hunters come for Rook, the dawn report; at home the night is real; sleeping (away only) simulates the rest of the night at once;
+  - **outposts:** claiming (cost, the island's boat), the stash in the bag and in saves, the wall budget (no stations; not home's defences), sleeping through to dawn with the report, fast travel (time, food, and every refusal);
+  - **saves:** outposts load after startup through held slices.
+- A new e2e test claims Hale Farm and checks its camp, prompt and stash.
+- The verify set and maintenance pass; the single-core e2e run is below. GitHub CI still can't start (billing).
 
 ---
 
