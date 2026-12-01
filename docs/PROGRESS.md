@@ -78,7 +78,7 @@
   - **the radio:** more channels give more messages, never fewer; the rescue frequency once it's called;
   - **UI:** the new-game setup (Campaign by default, Custom's sliders, Endless) and the ending (rescued: keep playing or new game; lost: new game).
 - A new e2e test starts a Custom game with two masts through the menu, repairs them, sees the rescue called and a mast's prompt; the save e2e still passes.
-- The verify set and maintenance pass; the single-core e2e run is below. GitHub CI still can't start (billing).
+- The verify set and maintenance pass. The single-core e2e run: 174 passed, 5 failed, 14 skipped. The five were one-core timeouts (the garage strip and four phone screenshots), as in B37–B38; all pass on a rerun with normal cores. GitHub CI still can't start (billing).
 
 ---
 
