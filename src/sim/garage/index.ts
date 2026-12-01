@@ -96,7 +96,6 @@ export interface Garage {
   version(): number;
 }
 
-export { getGarage } from './handle';
 /**
  * The Garage and part slots (B34, GAME_PLAN §13, mockup 25). Vehicles are built on the Garage's lift
  * from parts in slots: the same idea as building sockets, and the system boats will use too. A part
