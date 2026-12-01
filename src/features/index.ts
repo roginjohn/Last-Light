@@ -16,6 +16,7 @@ import { driving } from './driving';
 import { map } from './map';
 import { outposts } from './outposts';
 import { campaign } from './campaign';
+import { survivors } from './survivors';
 import { water } from './water';
 import { fishing } from './fishing';
 import { farming } from './farming';
@@ -47,6 +48,7 @@ export const FEATURES: readonly FeatureModule[] = [
   map,
   outposts,
   campaign,
+  survivors,
   water,
   fishing,
   farming,

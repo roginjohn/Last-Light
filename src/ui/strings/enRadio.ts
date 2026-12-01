@@ -23,6 +23,12 @@ export const EN_RADIO = {
     down: 'landed',
     now: 'now',
   },
+  distress: {
+    title: 'Distress call',
+    body: (where: string) => `"Anyone out there? I'm holed up by ${where}. I can work: please." Find them before dark.`,
+    whenLabel: 'until',
+    when: 'Dusk',
+  },
   rescue: {
     title: 'Rescue frequency',
     body: (night: number) => `"Pinewood Hollow, we hear you. Hold out through night ${night}: we land at your base at first light."`,

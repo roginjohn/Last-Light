@@ -114,6 +114,23 @@ export function radioBench(k: BuildKit, depth = 0.9): THREE.Group {
   return g;
 }
 
+/** A bunk (B40): a two-high timber frame, a mattress and a blanket on each, a ladder at the end. */
+export function bunk(k: BuildKit, depth = 1): THREE.Group {
+  const g = new THREE.Group();
+  const d = depth * 0.85;
+  for (const x of [-0.92, 0.92])
+    for (const z of [-d / 2 + 0.05, d / 2 - 0.05]) g.add(at(k.mesh(box(0.08, 1.7, 0.08), PALETTE.woodD), x, 0.85, z));
+  for (const y of [0.35, 1.25]) {
+    g.add(at(k.mesh(box(1.9, 0.08, d), PALETTE.wood2), 0, y, 0));
+    g.add(at(k.mesh(rbox(1.7, 0.12, d * 0.86, 0.04, 1), PALETTE.trim), 0, y + 0.1, 0));
+    g.add(at(k.mesh(box(1.1, 0.04, d * 0.9), PALETTE.jacket), 0.25, y + 0.18, 0));
+    g.add(at(k.mesh(rbox(0.36, 0.1, d * 0.5, 0.04, 1), PALETTE.sidingD), -0.62, y + 0.2, 0));
+  }
+  for (const y of [0.6, 0.85, 1.1]) g.add(at(k.mesh(box(0.06, 0.05, 0.4), PALETTE.wood), 0.98, y, 0));
+  g.name = 'bunk';
+  return g;
+}
+
 /** A supply crate (B25): a banded wooden crate on a crumpled orange parachute. */
 export function supplyCrate(k: BuildKit): THREE.Group {
   const g = new THREE.Group();

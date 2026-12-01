@@ -51,7 +51,7 @@ for (const [w, h] of [
       await page.getByRole('button', { name: 'Inventory' }).tap();
       await page.getByRole('tab', { name: 'Skills', exact: true }).tap();
       for (const tree of ['Scavenger', 'Fighter', 'Engineer', 'Survivor']) {
-        await page.getByRole('tab', { name: tree }).tap();
+        await page.getByRole('tab', { name: tree, exact: true }).tap();
         await expect(page.getByRole('region', { name: tree })).toBeVisible();
         expect(await auditTargets(page), tree).toEqual([]);
       }

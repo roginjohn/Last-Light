@@ -1,6 +1,6 @@
 /** One message card on the radio screen (B25, mockup 19). */
 export interface RadioCard {
-  kind: 'weather' | 'drop' | 'horde' | 'rescue';
+  kind: 'weather' | 'drop' | 'horde' | 'rescue' | 'distress';
   title: string;
   body: string;
   /** The small line above the right column ("in", "tonight", "today") and its value ("4 h 30 m", "Big Night"). */

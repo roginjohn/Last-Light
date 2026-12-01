@@ -6,6 +6,7 @@ import type { CraftActions, CraftView, TrackView } from './crafting/types';
 import type { WaveCardView } from './hud/waveTypes';
 import type { DawnView, LevelView, ProgressActions, SkillsView } from './progress/types';
 import type { RadioView } from './radio/types';
+import type { SurvivorsView } from './survivors/types';
 import type { GarageActions, GarageView } from './garage/types';
 import type { VehicleHudView } from './vehicle/types';
 import type { EndingView, RunChoice } from './newgame/types';
@@ -97,6 +98,8 @@ export interface HudStore {
   tracking: Signal<TrackView | null>;
   /** The Radio tab (B25), or null without a radio. Rebuilt only while the inventory is open. */
   radio: Signal<RadioView | null>;
+  /** The Survivors tab (B40), or null before survivors are known about. Rebuilt only while the inventory is open. */
+  survivors: Signal<SurvivorsView | null>;
   /** The Garage tab (B34), or null before vehicles are known about. Rebuilt only while the inventory is open. */
   garage: Signal<GarageView | null>;
   /** The vehicle HUD (B35): non-null while Rook drives. */
@@ -224,6 +227,7 @@ export function createHudStore(): HudStore {
     tracking: signal<TrackView | null>(null),
     radio: signal<RadioView | null>(null),
     garage: signal<GarageView | null>(null),
+    survivors: signal<SurvivorsView | null>(null),
     vehicle: signal<VehicleHudView | null>(null),
     map: signal<MapView | null>(null),
     hasMap: signal(false),

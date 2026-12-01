@@ -9,6 +9,8 @@ export type RadioEvent =
   | { kind: 'weather'; id: 'weather'; danger: 0; forecast: string[] }
   | { kind: 'drop'; id: string; danger: number; site: string; hour: number; loot: string }
   | { kind: 'horde'; id: string; danger: number; point: string }
+  /** A distress call (B40): someone waits at a site until dusk, to be found and brought home. */
+  | { kind: 'distress'; id: string; danger: number; site: string }
   /** The rescue frequency (B39): the helicopter comes the dawn after night `final`. */
   | { kind: 'rescue'; id: 'rescue'; danger: 0; final: number };
 
@@ -65,6 +67,8 @@ export function rollMorning(rules: Rules, input: RollInputs): RadioEvent[] {
         hour: rng.int(rules.drop.hours[0], rules.drop.hours[1]),
         loot: t.loot ?? '',
       });
+    } else if (t.kind === 'distress') {
+      out.push({ kind: 'distress', id: t.id, danger: t.danger, site: rng.pick(rules.drop.sites).id });
     } else {
       out.push({ kind: 'horde', id: t.id, danger: t.danger, point: rng.pick(input.points) });
     }

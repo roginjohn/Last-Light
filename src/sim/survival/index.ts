@@ -13,6 +13,8 @@ declare module '../../core/commands' {
   interface GameCommandMap {
     /** Hard-mode rules that can change mid-game (the infection setting). */
     'survival/rules': { infection: boolean };
+    /** A medic's care (B40): an infection is cured. */
+    'survival/cure': Record<string, never>;
   }
 }
 
@@ -130,7 +132,10 @@ export function registerSurvival(sim: Simulation, content: Content, player: Play
   sim.addSystem(
     'survival/player',
     (ctx) => {
-      for (const c of ctx.commands) if (c.type === 'survival/rules') infectionOn = c.payload.infection;
+      for (const c of ctx.commands) {
+        if (c.type === 'survival/rules') infectionOn = c.payload.infection;
+        if (c.type === 'survival/cure' && infected >= 0) [infected] = [-1, ctx.events.emit('survival/cured', {})];
+      }
       if (combat.isDead(e)) return;
       let damage = drain(ctx);
       sinceHurt += ctx.dt;

@@ -2,7 +2,7 @@ import * as v from 'valibot';
 import { assembleContent, type Content, type ContentData } from './assemble';
 import { checkCrafting, checkProgression } from './validateCrafting';
 import { checkMaps } from './validateWorld';
-import { checkOutposts, checkVehicles } from './validateVehicles';
+import { checkOutposts, checkSurvivors, checkVehicles } from './validateVehicles';
 import {
   BALANCE_SCHEMAS,
   BaseSchema,
@@ -107,7 +107,17 @@ export function parseContent(files: Readonly<Record<string, unknown>>): { conten
   checkProgression(collected, issues);
   checkMaps(collected.maps, balance.world, issues);
   checkVehicles(balance.vehicles as Balance['vehicles'] | undefined, collected, issues);
-  checkOutposts(balance.outposts as Balance['outposts'] | undefined, new Set(collected.items.map((i) => i.entry.id)), issues);
+  const itemIds = new Set(collected.items.map((i) => i.entry.id));
+  checkOutposts(balance.outposts as Balance['outposts'] | undefined, itemIds, issues);
+  checkSurvivors(
+    balance.survivors as Balance['survivors'] | undefined,
+    {
+      items: itemIds,
+      structures: new Set(collected.structures.map((x) => x.entry.id)),
+      loot: new Set(collected.loot.map((x) => x.entry.id)),
+    },
+    issues,
+  );
 
   // Stable sort: grouped by file, in the order each check found them.
   if (issues.length > 0) return { content: null, issues: issues.sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0)) };

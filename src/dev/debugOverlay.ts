@@ -34,6 +34,8 @@ export interface DebugApi {
   claimOutpost(id: string): void;
   /** B39: repairs a relay mast outright. */
   repairMast(id: string): void;
+  /** A survivor of that role joins (B40). */
+  survivorJoin(role: string): void;
 }
 
 /**

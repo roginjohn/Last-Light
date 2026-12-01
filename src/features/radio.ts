@@ -73,7 +73,7 @@ export const radio: FeatureModule = {
       const next = `${radio.version()}|${clock.day()}|${Math.floor(clock.hour() * 4)}|${radio.hasBench()}`;
       if (next === key && hud.radio.peek()) return;
       key = next;
-      hud.radio.value = views.radioView({ radio, clock, home: def.home, points });
+      hud.radio.value = views.radioView({ radio, clock, home: def.home, points, sites: content.balance.radio.drop.sites });
     });
     debugValue('radio.events', () =>
       radio

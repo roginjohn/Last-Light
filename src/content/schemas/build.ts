@@ -50,6 +50,7 @@ export const StructureSchema = v.strictObject({
       'bed',
       'garage',
       'dock',
+      'bunk',
     ]),
   ),
   depth: v.optional(v.pipe(v.number(), v.gtValue(0), v.maxValue(2))),

@@ -31,6 +31,7 @@ export {
   radioBench,
   garageLift,
   dockSlip,
+  bunk,
   supplyCrate,
   smoker,
   gardenBed,
