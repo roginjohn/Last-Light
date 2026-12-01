@@ -87,3 +87,15 @@
 [data-size^='phone'] .ll-veh-bar {
   grid-template-columns: 56px 80px auto;
 }
+/* The boat HUD (B37, mockup 24): the outboard's line beside the name, the speed in knots, cargo in blue. */
+.ll-boat header small {
+  color: var(--ll-muted);
+  font-size: 13px;
+}
+.ll-boat .ll-veh-speed small {
+  display: block;
+  white-space: nowrap;
+}
+.ll-veh-bar.cargo i b {
+  background: #5d8fb8;
+}

@@ -12,4 +12,16 @@ export interface VehicleHudView {
   lights: boolean | null;
   /** The trailer behind, if any. */
   towing: string | null;
+  /**
+   * On the water (B37, mockup 24): speed in knots instead, the outboard's line ('"Gull" · Mk II
+   * outboard'), how loud it is, fuel as a share with minutes left, the hull and the cargo.
+   */
+  boat?: {
+    sub: string;
+    knots: number;
+    noise: string;
+    fuel: { share: number; minutes: number } | null;
+    hull: number;
+    cargo: { used: number; size: number } | null;
+  };
 }

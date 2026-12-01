@@ -38,11 +38,7 @@ export function checkVehicles(
     const at = `.vehicles[${i}]`;
     if (veh.station && !stations.has(veh.station))
       issues.push({ file, where: `${at}.station`, message: `"${veh.station}" isn't a station structure` });
-    if (veh.handling?.draft && !b.water.launches.length)
-      issues.push({ file, where: `${at}`, message: 'boats need a launch spot (water.launches)' });
-    if (veh.launch && !b.water.launches.some((l) => l.id === veh.launch))
-      issues.push({ file, where: `${at}.launch`, message: `unknown launch spot "${veh.launch}"` });
-    if (veh.handling?.sea && !veh.handling.draft) issues.push({ file, where: `${at}.handling.sea`, message: 'only boats go on the sea' });
+    checkBoat(b, veh, at, (where, message) => issues.push({ file, where, message }));
     if (!veh.handling) issues.push({ file, where: `${at}.handling`, message: 'every vehicle needs its handling (B35)' });
     if (veh.obtained === 'craft' && !veh.frame)
       issues.push({ file, where: `${at}.frame`, message: 'a crafted vehicle needs a frame item' });
@@ -79,4 +75,16 @@ export function checkVehicles(
         issues.push({ file, where: `${at}.parts[${j}].item`, message: `"${p.item}" doesn't fit the ${veh.id}'s ${slot.id} slot` });
     });
   });
+}
+
+/** Boats (B36–B37): a launch spot to start from (a known one if named); only boats go on the sea. */
+function checkBoat(
+  b: Balance['vehicles'],
+  veh: Balance['vehicles']['vehicles'][number],
+  at: string,
+  issue: (where: string, message: string) => void,
+): void {
+  if (veh.handling?.draft && !b.water.launches.length) issue(at, 'boats need a launch spot (water.launches)');
+  if (veh.launch && !b.water.launches.some((l) => l.id === veh.launch)) issue(`${at}.launch`, `unknown launch spot "${veh.launch}"`);
+  if (veh.handling?.sea && !veh.handling.draft) issue(`${at}.handling.sea`, 'only boats go on the sea');
 }

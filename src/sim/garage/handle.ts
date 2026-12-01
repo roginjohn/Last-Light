@@ -1,5 +1,5 @@
 import type { Simulation } from '../simulation';
-import type { Garage } from './index';
+import type { Garage } from './api';
 
 const garages = new WeakMap<Simulation, Garage>();
 

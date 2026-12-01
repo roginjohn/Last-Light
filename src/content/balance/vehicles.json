@@ -555,7 +555,8 @@
         "name": "Gull Bay jetty",
         "x": 264,
         "z": -81.8,
-        "rot": 1.5708
+        "rot": 1.5708,
+        "sea": true
       }
     ],
     "moorings": [

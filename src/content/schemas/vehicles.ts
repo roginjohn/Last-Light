@@ -148,7 +148,17 @@ export const VehiclesBalanceSchema = v.strictObject({
    * empty boat drifts with the river, or the wind on still water.
    */
   water: v.strictObject({
-    launches: v.array(v.strictObject({ id: Id, name: Name, x: v.number(), z: v.number(), rot: v.optional(v.number(), 0) })),
+    /** `sea`: on the sea (B37), so only boats made for it are hauled there. */
+    launches: v.array(
+      v.strictObject({
+        id: Id,
+        name: Name,
+        x: v.number(),
+        z: v.number(),
+        rot: v.optional(v.number(), 0),
+        sea: v.optional(v.boolean(), false),
+      }),
+    ),
     moorings: v.array(v.strictObject({ id: Id, name: Name, x: v.number(), z: v.number() })),
     /** Within this distance of a mooring a boat left there is tied up, metres. */
     moor: Positive,
