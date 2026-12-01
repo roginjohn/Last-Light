@@ -1,0 +1,66 @@
+{
+  "size": 12,
+  "walls": 4,
+  "reach": 3,
+  "claim": {
+    "hold": 3,
+    "cost": [
+      {
+        "item": "planks",
+        "count": 6
+      },
+      {
+        "item": "nails",
+        "count": 8
+      },
+      {
+        "item": "cloth",
+        "count": 2
+      }
+    ]
+  },
+  "sleep": 2,
+  "stash": 12,
+  "travel": {
+    "speed": 3
+  },
+  "spots": [
+    {
+      "id": "hale-farm",
+      "name": "Hale Farm outpost",
+      "x": -34,
+      "z": 150
+    },
+    {
+      "id": "millbrook",
+      "name": "Millbrook outpost",
+      "x": -140,
+      "z": 10
+    },
+    {
+      "id": "route-9",
+      "name": "Route 9 outpost",
+      "x": 202,
+      "z": 20
+    },
+    {
+      "id": "campground",
+      "name": "Campground outpost",
+      "x": 96,
+      "z": 54
+    },
+    {
+      "id": "gull-bay",
+      "name": "Gull Bay outpost",
+      "x": 236,
+      "z": -30
+    },
+    {
+      "id": "mirror-isle",
+      "name": "Mirror Lake island",
+      "x": 48,
+      "z": 47,
+      "boat": true
+    }
+  ]
+}

@@ -29,7 +29,17 @@ export const EN_MAP = {
     drop: 'Supply drop',
     scout: 'Scout',
     vehicle: 'Donor vehicle',
+    outpost: 'Outpost',
   },
+  travel: (minutes: number) => `Fast travel · ~${minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`}`,
+  travelWhy: {
+    night: 'Fast travel is by day only',
+    late: 'Too late today: you would arrive after dusk',
+    here: 'You are here',
+    away: 'Fast travel starts from home or one of your outposts',
+    seated: 'Get out of the vehicle first',
+    unknown: 'Claim it first',
+  } as Record<string, string>,
   minimap: 'Minimap: open the map',
   waypointAt: (where: string) => `Waypoint ${where}`,
 } as const;

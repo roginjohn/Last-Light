@@ -80,6 +80,7 @@ const PIN_COLOUR: Record<MapPin['kind'], string> = {
   drop: '#2E8BC0',
   scout: '#8C5A3C',
   vehicle: '#3F5B52',
+  outpost: '#D9772B',
 };
 const FOG = '#DDD6C6';
 

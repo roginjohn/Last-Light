@@ -103,7 +103,8 @@ src/
 │  │                     damage() (breaches wreck stations); stations are structures too (B18), outside the defenses
 │  ├─ director/          the night director (ADR 0022): plan.ts (planNight: sawtooth budget, roster, Big Nights, waves,
 │  │                     spawn points by direction; pure, so the dusk forecast is what spawns); index.ts (registerNight,
-│  │                     getNight: plans at dusk, runs waves and gaps, the bell, breach costs, the dawn tally)
+│  │                     getNight: plans at dusk, runs waves and gaps, the bell, breach costs, the dawn tally; B38: a wave
+│  │                     while Rook is away is simulated by sim/siege, and sleeping away simulates the rest of the night)
 │  ├─ progression/       registerProgression: XP, levels, skill points, perks, blueprints on pickup, zombie drops, the dawn
 │  │                     report; modifiers.ts: stat modifiers per simulation, (base + Σadd) × Πmul (ADR 0023)
 │  ├─ power/             registerPower (ADR 0026): networks by cable range, the load budget (solar → generators → batteries),
@@ -124,6 +125,11 @@ src/
 │  │                     save.ts (the save part: positions, fuel and hitches too, B35; cargo and moorings, B36); types.ts;
 │  │                     a vehicle's station (the Garage, or the Dock for boats, B36) is where its lift work happens;
 │  │                     api.ts (the Garage interface) and handle.ts (getGarage): B37 loads the garage after startup
+│  ├─ siege/             the siege simulation (ADR 0043): simulate.ts (pure: a wave against the walls, calibrated against real
+│  │                     nights), index.ts (home's walls, landing the blows, hunters near Rook), hook.ts (the director finds it;
+│  │                     it loads after startup)
+│  ├─ outposts/          registerOutposts (ADR 0043; loaded after startup): claimable camps (bed and sleep, stash, a wall budget),
+│  │                     fast travel by day, saves; handle.ts (getOutposts: build mode and the map look outposts up)
 │  ├─ vehicles/          registerDriving (ADR 0040; loaded after startup): handling.ts (pure: point-to-go controls, the bicycle
 │  │                     model with grip, fuel math), motion.ts (the driven vehicle's tick: ground, collisions, fuel, wear, the
 │  │                     trailer, noise and horn), contact.ts (ramming by mass, zombie blows, night wear), world.ts (cars for

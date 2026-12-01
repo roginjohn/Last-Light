@@ -14,6 +14,7 @@ import { radio } from './radio';
 import { garage } from './garage';
 import { driving } from './driving';
 import { map } from './map';
+import { outposts } from './outposts';
 import { water } from './water';
 import { fishing } from './fishing';
 import { farming } from './farming';
@@ -43,6 +44,7 @@ export const FEATURES: readonly FeatureModule[] = [
   garage,
   driving,
   map,
+  outposts,
   water,
   fishing,
   farming,

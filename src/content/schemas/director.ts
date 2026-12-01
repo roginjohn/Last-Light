@@ -57,6 +57,23 @@ export const DirectorBalanceSchema = v.pipe(
     bell: v.strictObject({ xpBonus: NonNegative }),
     /** A breach costs twice: stations within `radius` lose `stationDamage` of their HP, and the dawn bonus drops `dawnPenalty` per breach. */
     breach: v.strictObject({ stationDamage: Share, radius: Positive, dawnPenalty: Share }),
+    /**
+     * The siege simulation (B38, ADR 0043): further than `away` metres from home when a wave comes,
+     * Rook isn't there to fight it, so it's simulated (crowd, detour, lane, step: the model's knobs,
+     * calibrated against real nights); `hunters` of each wave come for Rook where he is instead.
+     */
+    siege: v.strictObject({
+      away: Positive,
+      crowd: Positive,
+      detour: Positive,
+      lane: Positive,
+      step: Positive,
+      spill: Share,
+      gap: Positive,
+      turn: Positive,
+      hunters: Share,
+      ring: Positive,
+    }),
   }),
   v.check((d) => d.roster.some((r) => r.from <= 1), 'at least one roster zombie must be there from night 1'),
 );

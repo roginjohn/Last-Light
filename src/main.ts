@@ -97,6 +97,7 @@ async function boot(): Promise<void> {
         farmGrow: (days) => game.sim.commands.push('farming/debugGrow', { days }),
         garageKit: () => game.sim.commands.push('garage/debugKit', {}),
         vehicleReady: (kind) => game.sim.commands.push('vehicle/debugReady', { vehicle: kind }),
+        claimOutpost: (id) => game.sim.commands.push('outpost/debugClaim', { id }),
       }),
     );
   }

@@ -18,5 +18,6 @@
   "rating": { "per100": 0.04, "max": 0.3 },
   "noise": { "loud": 7, "perSecond": 0.004, "max": 0.25 },
   "bell": { "xpBonus": 0.2 },
-  "breach": { "stationDamage": 0.4, "radius": 16, "dawnPenalty": 0.15 }
+  "breach": { "stationDamage": 0.4, "radius": 16, "dawnPenalty": 0.15 },
+  "siege": { "away": 40, "crowd": 4, "detour": 1.3, "lane": 3, "step": 0.5, "spill": 0.3, "gap": 25, "turn": 4, "hunters": 0.3, "ring": 30 }
 }

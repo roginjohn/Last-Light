@@ -127,6 +127,8 @@ export const night: FeatureModule = {
     const nightDef = content.nights.get(night);
     const base = registerBase(sim, content, nightDef.base, player);
     const director = registerNight(sim, content, night);
+    // The siege simulation (B38) loads just after startup; until it does, a night away is real.
+    void import('../sim/siege').then((m) => m.enableSiege(sim));
     const tints = Object.fromEntries(content.structures.all.map((s) => [s.id, s.tint]));
     const stations = Object.fromEntries(
       content.structures.all.flatMap((s) => (s.model ? [[s.id, { model: s.model, depth: s.depth ?? 1 }]] : [])),

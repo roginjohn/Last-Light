@@ -223,6 +223,7 @@ export function base(): Record<string, unknown> {
       noise: { loud: 7, perSecond: 0.004, max: 0.25 },
       bell: { xpBonus: 0.2 },
       breach: { stationDamage: 0.4, radius: 16, dawnPenalty: 0.15 },
+      siege: { away: 40, crowd: 4, detour: 1.3, lane: 3, step: 0.5, spill: 0.3, gap: 25, turn: 4, hunters: 0.3, ring: 30 },
     },
     'balance/survival.json': {
       food: { max: 100, drain: 0.1, start: 100, emptyDamage: 0.3 },
@@ -244,6 +245,16 @@ export function base(): Record<string, unknown> {
     },
     'balance/power.json': { ...structuredClone(POWER), fuel: 'cloth' },
     'balance/scout.json': { ...structuredClone(SCOUT), fetch: { ...SCOUT.fetch, loot: 'drops' } },
+    'balance/outposts.json': {
+      size: 12,
+      walls: 4,
+      reach: 3,
+      claim: { hold: 3, cost: [{ item: 'cloth', count: 2 }] },
+      sleep: 2,
+      stash: 12,
+      travel: { speed: 3 },
+      spots: [{ id: 'camp', name: 'Camp', x: 60, z: 0 }],
+    },
     'balance/radio.json': {
       ...structuredClone(RADIO),
       bench: 'plank-wall',
