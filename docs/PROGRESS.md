@@ -75,7 +75,7 @@
 - 552 unit tests pass. New for B36:
   - **buoyancy stability:** from any knock the hull settles to rest without blowing up at any tick length (1/60 s to 0.5 s); a steady lean is held without overshoot; afloat by draft; drift down a river or with the wind; moorings by reach; rowing's cost and the tired crawl;
   - **in the game:** a boat waits floating at its launch spot; E from the pier gets in, rowing spends stamina, Rook sits at the hull's height; no getting out on open water; it runs aground in the shallows instead of onto land; **mooring:** left by the pier it's tied up and stays put, left loose it drifts, and the drift and the knot are saved; the cargo pane beside it, saved with the boat; hauling to the river launch.
-- The verify set, maintenance and the single-core e2e run (below) pass here; GitHub CI still can't start (billing).
+- The verify set and maintenance pass. The single-core e2e run: 171 passed, 5 failed, 14 skipped. The five were timeouts on one core (the world walk and four phone screenshots); all of them pass on a rerun with normal cores, as in earlier batches. GitHub CI still can't start (billing).
 
 ---
 
