@@ -57,7 +57,7 @@ export interface FrameInput {
   drive: { brake: boolean; horn: boolean; lights: boolean } | null;
 }
 
-interface FeatureContext {
+export interface FeatureContext {
   sim: Simulation;
   /** Validated game content (items, zombies, balance…). Features read numbers from here, never hard-code them. */
   content: Content;
