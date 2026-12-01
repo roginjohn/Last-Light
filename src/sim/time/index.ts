@@ -44,6 +44,8 @@ export interface Clock {
   speed(): number;
   /** Jumps to a phase with `left` seconds remaining, optionally on day `day` (testing, `?time=` and `?day=`). Emits the phase event. */
   jumpTo(phase: DayPhase, left?: number, day?: number): void;
+  /** Moves the clock on `seconds` within this phase (B38: a fast-travel trip). False, and nothing moves, if the phase would end first. */
+  skip(seconds: number): boolean;
 }
 
 const clocks = new WeakMap<Simulation, Clock>();
@@ -99,6 +101,11 @@ export function registerClock(sim: Simulation, content: Content): Clock {
       if (onDay !== undefined && Number.isInteger(onDay) && onDay >= 1) [day, index] = [onDay, i]; // set first: no day++ on the way
       t = Math.max(0, lengths[i]! - (left ?? lengths[i]!));
       enter(i);
+    },
+    skip(seconds) {
+      if (seconds < 0 || t + seconds >= len()) return false;
+      t += seconds;
+      return true;
     },
   };
   // Saves (B21): the day, the phase and how far into it.

@@ -7,6 +7,9 @@ import { modifiersOf } from '../progression/modifiers';
 import { MOVEMENT_ORDER, type Simulation } from '../simulation';
 import { Container, moveStack, quickMove, type ItemRules, type Stack } from './containers';
 
+/** Which side-pane source wins when several apply (B38). */
+const SIDE_ORDER = ['vehicle', 'outpost'];
+
 export type ContainerId = 'backpack' | 'stash' | 'equipment';
 type EquipSlot = (typeof EQUIP_SLOTS)[number];
 
@@ -71,7 +74,8 @@ export interface Inventory {
   stashReachable(): boolean;
   /** B36: the container shown (and moved to and from) instead of the stash, a vehicle's cargo, or null. */
   side(): { c: Container; name: string } | null;
-  setSide(s: { c: Container; name: string } | null): void;
+  /** Sets (or clears) one source of the side pane (B38: 'vehicle' beside one, 'outpost' at one); a vehicle comes first. */
+  setSide(key: string, s: { c: Container; name: string } | null): void;
   /** Bumps on every change, so views can skip rebuilding when nothing changed. */
   version(): number;
   /** Runs an operation now (tests; the game sends `inventory/op` commands). Returns whether anything changed. */
@@ -145,7 +149,9 @@ export function registerInventory(
     if (content.weapons.has(id)) return content.weapons.get(id).durability;
     return items.has(id) ? (items.get(id).charge ?? items.get(id).part?.durability ?? 0) : 0;
   }
-  // B36: beside a vehicle, its cargo takes the stash's place (the "stash" side of every operation).
+  // B36: beside a vehicle, its cargo takes the stash's place (the "stash" side of every operation);
+  // B38: at an outpost, its stash does. Each source sets its own; the first listed wins.
+  const sides = new Map<string, { c: Container; name: string }>();
   let side: { c: Container; name: string } | null = null;
   const pane = () => side?.c ?? stash;
   const container = (id: ContainerId): Container | null => (id === 'backpack' ? backpack : id === 'equipment' ? equipment : pane());
@@ -336,9 +342,12 @@ export function registerInventory(
     bags,
     stashReachable,
     side: () => side,
-    setSide: (s) => {
-      if (s?.c !== side?.c) version++;
-      side = s;
+    setSide: (key, s) => {
+      if (s) sides.set(key, s);
+      else sides.delete(key);
+      const next = SIDE_ORDER.map((k) => sides.get(k)).find(Boolean) ?? [...sides.values()][0] ?? null;
+      if (next?.c !== side?.c) version++;
+      side = next;
     },
     drops,
     drop: (x, z, items) => {

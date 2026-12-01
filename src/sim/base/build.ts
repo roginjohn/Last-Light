@@ -7,6 +7,7 @@ import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation'
 import { getClock } from '../time';
 import { knowsTech } from '../crafting/tech';
 import { modifiersOf } from '../progression/modifiers';
+import { getOutposts } from '../outposts/handle';
 import { MAX_WALLS, wallBox, type BaseHandle } from './index';
 
 /** Where a piece goes: its structure and grid cell (centre in whole metres; rot 0 along x, 1 along z). */
@@ -204,17 +205,31 @@ export function registerBuilding(sim: Simulation, content: Content, base: BaseHa
     return false;
   };
 
+  /**
+   * Away from home, a claimed outpost's ground (B38) takes walls and gates only, a few of them
+   * (`outposts.walls`); anywhere else is out of the build area.
+   */
+  const outpostRoom = (p: Piece, s: Structure): 'ok' | 'area' | 'limit' => {
+    const o = getOutposts(sim)?.areaAt(p.x, p.z);
+    if (!o || (s.kind !== 'wall' && s.kind !== 'gate')) return 'area';
+    const half = (content.balance.outposts?.size ?? 0) / 2;
+    const there = W.box.filter((b, i) => W.exists[i] && Math.abs(b.x - o.x) <= half + 1 && Math.abs(b.z - o.z) <= half + 1).length;
+    return there >= (content.balance.outposts?.walls ?? 0) ? 'limit' : 'ok';
+  };
+
   const check = (p: Piece): Refusal | null => {
     if (!content.structures.has(p.structure) || !Number.isInteger(p.x) || !Number.isInteger(p.z)) return 'unknown';
     const s = content.structures.get(p.structure);
     if (s.tech && !knowsTech(sim, content, s.tech)) return 'tech';
     if (night()) return 'night';
     if (W.box.length >= MAX_WALLS) return 'limit';
-    if (Math.hypot(p.x - base.home.x, p.z - base.home.z) > rules.radius) return 'area';
+    const home = Math.hypot(p.x - base.home.x, p.z - base.home.z) <= rules.radius;
+    const outpost = home ? 'ok' : outpostRoom(p, s);
+    if (outpost !== 'ok') return outpost;
     if (overlaps(p)) return 'overlap';
     if (blocked(p)) return 'blocked';
     if (occupied(p)) return 'occupied';
-    if (!mazeSafe(p, s)) return 'maze';
+    if (home && !mazeSafe(p, s)) return 'maze';
     return affordable(s) ? null : 'cost';
   };
   const checkUpgrade = (i: number): Refusal | null => {

@@ -260,7 +260,12 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
   );
 
   const existing = () => walls.exists.flatMap((x, i) => (x ? [i] : []));
-  const defenses = () => existing().filter((i) => !walls.station[i]);
+  /** Home's own walls (an outpost's few walls stand far off, B38: they're no part of its rating or weakest wall). */
+  const homeWall = (i: number) => {
+    const b = walls.box[i];
+    return !!b && Math.hypot(b.x - def.home.x, b.z - def.home.z) <= build.radius + 2;
+  };
+  const defenses = () => existing().filter((i) => !walls.station[i] && homeWall(i));
   const handle: BaseHandle = {
     id: def.id,
     home: def.home,

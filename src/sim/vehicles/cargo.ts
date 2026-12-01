@@ -44,6 +44,6 @@ export function cargoSide(w: DriveWorld, boxes: Map<number, Container>, inventor
   }
   const box = best !== null ? cargoBox(w, boxes, best) : null;
   const name = best !== null ? (w.garage.vehicles().find((v) => v.uid === best)?.name ?? '') : '';
-  if (box !== inventory.side()?.c) inventory.setSide(box ? { c: box, name } : null);
+  inventory.setSide('vehicle', box ? { c: box, name } : null);
   for (const uid of boxes.keys()) if (!w.cars.has(uid)) boxes.delete(uid);
 }

@@ -103,6 +103,15 @@ export function registerSurvival(sim: Simulation, content: Content, player: Play
     sinceHurt = Infinity;
   });
 
+  // A fast-travel trip (B38) drains food and water as the walk would have.
+  sim.events.on('outpost/travelled', (e) => {
+    for (const n of ['food', 'water'] as const)
+      value[n] = Math.max(
+        0,
+        value[n] - mods.apply(n === 'food' ? 'food.drain' : 'water.drain', rules[n].drain) * rules.activeDrain * e.seconds,
+      );
+  });
+
   const drain = (ctx: SimContext) => {
     const k = (active() ? rules.activeDrain : 1) * ctx.dt;
     let damage = 0;
