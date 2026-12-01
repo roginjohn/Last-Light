@@ -79,7 +79,7 @@
   - **the sea route:** the motorboat crosses from the Gull Bay jetty to the isle jetty, burning fuel at its rate; Rook steps out onto the jetty, the boat is tied up, and the mast is a walk on dry ground; a rowboat goes out on a calm sea but not in a storm, a raft never, the motorboat always; salvaging a wreck from the boat;
   - **saves:** a slice loaded before its part registers is kept and handed over when it does.
 - A new e2e test gets into the motorboat at the Gull Bay jetty, checks the boat HUD and takes it out onto the bay.
-- The verify set and maintenance pass; the single-core e2e run is below. GitHub CI still can't start (billing).
+- The verify set and maintenance pass. The single-core e2e run: 170 passed, 7 failed, 14 skipped. The seven were one-core slowness: the garage strip (as in B34), combat, fishing and four phone screenshots. All of them pass on a rerun with normal cores. GitHub CI still can't start (billing).
 
 ---
 
