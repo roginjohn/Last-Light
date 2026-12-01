@@ -6,7 +6,7 @@
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
-├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, power, scout, radio, garage, water, fishing, farming, crafting, progression, audio); index.ts = FEATURES; audioRoutes.ts (lazy) bridges game events to the audio layer;
+├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, power, scout, radio, garage, driving, water, fishing, farming, crafting, progression, audio); index.ts = FEATURES; audioRoutes.ts (lazy) bridges game events to the audio layer;
 │                        views/ (craftingView, buildView, progressView: lazy view builders; shared.ts: leaf helpers only, ADR 0023)
 ├─ app/
 │  ├─ game.ts            composes sim + renderer + input + screens + features; runs the loop; layout watcher,
@@ -119,6 +119,11 @@ src/
 │  ├─ garage/            registerGarage (ADR 0039): vehicles at home, part slots, the lift's install/remove job (sim time, at home),
 │  │                     a crafted vehicle from its frame, saves; stats.ts (pure: vehicleStats, missingSlots, fitRefusal);
 │  │                     donors.ts (donor chassis in the world: strip with a wrench, hauled onto the lift, solid until then)
+│  │                     save.ts (the save part: positions, fuel and hitches too, B35); types.ts
+│  ├─ vehicles/          registerDriving (ADR 0040; loaded after startup): handling.ts (pure: point-to-go controls, the bicycle
+│  │                     model with grip, fuel math), motion.ts (the driven vehicle's tick: ground, collisions, fuel, wear, the
+│  │                     trailer, noise and horn), contact.ts (ramming by mass, zombie blows, night wear), world.ts (cars for
+│  │                     owned vehicles: parking colliders, nearest, hitching), index.ts (getting in and out, refuelling, headlights)
 │  └─ zombies/           getZombies(sim): stores, AI and spawn(); registerZombies places content spawn groups; roamers.ts: day roamers by danger ring (B31) and the Drowned in the shallows (B33)
 ├─ audio/                sound (ADR 0034; plain Web Audio, never imports sim/render/ui): engine.ts (groups, limiter, effects with voice limits,
 │                        crossfaded loops, first-tap unlock), catalog.ts + files.json (sounds; built by tools/audio/build.py), mix.ts and
@@ -160,7 +165,8 @@ src/
 │                        build.ts (the ghost, the build grid, target and weakest-wall outlines),
 │                        power.ts (cables, the floodlight spot pool and ground glows, spent-trap rings, B23; lazy chunk),
 │                        scout.ts (Scout's visual and clips player, nose markers, "WOOF!", B24; lazy chunk)
-│                        garage.ts (vehicles on the Garage lift and parked beside it, part by part; donors in the world; B34; lazy chunk)
+│                        garage.ts (donors in the world, B34; lazy chunk), vehicles.ts (vehicles through the render bridge, part by
+│                        part, tilted to the ground; the headlight spot; B35; lazy chunk)
 ├─ ui/                  Preact + signals (ADR 0012; never imports sim/render/three)
 │  ├─ lazy.tsx           lazyComponent(): menus load on demand and are preloaded after startup (B16)
 │  ├─ mount.tsx          mountUi(): HUD + menus over the game, theme from settings; data-size/data-input/data-menu, --safe-*

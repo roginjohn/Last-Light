@@ -346,17 +346,24 @@ export function registerGarage(sim: Simulation, content: Content, inventory: Inv
     },
   });
 
+  /** A vehicle's stats from its parts; a hitched trailer's cargo space counts as its own (B35). */
+  const statsOf = (uid: number, towed = false): FullStats | null => {
+    const veh = find(uid),
+      def = veh && defs.get(veh.vehicle);
+    if (!veh || !def) return null;
+    const s = vehicleStats(def, veh.parts, partOf, rules.wornShare);
+    const trailer = !towed && veh.tow !== undefined ? statsOf(veh.tow, true) : null;
+    if (trailer) s.cargo += trailer.cargo;
+    return s;
+  };
+
   const handle: Garage = {
     hasGarage,
     garageAt,
     vehicles: () => vehicles,
     defOf: (id) => defs.get(id),
     job: () => job,
-    stats: (uid) => {
-      const veh = find(uid),
-        def = veh && defs.get(veh.vehicle);
-      return veh && def ? vehicleStats(def, veh.parts, partOf, rules.wornShare) : null;
-    },
+    stats: (uid) => statsOf(uid),
     missing,
     checkInstall,
     checkRemove,
