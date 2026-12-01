@@ -88,7 +88,8 @@ src/
 │  │                     attacks, breaching, hunters, LOD), gates.ts (which gate a Brute goes for, B23); senses.ts also
 │  │                     combines ground fields (floodlights, barbed wire) with the stealth perception
 │  ├─ inventory/         containers.ts (atomic slot operations), index.ts (backpack, stash, equipment, quickbar,
-│  │                     inventory/op commands, weapon wear, death bag; ADR 0014)
+│  │                     inventory/op commands, weapon wear, death bag; ADR 0014; a side container (a vehicle's cargo, B36)
+│  │                     stands in for the stash), save.ts (the save part)
 │  ├─ survival/          registerSurvival: food and water, graded consequences, regen, item use, infection (ADR 0019)
 │  ├─ stealth/           registerStealth: footsteps, darkness and the flashlight (Perception), batteries, silent
 │  │                     takedowns (ADR 0018)
@@ -119,11 +120,15 @@ src/
 │  ├─ garage/            registerGarage (ADR 0039): vehicles at home, part slots, the lift's install/remove job (sim time, at home),
 │  │                     a crafted vehicle from its frame, saves; stats.ts (pure: vehicleStats, missingSlots, fitRefusal);
 │  │                     donors.ts (donor chassis in the world: strip with a wrench, hauled onto the lift, solid until then)
-│  │                     save.ts (the save part: positions, fuel and hitches too, B35); types.ts
+│  │                     save.ts (the save part: positions, fuel and hitches too, B35; cargo and moorings, B36); types.ts;
+│  │                     a vehicle's station (the Garage, or the Dock for boats, B36) is where its lift work happens
 │  ├─ vehicles/          registerDriving (ADR 0040; loaded after startup): handling.ts (pure: point-to-go controls, the bicycle
 │  │                     model with grip, fuel math), motion.ts (the driven vehicle's tick: ground, collisions, fuel, wear, the
 │  │                     trailer, noise and horn), contact.ts (ramming by mass, zombie blows, night wear), world.ts (cars for
-│  │                     owned vehicles: parking colliders, nearest, hitching), index.ts (getting in and out, refuelling, headlights)
+│  │                     owned vehicles: parking colliders, nearest, hitching, launch spots), index.ts (getting in and out,
+│  │                     refuelling, headlights); boats (ADR 0041): buoyancy.ts (pure: the hull's damped heave and roll, swell,
+│  │                     afloat, drift, moorings, rowing on stamina), boats.ts (boats on the water: height, aground, drift, landing,
+│  │                     mooring, hauling), cargo.ts (each vehicle's cargo container, the inventory's side pane), ready.ts (debug)
 │  └─ zombies/           getZombies(sim): stores, AI and spawn(); registerZombies places content spawn groups; roamers.ts: day roamers by danger ring (B31) and the Drowned in the shallows (B33)
 ├─ audio/                sound (ADR 0034; plain Web Audio, never imports sim/render/ui): engine.ts (groups, limiter, effects with voice limits,
 │                        crossfaded loops, first-tap unlock), catalog.ts + files.json (sounds; built by tools/audio/build.py), mix.ts and
@@ -166,7 +171,7 @@ src/
 │                        power.ts (cables, the floodlight spot pool and ground glows, spent-trap rings, B23; lazy chunk),
 │                        scout.ts (Scout's visual and clips player, nose markers, "WOOF!", B24; lazy chunk)
 │                        garage.ts (donors in the world, B34; lazy chunk), vehicles.ts (vehicles through the render bridge, part by
-│                        part, tilted to the ground; the headlight spot; B35; lazy chunk)
+│                        part, tilted to the ground, boats rolled by their hull; the headlight spot; B35–B36; lazy chunk)
 ├─ ui/                  Preact + signals (ADR 0012; never imports sim/render/three)
 │  ├─ lazy.tsx           lazyComponent(): menus load on demand and are preloaded after startup (B16)
 │  ├─ mount.tsx          mountUi(): HUD + menus over the game, theme from settings; data-size/data-input/data-menu, --safe-*

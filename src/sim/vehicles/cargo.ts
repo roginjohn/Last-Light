@@ -1,6 +1,6 @@
 import type { Inventory } from '../inventory';
 import { Container } from '../inventory/containers';
-import type { DriveWorld } from './world';
+import { rideOf, type DriveWorld } from './world';
 
 /**
  * Cargo (B36): every vehicle with cargo space (a bed, a rack, a trailer, a boat's crates) carries its
@@ -30,15 +30,16 @@ function lastFilled(list: readonly unknown[] | undefined): number {
   return i;
 }
 
-/** The cargo beside Rook (the one he's in first, else the nearest within reach) becomes the inventory's side pane. */
+/** The cargo beside Rook (the one he's in first, else the nearest within reach of its side) becomes the inventory's side pane. */
 export function cargoSide(w: DriveWorld, boxes: Map<number, Container>, inventory: Inventory, x: number, z: number): void {
   let best: number | null = w.driving,
     d = Infinity;
   if (best === null || !cargoBox(w, boxes, best)) {
     best = null;
     for (const c of w.cars.values()) {
-      const e = Math.hypot(x - c.x, z - c.z);
-      if (e < d && e <= w.rules.reach + 2.5 && cargoBox(w, boxes, c.uid)) [best, d] = [c.uid, e];
+      // Within reach of its side, as for getting in: at home, the stash shows unless he's right beside one.
+      const e = Math.hypot(x - c.x, z - c.z) - (rideOf(w, c.uid)?.h.length ?? 0) / 2;
+      if (e < d && e <= w.rules.reach && cargoBox(w, boxes, c.uid)) [best, d] = [c.uid, e];
     }
   }
   const box = best !== null ? cargoBox(w, boxes, best) : null;
