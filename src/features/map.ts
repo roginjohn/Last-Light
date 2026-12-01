@@ -2,7 +2,7 @@ import type { FeatureModule } from '../app/featureModule';
 import { getExplore, registerExplore } from '../sim/explore';
 import { playerOf } from '../sim/player';
 import { getRadio } from '../sim/radio';
-import { getGarage } from '../sim/garage';
+import { getGarage } from '../sim/garage/handle';
 import { getScout } from '../sim/scout';
 import type { MapBase, MapPin } from '../ui/map/types';
 import type * as MapViews from './views/mapView';

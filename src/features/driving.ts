@@ -1,6 +1,7 @@
 import type { FeatureModule } from '../app/featureModule';
 import { getBase } from '../sim/base';
-import { getGarage } from '../sim/garage';
+import type { Garage } from '../sim/garage';
+import { getGarage } from '../sim/garage/handle';
 import { getInventory } from '../sim/inventory';
 import { playerOf } from '../sim/player';
 import type { Driving } from '../sim/vehicles';
@@ -17,20 +18,23 @@ export const driving: FeatureModule = {
     'Driving (B35): get into a ready vehicle and drive it (point where to go), fuel and refuelling, engine noise and the horn, ramming (limited by mass), headlights, a trailer behind the pickup, wear, night damage to vehicles parked out; the vehicle HUD.',
   defaultEnabled: true,
   install({ sim, content, scene, bridge, hud, onFrame, groundHeight, debugValue }) {
-    const g = getGarage(sim),
-      base = getBase(sim),
+    const base = getBase(sim),
       inv = getInventory(sim),
       rook = playerOf(sim);
-    if (!g || !base || !inv || !rook) return;
+    if (!base || !inv || !rook) return;
     let d: Driving | null = null;
     let fx: { update(): void } | null = null,
       ui: { update(): void } | null = null;
-    void Promise.all([import('../sim/vehicles'), import('../render/features/vehicles'), import('./vehicleUi')]).then(([sv, rv, vu]) => {
-      d = sv.registerDriving(sim, content, g, inv, base, rook);
-      fx = rv.createVehicleRender(scene, bridge, g, d, groundHeight);
-      ui = vu.drivingUi({ sim, content, hud, rook }, g, d);
-    });
+    // It loads once the garage (itself loaded after startup, B37) is there.
+    let g: Garage | undefined;
+    const load = (garage: Garage) =>
+      void Promise.all([import('../sim/vehicles'), import('../render/features/vehicles'), import('./vehicleUi')]).then(([sv, rv, vu]) => {
+        d = sv.registerDriving(sim, content, garage, inv, base, rook);
+        fx = rv.createVehicleRender(scene, bridge, garage, d, groundHeight);
+        ui = vu.drivingUi({ sim, content, hud, rook }, garage, d);
+      });
     onFrame(() => {
+      if (!g && (g = getGarage(sim))) load(g);
       fx?.update();
       ui?.update();
     });
@@ -38,7 +42,7 @@ export const driving: FeatureModule = {
       const uid = d?.driving() ?? null;
       return uid === null
         ? 'none'
-        : `${g.vehicles().find((x) => x.uid === uid)?.name ?? uid} ${Math.round(Math.abs(d?.speed(uid) ?? 0) * 3.6)} km/h`;
+        : `${g?.vehicles().find((x) => x.uid === uid)?.name ?? uid} ${Math.round(Math.abs(d?.speed(uid) ?? 0) * 3.6)} km/h`;
     });
   },
   onInput(input, sim) {

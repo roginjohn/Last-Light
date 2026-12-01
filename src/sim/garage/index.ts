@@ -5,6 +5,7 @@ import type { BaseHandle } from '../base';
 import { techOf } from '../crafting/tech';
 import type { Inventory } from '../inventory';
 import type { Container } from '../inventory/containers';
+import { setGarage } from './handle';
 import { persist } from '../persist';
 import type { PlayerHandle } from '../player';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
@@ -95,10 +96,7 @@ export interface Garage {
   version(): number;
 }
 
-const garages = new WeakMap<Simulation, Garage>();
-export function getGarage(sim: Simulation): Garage | undefined {
-  return garages.get(sim);
-}
+export { getGarage } from './handle';
 /**
  * The Garage and part slots (B34, GAME_PLAN §13, mockup 25). Vehicles are built on the Garage's lift
  * from parts in slots: the same idea as building sockets, and the system boats will use too. A part
@@ -383,6 +381,6 @@ export function registerGarage(sim: Simulation, content: Content, inventory: Inv
     donors,
     version: () => version + donors.version(),
   };
-  garages.set(sim, handle);
+  setGarage(sim, handle);
   return handle;
 }

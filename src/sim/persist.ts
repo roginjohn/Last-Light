@@ -15,6 +15,8 @@ export interface Part<T> {
 }
 
 const parts = new WeakMap<Simulation, Map<string, Part<unknown>>>();
+/** Slices loaded before their part was registered (a feature that loads after startup, B37): kept until it does. */
+const held = new WeakMap<Simulation, Map<string, unknown>>();
 
 /** Registers a module's part of the save. One per key. */
 export function persist<T>(sim: Simulation, part: Part<T>): void {
@@ -22,11 +24,19 @@ export function persist<T>(sim: Simulation, part: Part<T>): void {
   if (!map) parts.set(sim, (map = new Map()));
   if (map.has(part.key)) throw new Error(`Save part "${part.key}" registered twice`);
   map.set(part.key, part as Part<unknown>);
+  // A part registered after the save was loaded gets its slice now (if it still fits its schema).
+  const late = held.get(sim);
+  if (!late?.has(part.key)) return;
+  const r = v.safeParse(part.schema, late.get(part.key));
+  late.delete(part.key);
+  if (r.success) part.load(r.output);
 }
 
 /** Every registered part's slice, by key. */
 export function saveParts(sim: Simulation): Record<string, unknown> {
   const out: Record<string, unknown> = {};
+  // Slices still waiting for their part are kept, so saving before it loads loses nothing.
+  for (const [key, slice] of held.get(sim) ?? []) out[key] = slice;
   for (const [key, p] of parts.get(sim) ?? []) out[key] = p.save();
   return out;
 }
@@ -47,7 +57,9 @@ export function checkParts(sim: Simulation, data: Readonly<Record<string, unknow
 
 /** Hands each registered part its slice (validated with `checkParts` first). */
 export function loadParts(sim: Simulation, data: Readonly<Record<string, unknown>>): void {
-  for (const [key, p] of parts.get(sim) ?? []) if (key in data) p.load(v.parse(p.schema, data[key]));
+  const map = parts.get(sim) ?? new Map<string, Part<unknown>>();
+  for (const [key, p] of map) if (key in data) p.load(v.parse(p.schema, data[key]));
+  held.set(sim, new Map(Object.entries(data).filter(([key]) => !map.has(key))));
 }
 
 /** Common pieces for slice schemas. */
