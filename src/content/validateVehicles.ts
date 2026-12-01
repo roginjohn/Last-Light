@@ -1,0 +1,68 @@
+import type { Balance, Item, Structure, Tech } from './schemas';
+
+interface Issue {
+  file: string;
+  where: string;
+  message: string;
+}
+interface Entry<T> {
+  file: string;
+  index: number;
+  entry: T;
+}
+
+/**
+ * Vehicles (B34): the Garage is a station; frames, donor parts and parts' `fits` name real items and
+ * vehicles; a slot's tech is a real node; a donor's parts go in slots of their kind that they fit.
+ */
+export function checkVehicles(
+  b: Balance['vehicles'] | undefined,
+  c: { items: Entry<Item>[]; structures: Entry<Structure>[]; tech: Entry<Tech>[] },
+  issues: Issue[],
+): void {
+  if (!b) return;
+  const file = 'balance/vehicles.json';
+  const items = new Map(c.items.map((i) => [i.entry.id, i.entry]));
+  const tech = new Set(c.tech.map((t) => t.entry.id));
+  const vehicles = new Map(b.vehicles.map((x) => [x.id, x]));
+  const garage = c.structures.find((s) => s.entry.id === b.garage)?.entry;
+  if (garage?.kind !== 'station') issues.push({ file, where: '.garage', message: `"${b.garage}" isn't a station structure` });
+
+  b.vehicles.forEach((veh, i) => {
+    const at = `.vehicles[${i}]`;
+    if (veh.obtained === 'craft' && !veh.frame)
+      issues.push({ file, where: `${at}.frame`, message: 'a crafted vehicle needs a frame item' });
+    if (veh.frame && !items.has(veh.frame)) issues.push({ file, where: `${at}.frame`, message: `unknown item "${veh.frame}"` });
+    const ids = new Set<string>();
+    veh.slots.forEach((s, j) => {
+      if (ids.has(s.id)) issues.push({ file, where: `${at}.slots[${j}].id`, message: `duplicate slot "${s.id}"` });
+      ids.add(s.id);
+      if (s.tech && !tech.has(s.tech)) issues.push({ file, where: `${at}.slots[${j}].tech`, message: `unknown tech "${s.tech}"` });
+    });
+    if (!veh.slots.some((s) => s.required))
+      issues.push({ file, where: `${at}.slots`, message: 'a vehicle needs at least one required slot' });
+  });
+
+  for (const { file: f, index, entry } of c.items) {
+    const part = entry.part;
+    if (!part) continue;
+    for (const fit of part.fits)
+      if (!vehicles.has(fit)) issues.push({ file: f, where: `[${index}].part.fits`, message: `unknown vehicle "${fit}"` });
+    if (!part.fits.some((fit) => vehicles.get(fit)?.slots.some((s) => s.kind === part.kind)))
+      issues.push({ file: f, where: `[${index}].part.kind`, message: `no vehicle it fits has a "${part.kind}" slot` });
+  }
+
+  b.donors.forEach((d, i) => {
+    const at = `.donors[${i}]`;
+    const veh = vehicles.get(d.vehicle);
+    if (!veh) return issues.push({ file, where: `${at}.vehicle`, message: `unknown vehicle "${d.vehicle}"` });
+    if (veh.obtained !== 'restore') issues.push({ file, where: `${at}.vehicle`, message: `"${d.vehicle}" is crafted, not restored` });
+    d.parts.forEach((p, j) => {
+      const slot = veh.slots.find((s) => s.id === p.slot);
+      const part = items.get(p.item)?.part;
+      if (!slot) issues.push({ file, where: `${at}.parts[${j}].slot`, message: `no slot "${p.slot}" on a ${veh.id}` });
+      else if (!part || part.kind !== slot.kind || !part.fits.includes(veh.id))
+        issues.push({ file, where: `${at}.parts[${j}].item`, message: `"${p.item}" doesn't fit the ${veh.id}'s ${slot.id} slot` });
+    });
+  });
+}

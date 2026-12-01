@@ -97,6 +97,20 @@ for (const [w, h] of [
       await expect(page.getByRole('heading', { name: 'Weather report' })).toBeVisible({ timeout: 20_000 });
       expect(await auditTargets(page)).toEqual([]);
     });
+
+    test('garage (B34): the tab with a vehicle, a picked slot and its parts passes the audit', async ({ page }) => {
+      await page.evaluate(() => {
+        const ll = (window as unknown as { __lastLight: { place(s: string, x: number, z: number): void; garageKit(): void } }).__lastLight;
+        ll.place('garage', 30, 9);
+        ll.garageKit();
+      });
+      await page.getByRole('button', { name: 'Inventory' }).tap();
+      await page.getByRole('tab', { name: 'Garage', exact: true }).tap();
+      await page.getByRole('button', { name: 'Start a bicycle on the lift' }).tap();
+      await page.locator('[data-slot="wheels"]').tap();
+      await expect(page.locator('[data-fit="bike-wheels"]')).toBeVisible({ timeout: 15_000 });
+      expect(await auditTargets(page)).toEqual([]);
+    });
   });
 }
 

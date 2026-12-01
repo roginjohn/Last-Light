@@ -1,0 +1,137 @@
+import type { Content } from '../../content';
+import type { Part, Vehicle, VehicleStat } from '../../content/schemas';
+import type { Garage, GarageRefusal, OwnedVehicle } from '../../sim/garage';
+import type { Fitted, FullStats } from '../../sim/garage/stats';
+import type { GarageChoice, GarageSlotView, GarageVehicleView, GarageView } from '../../ui/garage/types';
+import { EN_GARAGE } from '../../ui/strings/enGarage';
+
+const G = EN_GARAGE;
+const reason = (r: GarageRefusal | null) => (r ? (G.reasons[r] ?? r) : null);
+const seconds = (s: number) => `${Math.max(0, Math.ceil(s))} s`;
+
+/** A part's own numbers, for its line in the picker ("+60 km/h · 2.5 L/km · heard 40 m"). */
+function partDetail(p: Part): string {
+  return (Object.entries(p.stats) as [VehicleStat, number | undefined][])
+    .filter(([, n]) => n !== undefined && n > 0)
+    .map(([k, n]) => G.partStats[k](n ?? 0))
+    .join(' · ');
+}
+
+/** The mockup's stats block. */
+function statsOf(def: Vehicle, s: FullStats): GarageVehicleView['stats'] {
+  const out: GarageVehicleView['stats'] = [{ label: G.stats.speed, value: G.kmh(s.speed) }];
+  if (def.model !== 'bicycle') out.push({ label: G.stats.fuel, value: G.lkm(s.fuel) }, { label: G.stats.tank, value: G.litres(s.tank) });
+  out.push({ label: G.stats.cargo, value: G.slots(s.cargo) }, { label: G.stats.noise, value: G.noise(s.noise), warn: s.noise >= 40 });
+  out.push({ label: G.stats.seats, value: G.seats(s.seats) });
+  if (def.slots.some((x) => x.kind === 'ram')) out.push({ label: G.stats.ram, value: G.ram[s.ram] ?? G.ram[0] });
+  if (def.slots.some((x) => x.kind === 'armor')) out.push({ label: G.stats.armor, value: G.armor(s.armor) });
+  if (def.slots.some((x) => x.kind === 'lights')) out.push({ label: G.stats.light, value: G.light(s.light) });
+  return out;
+}
+
+/** The parts on hand that fit an empty slot, one line per kind of part. */
+function choicesFor(content: Content, garage: Garage, veh: OwnedVehicle, def: Vehicle, slot: Vehicle['slots'][number]): GarageChoice[] {
+  return content.items.all.flatMap((i) => {
+    const p = i.part;
+    if (p?.kind !== slot.kind || !p.fits.includes(def.id)) return [];
+    const have = garage.have(i.id);
+    if (have.count === 0) return [];
+    return [
+      {
+        item: i.id,
+        name: i.name,
+        quality: p.quality,
+        wear: Math.min(1, have.best / p.durability),
+        count: have.count,
+        detail: partDetail(p),
+        reason: reason(garage.checkInstall(veh.uid, slot.id, i.id)),
+      },
+    ];
+  });
+}
+
+/** An empty slot's line: what it needs to be fitted, or whether it's needed to drive. */
+function emptyDetail(content: Content, slot: Vehicle['slots'][number], locked: boolean): string {
+  if (locked) {
+    const name = slot.tech && content.tech.has(slot.tech) ? content.tech.get(slot.tech).name : '';
+    return G.needs[slot.tech ?? ''] ?? G.needsTech(name);
+  }
+  return slot.required ? G.required : G.optional;
+}
+
+/** A fitted part's name, quality and wear left (0..1); null for an empty slot. */
+function fittedOf(content: Content, f: Fitted | undefined): { name: string; part: Part; wear: number } | null {
+  const item = f && content.items.has(f.item) ? content.items.get(f.item) : null;
+  if (!f || !item?.part) return null;
+  return { name: item.name, part: item.part, wear: Math.max(0, Math.min(1, f.durability / item.part.durability)) };
+}
+
+function slotView(content: Content, garage: Garage, veh: OwnedVehicle, def: Vehicle, slot: Vehicle['slots'][number]): GarageSlotView {
+  const f = veh.parts[slot.id];
+  const fit = fittedOf(content, f);
+  const job = garage.job();
+  const locked = !!slot.tech && !garage.knows(slot.tech);
+  const working = job?.uid === veh.uid && job.slot === slot.id ? job.progress / job.time : null;
+  return {
+    id: slot.id,
+    name: slot.name,
+    part: fit?.name ?? null,
+    detail: fit ? G.detail(G.quality[fit.part.quality] ?? '', fit.wear) : emptyDetail(content, slot, locked),
+    quality: fit?.part.quality ?? 0,
+    wear: fit?.wear ?? 0,
+    required: slot.required,
+    locked,
+    working,
+    choices: f ? [] : choicesFor(content, garage, veh, def, slot),
+    removeReason: f ? reason(garage.checkRemove(veh.uid, slot.id)) : null,
+  };
+}
+
+function vehicleView(content: Content, garage: Garage, veh: OwnedVehicle): GarageVehicleView | null {
+  const def = garage.defOf(veh.vehicle);
+  const stats = garage.stats(veh.uid);
+  if (!def || !stats) return null;
+  const missing = garage.missing(veh.uid);
+  const filled = def.slots.filter((s) => veh.parts[s.id]).length;
+  return {
+    uid: veh.uid,
+    name: veh.name,
+    kind: def.name,
+    sub: def.obtained === 'craft' ? G.sub.craft(stats.cargo) : G.sub.restore(stats.cargo),
+    title: G.title(def.name, veh.name, filled, def.slots.length),
+    slots: def.slots.map((s) => slotView(content, garage, veh, def, s)),
+    stats: statsOf(def, stats),
+    ready: missing.length === 0,
+    status: missing.length === 0 ? G.ready : G.missing(missing.map((id) => def.slots.find((s) => s.id === id)?.name ?? id).join(', ')),
+  };
+}
+
+/** The Garage tab (B34, mockup 25), built from the sim. A chunk of its own, loaded just after startup. */
+export function garageView(content: Content, garage: Garage): GarageView {
+  const job = garage.job();
+  const owner = job ? garage.vehicles().find((x) => x.uid === job.uid) : undefined;
+  const slotName = owner ? (garage.defOf(owner.vehicle)?.slots.find((s) => s.id === job?.slot)?.name ?? '') : '';
+  const frames = content.balance.vehicles.vehicles.filter((x) => x.frame && garage.have(x.frame).count > 0);
+  const vehicles = garage
+    .vehicles()
+    .map((x) => vehicleView(content, garage, x))
+    .filter((x): x is GarageVehicleView => !!x);
+  return {
+    heading: G.heading,
+    empty: vehicles.length > 0 ? null : garage.hasGarage() ? G.none : G.noGarage,
+    vehicles,
+    starts: frames.map((x) => ({ frame: x.frame ?? '', label: G.start(x.name), reason: reason(garage.checkStart(x.frame ?? '')) })),
+    job: job
+      ? {
+          uid: job.uid,
+          slot: job.slot,
+          label: G.working(job.kind === 'install' ? G.fitting : G.removing, slotName, seconds(job.time - job.progress)),
+          progress: job.progress / job.time,
+          left: seconds(job.time - job.progress),
+        }
+      : null,
+    note: G.note,
+    away: !garage.atHome(),
+    times: [content.balance.vehicles.install, content.balance.vehicles.remove],
+  };
+}

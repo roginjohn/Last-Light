@@ -101,7 +101,7 @@
     "model": "radio",
     "depth": 0.9,
     "tech": "electrics",
-    "description": "A shortwave set on a desk. Every morning it hears 2\u20133 messages: supply drops, horde warnings, the weather."
+    "description": "A shortwave set on a desk. Every morning it hears 2–3 messages: supply drops, horde warnings, the weather."
   },
   {
     "id": "smoker",
@@ -150,5 +150,31 @@
     "depth": 1.0,
     "tech": "farming",
     "description": "A raised bed for six plants. Plant seeds with E, keep it watered, harvest when it's ready."
+  },
+  {
+    "id": "garage",
+    "name": "Garage",
+    "kind": "station",
+    "tier": 2,
+    "hp": 220,
+    "cost": [
+      {
+        "item": "planks",
+        "count": 10
+      },
+      {
+        "item": "scrap-metal",
+        "count": 12
+      },
+      {
+        "item": "machine-parts",
+        "count": 2
+      }
+    ],
+    "tint": "#e67e22",
+    "model": "garage",
+    "depth": 2,
+    "tech": "vehicles",
+    "description": "A lift, a hoist and a tool wall. Makes vehicle parts, and builds vehicles from parts in slots."
   }
 ]
