@@ -11,12 +11,26 @@ import { getClock } from '../time';
 import { getZombies } from '../zombies';
 import { getRadio } from '../radio';
 import type { Container } from '../inventory/containers';
-import { boatsTick, boatY, isBoat, landing, launchSpot, moor } from './boats';
+import { boatsTick, boatY, haul, landing, moor } from './boats';
+import { debugReady } from './ready';
 import { cargoSide } from './cargo';
 import { batter, ram } from './contact';
 import { forwardSpeed } from './handling';
 import { driveTick, type HeldInput } from './motion';
-import { keep, nearest, park, rideOf, syncCars, towCandidate, towerOf, unpark, type CarState, type DriveWorld, type Ride } from './world';
+import {
+  isBoat,
+  keep,
+  nearest,
+  park,
+  rideOf,
+  syncCars,
+  towCandidate,
+  towerOf,
+  unpark,
+  type CarState,
+  type DriveWorld,
+  type Ride,
+} from './world';
 
 export type { CarState } from './world';
 
@@ -71,6 +85,8 @@ export interface Driving {
   actionAt(x: number, z: number): VehicleAction | null;
   /** 0..1 toward pouring the next litre while E is held. */
   pouring(): number;
+  /** Whether Rook could step out of what he's in now: a boat (B36) only beside land. */
+  canExit(): boolean;
   version(): number;
 }
 
@@ -296,41 +312,10 @@ export function registerDriving(
   addGroundField(sim, { lit, slow: (x, z) => (lit(x, z) ? rules.lightSlow : 1) });
 
   /** Debug: a vehicle with the best part for every slot, a full tank, parked beside Rook. */
-  const debugReady = (id: string) => {
-    const def = garage.defOf(id);
-    if (!def) return;
-    const parts = Object.fromEntries(
-      def.slots.flatMap((s) => {
-        const best = content.items.all
-          .filter((i) => i.part?.kind === s.kind && i.part.fits.includes(id))
-          .sort((a, b) => (b.part?.quality ?? 0) - (a.part?.quality ?? 0))[0];
-        return best?.part ? [[s.id, { item: best.id, durability: best.part.durability }]] : [];
-      }),
-    );
-    const veh = garage.adopt(id, def.name, parts);
-    if (!veh) return;
-    veh.fuel = garage.stats(veh.uid)?.tank ?? 0;
-    veh.at = (isBoat(def.handling) ? launchSpot(w, 0) : null) ?? { x: (T.x[e] ?? 0) + 2.5, z: T.z[e] ?? 0, rot: 0 };
-  };
-  /** A boat not in use is hauled to a launch spot (beside any boat already there). */
-  const haul = (ctx: SimContext, uid: number, launch: string) => {
-    const r = rideOf(w, uid);
-    if (!r || !isBoat(r.h) || w.driving === uid) return;
-    for (let i = 0; i < 6; i++) {
-      const at = launchSpot(w, i, launch);
-      if (!at) return;
-      if ([...w.cars.values()].some((c) => c.uid !== uid && Math.hypot(c.x - at.x, c.z - at.z) < 2)) continue;
-      r.veh.at = at;
-      r.veh.moored = true;
-      delete r.c.float;
-      w.bump();
-      return void ctx.events.emit('vehicle/hauled', { uid, launch });
-    }
-  };
   const readInput = (ctx: SimContext) => {
     for (const cmd of ctx.commands) {
-      if (cmd.type === 'vehicle/debugReady') debugReady(cmd.payload.vehicle);
-      if (cmd.type === 'vehicle/haul') haul(ctx, cmd.payload.uid, cmd.payload.launch);
+      if (cmd.type === 'vehicle/debugReady') debugReady(w, cmd.payload.vehicle, T.x[e] ?? 0, T.z[e] ?? 0);
+      if (cmd.type === 'vehicle/haul') haul(w, ctx, cmd.payload.uid, cmd.payload.launch);
       if (cmd.type !== 'vehicle/drive') continue;
       const p = cmd.payload;
       Object.assign(input, { mx: p.mx, mz: p.mz, brake: p.brake, horn: input.horn || p.horn, lights: input.lights || p.lights });
@@ -387,6 +372,10 @@ export function registerDriving(
     speed: speedOf,
     actionAt: (x, z) => (w.driving === null ? actionAt(x, z) : null),
     pouring: () => (held >= TAP ? Math.min(1, pourLeft / rules.pour) : 0),
+    canExit: () => {
+      const r = w.driving !== null ? rideOf(w, w.driving) : null;
+      return !r || !isBoat(r.h) || !!landing(w, r, free);
+    },
     version: () => version,
   };
   drivings.set(sim, handle);

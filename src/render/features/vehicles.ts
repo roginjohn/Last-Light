@@ -72,7 +72,12 @@ export function createVehicleRender(
         obj.add(model);
         obj.userData.sig = sig;
       }
-      tilt(obj, def.handling.length, def.handling.width, groundHeight);
+      // A boat (B36) rides the swell: its roll comes from the sim's hull; a land vehicle follows the ground.
+      const float = def.handling.draft ? driving.car(veh.uid)?.float : undefined;
+      if (float) {
+        obj.rotation.x = 0;
+        obj.rotation.z = float.roll;
+      } else tilt(obj, def.handling.length, def.handling.width, groundHeight);
     },
   );
 

@@ -1,9 +1,6 @@
 import type { SimContext } from '../simulation';
 import { afloat, driftOf, floatStep, mooringAt, restingFloat, rowing, swell } from './buoyancy';
-import { park, rideOf, unpark, type CarState, type DriveWorld, type Ride } from './world';
-
-/** A boat (B36): a vehicle whose handling has a draft. */
-export const isBoat = (h: Ride['h'] | undefined): boolean => !!h?.draft;
+import { isBoat, launchSpot, park, rideOf, unpark, type CarState, type DriveWorld, type Ride } from './world';
 
 /** The water's depth and surface level at (x, z) (the ground's height on land). */
 export function waterAt(w: DriveWorld, x: number, z: number): { depth: number; level: number; flow: { x: number; z: number } | null } {
@@ -22,7 +19,7 @@ export function boatY(w: DriveWorld, c: CarState, draft: number): number {
  * Whether the boat can't go to (x, z): too shallow for its draft (it runs aground at the shore, as
  * a car stops at deep water).
  */
-export const aground = (w: DriveWorld, x: number, z: number, draft: number): boolean => !afloat(waterAt(w, x, z).depth, draft);
+const aground = (w: DriveWorld, x: number, z: number, draft: number): boolean => !afloat(waterAt(w, x, z).depth, draft);
 
 /** Rowing this tick (B36): stamina spent while the oars pull, and the share of top speed left. */
 export function row(w: DriveWorld, r: Ride, pulling: boolean, dt: number): number {
@@ -87,11 +84,18 @@ export function moor(w: DriveWorld, r: Ride): void {
   r.veh.moored = !!mooringAt(rules.moorings, r.c.x, r.c.z, rules.moor);
 }
 
-/** Where a boat without a place waits: at the first launch spot, side by side along the shore. */
-export function launchSpot(w: DriveWorld, i: number, launch?: string): { x: number; z: number; rot: number } | null {
-  const list = w.content.balance.vehicles.water.launches;
-  const l = list.find((x) => x.id === launch) ?? list[0];
-  if (!l) return null;
-  const side = i === 0 ? 0 : Math.ceil(i / 2) * (i % 2 ? 1 : -1);
-  return { x: l.x + Math.cos(l.rot) * side * 2.6, z: l.z - Math.sin(l.rot) * side * 2.6, rot: l.rot };
+/** A boat not in use is hauled to a launch spot (beside any boat already there), tied up. */
+export function haul(w: DriveWorld, ctx: SimContext, uid: number, launch: string): void {
+  const r = rideOf(w, uid);
+  if (!r || !isBoat(r.h) || w.driving === uid) return;
+  for (let i = 0; i < 6; i++) {
+    const at = launchSpot(w, i, launch);
+    if (!at) return;
+    if ([...w.cars.values()].some((c) => c.uid !== uid && Math.hypot(c.x - at.x, c.z - at.z) < 2)) continue;
+    r.veh.at = at;
+    r.veh.moored = true;
+    delete r.c.float;
+    w.bump();
+    return void ctx.events.emit('vehicle/hauled', { uid, launch });
+  }
 }

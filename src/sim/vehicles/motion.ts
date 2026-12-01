@@ -1,8 +1,8 @@
 import type { SimContext } from '../simulation';
-import { isBoat, row, waterAt } from './boats';
+import { row, waterAt } from './boats';
 import { frontSlot, wear } from './contact';
 import { controlsFor, forwardSpeed, fuelUsed, stepCar, type DriveInput, type Surface } from './handling';
-import { rideOf, type DriveWorld, type Ride } from './world';
+import { isBoat, rideOf, type DriveWorld, type Ride } from './world';
 
 /** The driver's input, held between commands: the horn and lights are presses, used once. */
 export interface HeldInput extends DriveInput {
@@ -65,9 +65,7 @@ function spend(w: DriveWorld, ctx: SimContext, r: Ride, rate: number, moved: num
     veh.fuel = Math.max(0, veh.fuel - fuelUsed(moved, rate, w.rules.idle, ctx.dt, towing ? w.rules.towFuel : 1));
     if (veh.fuel === 0) ctx.events.emit('vehicle/empty', { uid: veh.uid, name: veh.name });
   }
-  for (const s of def.slots)
-    if (WEARS.has(s.kind) && wear(veh, def, s.id, (w.rules.wearPerKm * moved) / 1000))
-      w.broke(ctx, veh, s.id);
+  for (const s of def.slots) if (WEARS.has(s.kind) && wear(veh, def, s.id, (w.rules.wearPerKm * moved) / 1000)) w.broke(ctx, veh, s.id);
 }
 
 /** The body against the world: it slides along walls and stops at deep water; a hard knock wears the front. */

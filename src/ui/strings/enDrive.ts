@@ -23,6 +23,8 @@ export const EN_DRIVE = {
     hitch: (name: string) => `Hitch ${name}`,
     unhitch: (name: string) => `Unhitch ${name}`,
     exit: 'Get out',
+    /** A boat out on open water (B36): no getting out until it's beside the shore or a pier. */
+    row: 'Row to the shore or a pier to get out',
     hints: 'Space brake · Click or H horn · L lights · E get out',
     horn: 'Horn',
     brake: 'Brake',
@@ -36,6 +38,9 @@ export const EN_DRIVE = {
       broke: (name: string, part: string) => `${name}: the ${part.toLowerCase()} is worn out. Mend it at the Garage`,
       hitched: (on: boolean) => (on ? 'Trailer hitched' : 'Trailer unhitched'),
       full: (name: string) => `${name}'s tank is full`,
+      noLand: 'Nowhere to step out here: row to the shore or a pier',
+      moored: (name: string, on: boolean) => (on ? `${name} is tied up at the mooring` : `${name} isn't tied up: it will drift`),
+      hauled: (name: string, place: string) => `${name} hauled to ${place}`,
     },
   },
 };

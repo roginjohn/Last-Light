@@ -9,7 +9,6 @@ import type { Garage, OwnedVehicle } from '../garage';
 import type { FullStats } from '../garage/stats';
 import type { SimContext, Simulation } from '../simulation';
 import type { Zombies } from '../zombies';
-import { isBoat, launchSpot } from './boats';
 import type { Float } from './buoyancy';
 import type { Car } from './handling';
 
@@ -154,4 +153,16 @@ export function towCandidate(w: DriveWorld, t: Ride): OwnedVehicle | undefined {
       rz = r.c.z - Math.cos(r.c.heading) * (r.h.length / 2);
     return Math.hypot(rx - hx, rz - hz) < w.rules.reach * 1.6;
   });
+}
+
+/** A boat (B36): a vehicle whose handling has a draft. */
+export const isBoat = (h: Ride['h'] | undefined): boolean => !!h?.draft;
+
+/** Where a boat without a place waits: at the first launch spot, side by side along the shore. */
+export function launchSpot(w: DriveWorld, i: number, launch?: string): { x: number; z: number; rot: number } | null {
+  const list = w.content.balance.vehicles.water.launches;
+  const l = list.find((x) => x.id === launch) ?? list[0];
+  if (!l) return null;
+  const side = i === 0 ? 0 : Math.ceil(i / 2) * (i % 2 ? 1 : -1);
+  return { x: l.x + Math.cos(l.rot) * side * 2.6, z: l.z - Math.sin(l.rot) * side * 2.6, rot: l.rot };
 }

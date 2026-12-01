@@ -119,7 +119,7 @@ function Gear({ p }: { p: Shared }): JSX.Element {
 }
 
 const stashTitle = (p: Shared, stash: readonly (SlotView | null)[]) =>
-  `${I.stash} · ${used(stash)} / ${stash.length}${p.stashOpen ? '' : ` (${I.stashFar})`}`;
+  `${p.view.stashName ?? I.stash} · ${used(stash)} / ${stash.length}${p.stashOpen ? '' : ` (${I.stashFar})`}`;
 
 /** Desktop and tablet (B13, mockup 08): equipment, backpack + stash, details in three columns. */
 function DesktopLayout({ p, sel }: { p: Shared; sel: SlotView | null }): JSX.Element {
@@ -187,7 +187,7 @@ function PhoneLayout({
     ['equipment', I.equippedShort],
     ['backpack', `${I.backpack} · ${used(view.backpack)}/${view.backpack.length}`],
   ];
-  if (view.stash) segs.push(['stash', `${I.stashShort} · ${used(view.stash)}/${view.stash.length}`]);
+  if (view.stash) segs.push(['stash', `${view.stashName ?? I.stashShort} · ${used(view.stash)}/${view.stash.length}`]);
   return (
     <>
       <header>

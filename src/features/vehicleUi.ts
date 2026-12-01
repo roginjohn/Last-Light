@@ -102,6 +102,13 @@ export function drivingUi({ sim, content, hud, rook }: UiDeps, g: Garage, d: Dri
   sim.events.on('vehicle/empty', (e) => feed(D.feed.empty(e.name)));
   sim.events.on('vehicle/broke', (e) => feed(D.feed.broke(e.name, slotName(e.uid, e.slot))));
   sim.events.on('vehicle/hitched', (e) => feed(D.feed.hitched(e.on)));
+  const nameOf = (uid: number) => g.vehicles().find((x) => x.uid === uid)?.name ?? '';
+  sim.events.on('vehicle/noLand', () => feed(D.feed.noLand));
+  sim.events.on('vehicle/moored', (e) => feed(D.feed.moored(nameOf(e.uid), e.moored)));
+  sim.events.on('vehicle/hauled', (e) => {
+    const place = content.balance.vehicles.water.launches.find((l) => l.id === e.launch)?.name ?? '';
+    feed(D.feed.hauled(nameOf(e.uid), place));
+  });
   sim.events.on('vehicle/refuelled', (e) => {
     const veh = g.vehicles().find((x) => x.uid === e.uid);
     if (veh && e.litres >= (g.stats(e.uid)?.tank ?? Infinity) - 0.01) feed(D.feed.full(veh.name));
@@ -110,6 +117,7 @@ export function drivingUi({ sim, content, hud, rook }: UiDeps, g: Garage, d: Dri
   const promptFor = (): Prompt | null => {
     const T = sim.c.Transform;
     const uid = d.driving();
+    if (uid !== null && !d.canExit()) return { key: '', text: D.row, detail: '' };
     if (uid !== null) return Math.abs(d.speed(uid)) < 1.5 ? { key: 'E', text: D.exit, detail: '' } : null;
     const a = d.actionAt(T.x[rook.eid] ?? 0, T.z[rook.eid] ?? 0);
     if (!a) return null;

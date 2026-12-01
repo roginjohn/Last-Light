@@ -104,6 +104,14 @@ function slotView(content: Content, garage: Garage, veh: OwnedVehicle, def: Vehi
   };
 }
 
+/** Where a boat can be hauled (B36): every launch spot, and whether it's there now. */
+function haulsOf(content: Content, veh: OwnedVehicle): NonNullable<GarageVehicleView['hauls']> {
+  return content.balance.vehicles.water.launches.map((l) => {
+    const here = !!veh.at && Math.hypot(veh.at.x - l.x, veh.at.z - l.z) < 6;
+    return { launch: l.id, label: here ? G.hauledHere(l.name) : G.haul(l.name), here };
+  });
+}
+
 function vehicleView(content: Content, garage: Garage, veh: OwnedVehicle): GarageVehicleView | null {
   const def = garage.defOf(veh.vehicle);
   const stats = garage.stats(veh.uid);
@@ -119,7 +127,13 @@ function vehicleView(content: Content, garage: Garage, veh: OwnedVehicle): Garag
     slots: def.slots.map((s) => slotView(content, garage, veh, def, s)),
     stats: statsOf(def, stats, veh.fuel),
     ready: missing.length === 0,
-    status: missing.length === 0 ? G.ready : G.missing(missing.map((id) => def.slots.find((s) => s.id === id)?.name ?? id).join(', ')),
+    ...(def.handling?.draft ? { hauls: haulsOf(content, veh) } : {}),
+    status:
+      missing.length === 0
+        ? def.handling?.draft
+          ? G.readyBoat
+          : G.ready
+        : G.missing(missing.map((id) => def.slots.find((s) => s.id === id)?.name ?? id).join(', ')),
   };
 }
 

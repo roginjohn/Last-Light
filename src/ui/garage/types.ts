@@ -53,6 +53,8 @@ export interface GarageVehicleView {
   ready: boolean;
   /** "Ready to drive" or what's missing. */
   status: string;
+  /** A boat's launch spots to haul it to (B36); `here` where it is now. */
+  hauls?: { launch: string; label: string; here: boolean }[];
 }
 
 /** The Garage tab (B34, mockup 25). */
@@ -80,4 +82,6 @@ export interface GarageActions {
   cancel(): void;
   start(frame: string): void;
   repair(vehicle: number, slot: string): void;
+  /** Hauls a boat to a launch spot (B36). */
+  haul(uid: number, launch: string): void;
 }

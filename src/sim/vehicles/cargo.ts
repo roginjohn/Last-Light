@@ -7,7 +7,7 @@ import type { DriveWorld } from './world';
  * own container. In it or beside it, its cargo takes the stash's place in the inventory, so the usual
  * moves load and unload it. Its slots are the owned record's `cargo`, so they're saved with it.
  */
-export function cargoBox(w: DriveWorld, boxes: Map<number, Container>, uid: number): Container | null {
+function cargoBox(w: DriveWorld, boxes: Map<number, Container>, uid: number): Container | null {
   const veh = w.garage.vehicles().find((x) => x.uid === uid);
   const size = w.statsOf(uid)?.cargo ?? 0;
   if (!veh) return null;

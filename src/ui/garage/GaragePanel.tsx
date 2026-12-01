@@ -166,6 +166,22 @@ export function GaragePanel({ v, a, phone }: { v: GarageView; a: GarageActions; 
             ))}
           </dl>
           <p class={`ll-garage-status${veh.ready ? ' ready' : ''}`}>{veh.status}</p>
+          {veh.hauls && (
+            <div class="ll-garage-hauls">
+              {veh.hauls.map((h) => (
+                <button
+                  key={h.launch}
+                  type="button"
+                  class="ll-btn"
+                  disabled={h.here}
+                  onClick={() => a.haul(veh.uid, h.launch)}
+                  data-haul={h.launch}
+                >
+                  {h.label}
+                </button>
+              ))}
+            </div>
+          )}
           <p class="ll-garage-note">{v.note}</p>
         </div>
       )}
