@@ -25,7 +25,9 @@ export default [
   {
     name: 'All JS players can load (incl. lazy chunks: menus, High-tier post; brotli)',
     path: ['dist/assets/*.js', '!dist/assets/tile.worker-*.js', ...DEV.map((d) => `!dist/assets/${d}-*.js`)],
-    limit: '340 kB',
+    // B38 (ADR 0043): 340 → 360 kB. Everything past startup loads after play begins, a chunk at a time;
+    // startup (above) is what a player waits for, and it keeps its 250 kB.
+    limit: '360 kB',
   },
   {
     // B35 (ADR 0040): tools that only load behind ?editor=1, ?lookdev=, ?anim=, ?debug=1.

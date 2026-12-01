@@ -184,8 +184,8 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
     const b = walls.box[i]!;
     hitEvent.wall = i;
     hitEvent.hp = walls.hp[i]!;
-    hitEvent.x = T.x[h.eid]!;
-    hitEvent.z = T.z[h.eid]!;
+    hitEvent.x = h.eid >= 0 ? T.x[h.eid]! : b.x; // a simulated siege's blows have no zombie (B38)
+    hitEvent.z = h.eid >= 0 ? T.z[h.eid]! : b.z;
     sim.events.emit('base/wallHit', hitEvent);
     if (walls.hp[i]! > 0) return;
     lower(i);
