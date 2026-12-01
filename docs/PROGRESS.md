@@ -80,7 +80,7 @@
   - **ramming:** walkers under a fast pickup, pushed when slow, a Brute stops it, a bicycle rams nothing;
   - **in the game:** getting in and out (only nearly stopped), a missing part stops it, fuel runs out and rolls to a stop, refuelling by holding E, ramming a walker and stopping at a Brute, the horn and headlights, the trailer hitched and following, night damage away from the Garage, saves; repairs on the lift.
 - The e2e run drives the pickup up the highway, brakes and gets out. The phone audit covers the driving controls.
-- The single-core e2e run: E2E_RESULT.
+- The single-core e2e run: 170 passed, 6 failed, 14 skipped. Fixed here: the map soak counted the donors' many small meshes as new geometry, so donors and vehicles are now baked into a mesh per material; it passes. Farming passed on a single-core rerun. Four phone screenshots timed out on one core and match with normal cores, as in earlier batches. The world walk passed this time.
 
 ---
 
