@@ -1,0 +1,89 @@
+/* The vehicle HUD (B35): bottom centre while driving, where the weapon card sits on foot. */
+.ll-veh {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--safe-b, 0px) + var(--ll-edge));
+  transform: translateX(-50%);
+  min-width: 300px;
+  padding: 10px 16px 12px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 16px;
+  align-items: center;
+  pointer-events: none;
+}
+.ll-veh header {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.ll-veh-lights {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ll-track);
+  color: var(--ll-muted);
+}
+.ll-veh-lights.on {
+  background: #f2c14b;
+  color: #262a27;
+}
+.ll-veh-speed b {
+  display: block;
+  font-size: 40px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.ll-veh-speed small {
+  color: var(--ll-muted);
+}
+.ll-veh-bars {
+  display: grid;
+  gap: 6px;
+}
+.ll-veh-bar {
+  display: grid;
+  grid-template-columns: 74px minmax(80px, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.ll-veh-bar small {
+  color: var(--ll-muted);
+}
+.ll-veh-bar i {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--ll-track);
+  overflow: hidden;
+}
+.ll-veh-bar i b {
+  display: block;
+  height: 100%;
+  background: var(--ll-good);
+}
+.ll-veh-bar.warn i b {
+  background: var(--ll-health);
+}
+.ll-veh-tow,
+.ll-veh-hints {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 12px;
+  color: var(--ll-muted);
+}
+[data-size^='phone'] .ll-veh {
+  min-width: 0;
+  padding: 6px 10px 8px;
+  left: calc(var(--safe-l, 0px) + 120px);
+  transform: none;
+  bottom: calc(var(--safe-b, 0px) + 8px);
+}
+[data-size^='phone'] .ll-veh-speed b {
+  font-size: 28px;
+}
+[data-size^='phone'] .ll-veh-bar {
+  grid-template-columns: 56px 80px auto;
+}

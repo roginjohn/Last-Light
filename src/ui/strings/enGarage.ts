@@ -15,6 +15,7 @@ export const EN_GARAGE = {
   detail: (quality: string, wear: number) => `${quality} · ${Math.round(wear * 100)}%`,
   fit: (s: number) => `Install part · ${s} s`,
   remove: (s: number) => `Take off · ${s} s`,
+  repair: (s: number, cost: string) => `Repair · ${s} s (${cost})`,
   cancel: 'Stop',
   start: (name: string) => `Start a ${name.toLowerCase()} on the lift`,
   pick: 'Pick a slot to fit or take off a part.',
@@ -33,6 +34,7 @@ export const EN_GARAGE = {
     noise: 'Engine noise',
     ram: 'Ram',
     seats: 'Seats',
+    inTank: 'In the tank',
     tank: 'Tank',
     armor: 'Armor',
     light: 'Headlights',
@@ -72,5 +74,6 @@ export const EN_GARAGE = {
     room: 'No room',
     max: 'No room at home',
     frame: 'Not a frame',
+    whole: 'Whole',
   } as Record<string, string>,
 };

@@ -241,5 +241,72 @@
       "item": "vehicle-lights",
       "count": 1
     }
+  },
+  {
+    "id": "trailer-frame",
+    "name": "Trailer frame",
+    "group": "vehicle",
+    "station": "garage",
+    "time": 20,
+    "inputs": [
+      {
+        "item": "scrap-metal",
+        "count": 10
+      },
+      {
+        "item": "planks",
+        "count": 4
+      },
+      {
+        "item": "nails",
+        "count": 6
+      }
+    ],
+    "output": {
+      "item": "trailer-frame",
+      "count": 1
+    }
+  },
+  {
+    "id": "moto-seat",
+    "name": "Moto seat",
+    "group": "vehicle",
+    "station": "garage",
+    "time": 8,
+    "inputs": [
+      {
+        "item": "cloth",
+        "count": 2
+      },
+      {
+        "item": "tape",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "moto-seat",
+      "count": 1
+    }
+  },
+  {
+    "id": "moto-tank",
+    "name": "Moto tank",
+    "group": "vehicle",
+    "station": "garage",
+    "time": 14,
+    "inputs": [
+      {
+        "item": "scrap-metal",
+        "count": 5
+      },
+      {
+        "item": "tape",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "moto-tank",
+      "count": 1
+    }
   }
 ]

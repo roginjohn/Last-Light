@@ -100,3 +100,48 @@ export function bicycle(k: BuildKit, filled: FilledSlots): THREE.Group {
   g.name = 'bicycle';
   return g;
 }
+
+/** A motorbike (B35): frame and tank, then wheels, engine, seat as they're fitted. Built along +x. */
+export function motorbike(k: BuildKit, filled: FilledSlots, paint = '#8a2f2a'): THREE.Group {
+  const g = new THREE.Group();
+  g.add(at(k.mesh(box(1.3, 0.08, 0.12), PALETTE.steel), 0, 0.5, 0, 0, 0, 0.1));
+  g.add(at(k.mesh(box(0.08, 0.7, 0.08), PALETTE.steel), 0.62, 0.72, 0, 0, 0, -0.35));
+  g.add(at(k.mesh(box(0.08, 0.08, 0.7), PALETTE.steel), 0.7, 1.05, 0));
+  if (filled.has('tank')) g.add(at(k.mesh(rbox(0.5, 0.22, 0.32, 0.08, 1), paint, { roughness: 0.5, metalness: 0.3 }), 0.25, 0.78, 0));
+  if (filled.has('engine')) g.add(at(k.mesh(box(0.42, 0.34, 0.3), '#5b5f63', { metalness: 0.5 }), 0.05, 0.42, 0));
+  if (filled.has('seat')) g.add(at(k.mesh(rbox(0.55, 0.1, 0.28, 0.04, 1), PALETTE.boots), -0.3, 0.8, 0));
+  if (filled.has('battery')) g.add(at(k.mesh(box(0.16, 0.14, 0.14), '#2a2c2e'), -0.2, 0.55, 0.12));
+  for (const x of [-0.62, 0.68])
+    g.add(
+      at(
+        k.mesh(
+          filled.has('wheels') ? new THREE.TorusGeometry(0.3, 0.08, 6, 16) : CYL(0.1, 0.12, 8),
+          filled.has('wheels') ? PALETTE.tire : PALETTE.rust,
+        ),
+        x,
+        0.34,
+        0,
+        filled.has('wheels') ? 0 : Math.PI / 2,
+      ),
+    );
+  g.add(at(k.mesh(box(0.06, 0.08, 0.14), PALETTE.lamp, { emissive: '#ffd27a', emissiveIntensity: 0.4 }), 0.78, 0.95, 0));
+  g.name = 'motorbike';
+  return g;
+}
+
+/** A trailer (B35): drawbar and axle, then its wheels and bed. Built along +x, the hitch at +x. */
+export function trailer(k: BuildKit, filled: FilledSlots): THREE.Group {
+  const g = new THREE.Group();
+  g.add(at(k.mesh(box(2.2, 0.12, 1.2), PALETTE.steel), 0, 0.42, 0));
+  g.add(at(k.mesh(box(0.9, 0.08, 0.08), PALETTE.steel), 1.5, 0.42, 0));
+  if (filled.has('bed')) {
+    g.add(at(k.mesh(box(2.2, 0.06, 1.6), PALETTE.woodD), 0, 0.52, 0));
+    for (const z of [-0.78, 0.78]) g.add(at(k.mesh(box(2.2, 0.4, 0.06), PALETTE.wood2), 0, 0.74, z));
+    g.add(at(k.mesh(box(0.06, 0.4, 1.6), PALETTE.wood2), -1.1, 0.74, 0));
+  }
+  for (const z of [-0.85, 0.85])
+    if (filled.has('wheels')) g.add(at(k.mesh(CYL(0.36, 0.26, 14), PALETTE.tire), -0.1, 0.36, z, Math.PI / 2));
+    else g.add(at(k.mesh(CYL(0.15, 0.18, 8), PALETTE.rust), -0.1, 0.26, z, Math.PI / 2));
+  g.name = 'trailer';
+  return g;
+}

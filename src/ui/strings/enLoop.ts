@@ -198,23 +198,10 @@ export const EN_LOOP = {
       rain: 'It waters the garden; zombies see a little less far',
     } as Record<string, string>,
   },
-  /** The Garage and vehicles (B34); the tab's own text is in enGarage. */
-  garage: {
-    tab: 'Garage',
-    strip: (name: string) => `Strip ${name} for its frame`,
-    why: {
-      tool: (name: string) => `${name}: you need a wrench`,
-      garage: (name: string) => `${name}: build a Garage at home first`,
-      max: (name: string) => `${name}: no room at home for another vehicle`,
-    },
-    feed: {
-      stripped: (name: string) => `${name} is stripped and hauled onto the Garage lift (Bag → Garage)`,
-      started: (name: string) => `${name} is on the Garage lift`,
-      fitted: (part: string, name: string) => `Fitted: ${part} on ${name}`,
-      removed: (part: string, where: string) => `Took off the ${part.toLowerCase()} (in your ${where})`,
-      ready: (name: string) => `${name} has every part it needs to drive`,
-    },
-  },
+  /** The Garage and vehicles (B34): the tab's name; the rest loads with them (enGarage, enDrive). */
+  garage: { tab: 'Garage' },
+  /** Driving (B35): the touch buttons' names; the rest loads with driving (enDrive). */
+  drive: { horn: 'Horn', brake: 'Brake', lights: 'Lights' },
   /** Water (B26). */
   water: {
     swim: 'Swimming: no weapons, and it wears you out',

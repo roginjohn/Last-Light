@@ -4,6 +4,7 @@ import { persist, S } from '../persist';
 import type { Balance, Content } from '../../content';
 import { f32 } from '../components';
 import { modifiersOf } from '../progression/modifiers';
+import { readInput, type Input } from './input';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
 import { PlayerAttack, type AttackStores } from './attack';
 import { regen, spend } from './stamina';
@@ -56,6 +57,8 @@ export const PlayerState = {
   Down: 7,
   Repair: 8,
   Swim: 9,
+  /** In a vehicle (B35): the vehicle moves him; he doesn't walk, swing or dodge. */
+  Seated: 10,
 } as const;
 type PlayerStateId = (typeof PlayerState)[keyof typeof PlayerState];
 
@@ -82,20 +85,11 @@ interface PlayerStores {
   water: Uint8Array;
   /** 0..1: how full the backpack is (the inventory sets it; a full pack slows swimming, B26). */
   load: Float32Array;
+  /** In a vehicle (B35): 0 on foot, 1 riding in the open (bicycle, motorbike), 2 shut inside (pickup: hits can't reach him). */
+  seated: Uint8Array;
 }
 
 type Tuning = Balance['player'];
-type Input = {
-  mx: number;
-  mz: number;
-  sprint: boolean;
-  crouchPresses: number;
-  dodge: boolean;
-  attack: boolean;
-  aimX: number;
-  aimZ: number;
-  interact: boolean;
-};
 
 export interface PlayerHandle {
   eid: number;
@@ -137,6 +131,7 @@ export function registerPlayer(sim: Simulation, content: Content, spawn = { x: 0
     dodgeZ: f32(),
     dodgeBuffer: f32(),
     interact: new Uint8Array(n),
+    seated: new Uint8Array(n),
   };
   const home = { x: spawn.x, z: spawn.z };
   const eid = sim.spawn(spawn.x, 0, spawn.z);
@@ -204,6 +199,15 @@ export function registerPlayer(sim: Simulation, content: Content, spawn = { x: 0
           continue;
         }
         Player.interact[e] = input.interact ? 1 : 0;
+        // In a vehicle (B35): the driving module moves him; shut inside, nothing reaches him.
+        if (Player.seated[e]) {
+          Velocity.x[e] = Velocity.z[e] = 0;
+          Player.state[e] = PlayerState.Seated;
+          attack.cancel(e);
+          combat.Defense.immune[e] = Player.seated[e] === 2 ? 1 : 0;
+          regen(e, Player, effective(e), ctx.dt);
+          continue;
+        }
         const T = ctx.world.components.Transform;
         const band = waterBand(sim, T.x[e]!, T.z[e]!);
         Player.water[e] = band;
@@ -259,25 +263,6 @@ export function registerPlayer(sim: Simulation, content: Content, spawn = { x: 0
   });
   players.set(sim, handle);
   return handle;
-}
-
-function readInput(ctx: SimContext, held: Input): Input {
-  held.crouchPresses = 0;
-  held.dodge = false;
-  held.attack = false;
-  for (const c of ctx.commands) {
-    if (c.type !== 'player/input') continue;
-    held.mx = c.payload.move.x;
-    held.mz = c.payload.move.z;
-    held.sprint = c.payload.sprint;
-    if (c.payload.crouch) held.crouchPresses++;
-    if (c.payload.dodge) held.dodge = true;
-    if (c.payload.attack) held.attack = true;
-    held.aimX = c.payload.aim?.x ?? 0;
-    held.aimZ = c.payload.aim?.z ?? 0;
-    held.interact = c.payload.interact ?? false;
-  }
-  return held;
 }
 
 type WaterTuning = Balance['water'];

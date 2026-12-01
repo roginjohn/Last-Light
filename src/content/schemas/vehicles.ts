@@ -61,8 +61,35 @@ const VehicleSchema = v.strictObject({
   obtained: v.picklist(['craft', 'restore']),
   /** Crafted vehicles: the frame item that starts one on the lift. */
   frame: v.optional(Id),
-  model: v.picklist(['bicycle', 'pickup']),
+  model: v.picklist(['bicycle', 'pickup', 'motorbike', 'trailer']),
   base: VehicleStatsSchema,
+  /** How it drives (B35): see HandlingSchema. */
+  handling: v.optional(
+    v.strictObject({
+      /** Kilograms: ramming pushes through lighter things and stops against heavier ones. */
+      mass: Positive,
+      /** Body size, metres (its collider, and how far in front it hits). */
+      length: Positive,
+      width: Positive,
+      /** Front to rear axle, metres: a longer one turns wider. */
+      wheelbase: Positive,
+      /** m/s² of acceleration at full throttle, and of braking. */
+      accel: Positive,
+      brake: Positive,
+      /** Greatest steering angle, radians. */
+      steer: v.pipe(v.number(), v.gtValue(0), v.maxValue(1.2)),
+      /** How fast sideways sliding dies away (per second): higher grips harder. */
+      grip: Positive,
+      /** Top speed in reverse, as a share of the forward one. */
+      reverse: v.pipe(v.number(), v.gtValue(0), v.maxValue(1)),
+      /** Top speed off the road, as a share (all-terrain wheels raise it, B35). */
+      offroad: v.pipe(v.number(), v.gtValue(0), v.maxValue(1)),
+      /** Rook rides on it, seen (bicycle, motorbike), rather than shut inside (pickup): zombies can reach him. */
+      exposed: v.optional(v.boolean(), false),
+    }),
+  ),
+  /** Towed, never driven (the trailer, B35): its cargo adds to the vehicle that tows it. */
+  towed: v.optional(v.boolean(), false),
   slots: v.pipe(v.array(SlotSchema), v.minLength(1)),
   description: v.pipe(v.string(), v.maxLength(160)),
 });
@@ -95,10 +122,53 @@ export const VehiclesBalanceSchema = v.strictObject({
   max: v.pipe(Count, v.maxValue(6)),
   /** A part's speed and ram count for this share at no durability left, rising to all of it when whole. */
   wornShare: v.pipe(v.number(), v.minValue(0), v.maxValue(1)),
+  /** Repairing a part on the lift (B35): what it costs, the share of its durability it gives back, and the seconds of work. */
+  repair: v.strictObject({
+    cost: v.array(v.strictObject({ item: Id, count: Count })),
+    share: v.pipe(v.number(), v.gtValue(0), v.maxValue(1)),
+    time: Positive,
+  }),
   /** Stripping a donor: the tool needed, seconds holding interact, and how close Rook must be (metres). */
   strip: v.strictObject({ tool: v.picklist(TOOLS), hold: Positive, reach: Positive, noise: NonNegative }),
   vehicles: v.pipe(v.array(VehicleSchema), v.minLength(1)),
   donors: v.array(DonorSchema),
+  /** Driving (B35). */
+  drive: v.strictObject({
+    /** How close Rook must be to get in, refuel or hitch, metres. */
+    reach: Positive,
+    /** The item poured into tanks, litres per unit, and seconds to pour one. */
+    fuel: Id,
+    litres: Positive,
+    pour: Positive,
+    /** Litres an hour a running engine burns standing still. */
+    idle: NonNegative,
+    /** A running engine is heard every `noiseEvery` seconds, at its noise × (idleNoise … 1 at top speed). */
+    noiseEvery: Positive,
+    idleNoise: v.pipe(v.number(), v.minValue(0), v.maxValue(1)),
+    /** The horn: heard this far, at most once per `hornEvery` seconds (a lure). */
+    horn: NonNegative,
+    hornEvery: Positive,
+    /** Ramming: below `ramMin` m/s a zombie is only pushed; above, it takes `ramDamage` per m/s (scaled by the mass ratio and the ram level). */
+    ramMin: Positive,
+    ramDamage: Positive,
+    /** Ram levels: damage × this per level; part wear per hit ÷ (1 + level). */
+    ramBonus: NonNegative,
+    /** Durability lost: per km driven (engine and wheels), per m/s of a hit (front parts), and per zombie blow. */
+    wearPerKm: NonNegative,
+    wearPerHit: NonNegative,
+    wearPerBlow: NonNegative,
+    /** Hitting the world faster than this (m/s) wears the front parts. */
+    crashMin: Positive,
+    /** Headlights: their cone's half-angle (radians) and the speed multiplier for zombies caught in it. */
+    lightAngle: v.pipe(v.number(), v.gtValue(0), v.maxValue(1.5)),
+    lightSlow: v.pipe(v.number(), v.gtValue(0), v.maxValue(1)),
+    /** A trailer behind: acceleration × `towAccel`, fuel use × `towFuel`; the hitch is this far behind the towing vehicle's centre. */
+    towAccel: v.pipe(v.number(), v.gtValue(0), v.maxValue(1)),
+    towFuel: v.pipe(v.number(), v.minValue(1)),
+    /** Parked outside: within this distance of a standing Garage a vehicle is safe at night; elsewhere each night hour wears every part by `nightWear`. */
+    safe: Positive,
+    nightWear: NonNegative,
+  }),
 });
 
 export type Vehicle = v.InferOutput<typeof VehicleSchema>;

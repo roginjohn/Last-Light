@@ -52,7 +52,7 @@ describe('Garage tab view (B34, mockup 25)', () => {
     const wheels = bike.slots.find((s) => s.id === 'wheels')!;
     expect(wheels).toMatchObject({ part: null, required: true, detail: 'Needed to drive' });
     expect(wheels.choices).toEqual([
-      { item: 'bike-wheels', name: 'Bike wheels', quality: 2, wear: 30 / 80, count: 1, detail: '+14 km/h', reason: null },
+      { item: 'bike-wheels', name: 'Bike wheels', quality: 2, wear: 30 / 80, count: 1, detail: '+16 km/h', reason: null },
     ]);
     expect(bike.slots.find((s) => s.id === 'drive')!.choices).toEqual([]);
   });

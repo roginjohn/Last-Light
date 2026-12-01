@@ -18,11 +18,12 @@ function partDetail(p: Part): string {
 }
 
 /** The mockup's stats block. */
-function statsOf(def: Vehicle, s: FullStats): GarageVehicleView['stats'] {
+function statsOf(def: Vehicle, s: FullStats, fuel: number): GarageVehicleView['stats'] {
   const out: GarageVehicleView['stats'] = [{ label: G.stats.speed, value: G.kmh(s.speed) }];
   if (def.model !== 'bicycle') out.push({ label: G.stats.fuel, value: G.lkm(s.fuel) }, { label: G.stats.tank, value: G.litres(s.tank) });
   out.push({ label: G.stats.cargo, value: G.slots(s.cargo) }, { label: G.stats.noise, value: G.noise(s.noise), warn: s.noise >= 40 });
   out.push({ label: G.stats.seats, value: G.seats(s.seats) });
+  if (s.fuel > 0) out.push({ label: G.stats.inTank, value: G.litres(fuel) });
   if (def.slots.some((x) => x.kind === 'ram')) out.push({ label: G.stats.ram, value: G.ram[s.ram] ?? G.ram[0] });
   if (def.slots.some((x) => x.kind === 'armor')) out.push({ label: G.stats.armor, value: G.armor(s.armor) });
   if (def.slots.some((x) => x.kind === 'lights')) out.push({ label: G.stats.light, value: G.light(s.light) });
@@ -66,12 +67,28 @@ function fittedOf(content: Content, f: Fitted | undefined): { name: string; part
   return { name: item.name, part: item.part, wear: Math.max(0, Math.min(1, f.durability / item.part.durability)) };
 }
 
+/** A fitted part: why it can't come off, and (worn) why it can't be repaired; an empty slot has neither. */
+function fittedActions(
+  garage: Garage,
+  uid: number,
+  slot: string,
+  wear: number | null,
+): Pick<GarageSlotView, 'removeReason' | 'repairReason'> {
+  if (wear === null) return { removeReason: null };
+  const removeReason = reason(garage.checkRemove(uid, slot));
+  return wear < 1 ? { removeReason, repairReason: reason(garage.checkRepair(uid, slot)) } : { removeReason };
+}
+
+/** How far the lift's job on this slot has got (0..1), or null. */
+function workingOn(garage: Garage, uid: number, slot: string): number | null {
+  const job = garage.job();
+  return job?.uid === uid && job.slot === slot ? job.progress / job.time : null;
+}
+
 function slotView(content: Content, garage: Garage, veh: OwnedVehicle, def: Vehicle, slot: Vehicle['slots'][number]): GarageSlotView {
   const f = veh.parts[slot.id];
   const fit = fittedOf(content, f);
-  const job = garage.job();
   const locked = !!slot.tech && !garage.knows(slot.tech);
-  const working = job?.uid === veh.uid && job.slot === slot.id ? job.progress / job.time : null;
   return {
     id: slot.id,
     name: slot.name,
@@ -81,9 +98,9 @@ function slotView(content: Content, garage: Garage, veh: OwnedVehicle, def: Vehi
     wear: fit?.wear ?? 0,
     required: slot.required,
     locked,
-    working,
+    working: workingOn(garage, veh.uid, slot.id),
     choices: f ? [] : choicesFor(content, garage, veh, def, slot),
-    removeReason: f ? reason(garage.checkRemove(veh.uid, slot.id)) : null,
+    ...fittedActions(garage, veh.uid, slot.id, fit?.wear ?? null),
   };
 }
 
@@ -100,7 +117,7 @@ function vehicleView(content: Content, garage: Garage, veh: OwnedVehicle): Garag
     sub: def.obtained === 'craft' ? G.sub.craft(stats.cargo) : G.sub.restore(stats.cargo),
     title: G.title(def.name, veh.name, filled, def.slots.length),
     slots: def.slots.map((s) => slotView(content, garage, veh, def, s)),
-    stats: statsOf(def, stats),
+    stats: statsOf(def, stats, veh.fuel),
     ready: missing.length === 0,
     status: missing.length === 0 ? G.ready : G.missing(missing.map((id) => def.slots.find((s) => s.id === id)?.name ?? id).join(', ')),
   };
@@ -132,6 +149,9 @@ export function garageView(content: Content, garage: Garage): GarageView {
       : null,
     note: G.note,
     away: !garage.atHome(),
-    times: [content.balance.vehicles.install, content.balance.vehicles.remove],
+    times: [content.balance.vehicles.install, content.balance.vehicles.remove, content.balance.vehicles.repair.time],
+    repairCost: content.balance.vehicles.repair.cost
+      .map((k) => `${k.count} ${(content.items.has(k.item) ? content.items.get(k.item).name : k.item).toLowerCase()}`)
+      .join(', '),
   };
 }

@@ -2,8 +2,8 @@ import type { Action, InputMode, InputState } from '../input';
 import { pinchToZoomSteps, twoFinger, type Point } from './gestures';
 import { DEFAULT_STICK, FloatingStick } from './stick';
 
-/** Actions a touch button holds while pressed (the rest are one-shot taps). Attack auto-repeats while held. */
-const HELD: ReadonlySet<string> = new Set(['attack', 'interact', 'sprint']);
+/** Actions a touch button holds while pressed (the rest are one-shot taps). Attack auto-repeats while held; Dodge is the brake while driving (B35). */
+const HELD: ReadonlySet<string> = new Set(['attack', 'interact', 'sprint', 'dodge']);
 /** Radians of camera turn per CSS px of right-zone drag. */
 const TURN_PER_PX = 0.009;
 /** The move zone is this share of the width (from the stick side). */

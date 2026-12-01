@@ -28,8 +28,14 @@ export function checkVehicles(
   const garage = c.structures.find((s) => s.entry.id === b.garage)?.entry;
   if (garage?.kind !== 'station') issues.push({ file, where: '.garage', message: `"${b.garage}" isn't a station structure` });
 
+  const itemRef = (where: string, id: string) => {
+    if (!items.has(id)) issues.push({ file, where, message: `unknown item "${id}"` });
+  };
+  itemRef('.drive.fuel', b.drive.fuel);
+  b.repair.cost.forEach((k, i) => itemRef(`.repair.cost[${i}].item`, k.item));
   b.vehicles.forEach((veh, i) => {
     const at = `.vehicles[${i}]`;
+    if (!veh.handling) issues.push({ file, where: `${at}.handling`, message: 'every vehicle needs its handling (B35)' });
     if (veh.obtained === 'craft' && !veh.frame)
       issues.push({ file, where: `${at}.frame`, message: 'a crafted vehicle needs a frame item' });
     if (veh.frame && !items.has(veh.frame)) issues.push({ file, where: `${at}.frame`, message: `unknown item "${veh.frame}"` });

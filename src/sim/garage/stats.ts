@@ -39,9 +39,9 @@ export function vehicleStats(
   return out;
 }
 
-/** The required slots still empty (a vehicle drives once there are none, B34). */
+/** The required slots still empty, or whose part is worn out (a vehicle drives once there are none, B34; B35). */
 export function missingSlots(def: Vehicle, parts: Readonly<Record<string, Fitted | undefined>>): string[] {
-  return def.slots.filter((s) => s.required && !parts[s.id]).map((s) => s.id);
+  return def.slots.filter((s) => s.required && !((parts[s.id]?.durability ?? 0) > 0)).map((s) => s.id);
 }
 
 /** Why a part can't go in a slot: no such slot, the wrong kind, made for another vehicle, or its tech unknown. */

@@ -5,7 +5,12 @@
   "noise": 10,
   "max": 4,
   "wornShare": 0.6,
-  "strip": { "tool": "wrench", "hold": 12, "reach": 3.2, "noise": 14 },
+  "strip": {
+    "tool": "wrench",
+    "hold": 12,
+    "reach": 3.2,
+    "noise": 14
+  },
   "vehicles": [
     {
       "id": "bicycle",
@@ -13,33 +18,231 @@
       "obtained": "craft",
       "frame": "bicycle-frame",
       "model": "bicycle",
-      "base": { "speed": 0, "cargo": 0, "noise": 0 },
+      "base": {
+        "speed": 0,
+        "cargo": 0,
+        "noise": 0
+      },
       "slots": [
-        { "id": "wheels", "name": "Wheels", "kind": "wheels", "required": true },
-        { "id": "drive", "name": "Chain and pedals", "kind": "drive", "required": true },
-        { "id": "seat", "name": "Saddle", "kind": "seat", "required": true },
-        { "id": "rack", "name": "Rack", "kind": "cargo", "required": false }
+        {
+          "id": "wheels",
+          "name": "Wheels",
+          "kind": "wheels",
+          "required": true
+        },
+        {
+          "id": "drive",
+          "name": "Chain and pedals",
+          "kind": "drive",
+          "required": true
+        },
+        {
+          "id": "seat",
+          "name": "Saddle",
+          "kind": "seat",
+          "required": true
+        },
+        {
+          "id": "rack",
+          "name": "Rack",
+          "kind": "cargo",
+          "required": false
+        }
       ],
-      "description": "Silent and needs no fuel, but slow, and nothing between Rook and the dead."
+      "description": "Silent and needs no fuel, but slow, and nothing between Rook and the dead.",
+      "handling": {
+        "mass": 90,
+        "length": 1.7,
+        "width": 0.6,
+        "wheelbase": 1.1,
+        "accel": 3.2,
+        "brake": 8,
+        "steer": 0.75,
+        "grip": 9,
+        "reverse": 0.25,
+        "offroad": 0.75,
+        "exposed": true
+      }
     },
     {
       "id": "pickup",
       "name": "Pickup",
       "obtained": "restore",
       "model": "pickup",
-      "base": { "speed": 0, "cargo": 0, "noise": 0 },
+      "base": {
+        "speed": 0,
+        "cargo": 0,
+        "noise": 0,
+        "light": 14
+      },
       "slots": [
-        { "id": "engine", "name": "Engine", "kind": "engine", "required": true },
-        { "id": "wheels", "name": "Wheels ×4", "kind": "wheels", "required": true },
-        { "id": "battery", "name": "Battery", "kind": "battery", "required": true },
-        { "id": "tank", "name": "Fuel tank", "kind": "tank", "required": true },
-        { "id": "seat", "name": "Seats", "kind": "seat", "required": true },
-        { "id": "bed", "name": "Cargo bed", "kind": "cargo", "required": false },
-        { "id": "ram", "name": "Ram bar", "kind": "ram", "required": false },
-        { "id": "armor", "name": "Armor plates", "kind": "armor", "required": false },
-        { "id": "lights", "name": "Floodlights", "kind": "lights", "required": false, "tech": "electrics" }
+        {
+          "id": "engine",
+          "name": "Engine",
+          "kind": "engine",
+          "required": true
+        },
+        {
+          "id": "wheels",
+          "name": "Wheels ×4",
+          "kind": "wheels",
+          "required": true
+        },
+        {
+          "id": "battery",
+          "name": "Battery",
+          "kind": "battery",
+          "required": true
+        },
+        {
+          "id": "tank",
+          "name": "Fuel tank",
+          "kind": "tank",
+          "required": true
+        },
+        {
+          "id": "seat",
+          "name": "Seats",
+          "kind": "seat",
+          "required": true
+        },
+        {
+          "id": "bed",
+          "name": "Cargo bed",
+          "kind": "cargo",
+          "required": false
+        },
+        {
+          "id": "ram",
+          "name": "Ram bar",
+          "kind": "ram",
+          "required": false
+        },
+        {
+          "id": "armor",
+          "name": "Armor plates",
+          "kind": "armor",
+          "required": false
+        },
+        {
+          "id": "lights",
+          "name": "Floodlights",
+          "kind": "lights",
+          "required": false,
+          "tech": "electrics"
+        }
       ],
-      "description": "The all-rounder: room for cargo and for Scout, but loud and thirsty."
+      "description": "The all-rounder: room for cargo and for Scout, but loud and thirsty.",
+      "handling": {
+        "mass": 1800,
+        "length": 5.2,
+        "width": 2.0,
+        "wheelbase": 3.0,
+        "accel": 6,
+        "brake": 14,
+        "steer": 0.6,
+        "grip": 6,
+        "reverse": 0.35,
+        "offroad": 0.6
+      }
+    },
+    {
+      "id": "motorbike",
+      "name": "Motorbike",
+      "obtained": "restore",
+      "model": "motorbike",
+      "base": {
+        "speed": 0,
+        "cargo": 6,
+        "noise": 0,
+        "light": 12
+      },
+      "handling": {
+        "mass": 220,
+        "length": 2.1,
+        "width": 0.8,
+        "wheelbase": 1.4,
+        "accel": 8.5,
+        "brake": 12,
+        "steer": 0.7,
+        "grip": 7,
+        "reverse": 0.2,
+        "offroad": 0.55,
+        "exposed": true
+      },
+      "slots": [
+        {
+          "id": "engine",
+          "name": "Engine",
+          "kind": "engine",
+          "required": true
+        },
+        {
+          "id": "wheels",
+          "name": "Wheels",
+          "kind": "wheels",
+          "required": true
+        },
+        {
+          "id": "battery",
+          "name": "Battery",
+          "kind": "battery",
+          "required": true
+        },
+        {
+          "id": "tank",
+          "name": "Fuel tank",
+          "kind": "tank",
+          "required": true
+        },
+        {
+          "id": "seat",
+          "name": "Seat",
+          "kind": "seat",
+          "required": true
+        }
+      ],
+      "description": "The fastest thing on the road, and the loudest: fragile, and no room for Scout."
+    },
+    {
+      "id": "trailer",
+      "name": "Trailer",
+      "obtained": "craft",
+      "frame": "trailer-frame",
+      "model": "trailer",
+      "towed": true,
+      "base": {
+        "speed": 0,
+        "cargo": 0,
+        "noise": 0
+      },
+      "handling": {
+        "mass": 400,
+        "length": 2.6,
+        "width": 1.7,
+        "wheelbase": 2.0,
+        "accel": 1,
+        "brake": 1,
+        "steer": 0.5,
+        "grip": 6,
+        "reverse": 0.3,
+        "offroad": 0.6
+      },
+      "slots": [
+        {
+          "id": "wheels",
+          "name": "Wheels",
+          "kind": "wheels",
+          "required": true
+        },
+        {
+          "id": "bed",
+          "name": "Cargo bed",
+          "kind": "cargo",
+          "required": true
+        }
+      ],
+      "description": "Hitched behind the pickup: more room to haul, at the cost of speed and fuel."
     }
   ],
   "donors": [
@@ -52,9 +255,76 @@
       "z": 142,
       "rot": 0.4,
       "parts": [
-        { "slot": "seat", "item": "bench-seat", "wear": 0.45 },
-        { "slot": "bed", "item": "cargo-bed", "wear": 0.6 }
+        {
+          "slot": "seat",
+          "item": "bench-seat",
+          "wear": 0.45
+        },
+        {
+          "slot": "bed",
+          "item": "cargo-bed",
+          "wear": 0.6
+        }
+      ]
+    },
+    {
+      "id": "dusty",
+      "vehicle": "motorbike",
+      "name": "Dusty",
+      "place": "Mirror Lake campground",
+      "x": 96,
+      "z": 40,
+      "rot": 1.2,
+      "parts": [
+        {
+          "slot": "seat",
+          "item": "moto-seat",
+          "wear": 0.5
+        },
+        {
+          "slot": "tank",
+          "item": "moto-tank",
+          "wear": 0.7
+        }
       ]
     }
-  ]
+  ],
+  "repair": {
+    "cost": [
+      {
+        "item": "scrap-metal",
+        "count": 2
+      },
+      {
+        "item": "tape",
+        "count": 1
+      }
+    ],
+    "share": 0.25,
+    "time": 10
+  },
+  "drive": {
+    "reach": 2.6,
+    "fuel": "fuel",
+    "litres": 1,
+    "pour": 0.5,
+    "idle": 0.4,
+    "noiseEvery": 0.5,
+    "idleNoise": 0.4,
+    "horn": 60,
+    "hornEvery": 1.5,
+    "ramMin": 3,
+    "ramDamage": 7,
+    "ramBonus": 0.5,
+    "wearPerKm": 0.5,
+    "wearPerHit": 1.2,
+    "wearPerBlow": 1.5,
+    "crashMin": 5,
+    "lightAngle": 0.45,
+    "lightSlow": 0.6,
+    "towAccel": 0.75,
+    "towFuel": 1.3,
+    "safe": 10,
+    "nightWear": 1
+  }
 }

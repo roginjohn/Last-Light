@@ -50,6 +50,11 @@ export interface FrameInput {
   } | null;
   /** World-space direction from the focus entity toward the cursor on the ground, or 0,0. */
   aim: { x: number; z: number };
+  /**
+   * Driving only (B35): the brake (Dodge, held), the horn (Attack or H, pressed) and the headlights
+   * (L, pressed). While driving the other actions are off; `move` steers.
+   */
+  drive: { brake: boolean; horn: boolean; lights: boolean } | null;
 }
 
 interface FeatureContext {

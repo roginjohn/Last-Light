@@ -43,6 +43,8 @@ const Glyph = {
 
 interface ArcButtonProps {
   action: keyof typeof ARC;
+  /** The input action it presses, when it isn't its place's own (driving: the crouch place toggles the lights, B35). */
+  send?: string | undefined;
   k: number;
   right: boolean;
   held: boolean;
@@ -62,13 +64,48 @@ function ArcButton(p: ArcButtonProps): JSX.Element {
     <button
       type="button"
       class={`ll-tbtn${p.primary ? ' primary' : ''}${p.ring ? ' ring' : ''}${p.held ? ' down' : ''}`}
-      data-touch-action={p.action}
+      data-touch-action={p.send ?? p.action}
       aria-label={p.name ?? p.label}
       style={{ ...pos, bottom: `calc(var(--safe-b) + ${(a.y * p.k - size / 2).toFixed(1)}px)`, width: `${size}px`, height: `${size}px` }}
     >
       {p.children}
       <small>{p.label}</small>
     </button>
+  );
+}
+
+/**
+ * The action arc's own buttons. Driving (B35, MOBILE_PLAN §4.5): the stick steers; Attack is the horn,
+ * Dodge the brake (held), Crouch the lights; Swap is hidden.
+ */
+function Arc({ hud, k, right, held }: { hud: HudStore; k: number; right: boolean; held: ReadonlySet<string> }): JSX.Element {
+  const weapon = hud.weapon.value;
+  const driving = hud.vehicle.value !== null;
+  const D = EN.drive;
+  return (
+    <>
+      <ArcButton action="attack" k={k} right={right} held={held.has('attack')} label={driving ? D.horn : T.attack} primary>
+        <b>{driving ? D.horn : T.attack}</b>
+      </ArcButton>
+      <ArcButton action="dodge" k={k} right={right} held={held.has('dodge')} label={driving ? D.brake : T.dodge}>
+        {driving ? <b>{D.brake}</b> : Glyph.dodge}
+      </ArcButton>
+      <ArcButton
+        action="crouch"
+        send={driving ? 'flashlight' : undefined}
+        k={k}
+        right={right}
+        held={held.has('crouch')}
+        label={driving ? D.lights : T.crouch}
+      >
+        {driving ? <b>{D.lights}</b> : Glyph.crouch}
+      </ArcButton>
+      {!driving && (
+        <ArcButton action="swapWeapon" k={k} right={right} held={held.has('swapWeapon')} label={T.swap}>
+          {weapon ? <ItemIcon item={weapon.item} category="weapon" size={24} /> : null}
+        </ArcButton>
+      )}
+    </>
   );
 }
 
@@ -87,7 +124,6 @@ export function TouchOverlay({ hud, settings }: { hud: HudStore; settings: Setti
   const view = hud.touch.value;
   const held = new Set(view.held);
   const prompt = hud.prompt.value;
-  const weapon = hud.weapon.value;
   const stickR = 60 * k;
   const st = view.stick;
   return (
@@ -112,18 +148,7 @@ export function TouchOverlay({ hud, settings }: { hud: HudStore; settings: Setti
           <i />
         </div>
       )}
-      <ArcButton action="attack" k={k} right={right} held={held.has('attack')} label={T.attack} primary>
-        <b>{T.attack}</b>
-      </ArcButton>
-      <ArcButton action="dodge" k={k} right={right} held={held.has('dodge')} label={T.dodge}>
-        {Glyph.dodge}
-      </ArcButton>
-      <ArcButton action="crouch" k={k} right={right} held={held.has('crouch')} label={T.crouch}>
-        {Glyph.crouch}
-      </ArcButton>
-      <ArcButton action="swapWeapon" k={k} right={right} held={held.has('swapWeapon')} label={T.swap}>
-        {weapon ? <ItemIcon item={weapon.item} category="weapon" size={24} /> : null}
-      </ArcButton>
+      <Arc hud={hud} k={k} right={right} held={held} />
       {prompt && (
         <ArcButton
           action="interact"

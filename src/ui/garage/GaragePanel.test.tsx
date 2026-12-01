@@ -32,7 +32,7 @@ const VIEW: GarageView = {
       title: 'Bicycle · 1 / 3 parts',
       slots: [
         slot({
-          choices: [{ item: 'bike-wheels', name: 'Bike wheels', quality: 2, wear: 0.375, count: 1, detail: '+14 km/h', reason: null }],
+          choices: [{ item: 'bike-wheels', name: 'Bike wheels', quality: 2, wear: 0.375, count: 1, detail: '+16 km/h', reason: null }],
         }),
         slot({ id: 'drive', name: 'Chain and pedals' }),
         slot({ id: 'seat', name: 'Saddle', part: 'Saddle', detail: 'rough · 100%', quality: 1, wear: 1 }),
@@ -46,7 +46,8 @@ const VIEW: GarageView = {
   job: null,
   note: 'Every part wears.',
   away: false,
-  times: [20, 10],
+  times: [20, 10, 10],
+  repairCost: '2 scrap metal, 1 tape',
 };
 
 function setup(view: GarageView = VIEW, phone = false) {
@@ -56,6 +57,7 @@ function setup(view: GarageView = VIEW, phone = false) {
     remove: (v, s) => calls.push(`remove ${v} ${s}`),
     cancel: () => calls.push('cancel'),
     start: (f) => calls.push(`start ${f}`),
+    repair: (v, s) => calls.push(`repair ${v} ${s}`),
   };
   const root = document.createElement('div');
   act(() => render(<GaragePanel v={view} a={a} phone={phone} />, root));

@@ -20,7 +20,7 @@
       "quality": 2,
       "durability": 80,
       "stats": {
-        "speed": 14
+        "speed": 16
       }
     }
   },
@@ -37,7 +37,7 @@
       "quality": 2,
       "durability": 80,
       "stats": {
-        "speed": 8
+        "speed": 10
       }
     }
   },
@@ -141,7 +141,7 @@
     "description": "Four road tyres with some tread left.",
     "part": {
       "kind": "wheels",
-      "fits": ["pickup"],
+      "fits": ["pickup", "trailer"],
       "quality": 1,
       "durability": 60,
       "stats": {
@@ -158,7 +158,7 @@
     "description": "Four chunky all-terrain tyres.",
     "part": {
       "kind": "wheels",
-      "fits": ["pickup"],
+      "fits": ["pickup", "trailer"],
       "quality": 3,
       "durability": 120,
       "stats": {
@@ -175,7 +175,7 @@
     "description": "A 12 V car battery that still holds a charge.",
     "part": {
       "kind": "battery",
-      "fits": ["pickup"],
+      "fits": ["pickup", "motorbike"],
       "quality": 2,
       "durability": 90,
       "stats": {}
@@ -224,7 +224,7 @@
     "description": "A bed liner and a roof rack.",
     "part": {
       "kind": "cargo",
-      "fits": ["pickup"],
+      "fits": ["pickup", "trailer"],
       "quality": 2,
       "durability": 90,
       "stats": {
@@ -280,6 +280,84 @@
       "durability": 90,
       "stats": {
         "light": 25
+      }
+    }
+  },
+  {
+    "id": "trailer-frame",
+    "name": "Trailer frame",
+    "category": "part",
+    "stack": 1,
+    "weight": 10,
+    "description": "A welded drawbar and axle. Start a trailer on the Garage lift."
+  },
+  {
+    "id": "moto-engine",
+    "name": "Engine · 2-stroke",
+    "category": "part",
+    "stack": 1,
+    "weight": 12.0,
+    "description": "A screaming little single. Fast and loud.",
+    "part": {
+      "kind": "engine",
+      "fits": ["motorbike"],
+      "quality": 2,
+      "durability": 70,
+      "stats": {
+        "speed": 85,
+        "fuel": 1.2,
+        "noise": 34
+      }
+    }
+  },
+  {
+    "id": "moto-wheels",
+    "name": "Moto wheels",
+    "category": "part",
+    "stack": 1,
+    "weight": 6.0,
+    "description": "Two knobbly motorbike wheels.",
+    "part": {
+      "kind": "wheels",
+      "fits": ["motorbike"],
+      "quality": 2,
+      "durability": 60,
+      "stats": {
+        "speed": 10
+      }
+    }
+  },
+  {
+    "id": "moto-tank",
+    "name": "Moto tank · 12 L",
+    "category": "part",
+    "stack": 1,
+    "weight": 3.0,
+    "description": "A dented teardrop tank.",
+    "part": {
+      "kind": "tank",
+      "fits": ["motorbike"],
+      "quality": 2,
+      "durability": 70,
+      "stats": {
+        "tank": 12
+      }
+    }
+  },
+  {
+    "id": "moto-seat",
+    "name": "Moto seat",
+    "category": "part",
+    "stack": 1,
+    "weight": 2.0,
+    "description": "A cracked saddle, one rider.",
+    "part": {
+      "kind": "seat",
+      "fits": ["motorbike"],
+      "quality": 1,
+      "durability": 50,
+      "stats": {
+        "seats": 1
       }
     }
   }

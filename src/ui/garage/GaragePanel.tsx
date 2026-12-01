@@ -64,12 +64,14 @@ function SlotActions({
   a,
   times,
   away,
+  cost,
 }: {
   veh: GarageVehicleView;
   s: GarageSlotView;
   a: GarageActions;
-  times: [number, number];
+  times: [number, number, number];
   away: boolean;
+  cost: string;
 }): JSX.Element {
   if (s.part)
     return (
@@ -77,6 +79,11 @@ function SlotActions({
         <button type="button" class="ll-btn" disabled={!!s.removeReason} onClick={() => a.remove(veh.uid, s.id)} data-remove={s.id}>
           {s.removeReason ?? G.remove(times[1])}
         </button>
+        {s.repairReason !== undefined && (
+          <button type="button" class="ll-btn" disabled={!!s.repairReason} onClick={() => a.repair(veh.uid, s.id)} data-repair={s.id}>
+            {s.repairReason ?? G.repair(times[2], cost)}
+          </button>
+        )}
       </div>
     );
   if (s.choices.length === 0) return <p class="ll-note">{away ? G.away : G.noParts}</p>;
@@ -145,7 +152,11 @@ export function GaragePanel({ v, a, phone }: { v: GarageView; a: GarageActions; 
               </button>
             </div>
           )}
-          {picked ? <SlotActions veh={veh} s={picked} a={a} times={v.times} away={v.away} /> : <p class="ll-note">{G.pick}</p>}
+          {picked ? (
+            <SlotActions veh={veh} s={picked} a={a} times={v.times} away={v.away} cost={v.repairCost} />
+          ) : (
+            <p class="ll-note">{G.pick}</p>
+          )}
           <dl class="ll-garage-stats">
             {veh.stats.map((s) => (
               <div key={s.label}>
