@@ -89,7 +89,7 @@
   - **injuries:** a breach beside one at night hurts them (half effect, resting); a medic mends them; the roster is saved;
   - **the radio:** distress calls come up and name a real site.
 - A new e2e test: bunks, a mechanic and a cook join, their labels show in the world, and the Survivors tab lists them.
-- The verify set and maintenance pass. The single-core e2e run follows. GitHub CI still can't start (billing).
+- The verify set and maintenance pass. The single-core e2e run: 170 passed, 10 failed, 14 skipped. Six were a real test bug: the phone Skills audit picked the Survivor tree's tab by a loose name, which the new Survivors tab also matches (fixed: an exact name). The other four were one-core timeouts (the garage strip and three phone screenshots), as in B37–B39. All ten pass on a rerun with normal cores. GitHub CI still can't start (billing).
 
 ---
 
