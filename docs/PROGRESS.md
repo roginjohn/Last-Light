@@ -74,7 +74,7 @@
   - the bicycle crafted and assembled; parts taken off keep their wear; saves; every required slot has a part that can be found or made; Rusty stands on open, dry ground;
   - the Garage tab's view from the sim, and the panel itself.
 - The e2e run strips Rusty and fits an engine from the Garage tab; the phone audit covers the Garage tab.
-- The single-core e2e run: E2E_RESULT.
+- The single-core e2e run: 167 passed, 6 failed, 14 skipped. Fixed here: the garage test now waits longer for the lift's 20 s of game time, which runs slow on one core; it passes on a rerun. On a rerun alone, the combat test passes. The phone pause-menu screenshots time out on one core but match with normal cores, like B33's. The world walk is too slow on one core here, as in B33 and on B31's code.
 
 ---
 
