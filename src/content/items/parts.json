@@ -412,7 +412,7 @@
     "description": "Lashed crates that keep cargo dry.",
     "part": {
       "kind": "cargo",
-      "fits": ["raft", "rowboat"],
+      "fits": ["raft", "rowboat", "motorboat"],
       "quality": 1,
       "durability": 60,
       "stats": {
@@ -444,11 +444,117 @@
     "description": "A plank seat across the boat.",
     "part": {
       "kind": "seat",
-      "fits": ["rowboat"],
+      "fits": ["rowboat", "motorboat"],
       "quality": 1,
       "durability": 60,
       "stats": {
         "seats": 2
+      }
+    }
+  },
+  {
+    "category": "part",
+    "stack": 1,
+    "id": "outboard-mk1",
+    "name": "Outboard Mk I",
+    "weight": 12,
+    "description": "A small two-stroke patched from scrap: it pushes a hull along, and everyone hears it.",
+    "part": {
+      "kind": "engine",
+      "fits": ["motorboat"],
+      "quality": 1,
+      "durability": 70,
+      "stats": {
+        "speed": 24,
+        "fuel": 1.0,
+        "noise": 30
+      }
+    }
+  },
+  {
+    "category": "part",
+    "stack": 1,
+    "id": "outboard-mk2",
+    "name": "Outboard Mk II",
+    "weight": 14,
+    "description": "A fishing boat's outboard, salvaged from a wreck. Quick, thirsty, loud.",
+    "part": {
+      "kind": "engine",
+      "fits": ["motorboat"],
+      "quality": 2,
+      "durability": 100,
+      "stats": {
+        "speed": 33,
+        "fuel": 1.4,
+        "noise": 38
+      }
+    }
+  },
+  {
+    "category": "part",
+    "stack": 1,
+    "id": "outboard-mk3",
+    "name": "Outboard Mk III",
+    "weight": 16,
+    "description": "A big outboard still crated in a shipping container. The fastest thing on the water.",
+    "part": {
+      "kind": "engine",
+      "fits": ["motorboat"],
+      "quality": 3,
+      "durability": 130,
+      "stats": {
+        "speed": 42,
+        "fuel": 1.8,
+        "noise": 44
+      }
+    }
+  },
+  {
+    "category": "part",
+    "stack": 1,
+    "id": "boat-tank",
+    "name": "Boat fuel tank",
+    "weight": 4,
+    "description": "A plastic tank with a squeeze bulb and a hose to the outboard.",
+    "part": {
+      "kind": "tank",
+      "fits": ["motorboat"],
+      "quality": 2,
+      "durability": 90,
+      "stats": {
+        "tank": 15
+      }
+    }
+  },
+  {
+    "category": "part",
+    "stack": 1,
+    "id": "motorboat-hull",
+    "name": "Motorboat hull",
+    "weight": 30,
+    "description": "A fibreglass hull with a transom for an outboard.",
+    "part": {
+      "kind": "hull",
+      "fits": ["motorboat"],
+      "quality": 2,
+      "durability": 140,
+      "stats": {}
+    }
+  },
+  {
+    "category": "part",
+    "stack": 1,
+    "id": "boat-spotlight",
+    "name": "Boat spotlight",
+    "weight": 3,
+    "description": "A searchlight on a swivel, wired to the outboard.",
+    "part": {
+      "kind": "lights",
+      "fits": ["motorboat"],
+      "quality": 2,
+      "durability": 80,
+      "stats": {
+        "light": 18
       }
     }
   }

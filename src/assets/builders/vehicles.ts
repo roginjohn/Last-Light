@@ -178,3 +178,37 @@ export function rowboat(k: BuildKit, filled: FilledSlots, paint = '#6f8a8c'): TH
   g.name = 'rowboat';
   return g;
 }
+
+/**
+ * The motorboat (B37, mockup 24): a white fibreglass hull with a raised bow and a transom, the
+ * outboard on its stern, a thwart, crates and a spotlight. Built along +x (bow at +x).
+ */
+export function motorboat(k: BuildKit, filled: FilledSlots, paint = '#e9e6dd'): THREE.Group {
+  const g = new THREE.Group();
+  const L = 4.6,
+    W = 1.8;
+  if (filled.has('hull')) {
+    g.add(at(k.mesh(box(L * 0.82, 0.14, W * 0.72), '#b8b2a4'), -0.1, 0.03, 0));
+    for (const z of [-1, 1])
+      g.add(at(k.mesh(box(L * 0.8, 0.62, 0.09), paint, { roughness: 0.45 }), -0.15, 0.3, z * W * 0.45, 0, z * -0.06));
+    g.add(at(k.mesh(box(0.1, 0.62, W * 0.86), paint), -L * 0.47, 0.3, 0));
+    g.add(at(k.mesh(new THREE.ConeGeometry(W * 0.55, 1.1, 4), paint, { roughness: 0.45 }), L * 0.4, 0.34, 0, 0, Math.PI / 4, -Math.PI / 2));
+    g.add(at(k.mesh(box(L * 0.8, 0.06, 0.1), '#3d6f8e'), -0.15, 0.55, W * 0.46));
+    g.add(at(k.mesh(box(L * 0.8, 0.06, 0.1), '#3d6f8e'), -0.15, 0.55, -W * 0.46));
+  } else
+    for (const x of [-1.5, -0.5, 0.5, 1.4])
+      g.add(at(k.mesh(new THREE.TorusGeometry(0.75, 0.06, 4, 8, Math.PI), '#b8b2a4'), x, 0.7, 0, Math.PI, Math.PI / 2));
+  if (filled.has('outboard')) {
+    g.add(at(k.mesh(rbox(0.42, 0.5, 0.36, 0.06, 1), '#2b2f33', BODY), -L * 0.52, 0.72, 0));
+    g.add(at(k.mesh(box(0.12, 0.8, 0.12), '#3a3f44'), -L * 0.52, 0.15, 0));
+  }
+  if (filled.has('tank')) g.add(at(k.mesh(rbox(0.45, 0.28, 0.32, 0.05, 1), '#b3362c'), -L * 0.36, 0.25, W * 0.25));
+  if (filled.has('seat')) g.add(at(k.mesh(box(0.34, 0.07, W * 0.84), PALETTE.wood), -0.6, 0.45, 0));
+  if (filled.has('crates')) g.add(at(k.mesh(rbox(0.7, 0.45, 0.7, 0.03, 1), PALETTE.wood2), 0.6, 0.32, 0));
+  if (filled.has('spotlight')) {
+    g.add(at(k.mesh(CYL(0.05, 0.5, 6), PALETTE.steel), 1.2, 0.8, 0));
+    g.add(at(k.mesh(CYL(0.14, 0.2, 10), '#d8d4c0', { emissive: '#4a4630' }), 1.25, 1.05, 0, 0, 0, Math.PI / 2));
+  }
+  g.name = 'motorboat';
+  return g;
+}

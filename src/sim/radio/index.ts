@@ -19,6 +19,8 @@ declare module '../../core/commands' {
   interface GameCommandMap {
     /** Debug only (`?debug=1`, tests): a crate of the first drop's loot comes down at (x, z) now. */
     'radio/debugDrop': { x: number; z: number };
+    /** Debug only (tests, B37): today's weather turns to this kind now. */
+    'radio/debugWeather': { weather: string };
   }
 }
 
@@ -114,8 +116,9 @@ export function registerRadio(sim: Simulation, content: Content, base: BaseHandl
     version = 0;
   const bump = () => version++;
 
-  const applyWeather = (d: number) => {
-    weather = weatherOn(rules, sim.seed, d);
+  const applyWeather = (d: number) => setWeather(weatherOn(rules, sim.seed, d));
+  const setWeather = (k: WeatherKind) => {
+    weather = k;
     todays.set(sim, weather);
     setSightScale(sim, weather.sight);
     mods.set('weather', weather.water === 1 ? [] : [{ stat: 'water.drain', op: 'mul', value: weather.water }]);
@@ -253,7 +256,10 @@ export function registerRadio(sim: Simulation, content: Content, base: BaseHandl
       const d = clock.day(),
         phase = clock.phase();
       if (d !== day && (phase === 'day' || day === 0)) morning(d);
-      for (const c of ctx.commands) if (c.type === 'radio/debugDrop') debugDrop(c.payload.x, c.payload.z);
+      for (const c of ctx.commands) {
+        if (c.type === 'radio/debugDrop') debugDrop(c.payload.x, c.payload.z);
+        if (c.type === 'radio/debugWeather' && kinds.has(c.payload.weather)) setWeather(kinds.get(c.payload.weather)!);
+      }
       // A bench built later in the day hears that day's messages (only by day: dusk's forecast is set).
       if (!heard && phase === 'day' && base.standingOf(rules.bench) > 0) hear(ctx);
       if (drop && !drop.landed && (phase === 'day' || drop.site === 'here') && clock.hour() >= drop.hour) land(ctx, sim.tick * ctx.dt);

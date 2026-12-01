@@ -51,5 +51,16 @@
     "hold": 3,
     "noise": 12,
     "restock": 3240
+  },
+  {
+    "id": "wreck",
+    "name": "Wreck",
+    "verb": "Salvage",
+    "type": "container",
+    "tool": "wrench",
+    "loot": "wreck-salvage",
+    "hold": 4,
+    "noise": 10,
+    "restock": 4860
   }
 ]

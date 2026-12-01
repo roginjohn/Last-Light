@@ -9,7 +9,8 @@ import { PlayerState, type PlayerHandle } from '../player';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
 import { getClock } from '../time';
 import { getZombies } from '../zombies';
-import { getRadio } from '../radio';
+import { weatherToday } from '../radio';
+import { getScavenge } from '../scavenge';
 import type { Container } from '../inventory/containers';
 import { boatsTick, boatY, haul, landing, moor } from './boats';
 import { debugReady } from './ready';
@@ -135,6 +136,7 @@ export function registerDriving(
     driving: null,
     timers: { noise: 0, horn: -1e9, blow: 0, nightHour: -1 },
     statsOf: (uid) => garage.stats(uid),
+    waves: () => weatherToday(sim)?.waves ?? 1,
     stamina: {
       get: () => player.Player.stamina[e] ?? 0,
       spend: (n) => {
@@ -282,7 +284,9 @@ export function registerDriving(
   };
   const whileDriving = (ctx: SimContext, pressed: boolean) => {
     const dead = w.combat.isDead(e);
-    if (w.driving === null || !(dead || (pressed && Math.abs(speedOf(w.driving)) < EXIT_BELOW))) return;
+    // Beside something to search from the seat (a wreck, from a boat: B37), E salvages instead.
+    const salvage = (getScavenge(sim)?.target() ?? -1) >= 0;
+    if (w.driving === null || !(dead || (pressed && !salvage && Math.abs(speedOf(w.driving)) < EXIT_BELOW))) return;
     exit(ctx, dead);
     held = Infinity; // this press got him out: letting go mustn't get him back in
   };
@@ -338,7 +342,7 @@ export function registerDriving(
         }
       }
       batter(w, ctx, t, clock?.phase() === 'night' ? Math.floor(clock.hour()) : null);
-      boatsTick(w, ctx, t, getRadio(sim)?.weather().waves ?? 0, turnOf());
+      boatsTick(w, ctx, t, w.waves(), turnOf());
       cargoSide(w, boxes, inventory, T.x[e] ?? 0, T.z[e] ?? 0);
       for (const c of w.cars.values()) {
         const h = rideOf(w, c.uid)?.h;

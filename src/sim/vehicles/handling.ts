@@ -122,3 +122,13 @@ export function fuelUsed(metres: number, rate: number, idle: number, dt: number,
   if (rate <= 0) return 0;
   return (Math.abs(metres) / 1000) * rate * tow + (idle * dt) / 3600;
 }
+
+/**
+ * How far the fuel left goes (B37, the boat HUD's "~9 min"): km at `rate` litres per km, and
+ * minutes at `kmh`. Infinite without a fuel rate (rowed or pedalled); 0 minutes standing still.
+ */
+export function rangeOf(litres: number, rate: number, kmh: number): { km: number; minutes: number } {
+  if (rate <= 0) return { km: Infinity, minutes: Infinity };
+  const km = Math.max(0, litres) / rate;
+  return { km, minutes: kmh > 0 ? (km / kmh) * 60 : 0 };
+}

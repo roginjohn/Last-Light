@@ -232,11 +232,11 @@ export class Water {
   }
 
   /** The surface over (x, z) (B36 boats): its level, and which way it runs (null on still water); null on land. */
-  surfaceAt(x: number, z: number): { level: number; flow: { x: number; z: number } | null } | null {
+  surfaceAt(x: number, z: number): { level: number; kind: WaterKind; flow: { x: number; z: number } | null } | null {
     for (const b of this.bodies) {
       const bb = b.bounds;
       if (x < bb.minX || x > bb.maxX || z < bb.minZ || z > bb.maxZ) continue;
-      if (b.at(x, z).inside >= 0) return { level: b.level, flow: b.flow ? b.flow(x, z) : null };
+      if (b.at(x, z).inside >= 0) return { level: b.level, kind: b.kind, flow: b.flow ? b.flow(x, z) : null };
     }
     return null;
   }

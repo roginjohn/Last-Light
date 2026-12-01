@@ -164,7 +164,7 @@ export function base(): Record<string, unknown> {
       ],
       donors: [],
       repair: { cost: [{ item: 'cloth', count: 1 }], share: 0.25, time: 10 },
-      water: { launches: [], moorings: [], moor: 4, drift: 0.03, wind: 0, roll: 0.08, settle: 2.5 },
+      water: { launches: [], moorings: [], moor: 4, drift: 0.03, wind: 0, roll: 0.08, settle: 2.5, calm: 1.2 },
       drive: {
         reach: 2.6,
         fuel: 'cloth',

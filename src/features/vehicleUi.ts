@@ -3,6 +3,7 @@ import type { Part } from '../content/schemas';
 import type { BaseHandle } from '../sim/base';
 import type { Garage } from '../sim/garage';
 import type { PlayerHandle } from '../sim/player';
+import { getScavenge } from '../sim/scavenge';
 import type { Simulation } from '../sim/simulation';
 import type { Driving } from '../sim/vehicles';
 import type { HudStore } from '../ui/store';
@@ -117,6 +118,7 @@ export function drivingUi({ sim, content, hud, rook }: UiDeps, g: Garage, d: Dri
   const promptFor = (): Prompt | null => {
     const T = sim.c.Transform;
     const uid = d.driving();
+    if (uid !== null && (getScavenge(sim)?.target() ?? -1) >= 0) return null; // the search's prompt (salvaging a wreck, B37)
     if (uid !== null && !d.canExit()) return { key: '', text: D.row, detail: '' };
     if (uid !== null) return Math.abs(d.speed(uid)) < 1.5 ? { key: 'E', text: D.exit, detail: '' } : null;
     const a = d.actionAt(T.x[rook.eid] ?? 0, T.z[rook.eid] ?? 0);

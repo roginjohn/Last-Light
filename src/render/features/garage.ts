@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { BuildKit } from '../../assets/kit';
-import { bicycle, motorbike, pickupTruck, raft, rowboat, trailer } from '../../assets/builders/vehicles';
+import { bicycle, motorbike, motorboat, pickupTruck, raft, rowboat, trailer } from '../../assets/builders/vehicles';
 import type { Garage } from '../../sim/garage';
 import { disposeObject } from '../dispose';
 import { bakeStatic } from '../staticBatch';
@@ -36,7 +36,7 @@ export function createGarageFx(scene: THREE.Scene, garage: Garage, groundHeight:
       const filled = new Set(d.def.parts.map((p) => p.slot));
       // Baked into a mesh per material: a few draws and uploads, not one per part.
       const o = bakeStatic(
-        model === 'pickup' ? pickupTruck(kit, filled, RUST) : { bicycle, motorbike, trailer, raft, rowboat }[model](kit, filled),
+        model === 'pickup' ? pickupTruck(kit, filled, RUST) : { bicycle, motorbike, trailer, raft, rowboat, motorboat }[model](kit, filled),
       );
       o.position.set(d.def.x, groundHeight(d.def.x, d.def.z), d.def.z);
       o.rotation.y = d.def.rot;

@@ -16,5 +16,5 @@ export function debugReady(w: DriveWorld, id: string, x: number, z: number): voi
   const veh = garage.adopt(id, def.name, parts);
   if (!veh) return;
   veh.fuel = garage.stats(veh.uid)?.tank ?? 0;
-  veh.at = (isBoat(def.handling) ? launchSpot(w, 0) : null) ?? { x: x + 2.5, z, rot: 0 };
+  veh.at = (isBoat(def.handling) ? launchSpot(w, 0, def.launch) : null) ?? { x: x + 2.5, z, rot: 0 };
 }

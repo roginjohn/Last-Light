@@ -442,5 +442,76 @@
       "item": "rowboat-hull",
       "count": 1
     }
+  },
+  {
+    "id": "outboard-mk1",
+    "name": "Outboard Mk I",
+    "group": "vehicle",
+    "station": "dock",
+    "time": 30,
+    "inputs": [
+      {
+        "item": "machine-parts",
+        "count": 3
+      },
+      {
+        "item": "scrap-metal",
+        "count": 6
+      },
+      {
+        "item": "wire",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "outboard-mk1",
+      "count": 1
+    }
+  },
+  {
+    "id": "boat-tank",
+    "name": "Boat fuel tank",
+    "group": "vehicle",
+    "station": "dock",
+    "time": 12,
+    "inputs": [
+      {
+        "item": "scrap-metal",
+        "count": 4
+      },
+      {
+        "item": "tape",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "boat-tank",
+      "count": 1
+    }
+  },
+  {
+    "id": "motorboat-hull",
+    "name": "Motorboat hull",
+    "group": "vehicle",
+    "station": "dock",
+    "time": 45,
+    "inputs": [
+      {
+        "item": "scrap-metal",
+        "count": 10
+      },
+      {
+        "item": "planks",
+        "count": 8
+      },
+      {
+        "item": "tape",
+        "count": 6
+      }
+    ],
+    "output": {
+      "item": "motorboat-hull",
+      "count": 1
+    }
   }
 ]
