@@ -18,7 +18,7 @@ declare module '../../core/events' {
 
 export type DonorDef = Content['balance']['vehicles']['donors'][number];
 /** Why the donor beside Rook can't be stripped: no Garage to haul it to, no tool, no room at home. */
-type StripRefusal = 'garage' | 'tool' | 'max';
+type StripRefusal = 'garage' | 'dock' | 'tool' | 'max';
 
 export interface Donors {
   /** Every donor in the world, and whether it's been stripped. */
@@ -49,7 +49,7 @@ export function registerDonors(
   player: PlayerHandle,
   garage: {
     full(): boolean;
-    hasGarage(): boolean;
+    hasStation(vehicle: string): boolean;
     add(ctx: SimContext, donor: DonorDef, parts: Record<string, Fitted>): void;
   },
 ): Donors {
@@ -86,7 +86,9 @@ export function registerDonors(
   const why = (x: number, z: number): StripRefusal | null => {
     if (!near(x, z)) return null;
     if (!inventory.hasTool(rules.strip.tool)) return 'tool';
-    if (!garage.hasGarage()) return 'garage';
+    const d = near(x, z);
+    if (d && !garage.hasStation(d.vehicle))
+      return (rules.vehicles.find((v) => v.id === d.vehicle)?.station ?? rules.garage) === rules.garage ? 'garage' : 'dock';
     return garage.full() ? 'max' : null;
   };
   base.claim((x, z) => !!near(x, z));

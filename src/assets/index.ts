@@ -30,6 +30,7 @@ export {
   kitchen,
   radioBench,
   garageLift,
+  dockSlip,
   supplyCrate,
   smoker,
   gardenBed,

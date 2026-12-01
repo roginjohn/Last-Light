@@ -20,6 +20,7 @@ import { Simulation } from '../sim/simulation';
 import { getCombat } from '../sim/combat';
 import { ResolutionGovernor } from '../render/resolution';
 import { GameControls } from './controls';
+import type { TouchControls } from '../platform/touch';
 import type { FeatureModule, TimeStart } from './featureModule';
 import { DEFAULT_SETTINGS, type Settings } from '../core/settings';
 import { GameUi } from './gameUi';
@@ -47,6 +48,8 @@ export interface GameOptions {
    * beside the startup bundle (it builds props to measure them, so it carries every prop builder).
    */
   colliders?: (world: World) => BoxCollider[];
+  /** The touch controls (B36): boot loads them beside the startup bundle, with the map. */
+  touch?: typeof TouchControls;
 }
 
 /** The night defended in the day/night loop until more nights exist (B19). */
@@ -136,6 +139,7 @@ export class Game {
       focus: () => this.focusEntity,
       combat: () => (this.focusEntity >= 0 ? getCombat(this.sim, CONTENT) : null),
       onTouchView: (v) => (this.ui.hud.touch.value = v),
+      ...(opts.touch ? { touch: opts.touch } : {}),
     });
     const size = resolutionPlan(opts.tier, opts.device);
     this.pixelRatioCap = size.pixelRatioCap;
@@ -326,8 +330,9 @@ export class Game {
     if (input.wasPressed('build') && !this.ui.menuOpen && build.available()) build.toggle();
     const menu = this.ui.menuOpen;
     // Build mode on touch: a finger on the game drags the ghost instead of the stick.
-    this.controls.touch.placing = this.ui.hud.build.peek() !== null && !menu;
-    if (menu) this.controls.touch.reset(); // fingers on the game lift when a menu opens
+    const touch = this.controls.touch;
+    if (touch) touch.placing = this.ui.hud.build.peek() !== null && !menu;
+    if (menu) touch?.reset(); // fingers on the game lift when a menu opens
     this.ui.hud.inputMode.value = input.mode;
     if (!menu && input.wasPressed('toggleCamera')) this.ui.toggleCamera();
     const zoom = input.zoomSteps();

@@ -1,3 +1,4 @@
+import type { Stack } from '../inventory/containers';
 import type { Fitted } from './stats';
 
 /** A vehicle kept at home (B34). `uid` is stable for the game; parts are by slot id. */
@@ -12,6 +13,10 @@ export interface OwnedVehicle {
   fuel: number;
   /** The trailer hitched behind it (its uid, B35). */
   tow?: number;
+  /** What's in its cargo space, slot by slot (B36). */
+  cargo?: (Stack | null)[];
+  /** A boat tied up at a mooring (B36): it doesn't drift. */
+  moored?: boolean;
 }
 
 /** The lift's work: fitting a part (taken from Rook's things already), taking one off, or repairing one (B35). */

@@ -8,7 +8,7 @@ const Positive = v.pipe(v.number(), v.gtValue(0));
 const Count = v.pipe(v.number(), v.integer(), v.minValue(1));
 
 /** What a part slot takes (B34, GAME_PLAN §13): the same kinds serve every vehicle (and boats, B36). */
-const PART_KINDS = ['engine', 'drive', 'wheels', 'battery', 'tank', 'seat', 'cargo', 'ram', 'armor', 'lights'] as const;
+const PART_KINDS = ['engine', 'drive', 'wheels', 'battery', 'tank', 'seat', 'cargo', 'ram', 'armor', 'lights', 'hull', 'oars'] as const;
 
 /**
  * A vehicle's numbers (B34). Parts add to the vehicle's own: top `speed` km/h, `fuel` litres per km,
@@ -61,7 +61,9 @@ const VehicleSchema = v.strictObject({
   obtained: v.picklist(['craft', 'restore']),
   /** Crafted vehicles: the frame item that starts one on the lift. */
   frame: v.optional(Id),
-  model: v.picklist(['bicycle', 'pickup', 'motorbike', 'trailer']),
+  model: v.picklist(['bicycle', 'pickup', 'motorbike', 'trailer', 'raft', 'rowboat']),
+  /** The station whose lift builds it (B36: boats at the Dock); the Garage when left out. */
+  station: v.optional(Id),
   base: VehicleStatsSchema,
   /** How it drives (B35): see HandlingSchema. */
   handling: v.optional(
@@ -86,6 +88,10 @@ const VehicleSchema = v.strictObject({
       offroad: v.pipe(v.number(), v.gtValue(0), v.maxValue(1)),
       /** Rook rides on it, seen (bicycle, motorbike), rather than shut inside (pickup): zombies can reach him. */
       exposed: v.optional(v.boolean(), false),
+      /** A boat (B36): it floats, needs water at least this deep (metres) and runs aground in less. */
+      draft: v.optional(Positive),
+      /** Rowed (B36): Rook's stamina per second at full stroke; with none left it creeps at a third. */
+      row: v.optional(NonNegative),
     }),
   ),
   /** Towed, never driven (the trailer, B35): its cargo adds to the vehicle that tows it. */
@@ -132,6 +138,24 @@ export const VehiclesBalanceSchema = v.strictObject({
   strip: v.strictObject({ tool: v.picklist(TOOLS), hold: Positive, reach: Positive, noise: NonNegative }),
   vehicles: v.pipe(v.array(VehicleSchema), v.minLength(1)),
   donors: v.array(DonorSchema),
+  /**
+   * Boats (B36): launch spots by home (a boat built at the Dock is put in the water at the first; the
+   * Garage tab hauls it between them) and the moorings where a boat tied up stays put. Elsewhere an
+   * empty boat drifts with the river, or the wind on still water.
+   */
+  water: v.strictObject({
+    launches: v.array(v.strictObject({ id: Id, name: Name, x: v.number(), z: v.number(), rot: v.optional(v.number(), 0) })),
+    moorings: v.array(v.strictObject({ id: Id, name: Name, x: v.number(), z: v.number() })),
+    /** Within this distance of a mooring a boat left there is tied up, metres. */
+    moor: Positive,
+    /** Drift of an untied boat, m/s, along the river or with the wind (still water). */
+    drift: NonNegative,
+    /** The wind's direction on still water, radians (0 = +z). */
+    wind: v.number(),
+    /** How far waves rock a boat, radians at waves × 1 (storms raise it, B37 capsizes), and how fast it settles. */
+    roll: NonNegative,
+    settle: Positive,
+  }),
   /** Driving (B35). */
   drive: v.strictObject({
     /** How close Rook must be to get in, refuel or hitch, metres. */

@@ -49,6 +49,7 @@ export const StructureSchema = v.strictObject({
       'tripwire',
       'bed',
       'garage',
+      'dock',
     ]),
   ),
   depth: v.optional(v.pipe(v.number(), v.gtValue(0), v.maxValue(2))),

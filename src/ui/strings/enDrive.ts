@@ -5,6 +5,7 @@ export const EN_DRIVE = {
     why: {
       tool: (name: string) => `${name}: you need a wrench`,
       garage: (name: string) => `${name}: build a Garage at home first`,
+      dock: (name: string) => `${name}: build a Dock at home first`,
       max: (name: string) => `${name}: no room at home for another vehicle`,
     },
     feed: {

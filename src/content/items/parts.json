@@ -360,5 +360,96 @@
         "seats": 1
       }
     }
+  },
+  {
+    "id": "raft-deck",
+    "name": "Raft deck",
+    "category": "part",
+    "stack": 1,
+    "weight": 14,
+    "description": "Logs lashed into a deck. Start a raft at the Dock."
+  },
+  {
+    "id": "paddle",
+    "name": "Paddle",
+    "category": "part",
+    "stack": 1,
+    "weight": 1.5,
+    "description": "A carved paddle. Slow, but it gets you across.",
+    "part": {
+      "kind": "oars",
+      "fits": ["raft", "rowboat"],
+      "quality": 1,
+      "durability": 60,
+      "stats": {
+        "speed": 7
+      }
+    }
+  },
+  {
+    "id": "oars",
+    "name": "Oars",
+    "category": "part",
+    "stack": 1,
+    "weight": 3.0,
+    "description": "A matched pair of oars in rowlocks.",
+    "part": {
+      "kind": "oars",
+      "fits": ["rowboat"],
+      "quality": 2,
+      "durability": 90,
+      "stats": {
+        "speed": 12
+      }
+    }
+  },
+  {
+    "id": "boat-crates",
+    "name": "Boat crates",
+    "category": "part",
+    "stack": 1,
+    "weight": 4.0,
+    "description": "Lashed crates that keep cargo dry.",
+    "part": {
+      "kind": "cargo",
+      "fits": ["raft", "rowboat"],
+      "quality": 1,
+      "durability": 60,
+      "stats": {
+        "cargo": 6
+      }
+    }
+  },
+  {
+    "id": "rowboat-hull",
+    "name": "Hull · clinker",
+    "category": "part",
+    "stack": 1,
+    "weight": 30.0,
+    "description": "Overlapping planks; tar the seams and it floats.",
+    "part": {
+      "kind": "hull",
+      "fits": ["rowboat"],
+      "quality": 2,
+      "durability": 120,
+      "stats": {}
+    }
+  },
+  {
+    "id": "thwart",
+    "name": "Thwart",
+    "category": "part",
+    "stack": 1,
+    "weight": 2.0,
+    "description": "A plank seat across the boat.",
+    "part": {
+      "kind": "seat",
+      "fits": ["rowboat"],
+      "quality": 1,
+      "durability": 60,
+      "stats": {
+        "seats": 2
+      }
+    }
   }
 ]

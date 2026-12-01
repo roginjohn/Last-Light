@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { bicycle, motorbike, pickupTruck, trailer } from '../../assets/builders/vehicles';
+import { bicycle, motorbike, pickupTruck, raft, rowboat, trailer } from '../../assets/builders/vehicles';
 import { BuildKit } from '../../assets/kit';
 import type { Garage } from '../../sim/garage';
 import type { Driving } from '../../sim/vehicles';
@@ -7,7 +7,7 @@ import type { RenderBridge } from '../bridge';
 import { disposeObject } from '../dispose';
 import { bakeStatic } from '../staticBatch';
 
-const MODELS = { bicycle, motorbike, pickup: pickupTruck, trailer } as const;
+const MODELS = { bicycle, motorbike, pickup: pickupTruck, trailer, raft, rowboat } as const;
 /** Headlight strength (the spot light the driven vehicle carries). */
 const BEAM = 26;
 

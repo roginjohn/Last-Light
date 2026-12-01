@@ -308,5 +308,139 @@
       "item": "moto-tank",
       "count": 1
     }
+  },
+  {
+    "id": "raft-deck",
+    "name": "Raft deck",
+    "group": "vehicle",
+    "station": "dock",
+    "time": 20,
+    "inputs": [
+      {
+        "item": "logs",
+        "count": 6
+      },
+      {
+        "item": "fiber",
+        "count": 6
+      },
+      {
+        "item": "nails",
+        "count": 8
+      }
+    ],
+    "output": {
+      "item": "raft-deck",
+      "count": 1
+    }
+  },
+  {
+    "id": "paddle",
+    "name": "Paddle",
+    "group": "vehicle",
+    "station": "dock",
+    "time": 6,
+    "inputs": [
+      {
+        "item": "planks",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "paddle",
+      "count": 1
+    }
+  },
+  {
+    "id": "oars",
+    "name": "Oars",
+    "group": "vehicle",
+    "station": "dock",
+    "time": 10,
+    "inputs": [
+      {
+        "item": "planks",
+        "count": 3
+      },
+      {
+        "item": "nails",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "oars",
+      "count": 1
+    }
+  },
+  {
+    "id": "boat-crates",
+    "name": "Boat crates",
+    "group": "vehicle",
+    "station": "dock",
+    "time": 10,
+    "inputs": [
+      {
+        "item": "planks",
+        "count": 3
+      },
+      {
+        "item": "nails",
+        "count": 6
+      },
+      {
+        "item": "fiber",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "boat-crates",
+      "count": 1
+    }
+  },
+  {
+    "id": "thwart",
+    "name": "Thwart",
+    "group": "vehicle",
+    "station": "dock",
+    "time": 8,
+    "inputs": [
+      {
+        "item": "planks",
+        "count": 2
+      },
+      {
+        "item": "nails",
+        "count": 4
+      }
+    ],
+    "output": {
+      "item": "thwart",
+      "count": 1
+    }
+  },
+  {
+    "id": "rowboat-hull",
+    "name": "Clinker hull",
+    "group": "vehicle",
+    "station": "dock",
+    "time": 40,
+    "inputs": [
+      {
+        "item": "planks",
+        "count": 14
+      },
+      {
+        "item": "nails",
+        "count": 20
+      },
+      {
+        "item": "tape",
+        "count": 4
+      }
+    ],
+    "output": {
+      "item": "rowboat-hull",
+      "count": 1
+    }
   }
 ]

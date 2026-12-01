@@ -61,6 +61,7 @@ export const EN_GARAGE = {
   },
   reasons: {
     garage: 'No garage',
+    dock: 'No dock',
     home: 'At home only',
     busy: 'Lift busy',
     vehicle: 'Gone',

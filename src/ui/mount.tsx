@@ -3,7 +3,6 @@ import { render, type JSX } from 'preact';
 import { Hud } from './hud/Hud';
 import { lazyComponent } from './lazy';
 import { RotateCard } from './menus/RotateCard';
-import { TouchOverlay } from './touch/TouchOverlay';
 import type { HudStore, SettingsStore } from './store';
 import './theme.css';
 
@@ -24,6 +23,8 @@ const Warning = lazyComponent(() => import('./menus/ContentWarning').then((m) =>
 const Inventory = lazyComponent(() => import('./inventory/InventoryScreen').then((m) => m.InventoryScreen));
 const Build = lazyComponent(() => import('./build/BuildMode').then((m) => m.BuildMode));
 const Dawn = lazyComponent(() => import('./progress/DawnReport').then((m) => m.DawnReport));
+// The touch overlay (B36) loads the first time touch is the input in use (phones: at once).
+const Touch = lazyComponent(() => import('./touch/TouchOverlay').then((m) => m.TouchOverlay));
 
 function App(o: UiOptions): JSX.Element {
   const menu = o.hud.menu.value;
@@ -35,7 +36,7 @@ function App(o: UiOptions): JSX.Element {
     <>
       {menu !== 'warning' && menu !== 'inventory' && menu !== 'dawn' && !building && <Hud hud={o.hud} />}
       {building && menu === 'none' && <Build.Lazy hud={o.hud} phone={layout.sizeClass.startsWith('phone')} />}
-      <TouchOverlay hud={o.hud} settings={o.settings} />
+      {o.hud.inputMode.value === 'touch' && <Touch.Lazy hud={o.hud} settings={o.settings} />}
       <RotateCard hud={o.hud} />
       {menu === 'settings' && (
         <Pause.Lazy

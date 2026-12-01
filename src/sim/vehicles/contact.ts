@@ -127,7 +127,8 @@ function anyPart(veh: OwnedVehicle, def: Vehicle, seed: number): string | null {
 
 /**
  * Zombies touching a vehicle batter it (B35); at night, each hour wears every part of vehicles
- * parked away from the Garage (GAME_PLAN §13: "a vehicle parked outside the walls can be smashed").
+ * parked away from the Garage (GAME_PLAN §13: "a vehicle parked outside the walls can be smashed");
+ * a boat tied up at a mooring is out of reach (B36).
  */
 export function batter(w: DriveWorld, ctx: SimContext, t: number, night: number | null): void {
   if (t >= w.timers.blow) {
@@ -155,7 +156,7 @@ function nightWear(w: DriveWorld, ctx: SimContext): void {
   const g = w.garage.garageAt();
   for (const uid of w.cars.keys()) {
     const r = rideOf(w, uid);
-    if (!r || uid === w.driving || (g && Math.hypot(r.c.x - g.x, r.c.z - g.z) <= w.rules.safe)) continue;
+    if (!r || uid === w.driving || r.veh.moored || (g && Math.hypot(r.c.x - g.x, r.c.z - g.z) <= w.rules.safe)) continue;
     for (const s of r.def.slots) if (wear(r.veh, r.def, s.id, w.rules.nightWear)) w.broke(ctx, r.veh, s.id);
   }
   w.bump();

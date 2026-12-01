@@ -9,6 +9,8 @@ import type { Garage, OwnedVehicle } from '../garage';
 import type { FullStats } from '../garage/stats';
 import type { SimContext, Simulation } from '../simulation';
 import type { Zombies } from '../zombies';
+import { isBoat, launchSpot } from './boats';
+import type { Float } from './buoyancy';
 import type { Car } from './handling';
 
 /** A vehicle in the world (B35): its body and what it's doing. */
@@ -19,6 +21,8 @@ export interface CarState extends Car {
   lights: boolean;
   /** Static collider while parked (−1 while driven or towed). */
   box: number;
+  /** A boat's hull on the water (B36). */
+  float?: Float;
 }
 
 /** One vehicle's car, its owned record and its definition (the three things most rules need). */
@@ -46,6 +50,8 @@ export interface DriveWorld {
   /** Sim times of the next engine noise and zombie blows, the last horn, and the night hour last battered. */
   timers: { noise: number; horn: number; blow: number; nightHour: number };
   statsOf(uid: number): FullStats | null;
+  /** Rook's stamina: rowing spends it (B36). */
+  stamina: { get(): number; spend(n: number): void };
   /** Something about the vehicles changed: views and the garage refresh. */
   bump(): void;
   /** A required part wore out: the vehicle won't drive until it's mended. */
@@ -73,8 +79,10 @@ export function unpark(w: DriveWorld, c: CarState): void {
 /** Where it stands now goes in the garage's save part. */
 export const keep = (c: CarState, veh: OwnedVehicle): void => void (veh.at = { x: c.x, z: c.z, rot: c.heading });
 
-/** Where a vehicle without a place parks: beside the Garage (or home), side by side. */
-function spotFor(w: DriveWorld, i: number): { x: number; z: number; rot: number } {
+/** Where a vehicle without a place parks: beside the Garage (or home), side by side; a boat at a launch spot. */
+function spotFor(w: DriveWorld, i: number, boat: boolean): { x: number; z: number; rot: number } {
+  const launch = boat ? launchSpot(w, i) : null;
+  if (launch) return launch;
   const g = w.garage.garageAt();
   const rot = g ? g.rot * (Math.PI / 2) : 0;
   const side = i === 0 ? 0 : Math.ceil(i / 2) * (i % 2 ? 1 : -1);
@@ -92,7 +100,8 @@ export function syncCars(w: DriveWorld): void {
     if (!def?.handling) return;
     const had = cars.get(veh.uid);
     if (had) return void (had.box >= 0 && veh.at && moved(had, veh.at) && reparkAt(w, had, veh.at, def.handling));
-    const at = veh.at ?? spotFor(w, i);
+    const at = veh.at ?? spotFor(w, i, isBoat(def.handling));
+    if (!veh.at && isBoat(def.handling)) veh.moored = true; // a launch spot is by a mooring
     const eid = sim.spawn(at.x, w.map.heightAt(at.x, at.z), at.z, at.rot);
     addComponent(sim.world, eid, sim.c.Visual);
     sim.c.Visual.kind[eid] = 'vehicle';

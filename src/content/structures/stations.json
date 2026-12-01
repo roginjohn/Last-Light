@@ -176,5 +176,31 @@
     "depth": 2,
     "tech": "vehicles",
     "description": "A lift, a hoist and a tool wall. Makes vehicle parts, and builds vehicles from parts in slots."
+  },
+  {
+    "id": "dock",
+    "name": "Dock",
+    "kind": "station",
+    "tier": 1,
+    "hp": 150,
+    "cost": [
+      {
+        "item": "planks",
+        "count": 8
+      },
+      {
+        "item": "nails",
+        "count": 12
+      },
+      {
+        "item": "logs",
+        "count": 4
+      }
+    ],
+    "tint": "#8b6a45",
+    "model": "dock",
+    "depth": 2,
+    "tech": "basic-tools",
+    "description": "A slipway and a tool rack. Builds and mends small boats, which it puts in the water nearby."
   }
 ]

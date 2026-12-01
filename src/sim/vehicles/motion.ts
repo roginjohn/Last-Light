@@ -1,4 +1,5 @@
 import type { SimContext } from '../simulation';
+import { isBoat, row, waterAt } from './boats';
 import { frontSlot, wear } from './contact';
 import { controlsFor, forwardSpeed, fuelUsed, stepCar, type DriveInput, type Surface } from './handling';
 import { rideOf, type DriveWorld, type Ride } from './world';
@@ -39,7 +40,9 @@ export function driveTick(w: DriveWorld, ctx: SimContext, uid: number, input: He
   if (needsFuel && veh.fuel <= 0) ctl.throttle = 0;
   const px = c.x,
     pz = c.z;
-  stepCar(c, ctl, h, top, h.accel * (towing ? w.rules.towAccel : 1), surfaceAt(w, r), ctx.dt);
+  // A boat (B36) is rowed: the oars pull on Rook's stamina, and tired it crawls.
+  const surface = isBoat(h) ? { top: row(w, r, ctl.throttle !== 0, ctx.dt), grip: 1 } : surfaceAt(w, r);
+  stepCar(c, ctl, h, top, h.accel * (towing ? w.rules.towAccel : 1), surface, ctx.dt);
   collide(w, ctx, r, px, pz);
   spend(w, ctx, r, stats.fuel, Math.hypot(c.x - px, c.z - pz), towing);
   if (towing) follow(w, r);
@@ -52,6 +55,9 @@ export function driveTick(w: DriveWorld, ctx: SimContext, uid: number, input: He
   return true;
 }
 
+/** The parts that wear with distance: what drives it (a boat's hull and oars, B36). */
+const WEARS = new Set(['engine', 'wheels', 'drive', 'hull', 'oars']);
+
 /** Fuel burned and the engine, wheels and chain worn over `moved` metres. */
 function spend(w: DriveWorld, ctx: SimContext, r: Ride, rate: number, moved: number, towing: boolean): void {
   const { veh, def } = r;
@@ -60,7 +66,7 @@ function spend(w: DriveWorld, ctx: SimContext, r: Ride, rate: number, moved: num
     if (veh.fuel === 0) ctx.events.emit('vehicle/empty', { uid: veh.uid, name: veh.name });
   }
   for (const s of def.slots)
-    if ((s.kind === 'engine' || s.kind === 'wheels' || s.kind === 'drive') && wear(veh, def, s.id, (w.rules.wearPerKm * moved) / 1000))
+    if (WEARS.has(s.kind) && wear(veh, def, s.id, (w.rules.wearPerKm * moved) / 1000))
       w.broke(ctx, veh, s.id);
 }
 
@@ -83,7 +89,7 @@ function collide(w: DriveWorld, ctx: SimContext, r: Ride, px: number, pz: number
     nx += out.x - cx;
     nz += out.z - cz;
   }
-  const deep = (w.sim.water?.depth(c.x + fx * (h.length / 2), c.z + fz * (h.length / 2)) ?? 0) >= (w.sim.water?.swim ?? Infinity);
+  const deep = blocked(w, r, px, pz);
   if (deep) [c.x, c.z, nx, nz] = [px, pz, -c.vx, -c.vz];
   const n = Math.hypot(nx, nz);
   if (n < 1e-6) return;
@@ -96,6 +102,20 @@ function collide(w: DriveWorld, ctx: SimContext, r: Ride, px: number, pz: number
   const slot = frontSlot(veh, def);
   if (slot && wear(veh, def, slot, (-into - w.rules.crashMin) * w.rules.wearPerHit)) w.broke(ctx, veh, slot);
   ctx.events.emit('vehicle/crashed', { uid: c.uid, impact: -into });
+}
+
+/**
+ * Whether the way it's going is closed by water: a car stops at swim-depth water ahead; a boat
+ * (B36) runs aground where it's shallower than its draft (it may always go toward deeper water).
+ */
+function blocked(w: DriveWorld, r: Ride, px: number, pz: number): boolean {
+  const { c, h } = r;
+  const dir = isBoat(h) && forwardSpeed(c) < 0 ? -1 : 1;
+  const bx = c.x + Math.sin(c.heading) * (h.length / 2) * dir,
+    bz = c.z + Math.cos(c.heading) * (h.length / 2) * dir;
+  if (!isBoat(h)) return (w.sim.water?.depth(bx, bz) ?? 0) >= (w.sim.water?.swim ?? Infinity);
+  const now = waterAt(w, bx, bz).depth;
+  return now < (h.draft ?? 0) && now < waterAt(w, px + bx - c.x, pz + bz - c.z).depth;
 }
 
 /** The trailer follows its hitch at a fixed distance (a rope-follow trailer). */
