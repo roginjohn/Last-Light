@@ -111,7 +111,10 @@ src/
 │  │                     fuel and refuelling, lit floodlights as a ground field, rating; saves fuel and charge
 │  ├─ scout/             registerScout (ADR 0027): Scout the dog: found on day 2, commands, nose, bond, hunger, hurt/limp
 │  ├─ water/             registerWater (ADR 0031): WaterRules on the sim (depth, bands, body, pier); bodies on the ground; waterBand, crossesDeep
-│  ├─ farming/           registerFarming (ADR 0033): beds (base pieces of kind bed), plant/water/harvest/fill on E, rain, trampling, save part; grow.ts (pure growth and water)
+│  ├─ farming/           registerFarming (ADR 0033, 0047): plots (beds, fields, the greenhouse), plant/water/fertilize/harvest/fill on E,
+│  │                     rain, trampling, soil, save part; grow.ts (pure growth, water, harvest with soil); outdoors.ts (storms
+│  │                     flatten tall crops, crows and the scarecrow/Scout, sprinklers on power)
+│  ├─ power/handle.ts    powerOf(sim): whether a piece is powered (B42: the sprinkler)
 │  ├─ fishing/           registerFishing (ADR 0032): cast/wait/bite/fight state machine, interruptions, the catch, fish log save part; line.ts (pure tension bar, bite roll, catch count)
 │  ├─ radio/             registerRadio (ADR 0030): weather each day; a bench hears 2–3 seeded messages (roll.ts, pure); supply crate; horde warning → director
 │  │                     (never dies), saves; brain.ts (his behaviour tree), steer.ts (gates and corners), types.ts
@@ -189,6 +192,7 @@ src/
 │                        scout.ts (Scout's visual and clips player, nose markers, "WOOF!", B24; lazy chunk)
 │                        garage.ts (donors in the world, B34; lazy chunk), vehicles.ts (vehicles through the render bridge, part by
 │                        part, tilted to the ground, boats rolled by their hull; the headlight spot; B35–B36; lazy chunk)
+│                        farming.ts also registers the farm's piece models with base.ts (addPieceModels, B42)
 │                        trader.ts (Mack and his cart where he trades today; B41; lazy chunk)
 │                        survivors.ts (a figure each, walking or lying in a bunk, with a DOM label over the head; B40; lazy chunk)
 ├─ ui/                  Preact + signals (ADR 0012; never imports sim/render/three)
