@@ -45,7 +45,8 @@ src/
 │  ├─ slots.ts           EQUIP_SLOTS (its own module, so the game doesn't load the schemas)
 │  ├─ virtual.d.ts       types for `virtual:content` and `virtual:content-text`
 │  ├─ text.ts            textOf(kind, id): item, structure and tech descriptions, served apart for the menus (ADR 0028, B27)
-│  └─ index.ts           CONTENT: `virtual:content` (validated when bundled, tools/build/contentPlugin.ts; ADR 0028) → registries
+│  └─ index.ts           CONTENT: `virtual:content` (validated when bundled, tools/build/contentPlugin.ts; ADR 0028) → registries;
+│                        loadMaps() adds the maps and the late balance sections (`virtual:content-late`, ADR 0048) at boot
 ├─ platform/
 │  ├─ capabilities.ts    WebGL 2 + IndexedDB check
 │  ├─ device.ts          device hints (cores, memory, mobile, GPU string); size classes, safe areas, watchLayout (M1)
