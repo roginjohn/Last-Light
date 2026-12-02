@@ -82,7 +82,7 @@
   - **species availability rules:** rare, night, day, lure and boat rules each hold; every species bites in each of its waters under its own conditions, and never outside them (no night fish by day, no predator without a lure, no deep-sea fish from the shore); every water has something biting day and night; about two dozen catches;
   - **gear:** a better rod widens the sweet spot; traps, the net and the spear take only their own species; a trap is set from the inventory, fills at dawn, empties with E and comes back up empty; the cast net from the pier (and not on dry land); the spear in the shallows; a bottle reveals a lore note; traps and lore are saved; from a boat's seat E casts, and drifting off takes the line in.
 - A new e2e test: the fish log lists every kind with hints. The B28 farming e2e was made robust (it waits for the empty bed rather than any change).
-- The verify set and maintenance pass. The single-core e2e run follows. GitHub CI still can't start (billing).
+- The verify set and maintenance pass. The single-core e2e run: 177 passed, 6 failed, 14 skipped. All six were one-core timeouts (the garage strip, the three-tile walk, four phone screenshots), as in B41–B42, and all pass on a rerun with normal cores. GitHub CI still can't start (billing).
 
 ---
 
