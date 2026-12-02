@@ -532,7 +532,8 @@
     "towAccel": 0.75,
     "towFuel": 1.3,
     "safe": 10,
-    "nightWear": 1
+    "nightWear": 1,
+    "also": ["biodiesel"]
   },
   "water": {
     "launches": [

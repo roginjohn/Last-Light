@@ -18,5 +18,6 @@
   "spikeCooldown": 3,
   "rearmTime": 1.5,
   "ratingPerTrap": 3,
-  "ratingPerLight": 4
+  "ratingPerLight": 4,
+  "also": ["biodiesel"]
 }

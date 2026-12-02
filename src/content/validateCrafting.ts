@@ -98,7 +98,8 @@ function checkPiece(file: string, where: string, s: Structure, issues: Issue[]):
 function powerRules(s: Structure): [boolean, string][] {
   const role = s.power?.role;
   return [
-    [s.kind !== 'power' || (role !== undefined && role !== 'load'), 'a power piece needs "power" (generator, solar or battery)'],
+    // A "load" power piece is a device that draws power without lighting anything (B42: the sprinkler).
+    [s.kind !== 'power' || role !== undefined, 'a power piece needs "power" (generator, solar, battery or load)'],
     [s.kind !== 'light' || (role === 'load' && s.light !== undefined), 'a light needs "light" and "power" with role "load"'],
     [role === undefined || s.kind === 'power' || s.kind === 'light', 'only power pieces and lights have "power"'],
     [s.light === undefined || s.kind === 'light', 'only lights have "light"'],

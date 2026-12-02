@@ -9,6 +9,7 @@ import { persist, S } from '../persist';
 import { PlayerState, type PlayerHandle } from '../player';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
 import { getClock } from '../time';
+import { setPowerHandle } from './handle';
 
 declare module '../../core/events' {
   interface GameEventMap {
@@ -216,8 +217,10 @@ export function registerPower(sim: Simulation, content: Content, base: BaseHandl
       }
     return best;
   };
-  const haveFuel = () =>
-    inventory.backpack.count(rules.fuel) + (inventory.stashReachable() ? (inventory.stash?.count(rules.fuel) ?? 0) : 0);
+  /** Fuel, or what burns like it (B42: biodiesel), in the backpack and the stash at home. */
+  const fuels = [rules.fuel, ...rules.also];
+  const countOf = (item: string) => inventory.backpack.count(item) + (inventory.stashReachable() ? (inventory.stash?.count(item) ?? 0) : 0);
+  const haveFuel = () => fuels.reduce((n, f) => n + countOf(f), 0);
   /** The generator Rook can refuel from (x, z): in reach, not full, and he has fuel. */
   const refuelable = (x: number, z: number): number => {
     const g = nearGenerator(x, z);
@@ -240,7 +243,8 @@ export function registerPower(sim: Simulation, content: Content, base: BaseHandl
     poured += ctx.dt;
     if (poured < rules.pourTime) return;
     poured = 0;
-    if (inventory.backpack.remove(rules.fuel, 1) < 1) inventory.stash?.remove(rules.fuel, 1);
+    const f = fuels.find((x) => countOf(x) > 0) ?? rules.fuel;
+    if (inventory.backpack.remove(f, 1) < 1) inventory.stash?.remove(f, 1);
     inventory.bump();
     const now = Math.min(rules.tank, (fuel.get(g) ?? 0) + 1);
     fuel.set(g, now);
@@ -326,6 +330,7 @@ export function registerPower(sim: Simulation, content: Content, base: BaseHandl
     },
   });
 
+  setPowerHandle(sim, { lit: (wall) => lit.has(wall) });
   return {
     networks: () => {
       if (dirty) rebuild();

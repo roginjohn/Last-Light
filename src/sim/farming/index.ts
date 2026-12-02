@@ -9,7 +9,8 @@ import { weatherToday } from '../radio';
 import type { Found } from '../scavenge/loot';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
 import { getClock } from '../time';
-import { growStep, stageOf, type Bed, type Crop } from './grow';
+import { growStep, harvestOf, stageOf, type Bed, type Crop, type Plot } from './grow';
+import { outdoors } from './outdoors';
 
 declare module '../../core/commands' {
   interface GameCommandMap {
@@ -38,13 +39,21 @@ declare module '../../core/events' {
     'farming/trampled': { bed: number };
     /** Rain watered every bed (once each rainy day). */
     'farming/rained': Record<string, never>;
+    /** Compost raised a plot's soil a star (B42). */
+    'farming/fertilized': { bed: number; soil: number };
   }
 }
 
 /** What interact would do at (x, z), and on which bed (−1 for filling the can). */
-export type FarmAction = { kind: 'harvest' | 'water' | 'plant'; bed: number } | { kind: 'fill'; bed: -1 };
+export type FarmAction = { kind: 'harvest' | 'water' | 'plant' | 'fertilize'; bed: number } | { kind: 'fill'; bed: -1 };
 
 interface BedView {
+  /** The plot's kind (B42): spots, open to crows, under cover. */
+  plot: Plot;
+  /** Soil ★ (B42). */
+  soil: number;
+  /** A scarecrow stands near enough to keep crows off (B42). */
+  guarded: boolean;
   crop: Crop | null;
   plants: number;
   /** 0..1 to ready. */
@@ -100,6 +109,8 @@ export function registerFarming(sim: Simulation, content: Content, base: BaseHan
   const { Transform: T, Body } = sim.c;
   const e = player.eid;
   const crops = new Map(rules.crops.map((c) => [c.id, c]));
+  const plots = new Map(rules.plots.map((p) => [p.structure, p]));
+  const plotOf = (i: number) => plots.get(W.structure[i] ?? '');
   const state = new Map<number, Bed>();
   const trampledAt = new Map<number, number>();
   let chosen = rules.crops[0]?.id ?? '',
@@ -108,7 +119,7 @@ export function registerFarming(sim: Simulation, content: Content, base: BaseHan
     version = 0;
   const bump = () => version++;
 
-  const isBed = (i: number) => W.exists[i] === 1 && W.active[i] === 1 && W.structure[i] === rules.bed;
+  const isBed = (i: number) => W.exists[i] === 1 && W.active[i] === 1 && plots.has(W.structure[i] ?? '');
   const beds = () => {
     const out: number[] = [];
     for (let i = 0; i < W.box.length; i++) if (isBed(i)) out.push(i);
@@ -116,7 +127,7 @@ export function registerFarming(sim: Simulation, content: Content, base: BaseHan
   };
   const bedOf = (i: number): Bed => {
     let b = state.get(i);
-    if (!b) state.set(i, (b = { crop: null, plants: 0, grown: 0, water: 1 })); // a new bed starts watered
+    if (!b) state.set(i, (b = { crop: null, plants: 0, grown: 0, water: 1, soil: 1 })); // a new bed starts watered, on ★ soil
     return b;
   };
   /** Distance from (x, z) to bed i's footprint (0 inside it). */
@@ -161,6 +172,7 @@ export function registerFarming(sim: Simulation, content: Content, base: BaseHan
       if (b.crop && b.grown >= 1) return { kind: 'harvest', bed: best };
       if (b.crop && b.water < 0.9 && can() === 'full') return { kind: 'water', bed: best };
       if (!b.crop && seeds().length > 0) return { kind: 'plant', bed: best };
+      if (b.soil < rules.soil.max && have(rules.soil.compost) > 0) return { kind: 'fertilize', bed: best };
       return null;
     }
     return can() === 'empty' && nearWater(x, z) ? { kind: 'fill', bed: -1 } : null;
@@ -181,6 +193,11 @@ export function registerFarming(sim: Simulation, content: Content, base: BaseHan
       bedOf(a.bed).water = 1;
       swapCan(rules.can.full, rules.can.empty);
       ctx.events.emit('farming/watered', { bed: a.bed });
+    } else if (a.kind === 'fertilize') {
+      const b = bedOf(a.bed);
+      take(rules.soil.compost, 1);
+      b.soil = Math.min(rules.soil.max, b.soil + 1);
+      ctx.events.emit('farming/fertilized', { bed: a.bed, soil: b.soil });
     } else if (a.kind === 'plant') plant(ctx, a.bed);
     else harvest(ctx, a.bed);
     inventory.bump();
@@ -191,7 +208,7 @@ export function registerFarming(sim: Simulation, content: Content, base: BaseHan
     const owned = seeds();
     const pick = owned.find((s) => s.crop.id === chosen) ?? owned[0];
     if (!pick) return;
-    const plants = Math.min(rules.spots, pick.count);
+    const plants = Math.min(plotOf(i)?.spots ?? 1, pick.count);
     take(pick.crop.seed, plants);
     Object.assign(bedOf(i), { crop: pick.crop.id, plants, grown: 0 });
     ctx.events.emit('farming/planted', { bed: i, crop: pick.crop.id, plants });
@@ -201,9 +218,9 @@ export function registerFarming(sim: Simulation, content: Content, base: BaseHan
     const b = bedOf(i);
     const crop = b.crop ? crops.get(b.crop) : undefined;
     if (!crop) return;
-    const items: Found[] = [{ item: crop.item, count: crop.yield * b.plants }];
-    const back = Math.round(crop.seedsBack * b.plants);
-    if (back > 0) items.push({ item: crop.seed, count: back });
+    const got = harvestOf(crop, b.plants, b.soil, rules);
+    const items: Found[] = [{ item: crop.item, count: got.items }];
+    if (got.seeds > 0) items.push({ item: crop.seed, count: got.seeds });
     for (const f of items) {
       const left = inventory.give(f.item, f.count);
       if (left > 0) inventory.drop(T.x[e] ?? 0, T.z[e] ?? 0, [{ item: f.item, count: left }]);
@@ -234,8 +251,9 @@ export function registerFarming(sim: Simulation, content: Content, base: BaseHan
   const tendBed = (ctx: SimContext, i: number, o: { rain: boolean; heat: number; now: number }) => {
     const b = bedOf(i);
     const crop = b.crop ? crops.get(b.crop) : undefined;
-    growStep(b, crop, rules, { dt: ctx.dt, cycle, heat: o.heat });
-    if (o.rain) b.water = 1;
+    const cover = !!plotOf(i)?.cover;
+    growStep(b, crop, rules, { dt: ctx.dt, cycle, heat: o.heat, cover });
+    if (o.rain && !cover) b.water = 1; // a greenhouse keeps the rain out (B42)
     trample(ctx, i, b, o.now);
     const was = seen.get(i) ?? look(b);
     const now = look(b);
@@ -258,12 +276,19 @@ export function registerFarming(sim: Simulation, content: Content, base: BaseHan
     const day = getClock(sim)?.day() ?? 0;
     if (rain && rainedOn !== day && live.size > 0) [rainedOn] = [day, ctx.events.emit('farming/rained', {})];
     const o = { rain, heat: weather?.water ?? 1, now: ctx.tick * ctx.dt };
+    const list = [...live];
+    if (weather?.storm && list.length) out.storm(ctx, list, day);
     for (const i of live) tendBed(ctx, i, o);
+    out.sprinklers(list); // after the step's drying: a running sprinkler keeps them full
   };
 
   const debugKit = () => {
     if (can() === 'none') inventory.give(rules.can.empty, 1);
-    for (const cr of rules.crops) inventory.give(cr.seed, rules.spots);
+    inventory.give(rules.soil.compost, 2);
+    // Enough seed for the biggest plot; what won't fit in the pack lands at Rook's feet.
+    const most = Math.max(...rules.plots.map((p) => p.spots));
+    const extra = rules.crops.map((cr) => ({ item: cr.seed, count: inventory.give(cr.seed, most) })).filter((f) => f.count > 0);
+    if (extra.length) inventory.drop(T.x[e] ?? 0, T.z[e] ?? 0, extra);
     inventory.bump();
   };
   const debugGrow = (days: number) => {
@@ -290,6 +315,10 @@ export function registerFarming(sim: Simulation, content: Content, base: BaseHan
     }
   };
 
+  const out = outdoors({ sim, rules, base, crops, plotOf, bedOf, bump });
+  // Crows come in the morning (B42).
+  sim.events.on('time/phase', (p) => void (p.phase === 'day' && out.crows(beds(), p.day)));
+
   sim.addSystem(
     'farming',
     (ctx) => {
@@ -311,7 +340,9 @@ export function registerFarming(sim: Simulation, content: Content, base: BaseHan
     key: 'farming',
     schema: v.object({
       chosen: v.string(),
-      beds: v.array(v.object({ bed: S.int, crop: v.nullable(v.string()), plants: S.int, grown: S.num, water: S.num })),
+      beds: v.array(
+        v.object({ bed: S.int, crop: v.nullable(v.string()), plants: S.int, grown: S.num, water: S.num, soil: v.optional(S.int, 1) }),
+      ),
     }),
     save: () => ({ chosen, beds: [...state].map(([bed, b]) => ({ bed, ...b })) }),
     load: (d) => {
@@ -320,9 +351,10 @@ export function registerFarming(sim: Simulation, content: Content, base: BaseHan
       for (const b of d.beds)
         state.set(b.bed, {
           crop: b.crop && crops.has(b.crop) ? b.crop : null,
-          plants: Math.max(0, Math.min(rules.spots, b.plants)),
+          plants: Math.max(0, b.plants),
           grown: Math.max(0, Math.min(1, b.grown)),
           water: Math.max(0, Math.min(1, b.water)),
+          soil: Math.max(1, Math.min(rules.soil.max, b.soil)),
         });
       bump();
     },
@@ -335,7 +367,17 @@ export function registerFarming(sim: Simulation, content: Content, base: BaseHan
       const b = bedOf(i);
       const crop = b.crop ? (crops.get(b.crop) ?? null) : null;
       const left = !crop ? 0 : b.grown >= 1 ? 0 : b.water <= 0 ? Infinity : (1 - b.grown) * crop.days * cycle;
-      return { crop, plants: b.plants, grown: b.grown, stage: stageOf(b.grown), water: b.water, left };
+      return {
+        plot: plotOf(i)!,
+        soil: b.soil,
+        guarded: out.guarded(i),
+        crop,
+        plants: b.plants,
+        grown: b.grown,
+        stage: stageOf(b.grown),
+        water: b.water,
+        left,
+      };
     },
     bedNear,
     actionAt,

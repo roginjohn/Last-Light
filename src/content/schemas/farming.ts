@@ -11,10 +11,23 @@ const Count = v.pipe(v.number(), v.integer(), v.minValue(1));
  * heat); rain fills it, and so does a watering can filled at the lake or the river.
  */
 export const FarmingBalanceSchema = v.strictObject({
-  /** The structure that's a garden bed. */
-  bed: Id,
-  /** Plants one bed holds (one seed each). */
-  spots: Count,
+  /**
+   * Plots (B42): every structure that grows crops, the plants it holds, and how it lives with the
+   * weather: `open` fields get crows by day; `cover` (a greenhouse) keeps out rain, heat and storms.
+   */
+  plots: v.pipe(
+    v.array(v.strictObject({ structure: Id, spots: Count, open: v.optional(v.boolean(), false), cover: v.optional(v.boolean(), false) })),
+    v.minLength(1),
+  ),
+  /** Soil (B42): ★1 to ★`max`, a star per `compost` used; each star above 1 gives `bonus` more yield. */
+  soil: v.strictObject({ compost: Id, max: Count, bonus: NonNegative }),
+  /**
+   * Crows (B42): once a day an open plot's crop loses `take` plants with this `chance`, unless a
+   * scarecrow (that structure) or Scout is within `scare` metres.
+   */
+  crows: v.strictObject({ chance: v.pipe(v.number(), v.minValue(0), v.maxValue(1)), take: Count, scare: Positive, scarecrow: Id }),
+  /** Sprinklers (B42): while powered, they keep every plot within `radius` watered. */
+  sprinkler: v.strictObject({ structure: Id, radius: Positive }),
   /** How close Rook must be to a bed to plant, water or harvest (metres from its edge). */
   reach: Positive,
   /** The watering can: its empty and full items; it's filled within `fillReach` m of water at least `fillDepth` deep. */
@@ -37,6 +50,8 @@ export const FarmingBalanceSchema = v.strictObject({
         item: Id,
         yield: Count,
         seedsBack: NonNegative,
+        /** Tall crops (corn, sunflowers, wheat) are flattened by storms in the open (B42). */
+        tall: v.optional(v.boolean(), false),
       }),
     ),
     v.minLength(1),

@@ -5,7 +5,7 @@
   "cast": 0.8,
   "wait": [5, 14],
   "window": 1.4,
-  "bait": ["worms", "fish-chunks", "corn"],
+  "bait": ["worms", "fish-chunks", "corn", "bread"],
   "bonus": {
     "bait": 1.6,
     "dawnDusk": 1.3,

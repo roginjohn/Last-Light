@@ -1,6 +1,20 @@
 {
-  "bed": "garden-bed",
-  "spots": 6,
+  "plots": [
+    {
+      "structure": "garden-bed",
+      "spots": 6
+    },
+    {
+      "structure": "field",
+      "spots": 18,
+      "open": true
+    },
+    {
+      "structure": "greenhouse",
+      "spots": 6,
+      "cover": true
+    }
+  ],
   "reach": 1.4,
   "can": {
     "empty": "watering-can",
@@ -46,7 +60,8 @@
       "water": "medium",
       "item": "corn",
       "yield": 2,
-      "seedsBack": 1
+      "seedsBack": 1,
+      "tall": true
     },
     {
       "id": "pumpkin",
@@ -57,6 +72,63 @@
       "item": "pumpkin",
       "yield": 1,
       "seedsBack": 1
+    },
+    {
+      "id": "herbs",
+      "name": "Herbs",
+      "seed": "herb-seeds",
+      "days": 5,
+      "water": "low",
+      "item": "herbs",
+      "yield": 1,
+      "seedsBack": 1
+    },
+    {
+      "id": "flax",
+      "name": "Flax",
+      "seed": "flax-seeds",
+      "days": 6,
+      "water": "medium",
+      "item": "flax",
+      "yield": 2,
+      "seedsBack": 1
+    },
+    {
+      "id": "sunflower",
+      "name": "Sunflowers",
+      "seed": "sunflower-seeds",
+      "days": 7,
+      "water": "medium",
+      "item": "sunflower",
+      "yield": 1,
+      "seedsBack": 1,
+      "tall": true
+    },
+    {
+      "id": "wheat",
+      "name": "Wheat",
+      "seed": "wheat-seeds",
+      "days": 7,
+      "water": "low",
+      "item": "wheat",
+      "yield": 2,
+      "seedsBack": 1,
+      "tall": true
     }
-  ]
+  ],
+  "soil": {
+    "compost": "compost",
+    "max": 3,
+    "bonus": 0.25
+  },
+  "crows": {
+    "chance": 0.6,
+    "take": 2,
+    "scare": 8,
+    "scarecrow": "scarecrow"
+  },
+  "sprinkler": {
+    "structure": "sprinkler",
+    "radius": 5
+  }
 }

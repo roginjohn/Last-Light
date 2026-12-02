@@ -177,5 +177,93 @@
     "stack": 50,
     "weight": 0.02,
     "description": "Plant in a garden bed. Ready in 8 days."
+  },
+  {
+    "id": "herb-seeds",
+    "name": "Herb seeds",
+    "category": "material",
+    "stack": 40,
+    "weight": 0.01,
+    "description": "Sage, yarrow and comfrey. Plant them in a bed or a field."
+  },
+  {
+    "id": "flax-seeds",
+    "name": "Flax seeds",
+    "category": "material",
+    "stack": 40,
+    "weight": 0.01,
+    "description": "Shiny brown seeds. Flax grows into cloth."
+  },
+  {
+    "id": "sunflower-seeds",
+    "name": "Sunflower seeds",
+    "category": "material",
+    "stack": 40,
+    "weight": 0.01,
+    "description": "Striped seeds. The flowers press into biodiesel."
+  },
+  {
+    "id": "wheat-seeds",
+    "name": "Wheat seeds",
+    "category": "material",
+    "stack": 40,
+    "weight": 0.01,
+    "description": "Seed grain. Bread, and bait."
+  },
+  {
+    "id": "herbs",
+    "name": "Herbs",
+    "category": "material",
+    "stack": 30,
+    "weight": 0.05,
+    "description": "A bundle of medicinal herbs. Bandages and remedies."
+  },
+  {
+    "id": "flax",
+    "name": "Flax",
+    "category": "material",
+    "stack": 30,
+    "weight": 0.1,
+    "description": "Long fibrous stalks. Spun into cloth by hand."
+  },
+  {
+    "id": "sunflower",
+    "name": "Sunflower head",
+    "category": "material",
+    "stack": 20,
+    "weight": 0.3,
+    "description": "Heavy with oily seeds. The oil press turns it into biodiesel."
+  },
+  {
+    "id": "wheat",
+    "name": "Wheat",
+    "category": "material",
+    "stack": 30,
+    "weight": 0.2,
+    "description": "A sheaf of ripe grain. The kitchen bakes it into bread."
+  },
+  {
+    "id": "compost",
+    "name": "Compost",
+    "category": "material",
+    "stack": 20,
+    "weight": 0.5,
+    "description": "Rich black soil from the compost bin. Raises a plot's soil by a star."
+  },
+  {
+    "id": "glass",
+    "name": "Glass panes",
+    "category": "material",
+    "stack": 20,
+    "weight": 0.4,
+    "description": "Window glass, carefully taken out whole. For a greenhouse."
+  },
+  {
+    "id": "biodiesel",
+    "name": "Biodiesel",
+    "category": "material",
+    "stack": 10,
+    "weight": 1.0,
+    "description": "Pressed from sunflowers. Runs vehicles, boats and the generator like fuel."
   }
 ]

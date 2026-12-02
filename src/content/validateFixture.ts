@@ -302,7 +302,10 @@ export function base(): Record<string, unknown> {
     },
     'balance/farming.json': {
       ...structuredClone(FARMING),
-      bed: 'bed',
+      plots: [{ structure: 'bed', spots: 6 }],
+      soil: { ...FARMING.soil, compost: 'cloth' },
+      crows: { ...FARMING.crows, scarecrow: 'bed' },
+      sprinkler: { ...FARMING.sprinkler, structure: 'bed' },
       can: { ...FARMING.can, empty: 'cloth', full: 'cloth' },
       crops: FARMING.crops.map((c) => ({ ...c, seed: 'cloth', item: 'cloth' })),
     },

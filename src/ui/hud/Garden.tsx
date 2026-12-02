@@ -6,8 +6,8 @@ const F = EN.farming;
 const pct = (x: number) => `${Math.round(Math.max(0, Math.min(1, x)) * 100)}%`;
 
 /**
- * The garden bed card (B28, mockup 27) while Rook stands at a bed: the crop, its growth and water,
- * the expected harvest; on an empty bed, the seeds on hand (tap one to choose it; E plants).
+ * The plot card (B28, mockup 27; fields and greenhouses B42) while Rook stands at a plot: the crop, its
+ * growth and water, the expected harvest, the soil and the weather's risks; on an empty bed, the seeds on hand (tap one to choose it; E plants).
  */
 export function GardenCard({ hud, place }: { hud: HudStore; place: 'top' | 'right' }): JSX.Element | null {
   const v = hud.garden.value;
@@ -32,6 +32,8 @@ export function GardenCard({ hud, place }: { hud: HudStore; place: 'top' | 'righ
         </i>
       </label>
       {v.yield && <small>{v.yield}</small>}
+      {v.soil && <small class="ll-soil">{v.soil}</small>}
+      {v.risk && <small class="ll-risk">{v.risk}</small>}
       {v.seeds && v.seeds.length > 0 && (
         <div class="ll-seeds" role="radiogroup" aria-label={F.seeds} data-ui-control>
           {v.seeds.map((s) => (

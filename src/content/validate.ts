@@ -2,6 +2,7 @@ import * as v from 'valibot';
 import { assembleContent, type Content, type ContentData } from './assemble';
 import { checkCrafting, checkProgression } from './validateCrafting';
 import { checkMaps } from './validateWorld';
+import { checkFarmingBalance } from './validateFarm';
 import { checkOutposts, checkSurvivors, checkTrader, checkVehicles, neverSold } from './validateVehicles';
 import {
   BALANCE_SCHEMAS,
@@ -182,7 +183,11 @@ function checkBalanceReferences(balance: Partial<Record<string, unknown>>, c: Co
   checkScoutBalance(balance.scout as Balance['scout'] | undefined, c, issues);
   checkRadioBalance(balance.radio as Balance['radio'] | undefined, c, issues);
   checkFishingBalance(balance.fishing as Balance['fishing'] | undefined, c, issues);
-  checkFarmingBalance(balance.farming as Balance['farming'] | undefined, c, issues);
+  checkFarmingBalance(
+    balance.farming as Balance['farming'] | undefined,
+    { items: c.items.map((x) => x.entry), structures: c.structures.map((x) => x.entry) },
+    issues,
+  );
   const director = balance.director as Balance['director'] | undefined;
   if (director) {
     const zombies = new Set(c.zombies.map((z) => z.entry.id));
@@ -209,22 +214,6 @@ function checkFishingBalance(f: Balance['fishing'] | undefined, c: Collected, is
       c.loot.some((l) => l.entry.id === j.loot) ||
       issues.push({ file, where: `.junkTable[${i}].loot`, message: `unknown loot table "${j.loot}"` }),
   );
-}
-
-/** Farming (B28): the bed is a structure of kind "bed"; the can, seeds and harvests are real items. */
-function checkFarmingBalance(f: Balance['farming'] | undefined, c: Collected, issues: ContentIssue[]): void {
-  if (!f) return;
-  const file = 'balance/farming.json';
-  const item = (where: string, id: string) =>
-    c.items.some((i) => i.entry.id === id) || issues.push({ file, where, message: `unknown item "${id}"` });
-  const bed = c.structures.find((s) => s.entry.id === f.bed);
-  if (bed?.entry.kind !== 'bed') issues.push({ file, where: '.bed', message: `"${f.bed}" is not a structure of kind "bed"` });
-  item('.can.empty', f.can.empty);
-  item('.can.full', f.can.full);
-  f.crops.forEach((cr, i) => {
-    item(`.crops[${i}].seed`, cr.seed);
-    item(`.crops[${i}].item`, cr.item);
-  });
 }
 
 /** Outposts (B38), survivors (B40) and the trader (B41): their references, and what the trader may never sell. */

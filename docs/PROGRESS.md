@@ -4,13 +4,13 @@
 
 ## Current state
 - **Milestone:** Milestone M5 · Depth (B40–B51) is under way. Milestone M4 · World and travel (B31–B39) is built. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B41 · Wandering trader (done). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
+- **Last completed batch:** B42 · Full farming (done). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
 - **GitHub CI can't run right now:** GitHub won't start the CI job: "recent account payments have failed or your spending limit needs to be increased" (Settings → Billing & plans). At your request B31–B33 were merged (PR #40) on the local checks alone, and each batch since is merged the same way: the full verify, maintenance and single-core e2e run here first.
 - **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
 - **Waiting on you: the driving feel gate (B35).** Drive the pickup and the motorbike on the live build: on the road, off it, into a crowd, and turn round with the stick pointing behind you. Does it feel good? If not, what's wrong: too slidey, too stiff, too slow, the camera? (If it can't be made to feel right, the plan's fallback is a physics engine for vehicles.) A quick way in: `?debug=1`, then in the console `__lastLight.vehicleReady('pickup')` or `('motorbike')` beside you.
 - **Waiting on you: the boat feel gate (B36).** Row on Mirror Lake and the Alder River: pull away from the pier, turn, run into the shallows, tie up at the pier and leave one loose to watch it drift. Does rowing feel right (too slow, too twitchy, too tiring)? Does the bob and roll read as water? A quick way in: `?debug=1`, then `__lastLight.vehicleReady('rowboat')` or `('raft')` and walk to the Mirror Lake pier (the boat waits at its end).
 - **Waiting on you: G4, finish a short campaign.** Pause → Save → New game → **Custom**, set *Relay masts to repair* to 1 or 2 (shorter days if you like), Start. Find the masts (map), repair them (2 electronics, 3 wire, 1 battery each; hold E; it's loud), hold out through the Final Night two nights later, and be home at dawn. Was it worth it? Too long, too short, too hard? A quick way in: `?debug=1`, then `__lastLight.repairMast('relay-mast-1')`.
-- **Next batch:** **B42 · Full farming**, when you say go.
+- **Next batch:** **B43 · Full fishing**, when you say go.
 - **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
@@ -20,6 +20,7 @@
   - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
   - Did crafting and building costs, and food and water, feel right?
   I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) alongside the next batches.
+  - New in B42: the full farm. Build field plots (18 plants; crows and storms out there), a greenhouse (needs glass from houses and shops: weatherproof, water it), a compost bin, an oil press, a seed store, a scarecrow and a sprinkler (on your power, it waters what's around it overnight). Four new crops: herbs (medicine), flax (cloth), sunflowers (biodiesel for vehicles and the generator) and wheat (bread, bait). Work compost into a planted plot with E to raise its soil (★ to ★★★, +25% a star). Does a farm feel worth running now? Are crows and storms fair? A quick way in: `?debug=1`, then `__lastLight.place('field', 30, 6)` and `__lastLight.farmKit()`.
   - New in B41: the trader. Every 3–4 days (first on day 3) Mack's cart comes to one of your outposts, or your base before you have one; the radio says where the day before. Walk up, press E, and the Trader tab shows his five offers: your surplus for medicine, food, seeds, tools, parts and the odd blueprint. Trading builds trust (1–5): better offers, lower asks. Is he worth the trip? Are the prices fair? A quick way in: `?debug=1`, then `__lastLight.traderVisit()`.
   - New in B40: survivors. With a radio bench, some mornings bring a distress call (the Radio tab says where; they wait until dusk). Build a Bunk at home (Workbench I), go there and hold E beside them. Each does a job you'll see at dawn (the dawn report has a row each): the mechanic mends walls, the medic heals you, the cook stretches food, the guard shoots at night, the scavenger, farmer and fisher fill the stash and water the beds. Keep food in the stash: hungry or without a bunk they do half. Bag → Survivors shows everyone. Are they worth their food? A quick way in: `?debug=1`, then `__lastLight.survivorJoin('mechanic')` (build a bunk first).
   - New in B39: you can win. Repair the relay masts (map: Relay masts; 2 electronics, 3 wire and a battery each, hold E, loud). Each one opens a radio channel; when they're all up the rescue frequency calls the Final Night, and at the next dawn the helicopter waits at home. New game (pause → Save) now lets you choose Campaign, Endless or Custom (day length, horde size, scarcity, masts, permadeath).
@@ -50,7 +51,7 @@
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- **Startup JS is 245.5 of 250 kB; all JS players can load is 364.3 of 420 kB; the largest lazy chunk is 7.0 of 10 kB; dev tools are 7.3 of 14 kB.** B40's policy (ADR 0045): the total has room for Milestone M5, and each lazy chunk is capped instead. **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 90.2k of 100k triangles** (B31 chunked the backdrop tree line).
+- **Startup JS is 246.5 of 250 kB; all JS players can load is 368.2 of 420 kB; the largest lazy chunk is 7.0 of 10 kB; dev tools are 7.3 of 14 kB.** B40's policy (ADR 0045): the total has room for Milestone M5, and each lazy chunk is capped instead. **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 90.2k of 100k triangles** (B31 chunked the backdrop tree line).
 - **The music is a CC0 stand-in** until you decide O6 (CC0, CC-BY with credit, or commissioned); the latest is the polish milestone (B52). The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play.
 - The map ends at invisible walls just inside its tree line (the roads run on out of reach). Rowing boats came in B36 (lake and river); the motorboat for the sea comes in B37. Until then the isle, the wrecks and Lowtown are reached by swimming.
 - The zoomed-out 300-zombie scene is still near its limits: Low 98k of 100k triangles (ADR 0025 has every tier). Draw calls have room again since Rook and Scout became one mesh each (ADR 0029). Grass is a little thinner than the old street's, and the terrain is sampled every 2 m.
@@ -63,6 +64,32 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B42 · Full farming (2026-12-02)
+**Done** (ADR 0047). A farm can carry the late game.
+- **Plots:** garden beds (6), new **field plots** (18; open to crows and storms) and a **greenhouse** (6, under glass: no rain, heat or storms; water it). Glass is a new find in houses and shops.
+- **Soil ★1–★3:** compost from the new compost bin, worked in with E on a planted plot; +25% yield a star.
+- **The weather:** rain waters the open; heat dries it ×1.5; storms flatten tall crops (corn, sunflowers, wheat) in the open by a stage a day.
+- **Crows** take plants from open fields each morning (60% a field, 2 plants), unless a scarecrow or Scout is within 8 m.
+- **Sprinkler:** a power load; overnight while the grid has power it keeps every plot within 5 m watered.
+- **Eight crops:** herbs (bandages, antibiotics), flax (cloth), sunflowers (the oil press makes **biodiesel**) and wheat (bread, bait) join the four.
+- **Stations:** compost bin (compost, worms), oil press (biodiesel), seed store (produce → seeds). **Biodiesel** runs vehicles, boats and the generator like fuel.
+- **On screen:** the farm's models load with farming (the base draws a slab until then); the plot card shows its soil and the weather's risks; feed lines for compost, storms and crows.
+- **Startup** is 246.5 kB (+1.0, the new content data).
+
+**Verified**
+- 613 unit tests pass. New for B42:
+  - **growth with the weather:** rain fills open plots but not the greenhouse; heat dries the open faster than glass; a storm flattens tall crops in the open by a stage, once a day, not short crops, not under glass;
+  - **biodiesel works in vehicles:** poured in like fuel, the pickup drives on it; it runs the generator too;
+  - **plots:** a field holds 18, a greenhouse 6; all eight crops grow;
+  - **soil:** compost raises it to ★3 and no further; harvests are +25% a star;
+  - **crows:** they take plants from an open field in the morning, never from a bed; a scarecrow nearby stops them;
+  - **sprinkler:** powered overnight, it keeps the plots near it full while one further off dries;
+  - soil and plots are saved.
+- A new e2e test: a field plot, eighteen plants, its card with soil and risks, and compost raising the soil. The B28 farming e2e still passes.
+- The verify set and maintenance pass. The single-core e2e run: 176 passed, 6 failed, 14 skipped. All six were one-core timeouts (the garage strip, the three-tile walk, four phone screenshots), as in B41, and all pass on a rerun with normal cores. GitHub CI still can't start (billing).
 
 ---
 

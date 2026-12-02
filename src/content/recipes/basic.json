@@ -432,5 +432,297 @@
       "item": "veg-stew",
       "count": 1
     }
+  },
+  {
+    "id": "flax-cloth",
+    "name": "Cloth from flax",
+    "station": "hand",
+    "time": 3,
+    "inputs": [
+      {
+        "item": "flax",
+        "count": 3
+      }
+    ],
+    "output": {
+      "item": "cloth",
+      "count": 2
+    },
+    "group": "material"
+  },
+  {
+    "id": "herb-bandage",
+    "name": "Herbal bandage",
+    "station": "hand",
+    "time": 3,
+    "inputs": [
+      {
+        "item": "herbs",
+        "count": 2
+      },
+      {
+        "item": "cloth",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "bandage",
+      "count": 2
+    },
+    "group": "medical"
+  },
+  {
+    "id": "herbal-antibiotics",
+    "name": "Herbal antibiotics",
+    "station": "kitchen",
+    "time": 12,
+    "inputs": [
+      {
+        "item": "herbs",
+        "count": 6
+      },
+      {
+        "item": "water-bottle",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "antibiotics",
+      "count": 1
+    },
+    "group": "medical"
+  },
+  {
+    "id": "bread",
+    "name": "Bread",
+    "station": "kitchen",
+    "time": 10,
+    "inputs": [
+      {
+        "item": "wheat",
+        "count": 3
+      },
+      {
+        "item": "water-bottle",
+        "count": 1
+      },
+      {
+        "item": "logs",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "bread",
+      "count": 2
+    },
+    "group": "food"
+  },
+  {
+    "id": "compost",
+    "name": "Compost",
+    "station": "compost-bin",
+    "time": 30,
+    "inputs": [
+      {
+        "item": "fiber",
+        "count": 6
+      }
+    ],
+    "output": {
+      "item": "compost",
+      "count": 1
+    },
+    "group": "material"
+  },
+  {
+    "id": "compost-scraps",
+    "name": "Compost from scraps",
+    "station": "compost-bin",
+    "time": 30,
+    "inputs": [
+      {
+        "item": "fish-chunks",
+        "count": 2
+      },
+      {
+        "item": "lettuce",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "compost",
+      "count": 1
+    },
+    "group": "material"
+  },
+  {
+    "id": "compost-worms",
+    "name": "Worms from compost",
+    "station": "compost-bin",
+    "time": 20,
+    "inputs": [
+      {
+        "item": "compost",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "worms",
+      "count": 4
+    },
+    "group": "material"
+  },
+  {
+    "id": "biodiesel",
+    "name": "Biodiesel",
+    "station": "oil-press",
+    "time": 25,
+    "inputs": [
+      {
+        "item": "sunflower",
+        "count": 4
+      }
+    ],
+    "output": {
+      "item": "biodiesel",
+      "count": 2
+    },
+    "group": "material"
+  },
+  {
+    "id": "save-lettuce-seeds",
+    "name": "Save lettuce seeds",
+    "station": "seed-store",
+    "time": 8,
+    "inputs": [
+      {
+        "item": "lettuce",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "lettuce-seeds",
+      "count": 3
+    },
+    "group": "material"
+  },
+  {
+    "id": "save-seed-potatoes",
+    "name": "Save seed potatoes",
+    "station": "seed-store",
+    "time": 8,
+    "inputs": [
+      {
+        "item": "potato",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "seed-potatoes",
+      "count": 3
+    },
+    "group": "material"
+  },
+  {
+    "id": "save-corn-seeds",
+    "name": "Save corn seeds",
+    "station": "seed-store",
+    "time": 8,
+    "inputs": [
+      {
+        "item": "corn",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "corn-seeds",
+      "count": 4
+    },
+    "group": "material"
+  },
+  {
+    "id": "save-pumpkin-seeds",
+    "name": "Save pumpkin seeds",
+    "station": "seed-store",
+    "time": 8,
+    "inputs": [
+      {
+        "item": "pumpkin",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "pumpkin-seeds",
+      "count": 4
+    },
+    "group": "material"
+  },
+  {
+    "id": "save-herb-seeds",
+    "name": "Save herb seeds",
+    "station": "seed-store",
+    "time": 8,
+    "inputs": [
+      {
+        "item": "herbs",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "herb-seeds",
+      "count": 3
+    },
+    "group": "material"
+  },
+  {
+    "id": "save-flax-seeds",
+    "name": "Save flax seeds",
+    "station": "seed-store",
+    "time": 8,
+    "inputs": [
+      {
+        "item": "flax",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "flax-seeds",
+      "count": 3
+    },
+    "group": "material"
+  },
+  {
+    "id": "save-sunflower-seeds",
+    "name": "Save sunflower seeds",
+    "station": "seed-store",
+    "time": 8,
+    "inputs": [
+      {
+        "item": "sunflower",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "sunflower-seeds",
+      "count": 4
+    },
+    "group": "material"
+  },
+  {
+    "id": "save-wheat-seeds",
+    "name": "Save wheat seeds",
+    "station": "seed-store",
+    "time": 8,
+    "inputs": [
+      {
+        "item": "wheat",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "wheat-seeds",
+      "count": 4
+    },
+    "group": "material"
   }
 ]

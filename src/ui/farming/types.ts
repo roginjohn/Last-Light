@@ -14,6 +14,9 @@ export interface GardenView {
   water: number;
   /** Expected harvest ("~12 potatoes · 6 seeds"), or "". */
   yield: string;
+  /** Soil stars ("Soil ★★☆", B42), and what the weather can do here ("Outside: crows by day…"). */
+  soil: string;
+  risk: string;
   /** The seed picker (an empty bed only): every seed on hand. */
   seeds: readonly { id: string; name: string; count: number; selected: boolean }[] | null;
 }

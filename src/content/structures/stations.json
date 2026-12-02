@@ -101,7 +101,7 @@
     "model": "radio",
     "depth": 0.9,
     "tech": "electrics",
-    "description": "A shortwave set on a desk. Every morning it hears 2\u20133 messages: supply drops, horde warnings, the weather."
+    "description": "A shortwave set on a desk. Every morning it hears 2–3 messages: supply drops, horde warnings, the weather."
   },
   {
     "id": "smoker",
@@ -228,5 +228,149 @@
     "depth": 1,
     "tech": "workbench-1",
     "description": "A two-high bunk with a blanket. One survivor sleeps here; up to four can live at the base."
+  },
+  {
+    "id": "field",
+    "name": "Field plot",
+    "kind": "bed",
+    "tier": 1,
+    "hp": 50,
+    "cost": [
+      {
+        "item": "planks",
+        "count": 2
+      },
+      {
+        "item": "fiber",
+        "count": 6
+      }
+    ],
+    "tint": "#5a3d26",
+    "model": "field",
+    "depth": 2,
+    "tech": "farming",
+    "description": "Tilled ground for eighteen plants. Big harvests, but open to the weather and to crows (a scarecrow or Scout keeps them off)."
+  },
+  {
+    "id": "greenhouse",
+    "name": "Greenhouse",
+    "kind": "bed",
+    "tier": 1,
+    "hp": 80,
+    "cost": [
+      {
+        "item": "planks",
+        "count": 8
+      },
+      {
+        "item": "nails",
+        "count": 10
+      },
+      {
+        "item": "glass",
+        "count": 6
+      }
+    ],
+    "tint": "#a8c8c0",
+    "model": "greenhouse",
+    "depth": 2,
+    "tech": "farming",
+    "description": "Glass over a bed of six. Weatherproof: no storms, no heat, and it will grow through winter. Rain doesn't reach it: water it."
+  },
+  {
+    "id": "compost-bin",
+    "name": "Compost bin",
+    "kind": "station",
+    "tier": 1,
+    "hp": 60,
+    "cost": [
+      {
+        "item": "planks",
+        "count": 6
+      },
+      {
+        "item": "nails",
+        "count": 6
+      }
+    ],
+    "tint": "#4a3a28",
+    "model": "compost",
+    "depth": 1,
+    "tech": "farming",
+    "description": "Turns plant scraps and fish guts into compost for the soil, and breeds worms."
+  },
+  {
+    "id": "oil-press",
+    "name": "Oil press",
+    "kind": "station",
+    "tier": 1,
+    "hp": 90,
+    "cost": [
+      {
+        "item": "planks",
+        "count": 6
+      },
+      {
+        "item": "scrap-metal",
+        "count": 8
+      },
+      {
+        "item": "machine-parts",
+        "count": 1
+      }
+    ],
+    "tint": "#7a6a4a",
+    "model": "oil-press",
+    "depth": 1,
+    "tech": "farming",
+    "description": "Presses sunflower heads into biodiesel for vehicles, boats and the generator."
+  },
+  {
+    "id": "seed-store",
+    "name": "Seed store",
+    "kind": "station",
+    "tier": 1,
+    "hp": 60,
+    "cost": [
+      {
+        "item": "planks",
+        "count": 6
+      },
+      {
+        "item": "cloth",
+        "count": 4
+      }
+    ],
+    "tint": "#8a7a5a",
+    "model": "seed-store",
+    "depth": 1,
+    "tech": "farming",
+    "description": "Dry shelves and labelled jars: saves seed from a harvest to plant again."
+  },
+  {
+    "id": "scarecrow",
+    "name": "Scarecrow",
+    "kind": "farm",
+    "tier": 1,
+    "hp": 30,
+    "cost": [
+      {
+        "item": "planks",
+        "count": 2
+      },
+      {
+        "item": "cloth",
+        "count": 3
+      },
+      {
+        "item": "fiber",
+        "count": 4
+      }
+    ],
+    "tint": "#c8642a",
+    "model": "scarecrow",
+    "depth": 0.6,
+    "tech": "farming",
+    "description": "Keeps crows off the plots within 8 m."
   }
 ]

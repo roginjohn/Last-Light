@@ -118,6 +118,8 @@ export function registerDriving(
   player: PlayerHandle,
 ): Driving {
   const rules = content.balance.vehicles.drive;
+  /** The first fuel in the backpack: fuel, or what pours in like it (B42: biodiesel). */
+  const fuelItem = () => [rules.fuel, ...rules.also].find((f) => inventory.backpack.count(f) > 0) ?? null;
   const clock = getClock(sim);
   const { Transform: T, Velocity: V } = sim.c;
   const e = player.eid;
@@ -182,7 +184,7 @@ export function registerDriving(
       return towCandidate(w, r) ? { ...base, action: 'hitch' } : null;
     }
     const stats = garage.stats(r.c.uid);
-    const refuel = !!stats && stats.fuel > 0 && r.veh.fuel < stats.tank - 0.01 && inventory.backpack.count(rules.fuel) > 0;
+    const refuel = !!stats && stats.fuel > 0 && r.veh.fuel < stats.tank - 0.01 && fuelItem() !== null;
     return { ...base, action: 'enter', refuel, missing: garage.missing(r.c.uid) };
   };
   base.claim((x, z) => w.driving === null && !!actionAt(x, z));
@@ -254,7 +256,8 @@ export function registerDriving(
       stats = garage.stats(uid);
     if (!veh || !stats || (pourLeft += ctx.dt) < rules.pour) return;
     pourLeft = 0;
-    if (inventory.backpack.remove(rules.fuel, 1) < 1) return;
+    const f = fuelItem();
+    if (!f || inventory.backpack.remove(f, 1) < 1) return;
     inventory.bump();
     veh.fuel = Math.min(stats.tank, veh.fuel + rules.litres);
     w.bump();
