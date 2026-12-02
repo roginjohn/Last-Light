@@ -89,7 +89,7 @@
   - **sprinkler:** powered overnight, it keeps the plots near it full while one further off dries;
   - soil and plots are saved.
 - A new e2e test: a field plot, eighteen plants, its card with soil and risks, and compost raising the soil. The B28 farming e2e still passes.
-- The verify set and maintenance pass. The single-core e2e run follows. GitHub CI still can't start (billing).
+- The verify set and maintenance pass. The single-core e2e run: 176 passed, 6 failed, 14 skipped. All six were one-core timeouts (the garage strip, the three-tile walk, four phone screenshots), as in B41, and all pass on a rerun with normal cores. GitHub CI still can't start (billing).
 
 ---
 
