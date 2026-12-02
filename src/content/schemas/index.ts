@@ -16,6 +16,7 @@ import { ScoutBalanceSchema } from './scout';
 import { CampaignBalanceSchema } from './campaign';
 import { OutpostsBalanceSchema } from './outposts';
 import { SurvivorsBalanceSchema } from './survivors';
+import { TraderBalanceSchema } from './trader';
 import { PartSchema, VehiclesBalanceSchema } from './vehicles';
 
 /**
@@ -246,6 +247,8 @@ export const BALANCE_SCHEMAS = {
   campaign: v.optional(CampaignBalanceSchema),
   /** Survivors: roles, bunks, upkeep, neglect, injuries (B40). */
   survivors: v.optional(SurvivorsBalanceSchema),
+  /** The wandering trader: visits, offers, trust (B41). */
+  trader: v.optional(TraderBalanceSchema),
   /** The open world: the map played, tile streaming and the world checks (B22). */
   world: WorldBalanceSchema,
   /** The day/night cycle (B12, GAME_PLAN §2). Phase lengths in real seconds at 1× speed. */

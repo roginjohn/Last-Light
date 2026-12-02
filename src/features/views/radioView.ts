@@ -77,6 +77,16 @@ function dropCard(
   };
 }
 
+/** The trader's card (B41): where Mack's cart is today, or will be tomorrow. */
+const traderCard = (site: string, today: boolean): RadioCard => ({
+  kind: 'trader',
+  title: R.trader.title(site),
+  body: today ? R.trader.today(site) : R.trader.tomorrow(site),
+  whenLabel: R.trader.whenLabel,
+  when: today ? R.trader.now : R.trader.next,
+  danger: 0,
+});
+
 function cardOf(e: RadioEvent, input: RadioViewInput, day: number, hour: number): RadioCard {
   if (e.kind === 'weather') return weatherCard(input.radio, e.forecast, day);
   if (e.kind === 'drop') return dropCard(input.radio, input.home, e, hour);
@@ -91,6 +101,7 @@ function cardOf(e: RadioEvent, input: RadioViewInput, day: number, hour: number)
       danger: e.danger,
     };
   }
+  if (e.kind === 'trader') return traderCard(e.site, e.today);
   if (e.kind === 'rescue')
     return {
       kind: 'rescue',

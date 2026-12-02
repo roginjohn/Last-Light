@@ -119,3 +119,38 @@ export function checkSurvivors(
   if (new Set(s.names).size !== s.names.length) issues.push({ file, where: '.names', message: 'names repeat' });
   if (s.names.length < s.cap + 1) issues.push({ file, where: '.names', message: 'fewer names than survivors (plus one waiting)' });
 }
+
+/**
+ * What the trader may never sell (B41, GAME_PLAN §16): walls (anything a wall or gate is built from)
+ * and relay parts (anything a relay mast's repair takes).
+ */
+export function neverSold(
+  structures: readonly { kind: string; cost: readonly { item: string }[] }[],
+  mastCost: readonly { item: string }[],
+): Set<string> {
+  const out = new Set(mastCost.map((c) => c.item));
+  for (const s of structures) if (s.kind === 'wall' || s.kind === 'gate') for (const c of s.cost) out.add(c.item);
+  return out;
+}
+
+/** The trader (B41): offers trade real items, ids are unique, and nothing he sells is a wall or relay part. */
+export function checkTrader(
+  t: Balance['trader'] | undefined,
+  items: ReadonlySet<string>,
+  never: ReadonlySet<string>,
+  issues: Issue[],
+): void {
+  if (!t) return;
+  const file = 'balance/trader.json';
+  const ids = new Set<string>();
+  t.offers.forEach((o, i) => {
+    if (ids.has(o.id)) issues.push({ file, where: `.offers[${i}].id`, message: `duplicate offer "${o.id}"` });
+    ids.add(o.id);
+    for (const side of ['give', 'get'] as const)
+      if (!items.has(o[side].item)) issues.push({ file, where: `.offers[${i}].${side}.item`, message: `unknown item "${o[side].item}"` });
+    if (never.has(o.get.item))
+      issues.push({ file, where: `.offers[${i}].get.item`, message: `the trader never sells walls or relay parts ("${o.get.item}")` });
+  });
+  if (t.every[0] > t.every[1]) issues.push({ file, where: '.every', message: 'the shortest gap is longer than the longest' });
+  if (t.stock > t.offers.length) issues.push({ file, where: '.stock', message: 'more offers a visit than there are offers' });
+}

@@ -6,7 +6,7 @@
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
-├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, power, scout, radio, garage, driving, water, fishing, farming, crafting, progression, audio; outposts, campaign, survivors with their …Live.ts chunks); index.ts = FEATURES; audioRoutes.ts (lazy) bridges game events to the audio layer;
+├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, power, scout, radio, garage, driving, water, fishing, farming, crafting, progression, audio; outposts, campaign, survivors, trader with their …Live.ts chunks); index.ts = FEATURES; audioRoutes.ts (lazy) bridges game events to the audio layer;
 │                        views/ (craftingView, buildView, progressView: lazy view builders; shared.ts: leaf helpers only, ADR 0023)
 ├─ app/
 │  ├─ game.ts            composes sim + renderer + input + screens + features; runs the loop; layout watcher,
@@ -132,6 +132,8 @@ src/
 │  ├─ survivors/         registerSurvivors (ADR 0045; after startup): distress-call recruits, bunks, needs and mood, injuries,
 │  │                     saves; jobs.ts (where each role works, sleeps or keeps watch); dawn.ts (eating from the stash, each
 │  │                     role's dawn work, the guard's shots at night, the cook's modifiers)
+│  ├─ trader/            registerTrader (ADR 0046; after startup): Mack's seeded visits (an outpost, or home), each visit's
+│  │                     barter offers, trades, trust 1–5, saves; hook.ts (the radio announces him)
 │  ├─ siege/             the siege simulation (ADR 0043): simulate.ts (pure: a wave against the walls, calibrated against real
 │  │                     nights), index.ts (home's walls, landing the blows, hunters near Rook), hook.ts (the director finds it;
 │  │                     it loads after startup)
@@ -187,6 +189,7 @@ src/
 │                        scout.ts (Scout's visual and clips player, nose markers, "WOOF!", B24; lazy chunk)
 │                        garage.ts (donors in the world, B34; lazy chunk), vehicles.ts (vehicles through the render bridge, part by
 │                        part, tilted to the ground, boats rolled by their hull; the headlight spot; B35–B36; lazy chunk)
+│                        trader.ts (Mack and his cart where he trades today; B41; lazy chunk)
 │                        survivors.ts (a figure each, walking or lying in a bunk, with a DOM label over the head; B40; lazy chunk)
 ├─ ui/                  Preact + signals (ADR 0012; never imports sim/render/three)
 │  ├─ lazy.tsx           lazyComponent(): menus load on demand and are preloaded after startup (B16)
@@ -201,6 +204,7 @@ src/
 │  ├─ touch/             TouchOverlay.tsx: the floating stick and the action arc (drawings + data-touch-action hit areas)
 │  ├─ build/             BuildMode.tsx (mockups 07 and 40: keys, defense, piece or wall card, carousel), types.ts, build.css
 │  ├─ radio/             RadioPanel.tsx (the Radio tab, mockup 19), types.ts, radio.css (B25)
+│  ├─ trader/            TraderPanel.tsx (the Trader tab, mockup 19; lazy; only at the cart), types.ts, trader.css (B41)
 │  ├─ survivors/         SurvivorsPanel.tsx (the Survivors tab, mockup 18; lazy), types.ts, survivors.css (B40)
 │  ├─ progress/          SkillsPanel.tsx (the Skills tab, LevelBox), DawnReport.tsx (lazy; mockup 11), types.ts, progress.css
 │  ├─ crafting/          CraftingPanel.tsx (the inventory's Crafting tab, mockups 08 and 39: chips, recipes, hold to craft,

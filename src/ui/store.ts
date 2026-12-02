@@ -7,6 +7,7 @@ import type { WaveCardView } from './hud/waveTypes';
 import type { DawnView, LevelView, ProgressActions, SkillsView } from './progress/types';
 import type { RadioView } from './radio/types';
 import type { SurvivorsView } from './survivors/types';
+import type { TraderActions, TraderView } from './trader/types';
 import type { GarageActions, GarageView } from './garage/types';
 import type { VehicleHudView } from './vehicle/types';
 import type { EndingView, RunChoice } from './newgame/types';
@@ -98,6 +99,8 @@ export interface HudStore {
   tracking: Signal<TrackView | null>;
   /** The Radio tab (B25), or null without a radio. Rebuilt only while the inventory is open. */
   radio: Signal<RadioView | null>;
+  /** The Trader tab (B41): non-null only while Rook is at Mack's cart. */
+  trader: Signal<TraderView | null>;
   /** The Survivors tab (B40), or null before survivors are known about. Rebuilt only while the inventory is open. */
   survivors: Signal<SurvivorsView | null>;
   /** The Garage tab (B34), or null before vehicles are known about. Rebuilt only while the inventory is open. */
@@ -179,6 +182,8 @@ export interface HudStore {
     map: MapActions;
     /** The Garage (B34): fit and take off parts, start a vehicle from a frame. */
     garage: GarageActions;
+    /** The trader (B41): take an offer. */
+    trader: TraderActions;
   };
   /** Screen size class, orientation and safe areas (M1). */
   layout: Signal<Layout>;
@@ -228,6 +233,7 @@ export function createHudStore(): HudStore {
     radio: signal<RadioView | null>(null),
     garage: signal<GarageView | null>(null),
     survivors: signal<SurvivorsView | null>(null),
+    trader: signal<TraderView | null>(null),
     vehicle: signal<VehicleHudView | null>(null),
     map: signal<MapView | null>(null),
     hasMap: signal(false),
@@ -259,6 +265,7 @@ export function createHudStore(): HudStore {
       farming: { choose: () => {} },
       map: { waypoint: () => {}, travel: () => {} },
       garage: { install: () => {}, remove: () => {}, cancel: () => {}, start: () => {}, repair: () => {}, haul: () => {} },
+      trader: { trade: () => {} },
     },
     layout: signal<Layout>({
       sizeClass: 'desktop',

@@ -12,7 +12,9 @@ export type RadioEvent =
   /** A distress call (B40): someone waits at a site until dusk, to be found and brought home. */
   | { kind: 'distress'; id: string; danger: number; site: string }
   /** The rescue frequency (B39): the helicopter comes the dawn after night `final`. */
-  | { kind: 'rescue'; id: 'rescue'; danger: 0; final: number };
+  | { kind: 'rescue'; id: 'rescue'; danger: 0; final: number }
+  /** The trader (B41): Mack's cart is at `site` (a name) today, or gets there tomorrow. */
+  | { kind: 'trader'; id: 'trader'; danger: 0; site: string; today: boolean };
 
 function weighted<T extends { weight: number }>(rng: Rng, list: readonly T[]): T | undefined {
   const total = list.reduce((n, x) => n + x.weight, 0);
@@ -39,6 +41,8 @@ export interface RollInputs {
   channels?: number;
   /** The rescue's Final Night, once it's called (B39): the rescue frequency is heard too. */
   rescue?: number | null;
+  /** Where the trader is today or will be tomorrow (B41), if anywhere: always heard, like the rescue. */
+  trader?: { site: string; today: boolean } | null;
 }
 
 /**
@@ -52,8 +56,10 @@ export function rollMorning(rules: Rules, input: RollInputs): RadioEvent[] {
   const out: RadioEvent[] = [{ kind: 'weather', id: 'weather', danger: 0, forecast }];
   const want = rng.int(rules.messages.min, rules.messages.max) + (input.channels ?? 0);
   if (input.rescue) out.push({ kind: 'rescue', id: 'rescue', danger: 0, final: input.rescue });
+  if (input.trader) out.push({ kind: 'trader', id: 'trader', danger: 0, ...input.trader });
+  const extra = out.length - 1;
   let open = rules.table.filter((t) => t.from <= input.day && !(t.kind === 'horde' && (input.bigNight || input.points.length === 0)));
-  while (out.length < want + (input.rescue ? 1 : 0) && open.length > 0) {
+  while (out.length < want + extra && open.length > 0) {
     const t = weighted(rng, open);
     if (!t) break;
     open = open.filter((x) => x.kind !== t.kind);

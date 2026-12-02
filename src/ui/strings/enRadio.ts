@@ -35,6 +35,14 @@ export const EN_RADIO = {
     whenLabel: 'final night',
     when: (night: number) => `Night ${night}`,
   },
+  trader: {
+    title: (site: string) => `Trader at ${site}`,
+    today: (site: string) => `"Mack here. The cart's at ${site} today, and I move on at first light. Bring your surplus."`,
+    tomorrow: (site: string) => `"Mack here. I'll have the cart at ${site} tomorrow, for a day. Bring your surplus."`,
+    whenLabel: 'there',
+    now: 'Today',
+    next: 'Tomorrow',
+  },
   horde: {
     title: 'Horde warning',
     body: (side: string) => `A large horde is moving in from the ${side}. Expect a heavy night from that side.`,

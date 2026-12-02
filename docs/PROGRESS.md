@@ -4,13 +4,13 @@
 
 ## Current state
 - **Milestone:** Milestone M5 · Depth (B40–B51) is under way. Milestone M4 · World and travel (B31–B39) is built. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B40 · Survivors (done). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
+- **Last completed batch:** B41 · Wandering trader (done). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
 - **GitHub CI can't run right now:** GitHub won't start the CI job: "recent account payments have failed or your spending limit needs to be increased" (Settings → Billing & plans). At your request B31–B33 were merged (PR #40) on the local checks alone, and each batch since is merged the same way: the full verify, maintenance and single-core e2e run here first.
 - **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
 - **Waiting on you: the driving feel gate (B35).** Drive the pickup and the motorbike on the live build: on the road, off it, into a crowd, and turn round with the stick pointing behind you. Does it feel good? If not, what's wrong: too slidey, too stiff, too slow, the camera? (If it can't be made to feel right, the plan's fallback is a physics engine for vehicles.) A quick way in: `?debug=1`, then in the console `__lastLight.vehicleReady('pickup')` or `('motorbike')` beside you.
 - **Waiting on you: the boat feel gate (B36).** Row on Mirror Lake and the Alder River: pull away from the pier, turn, run into the shallows, tie up at the pier and leave one loose to watch it drift. Does rowing feel right (too slow, too twitchy, too tiring)? Does the bob and roll read as water? A quick way in: `?debug=1`, then `__lastLight.vehicleReady('rowboat')` or `('raft')` and walk to the Mirror Lake pier (the boat waits at its end).
 - **Waiting on you: G4, finish a short campaign.** Pause → Save → New game → **Custom**, set *Relay masts to repair* to 1 or 2 (shorter days if you like), Start. Find the masts (map), repair them (2 electronics, 3 wire, 1 battery each; hold E; it's loud), hold out through the Final Night two nights later, and be home at dawn. Was it worth it? Too long, too short, too hard? A quick way in: `?debug=1`, then `__lastLight.repairMast('relay-mast-1')`.
-- **Next batch:** **B41 · Wandering trader**, when you say go.
+- **Next batch:** **B42 · Full farming**, when you say go.
 - **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
@@ -20,6 +20,7 @@
   - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
   - Did crafting and building costs, and food and water, feel right?
   I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) alongside the next batches.
+  - New in B41: the trader. Every 3–4 days (first on day 3) Mack's cart comes to one of your outposts, or your base before you have one; the radio says where the day before. Walk up, press E, and the Trader tab shows his five offers: your surplus for medicine, food, seeds, tools, parts and the odd blueprint. Trading builds trust (1–5): better offers, lower asks. Is he worth the trip? Are the prices fair? A quick way in: `?debug=1`, then `__lastLight.traderVisit()`.
   - New in B40: survivors. With a radio bench, some mornings bring a distress call (the Radio tab says where; they wait until dusk). Build a Bunk at home (Workbench I), go there and hold E beside them. Each does a job you'll see at dawn (the dawn report has a row each): the mechanic mends walls, the medic heals you, the cook stretches food, the guard shoots at night, the scavenger, farmer and fisher fill the stash and water the beds. Keep food in the stash: hungry or without a bunk they do half. Bag → Survivors shows everyone. Are they worth their food? A quick way in: `?debug=1`, then `__lastLight.survivorJoin('mechanic')` (build a bunk first).
   - New in B39: you can win. Repair the relay masts (map: Relay masts; 2 electronics, 3 wire and a battery each, hold E, loud). Each one opens a radio channel; when they're all up the rescue frequency calls the Final Night, and at the next dawn the helicopter waits at home. New game (pause → Save) now lets you choose Campaign, Endless or Custom (day length, horde size, scarcity, masts, permadeath).
   - New in B38: outposts. Six camps wait across the map (Hale Farm, Millbrook, Route 9, the campground, Gull Bay; Mirror Lake's island once you own a boat): hold E at one with 6 planks, 8 nails and 2 cloth to claim it. It has a bed (hold E at dusk or night to sleep until dawn), its own stash (open your bag there) and room for four walls. By day, tap home or an outpost on the map for Fast travel. Away from home at night, your base defends itself: a report at dawn says how it went, and some of the horde comes for you where you are unless you're asleep. Is the siege fair? Is staying out worth it?
@@ -49,7 +50,7 @@
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- **Startup JS is 244.8 of 250 kB; all JS players can load is 359.6 of 420 kB; the largest lazy chunk is 6.8 of 10 kB; dev tools are 7.3 of 14 kB.** B40's policy (ADR 0045): the total has room for Milestone M5, and each lazy chunk is capped instead. **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 90.2k of 100k triangles** (B31 chunked the backdrop tree line).
+- **Startup JS is 245.5 of 250 kB; all JS players can load is 364.3 of 420 kB; the largest lazy chunk is 7.0 of 10 kB; dev tools are 7.3 of 14 kB.** B40's policy (ADR 0045): the total has room for Milestone M5, and each lazy chunk is capped instead. **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 90.2k of 100k triangles** (B31 chunked the backdrop tree line).
 - **The music is a CC0 stand-in** until you decide O6 (CC0, CC-BY with credit, or commissioned); the latest is the polish milestone (B52). The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play.
 - The map ends at invisible walls just inside its tree line (the roads run on out of reach). Rowing boats came in B36 (lake and river); the motorboat for the sea comes in B37. Until then the isle, the wrecks and Lowtown are reached by swimming.
 - The zoomed-out 300-zombie scene is still near its limits: Low 98k of 100k triangles (ADR 0025 has every tier). Draw calls have room again since Rook and Scout became one mesh each (ADR 0029). Grass is a little thinner than the old street's, and the terrain is sampled every 2 m.
@@ -62,6 +63,26 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B41 · Wandering trader (2026-12-02)
+**Done** (ADR 0046). Trading carries Rook through shortages.
+- **Mack's visits:** seeded, the first on day 3, then every 3–4 days. He goes to one of your claimed outposts (your base before there's one) and stays until first light. The radio announces him the day before and on the day; it takes none of the usual message slots.
+- **Barter, no currency:** five offers a visit (each takeable twice), from 16 in `balance/trader.json`. Your surplus (planks, scrap, logs, fiber, stone, cans, smoked fish, fuel…) buys medicine, food, water, seeds, duct tape, tools, a car battery, an engine, an outboard and rare blueprints.
+- **Trust 1–5:** it grows with trades (3, 8, 15, 25). Each level asks 8% less and opens more offers. Every visit shows one offer you can't take yet.
+- **Never walls or relay parts:** a content check refuses any offer that would sell a wall's or a mast's materials. That includes batteries (a mast needs one), so he sells the batteries blueprint instead.
+- **On screen:** Mack and his cart; E at the cart opens the Trader tab (mockup 19: offer rows with icons, Trade / Need N / Trust N / Sold, the trust bar); feed lines.
+
+**Verified**
+- 605 unit tests pass. New for B41:
+  - **never sells walls or relay parts:** no offer does, and the content check catches one that would;
+  - **prices from balance data:** a trade takes the offer's count and gives its count; trust asks the configured discount less;
+  - **stock:** five different offers a visit, four open at Rook's trust;
+  - **visits:** the seeded schedule (first day, 3–4 days apart); the radio announces him the day before and on the day; he leaves at first light; he goes to a claimed outpost once there is one;
+  - **trading:** only at the cart, only with the goods, only twice an offer; trust from 1 to 5 opens the locked offers; a trade brings food in a shortage; trust and the visit are saved.
+- A new e2e test: Mack comes, the feed says so, E at his cart opens the Trader tab with his five offers and trust 1/5.
+- The verify set and maintenance pass. The single-core e2e run: 175 passed, 6 failed, 14 skipped. All six were one-core timeouts (the garage strip, the three-tile walk, four phone screenshots), and all pass on a rerun with normal cores. GitHub CI still can't start (billing).
 
 ---
 
