@@ -4,6 +4,7 @@ const Id = v.pipe(v.string(), v.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/));
 const Positive = v.pipe(v.number(), v.gtValue(0));
 const NonNegative = v.pipe(v.number(), v.minValue(0));
 const Share = v.pipe(v.number(), v.gtValue(0), v.maxValue(1));
+const Count = v.pipe(v.number(), v.integer(), v.minValue(1));
 const Range = v.pipe(
   v.tuple([Positive, Positive]),
   v.check(([a, b]) => a <= b, 'a range runs low to high'),
@@ -28,8 +29,20 @@ export const FishingBalanceSchema = v.strictObject({
   window: Positive,
   /** Bait items, best first: one is used per fish hooked. */
   bait: v.array(Id),
+  /** Lures (B43), best first: never used up; carried, a cast uses one, and predators (`lure`) only bite on one. */
+  lures: v.array(Id),
+  /** Rods (B43), best first: the best carried widens the sweet spot by `sweet` and casts `reach` m further. */
+  rods: v.pipe(v.array(v.strictObject({ item: Id, sweet: NonNegative, reach: NonNegative })), v.minLength(1)),
+  /** From a boat (B43): deep-water species bite where the bobber's water is at least `deep` metres. */
+  boat: v.strictObject({ deep: Positive }),
+  /** Fish traps (B43): at most `max` set, each holding up to `hold` catches, filling by `daily` each dawn; collected within `reach`; set in water `minDepth` deep. */
+  trap: v.strictObject({ max: Count, hold: Count, daily: Range, reach: Positive, minDepth: Positive }),
+  /** The cast net (B43), from a boat or a pier: `time` seconds to haul, `catch` small fish, into water `minDepth` deep. */
+  net: v.strictObject({ time: Positive, catch: Range, minDepth: Positive }),
+  /** The spear (B43): hold E `hold` s standing in water at least `minDepth` deep; it strikes with `chance`. */
+  spear: v.strictObject({ hold: Positive, chance: Share, minDepth: Positive }),
   /** Bite-rate multipliers. `deepFrom`: water this deep at the bobber counts as a deep spot. */
-  bonus: v.strictObject({ bait: Positive, dawnDusk: Positive, deep: Positive, deepFrom: Positive, pier: Positive }),
+  bonus: v.strictObject({ bait: Positive, lure: Positive, dawnDusk: Positive, deep: Positive, deepFrom: Positive, pier: Positive }),
   /** The tension bar, 0..1 a second: reeling and easing rates, seconds of slack before it's off, the starting tension, the sweet spot's centre; a dart pulls `dartPull` a second for `dartFor` s. */
   tension: v.strictObject({
     reel: Positive,
@@ -65,11 +78,30 @@ export const FishingBalanceSchema = v.strictObject({
         dart: NonNegative,
         /** Only at dawn or dusk, only with bait, never with quick-fish. */
         rare: v.optional(v.boolean(), false),
+        /** Availability (B43): only by day or only at night; only on a lure; only cast from a boat into deep water. */
+        when: v.optional(v.picklist(['day', 'night'])),
+        lure: v.optional(v.boolean(), false),
+        boat: v.optional(v.boolean(), false),
+        /** Other gear that takes it (B43): traps, the cast net, the spear. */
+        trap: v.optional(v.boolean(), false),
+        net: v.optional(v.boolean(), false),
+        spear: v.optional(v.boolean(), false),
       }),
     ),
     v.minLength(1),
   ),
   junkTable: v.array(
-    v.strictObject({ id: Id, name: v.string(), water: Waters, weight: Positive, loot: Id, rare: v.optional(v.boolean(), false) }),
+    v.strictObject({
+      id: Id,
+      name: v.string(),
+      water: Waters,
+      weight: Positive,
+      loot: Id,
+      rare: v.optional(v.boolean(), false),
+      /** A message in a bottle (B43): it also reveals the next lore note not yet read. */
+      lore: v.optional(v.boolean(), false),
+    }),
   ),
+  /** Lore notes found in bottles (B43), read in order. */
+  lore: v.array(v.strictObject({ id: Id, title: v.pipe(v.string(), v.maxLength(60)), text: v.pipe(v.string(), v.maxLength(240)) })),
 });

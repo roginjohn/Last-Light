@@ -12,8 +12,10 @@ export const UseEffectSchema = v.pipe(
     health: v.optional(Positive),
     /** Cures infection (Hard mode). */
     cures: v.optional(v.boolean()),
+    /** Fishing gear used from the inventory (B43): set a fish trap at the shore, or throw a cast net. */
+    fish: v.optional(v.picklist(['trap', 'net'])),
   }),
-  v.check((u) => !!(u.food || u.water || u.health || u.cures), 'a use effect must do something'),
+  v.check((u) => !!(u.food || u.water || u.health || u.cures || u.fish), 'a use effect must do something'),
 );
 
 const Need = v.strictObject({

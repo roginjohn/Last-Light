@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import type { Fishing } from '../../sim/fishing';
 import type { Simulation } from '../../sim/simulation';
+import { BuildKit } from '../../assets';
+import { cleaningTable, fishTrap } from '../../assets/builders/farm';
+import { addPieceModels } from './base';
 import { holdRod, rodTip } from './player';
 
 /** Points along the line (it sags between the rod tip and the bobber). */
@@ -18,10 +21,28 @@ export function createFishingFx(
   rook: number,
   surface: (x: number, z: number) => number,
 ): { update(dt: number): void } {
+  // The cleaning table's model comes with fishing (B43).
+  addPieceModels({ 'cleaning-table': cleaningTable });
   const root = new THREE.Group();
   root.name = 'fishing';
   root.visible = false;
   scene.add(root);
+  // Fish traps (B43): a float over a cage where each is set, bobbing; rebuilt when they change.
+  const kit = new BuildKit('fish-traps');
+  const traps = new THREE.Group();
+  traps.name = 'fish-traps';
+  scene.add(traps);
+  let trapsKey = '';
+  const drawTraps = (t: number) => {
+    const list = fishing.gear.traps();
+    const key = list.map((x) => `${x.x.toFixed(1)},${x.z.toFixed(1)}`).join('|');
+    if (key !== trapsKey) {
+      trapsKey = key;
+      traps.clear();
+      for (let i = 0; i < list.length; i++) traps.add(fishTrap(kit));
+    }
+    list.forEach((x, i) => traps.children[i]?.position.set(x.x, surface(x.x, x.z) + Math.sin(t * 1.7 + i) * 0.04, x.z));
+  };
   const pts = new Float32Array((SEGMENTS + 1) * 3);
   const lineGeo = new THREE.BufferGeometry();
   const attr = new THREE.BufferAttribute(pts, 3);
@@ -59,9 +80,10 @@ export function createFishingFx(
       const b = fishing.bobber();
       const state = fishing.state();
       holdRod(sim, state !== 'idle');
+      t += dt;
+      drawTraps(t);
       root.visible = b !== null;
       if (!b) return;
-      t += dt;
       // The rod's tip: in front of Rook, up high.
       const rx = T.x[rook] ?? 0,
         rz = T.z[rook] ?? 0,

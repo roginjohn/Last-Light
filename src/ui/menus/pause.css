@@ -240,3 +240,23 @@
 [data-size^='phone'] .ll-newgame-slider {
   grid-template-columns: 1fr 1fr 3em;
 }
+
+/* The fish log (B27; full B43): kinds not yet caught are dimmed, with where to look; bottles' lore below. */
+.ll-fishlog ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.ll-fishlog li.unknown {
+  opacity: 0.6;
+}
+.ll-fishlog li.rare strong {
+  color: #e8b04b;
+}
+.ll-fishlog .ll-lore p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+}

@@ -11,13 +11,14 @@ import { Registry } from './registry';
 export const CONTENT: Content = assembleContent(data);
 
 /**
- * Adds the maps to the content (B31). They're the biggest content (the whole of Pinewood Hollow's
- * tiles and kits), so they load beside the startup bundle: boot awaits this before building the
- * world, and the tests load them up front.
+ * Adds the maps to the content (B31), and the balance sections only after-startup features read
+ * (B43: vehicles, fishing, farming, the trader, survivors, outposts, the campaign). They load beside
+ * the startup bundle: boot awaits this before building the world, and the tests load them up front.
  */
 export async function loadMaps(): Promise<void> {
   if (CONTENT.maps.size > 0) return;
-  const { default: maps } = await import('virtual:content-maps');
+  const [{ default: maps }, { default: late }] = await Promise.all([import('virtual:content-maps'), import('virtual:content-late')]);
+  Object.assign(CONTENT.balance, late);
   CONTENT.maps = new Registry('maps', maps);
 }
 export type { Content } from './assemble';

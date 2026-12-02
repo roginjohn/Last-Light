@@ -105,7 +105,8 @@ describe('fishing (B27): what bites', () => {
 
   it('junk comes up now and then (never with quick fishing)', () => {
     const plain = roll('lake', { dawnDusk: false, bait: true, quick: false });
-    const share = (plain.get('tackle-box') ?? 0) / 4000;
+    const junkIds = R.junkTable.filter((j) => j.water.includes('lake') && !j.rare).map((j) => j.id);
+    const share = junkIds.reduce((n, id) => n + (plain.get(id) ?? 0), 0) / 4000; // B43: more kinds of junk
     expect(share).toBeGreaterThan(R.junk * 0.6);
     expect(share).toBeLessThan(R.junk * 1.4);
     expect(roll('lake', { dawnDusk: false, bait: true, quick: true }).has('tackle-box')).toBe(false);

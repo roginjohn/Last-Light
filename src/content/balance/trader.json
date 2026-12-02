@@ -285,6 +285,46 @@
       },
       "trust": 2,
       "weight": 2
+    },
+    {
+      "id": "fish-for-spinners",
+      "give": {
+        "item": "smoked-fish",
+        "count": 3
+      },
+      "get": {
+        "item": "spinner",
+        "count": 2
+      },
+      "trust": 1,
+      "weight": 2
+    },
+    {
+      "id": "oil-for-trap",
+      "give": {
+        "item": "fish-oil",
+        "count": 3
+      },
+      "get": {
+        "item": "fish-trap",
+        "count": 1
+      },
+      "trust": 2,
+      "weight": 2
+    },
+    {
+      "id": "scrap-for-carbon-rod",
+      "give": {
+        "item": "scrap-metal",
+        "count": 30
+      },
+      "get": {
+        "item": "carbon-rod",
+        "count": 1
+      },
+      "trust": 3,
+      "weight": 1,
+      "rare": true
     }
   ]
 }

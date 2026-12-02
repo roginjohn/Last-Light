@@ -10,6 +10,7 @@ import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation'
 import { getClock } from '../time';
 import { getZombies } from '../zombies';
 import { weatherToday } from '../radio';
+import { seatFishing } from '../fishing/seat';
 import { getScavenge } from '../scavenge';
 import type { Container } from '../inventory/containers';
 import { boatsTick, boatY, haul, landing, moor } from './boats';
@@ -288,8 +289,9 @@ export function registerDriving(
   const whileDriving = (ctx: SimContext, pressed: boolean) => {
     const dead = w.combat.isDead(e);
     // Beside something to search from the seat (a wreck, from a boat: B37), E salvages instead.
-    const salvage = (getScavenge(sim)?.target() ?? -1) >= 0;
-    if (w.driving === null || !(dead || (pressed && !salvage && Math.abs(speedOf(w.driving)) < EXIT_BELOW))) return;
+    // From a boat out on the water, E with a rod casts (B43).
+    const busy = (getScavenge(sim)?.target() ?? -1) >= 0 || seatFishing(sim);
+    if (w.driving === null || !(dead || (pressed && !busy && Math.abs(speedOf(w.driving)) < EXIT_BELOW))) return;
     exit(ctx, dead);
     held = Infinity; // this press got him out: letting go mustn't get him back in
   };

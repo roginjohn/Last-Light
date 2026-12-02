@@ -11,7 +11,9 @@ import { rollLoot, type Found } from '../scavenge/loot';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
 import { getClock } from '../time';
 import { peekZombies } from '../zombies';
-import { catchCount, rollBite, startFight, stepFight, type Fight, type Species } from './line';
+import { fishingGear } from './gear';
+import { catchCount, rollBite, startFight, stepFight, type Fight, type Species, type Water } from './line';
+import { setSeatFishing } from './seat';
 
 declare module '../../core/commands' {
   interface GameCommandMap {
@@ -34,6 +36,8 @@ declare module '../../core/events' {
     'fishing/escaped': Record<string, never>;
     'fishing/snapped': Record<string, never>;
     'fishing/stopped': { why: 'moved' | 'zombie' | 'hurt' };
+    /** A message in a bottle (B43): a lore note read for the first time. */
+    'fishing/lore': { id: string; title: string };
   }
 }
 
@@ -52,6 +56,13 @@ export interface Fishing {
   quick(): boolean;
   /** The fish log: catches by species or junk id (B27, GAME_PLAN §12). */
   log(): ReadonlyMap<string, { count: number; best: number }>;
+  /** Lore notes read from bottles, in order (B43). */
+  lore(): readonly string[];
+  /** The rod and lure a cast would use now (B43), or null. */
+  rod(): string | null;
+  lure(): string | null;
+  /** Traps set, the net's haul (0..1, or null), the spear in the shallows (B43). */
+  gear: Pick<ReturnType<typeof fishingGear>, 'traps' | 'trapNear' | 'netting' | 'spear'>;
   version(): number;
 }
 
@@ -73,11 +84,15 @@ export function registerFishing(sim: Simulation, content: Content, player: Playe
   const { Transform: T, Velocity: V } = sim.c;
   const e = player.eid;
   const log = new Map<string, { count: number; best: number }>();
+  const lore: string[] = [];
   let state: FishingState = 'idle',
     timer = 0,
     bobber: { x: number; z: number } | null = null,
-    water: 'lake' | 'river' | 'sea' | 'marsh' | 'flood' = 'lake',
+    water: Water = 'lake',
     baited = false,
+    lured: string | null = null,
+    fromBoat = false,
+    origin = { x: 0, z: 0 },
     hooked: { kind: 'fish'; species: Species } | { kind: 'junk'; junk: Content['balance']['fishing']['junkTable'][number] } | null = null,
     fight: Fight | null = null,
     quick = false,
@@ -90,14 +105,21 @@ export function registerFishing(sim: Simulation, content: Content, player: Playe
   const junkPull: Species = { ...rules.species.reduce((a, b) => (a.time <= b.time ? a : b)), dart: 0, pull: 0 };
 
   const baitOnHand = () => rules.bait.reduce((n, b) => n + inventory.backpack.count(b), 0);
+  const carried = (item: string) => inventory.backpack.count(item) + inventory.equipment.count(item) > 0;
+  /** The best rod carried (B43: a better one widens the sweet spot and casts further). */
+  const rodOf = () => rules.rods.find((r) => carried(r.item)) ?? null;
+  const lureOf = () => rules.lures.find((l) => carried(l)) ?? null;
+  const seated = () => player.Player.seated[e] === 1;
   const spotFrom = (x: number, z: number): { x: number; z: number } | null => {
     const w = sim.water;
-    if (!w || !inventory.hasTool(rules.rod) || w.depth(x, z) >= w.swim) return null;
+    // Out on the water only from a boat's seat (B43); never swimming.
+    if (!w || !inventory.hasTool(rules.rod) || (w.depth(x, z) >= w.swim && !seated())) return null;
+    const reach = rules.reach + (rodOf()?.reach ?? 0);
     const facing = T.rot[e] ?? 0;
     let best: { x: number; z: number } | null = null,
       score = Infinity;
     for (const a of DIRS) {
-      for (let d = 2; d <= rules.reach; d += 0.5) {
+      for (let d = 2; d <= reach; d += 0.5) {
         const px = x + Math.sin(a) * d,
           pz = z + Math.cos(a) * d;
         if (w.depth(px, pz) < rules.minDepth) continue;
@@ -120,6 +142,7 @@ export function registerFishing(sim: Simulation, content: Content, player: Playe
     const phase = clock?.phase();
     let rate = 1;
     if (baited) rate *= b.bait;
+    if (lured) rate *= b.lure;
     if (phase === 'dawn' || phase === 'dusk') rate *= b.dawnDusk;
     if (bobber && (sim.water?.depth(bobber.x, bobber.z) ?? 0) >= b.deepFrom) rate *= b.deep;
     if (sim.water?.pier(T.x[e] ?? 0, T.z[e] ?? 0)) rate *= b.pier;
@@ -130,26 +153,36 @@ export function registerFishing(sim: Simulation, content: Content, player: Playe
 
   const land = (ctx: SimContext) => {
     if (!hooked) return;
-    const items: Found[] = [];
-    let id: string, name: string, kg: number;
-    if (hooked.kind === 'fish') {
-      const s = hooked.species;
-      kg = Math.round(rng.range(s.kg[0], s.kg[1]) * 10) / 10;
-      items.push({ item: s.item, count: catchCount(rules, s, kg, quick) });
-      [id, name] = [s.id, s.name];
-    } else {
-      kg = 0;
-      items.push(...rollLoot(content.loot.get(hooked.junk.loot), rng));
-      [id, name] = [hooked.junk.id, hooked.junk.name];
-    }
+    if (hooked.kind === 'fish') return bank(ctx, hooked.species, quick);
+    const items: Found[] = rollLoot(content.loot.get(hooked.junk.loot), rng);
+    give(items);
+    record(hooked.junk.id, 0);
+    ctx.events.emit('fishing/caught', { id: hooked.junk.id, name: hooked.junk.name, kg: 0, items, junk: true });
+    // A message in a bottle: the next lore note not yet read.
+    const note = hooked.junk.lore ? rules.lore.find((l) => !lore.includes(l.id)) : undefined;
+    if (!note) return;
+    lore.push(note.id);
+    ctx.events.emit('fishing/lore', { id: note.id, title: note.title });
+  };
+  const give = (items: readonly Found[]) => {
     for (const f of items) {
       const left = inventory.give(f.item, f.count);
       if (left > 0) inventory.drop(T.x[e] ?? 0, T.z[e] ?? 0, [{ item: f.item, count: left }]);
     }
     inventory.bump();
+  };
+  const record = (id: string, kg: number) => {
     const prev = log.get(id) ?? { count: 0, best: 0 };
     log.set(id, { count: prev.count + 1, best: Math.max(prev.best, kg) });
-    ctx.events.emit('fishing/caught', { id, name, kg, items, junk: hooked.kind === 'junk' });
+    bump();
+  };
+  /** A fish banked (the rod's, or the gear's): raw fish by weight into the pack, the log, the event. */
+  const bank = (ctx: SimContext | null, s: Species, q = false) => {
+    const kg = Math.round(rng.range(s.kg[0], s.kg[1]) * 10) / 10;
+    const items = [{ item: s.item, count: catchCount(rules, s, kg, q) }];
+    give(items);
+    record(s.id, kg);
+    (ctx?.events ?? sim.events).emit('fishing/caught', { id: s.id, name: s.name, kg, items, junk: false });
   };
 
   /** A live zombie within `cancelNear` of Rook. */
@@ -165,6 +198,8 @@ export function registerFishing(sim: Simulation, content: Content, player: Playe
 
   /** Rook moved, a zombie came close, or he was hurt: the line comes in. */
   const interrupted = (ctx: SimContext): 'moved' | 'zombie' | 'hurt' | null => {
+    // From a boat (B43): the boat drifting or rowed off takes the line with it.
+    if (fromBoat) return Math.hypot((T.x[e] ?? 0) - origin.x, (T.z[e] ?? 0) - origin.z) > 0.8 ? 'moved' : zombieNear() ? 'zombie' : null;
     for (const c of ctx.commands) if (c.type === 'player/input' && Math.hypot(c.payload.move.x, c.payload.move.z) > 0.3) return 'moved';
     const s = player.Player.state[e];
     if (s === PlayerState.Dodge || s === PlayerState.Attack) return 'moved';
@@ -195,6 +230,9 @@ export function registerFishing(sim: Simulation, content: Content, player: Playe
     [state, timer, bobber, hp] = ['cast', rules.cast, spot, combat.Health.hp[e] ?? 0];
     water = sim.water?.body(spot.x, spot.z) ?? 'lake';
     baited = takeBait() !== null;
+    lured = lureOf();
+    fromBoat = seated();
+    origin = { x, z };
     bump();
     ctx.events.emit('fishing/cast', { x: spot.x, z: spot.z });
   };
@@ -202,12 +240,20 @@ export function registerFishing(sim: Simulation, content: Content, player: Playe
   /** Hooked: what it is is rolled now, and the bait is used. */
   const hook = () => {
     const phase = getClock(sim)?.phase();
-    hooked = rollBite(rules, rng, water, { dawnDusk: phase === 'dawn' || phase === 'dusk', bait: baited, quick });
+    const deep = fromBoat && !!bobber && (sim.water?.depth(bobber.x, bobber.z) ?? 0) >= rules.boat.deep;
+    hooked = rollBite(rules, rng, water, {
+      dawnDusk: phase === 'dawn' || phase === 'dusk',
+      night: phase === 'night',
+      bait: baited,
+      lure: !!lured,
+      boat: deep,
+      quick,
+    });
     const used = baited ? takeBait() : null;
     if (used) inventory.backpack.remove(used, 1);
     inventory.bump();
     // Junk doesn't fight: it comes in steadily while reeling (as in quick mode).
-    fight = startFight(rules, hooked.kind === 'fish' ? hooked.species : junkPull, quick || hooked.kind === 'junk');
+    fight = startFight(rules, hooked.kind === 'fish' ? hooked.species : junkPull, quick || hooked.kind === 'junk', rodOf()?.sweet ?? 0);
     state = 'fight';
     bump();
   };
@@ -235,6 +281,7 @@ export function registerFishing(sim: Simulation, content: Content, player: Playe
     if (r === 'fighting') return;
     if (r === 'caught') land(ctx);
     else ctx.events.emit(r === 'escaped' ? 'fishing/escaped' : 'fishing/snapped', {});
+    if (r === 'snapped' && lured && inventory.backpack.remove(lured, 1) > 0) inventory.bump(); // the lure went with the line
     stop(ctx);
   };
 
@@ -245,15 +292,35 @@ export function registerFishing(sim: Simulation, content: Content, player: Playe
     const pressed = held && !wasHeld;
     wasHeld = held;
     if (combat.isDead(e)) return stop(ctx);
+    if (state === 'idle' && gear.step(ctx, held, pressed)) return; // traps, the net and the spear first (B43)
     if (state === 'idle') return pressed ? cast(ctx) : undefined;
     const why = interrupted(ctx);
     if (why) return stop(ctx, why);
-    // Busy at the water: still, facing the bobber.
-    player.Player.state[e] = PlayerState.Repair;
-    V.x[e] = V.z[e] = 0;
-    if (bobber) T.rot[e] = Math.atan2(bobber.x - (T.x[e] ?? 0), bobber.z - (T.z[e] ?? 0));
+    // Busy at the water: still, facing the bobber (in a boat, the boat holds him).
+    if (!fromBoat) {
+      player.Player.state[e] = PlayerState.Repair;
+      V.x[e] = V.z[e] = 0;
+      if (bobber) T.rot[e] = Math.atan2(bobber.x - (T.x[e] ?? 0), bobber.z - (T.z[e] ?? 0));
+    }
     tick(ctx, held, pressed);
   };
+
+  /** Water at least `depth` deep within `reach` of (x, z): the nearest such point. */
+  const waterNear = (x: number, z: number, reach: number, depth: number) => {
+    const w = sim.water;
+    if (!w) return null;
+    for (let d = 0.5; d <= reach; d += 0.5)
+      for (const a of DIRS) {
+        const px = x + Math.sin(a) * d,
+          pz = z + Math.cos(a) * d;
+        if (w.depth(px, pz) >= depth) return { x: px, z: pz, water: w.body(px, pz) ?? 'lake' };
+      }
+    return null;
+  };
+  const gear = fishingGear({ sim, rules, rng, inventory, player, bank, waterNear });
+  for (const it of content.items.all) if (it.use?.fish) gear.know(it.id, it.use.fish);
+  // From a boat's seat, with a rod and water to cast into, E is the rod's (the driving module asks).
+  setSeatFishing(sim, () => seated() && (state !== 'idle' || spotFrom(T.x[e] ?? 0, T.z[e] ?? 0) !== null));
 
   // After the base and scavenging (which take the key first), before movement.
   sim.addSystem('fishing', step, MOVEMENT_ORDER - 2);
@@ -261,11 +328,26 @@ export function registerFishing(sim: Simulation, content: Content, player: Playe
   // Saves (B27): the fish log and the quick-fish setting's last value don't need the line itself.
   persist(sim, {
     key: 'fishing',
-    schema: v.object({ log: v.array(v.object({ id: v.string(), count: S.int, best: S.num })) }),
-    save: () => ({ log: [...log].map(([id, x]) => ({ id, count: x.count, best: x.best })) }),
+    schema: v.object({
+      log: v.array(v.object({ id: v.string(), count: S.int, best: S.num })),
+      lore: v.optional(v.array(v.string()), []),
+      traps: v.optional(
+        v.array(
+          v.object({ x: S.num, z: S.num, water: v.picklist(['lake', 'river', 'sea', 'marsh', 'flood']), catch: v.array(v.string()) }),
+        ),
+        [],
+      ),
+    }),
+    save: () => ({
+      log: [...log].map(([id, x]) => ({ id, count: x.count, best: x.best })),
+      lore: [...lore],
+      traps: gear.traps().map((t) => ({ ...t, catch: [...t.catch] })),
+    }),
     load: (d) => {
       log.clear();
       for (const x of d.log) log.set(x.id, { count: x.count, best: x.best });
+      lore.splice(0, lore.length, ...d.lore.filter((id) => rules.lore.some((l) => l.id === id)));
+      gear.load(d.traps);
       stop(null);
       bump();
     },
@@ -279,7 +361,11 @@ export function registerFishing(sim: Simulation, content: Content, player: Playe
     bait: baitOnHand,
     quick: () => quick,
     log: () => log,
-    version: () => version,
+    lore: () => lore,
+    rod: () => rodOf()?.item ?? null,
+    lure: lureOf,
+    gear,
+    version: () => version + gear.version() * 1e6,
   };
   return handle;
 }

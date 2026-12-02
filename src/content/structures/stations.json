@@ -372,5 +372,31 @@
     "depth": 0.6,
     "tech": "farming",
     "description": "Keeps crows off the plots within 8 m."
+  },
+  {
+    "id": "cleaning-table",
+    "name": "Cleaning table",
+    "kind": "station",
+    "tier": 1,
+    "hp": 60,
+    "cost": [
+      {
+        "item": "planks",
+        "count": 5
+      },
+      {
+        "item": "nails",
+        "count": 6
+      },
+      {
+        "item": "scrap-metal",
+        "count": 2
+      }
+    ],
+    "tint": "#6f7f8a",
+    "model": "cleaning-table",
+    "depth": 1,
+    "tech": "basic-tools",
+    "description": "A slatted table with a tub and a gutting board: cleans fish into bait and renders fish oil."
   }
 ]

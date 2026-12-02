@@ -19,5 +19,5 @@
   "rearmTime": 1.5,
   "ratingPerTrap": 3,
   "ratingPerLight": 4,
-  "also": ["biodiesel"]
+  "also": ["biodiesel", "fish-oil"]
 }

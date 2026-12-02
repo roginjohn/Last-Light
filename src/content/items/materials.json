@@ -265,5 +265,29 @@
     "stack": 10,
     "weight": 1.0,
     "description": "Pressed from sunflowers. Runs vehicles, boats and the generator like fuel."
+  },
+  {
+    "id": "spinner",
+    "name": "Spinner lure",
+    "category": "material",
+    "stack": 10,
+    "weight": 0.02,
+    "description": "A flashing blade on a hook. Predators (pike, bass, sea bass, halibut) only bite on a lure. Not used up."
+  },
+  {
+    "id": "spoon-lure",
+    "name": "Spoon lure",
+    "category": "material",
+    "stack": 10,
+    "weight": 0.03,
+    "description": "A bent metal spoon that wobbles like a hurt fish. Works like a spinner; casts further."
+  },
+  {
+    "id": "fish-oil",
+    "name": "Fish oil",
+    "category": "material",
+    "stack": 20,
+    "weight": 0.5,
+    "description": "Rendered at the cleaning table. Burns in the generator, and traders like it."
   }
 ]

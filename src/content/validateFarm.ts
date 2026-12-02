@@ -28,3 +28,34 @@ export function checkFarmingBalance(
     item(`.crops[${i}].item`, cr.item);
   });
 }
+
+/**
+ * Fishing (B27, B43): bait, lures, rods and catches are real items (rods count as the rod tool); junk
+ * names real loot tables; a lure-only species needs a lure to exist, a bottle needs lore to reveal.
+ */
+export function checkFishingBalance(
+  f: Balance['fishing'] | undefined,
+  c: { items: readonly Item[]; loot: readonly string[] },
+  issues: { file: string; where: string; message: string }[],
+): void {
+  if (!f) return;
+  const file = 'balance/fishing.json';
+  const item = (id: string) => c.items.find((i) => i.id === id);
+  const need = (where: string, id: string) => item(id) || issues.push({ file, where, message: `unknown item "${id}"` });
+  f.bait.forEach((b, i) => need(`.bait[${i}]`, b));
+  f.lures.forEach((b, i) => need(`.lures[${i}]`, b));
+  f.rods.forEach((r, i) => {
+    const it = item(r.item);
+    if (!it) need(`.rods[${i}].item`, r.item);
+    else if (it.tool && it.tool !== 'rod')
+      issues.push({ file, where: `.rods[${i}].item`, message: `"${r.item}" is a ${it.tool}, not a rod` });
+  });
+  f.species.forEach((s, i) => {
+    need(`.species[${i}].item`, s.item);
+    if (s.lure && !f.lures.length) issues.push({ file, where: `.species[${i}].lure`, message: 'a lure-only species, but no lures' });
+  });
+  f.junkTable.forEach((j, i) => {
+    if (!c.loot.includes(j.loot)) issues.push({ file, where: `.junkTable[${i}].loot`, message: `unknown loot table "${j.loot}"` });
+    if (j.lore && !f.lore.length) issues.push({ file, where: `.junkTable[${i}].lore`, message: 'a bottle, but no lore to find' });
+  });
+}

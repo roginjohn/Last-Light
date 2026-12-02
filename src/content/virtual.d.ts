@@ -17,3 +17,10 @@ declare module 'virtual:content-maps' {
   const maps: import('./schemas').MapDef[];
   export default maps;
 }
+
+/** Balance sections only after-startup features read (B43): `loadMaps()` adds them to the content. */
+declare module 'virtual:content-late' {
+  // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- an ambient module can't import by relative path
+  const late: Partial<import('./schemas').Balance>;
+  export default late;
+}

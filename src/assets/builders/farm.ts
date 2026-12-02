@@ -106,3 +106,28 @@ export function sprinkler(k: BuildKit): THREE.Group {
   g.name = 'sprinkler';
   return g;
 }
+
+/** A cleaning table (B43): a slatted top with a gutting board, a tub of water and a knife. */
+export function cleaningTable(k: BuildKit, depth = 1): THREE.Group {
+  const g = new THREE.Group();
+  const d = depth * 0.7;
+  g.add(at(k.mesh(box(1.6, 0.08, d), PALETTE.wood2), 0, 0.85, 0));
+  for (const x of [-0.72, 0.72])
+    for (const z of [-d / 2 + 0.06, d / 2 - 0.06]) g.add(at(k.mesh(box(0.08, 0.84, 0.08), PALETTE.woodD), x, 0.42, z));
+  g.add(at(k.mesh(box(0.6, 0.04, 0.35), '#c9b89a'), -0.35, 0.91, 0));
+  g.add(at(k.mesh(new THREE.CylinderGeometry(0.28, 0.24, 0.22, 12), PALETTE.steel), 0.4, 1.0, 0));
+  g.add(at(k.mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.02, 12), '#5a8aa0'), 0.4, 1.1, 0));
+  g.add(at(k.mesh(box(0.28, 0.02, 0.04), PALETTE.steel), -0.3, 0.94, 0.12, 0, 0.3));
+  g.name = 'cleaning-table';
+  return g;
+}
+
+/** A fish trap in the water (B43): a wire cage under a float, its line tied to a stake. */
+export function fishTrap(k: BuildKit): THREE.Group {
+  const g = new THREE.Group();
+  g.add(
+    at(k.mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.5, 8, 1, true), PALETTE.steel, { doubleSide: true }), 0, -0.3, 0, 0, 0, Math.PI / 2),
+  );
+  g.add(at(k.mesh(new THREE.SphereGeometry(0.12, 8, 6), '#e8761c'), 0, 0.05, 0));
+  return g;
+}

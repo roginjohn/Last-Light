@@ -9,6 +9,13 @@ const TEXT_ID = 'virtual:content-text';
 const TEXT_RESOLVED = '\0' + TEXT_ID;
 const MAPS_ID = 'virtual:content-maps';
 const MAPS_RESOLVED = '\0' + MAPS_ID;
+const LATE_ID = 'virtual:content-late';
+const LATE_RESOLVED = '\0' + LATE_ID;
+/**
+ * Balance sections only features that load after startup read (B43, ADR 0048): served apart, beside
+ * the startup bundle, with the maps. Nothing may read them before boot's `loadMaps()` resolves.
+ */
+const LATE_BALANCE = ['vehicles', 'fishing', 'farming', 'trader', 'survivors', 'outposts', 'campaign'] as const;
 /** Kinds whose descriptions only menus show: served apart (ADR 0028), so they load with those menus. */
 const TEXT_KINDS = ['items', 'structures', 'tech'] as const;
 
@@ -18,14 +25,15 @@ const TEXT_KINDS = ['items', 'structures', 'tech'] as const;
  * the dev server and the tests with every issue listed. Item, structure and tech descriptions are
  * taken out and served as `virtual:content-text` (read through `src/content/text.ts`), which only the
  * menus that show them import: they stay out of the startup bundle. Maps (B31: the biggest content)
- * are served apart too, as `virtual:content-maps`, which boot loads beside the startup bundle.
+ * are served apart too, as `virtual:content-maps`, which boot loads beside the startup bundle; so are
+ * the balance sections only after-startup features read (B43), as `virtual:content-late`.
  */
 export function contentPlugin(root = join(process.cwd(), 'src/content')): Plugin {
   return {
     name: 'last-light-content',
-    resolveId: (id) => ({ [ID]: RESOLVED, [TEXT_ID]: TEXT_RESOLVED, [MAPS_ID]: MAPS_RESOLVED })[id],
+    resolveId: (id) => ({ [ID]: RESOLVED, [TEXT_ID]: TEXT_RESOLVED, [MAPS_ID]: MAPS_RESOLVED, [LATE_ID]: LATE_RESOLVED })[id],
     load(id) {
-      if (id !== RESOLVED && id !== TEXT_RESOLVED && id !== MAPS_RESOLVED) return undefined;
+      if (id !== RESOLVED && id !== TEXT_RESOLVED && id !== MAPS_RESOLVED && id !== LATE_RESOLVED) return undefined;
       const files: Record<string, unknown> = {};
       for (const folder of readdirSync(root, { withFileTypes: true })) {
         if (!folder.isDirectory()) continue;
@@ -48,7 +56,12 @@ export function contentPlugin(root = join(process.cwd(), 'src/content')): Plugin
       }
       const maps = content.entries.maps;
       content.entries.maps = [];
-      const out = id === RESOLVED ? content : id === TEXT_RESOLVED ? text : maps;
+      const balance = content.balance as Record<string, unknown>;
+      const late = Object.fromEntries(LATE_BALANCE.map((k) => [k, balance[k]]));
+      content.balance = Object.fromEntries(
+        Object.entries(balance).filter(([k]) => !(LATE_BALANCE as readonly string[]).includes(k)),
+      ) as typeof content.balance;
+      const out = { [RESOLVED]: content, [TEXT_RESOLVED]: text, [MAPS_RESOLVED]: maps, [LATE_RESOLVED]: late }[id];
       return `export default JSON.parse(${JSON.stringify(JSON.stringify(out))});`;
     },
   };

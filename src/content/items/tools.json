@@ -43,5 +43,54 @@
     "stack": 1,
     "weight": 4,
     "description": "Full of water: enough for one garden bed. E at a dry bed waters it."
+  },
+  {
+    "id": "fiberglass-rod",
+    "name": "Fiberglass rod",
+    "category": "tool",
+    "stack": 1,
+    "weight": 0.7,
+    "description": "A real rod and reel. A wider sweet spot and a longer cast than the improvised one.",
+    "tool": "rod"
+  },
+  {
+    "id": "carbon-rod",
+    "name": "Carbon rod",
+    "category": "tool",
+    "stack": 1,
+    "weight": 0.5,
+    "description": "Light and strong: the widest sweet spot and the longest cast. Found, never made.",
+    "tool": "rod"
+  },
+  {
+    "id": "fish-spear",
+    "name": "Fish spear",
+    "category": "tool",
+    "stack": 1,
+    "weight": 1.2,
+    "description": "A barbed spear. Wade into the shallows and hold E: silent fishing.",
+    "tool": "spear"
+  },
+  {
+    "id": "fish-trap",
+    "name": "Fish trap",
+    "category": "tool",
+    "stack": 5,
+    "weight": 1.5,
+    "description": "A wire cage. Use it at the shore to set it in the water; it fills a little every day.",
+    "use": {
+      "fish": "trap"
+    }
+  },
+  {
+    "id": "cast-net",
+    "name": "Cast net",
+    "category": "tool",
+    "stack": 1,
+    "weight": 1.0,
+    "description": "Use it from a boat or a pier: a throw brings up a few small fish.",
+    "use": {
+      "fish": "net"
+    }
   }
 ]
