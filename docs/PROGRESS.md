@@ -82,7 +82,7 @@
   - **visits:** the seeded schedule (first day, 3–4 days apart); the radio announces him the day before and on the day; he leaves at first light; he goes to a claimed outpost once there is one;
   - **trading:** only at the cart, only with the goods, only twice an offer; trust from 1 to 5 opens the locked offers; a trade brings food in a shortage; trust and the visit are saved.
 - A new e2e test: Mack comes, the feed says so, E at his cart opens the Trader tab with his five offers and trust 1/5.
-- The verify set and maintenance pass. The single-core e2e run follows. GitHub CI still can't start (billing).
+- The verify set and maintenance pass. The single-core e2e run: 175 passed, 6 failed, 14 skipped. All six were one-core timeouts (the garage strip, the three-tile walk, four phone screenshots), and all pass on a rerun with normal cores. GitHub CI still can't start (billing).
 
 ---
 
