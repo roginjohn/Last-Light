@@ -7,6 +7,7 @@ import { warnTonight } from '../director';
 import { nightBudget } from '../director/plan';
 import type { Inventory } from '../inventory';
 import { campaignOf } from '../campaign/hook';
+import { traderOf } from '../trader/hook';
 import { persist, S } from '../persist';
 import { PlayerState, type PlayerHandle } from '../player';
 import { modifiersOf } from '../progression/modifiers';
@@ -117,10 +118,11 @@ export function registerRadio(sim: Simulation, content: Content, base: BaseHandl
     version = 0;
   const bump = () => version++;
 
-  /** What the campaign's masts open (B39): more channels, and the rescue frequency once it's called. */
+  /** What the campaign's masts open (B39): more channels, the rescue frequency once it's called; and where the trader is (B41). */
   const channels = () => {
     const c = campaignOf(sim);
-    return c ? { channels: c.channels(), rescue: c.rescueAfter() } : {};
+    const trader = traderOf(sim)?.announce(day) ?? null;
+    return { ...(c ? { channels: c.channels(), rescue: c.rescueAfter() } : {}), trader };
   };
   const applyWeather = (d: number) => setWeather(weatherOn(rules, sim.seed, d));
   const setWeather = (k: WeatherKind) => {

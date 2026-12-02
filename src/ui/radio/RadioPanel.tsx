@@ -33,6 +33,14 @@ const Icon: Record<RadioCard['kind'], JSX.Element> = {
       <path d="M18 4l2-2M19 8h3" stroke="#e8761c" stroke-width="1.6" stroke-linecap="round" />
     </svg>
   ),
+  trader: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 9h18l-2 9H5Z" fill="#b8804a" />
+      <path d="M4 9 7 4h10l3 5" fill="#5e7f48" />
+      <circle cx="8" cy="20" r="1.6" fill="#3a332d" />
+      <circle cx="16" cy="20" r="1.6" fill="#3a332d" />
+    </svg>
+  ),
   rescue: (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M12 21V9" stroke="#5e6a72" stroke-width="2" />

@@ -2,7 +2,7 @@ import * as v from 'valibot';
 import { assembleContent, type Content, type ContentData } from './assemble';
 import { checkCrafting, checkProgression } from './validateCrafting';
 import { checkMaps } from './validateWorld';
-import { checkOutposts, checkSurvivors, checkVehicles } from './validateVehicles';
+import { checkOutposts, checkSurvivors, checkTrader, checkVehicles, neverSold } from './validateVehicles';
 import {
   BALANCE_SCHEMAS,
   BaseSchema,
@@ -107,17 +107,7 @@ export function parseContent(files: Readonly<Record<string, unknown>>): { conten
   checkProgression(collected, issues);
   checkMaps(collected.maps, balance.world, issues);
   checkVehicles(balance.vehicles as Balance['vehicles'] | undefined, collected, issues);
-  const itemIds = new Set(collected.items.map((i) => i.entry.id));
-  checkOutposts(balance.outposts as Balance['outposts'] | undefined, itemIds, issues);
-  checkSurvivors(
-    balance.survivors as Balance['survivors'] | undefined,
-    {
-      items: itemIds,
-      structures: new Set(collected.structures.map((x) => x.entry.id)),
-      loot: new Set(collected.loot.map((x) => x.entry.id)),
-    },
-    issues,
-  );
+  checkWorldBalance(balance, collected, issues);
 
   // Stable sort: grouped by file, in the order each check found them.
   if (issues.length > 0) return { content: null, issues: issues.sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0)) };
@@ -235,6 +225,24 @@ function checkFarmingBalance(f: Balance['farming'] | undefined, c: Collected, is
     item(`.crops[${i}].seed`, cr.seed);
     item(`.crops[${i}].item`, cr.item);
   });
+}
+
+/** Outposts (B38), survivors (B40) and the trader (B41): their references, and what the trader may never sell. */
+function checkWorldBalance(balance: Record<string, unknown>, collected: Collected, issues: ContentIssue[]): void {
+  const itemIds = new Set(collected.items.map((i) => i.entry.id));
+  checkOutposts(balance.outposts as Balance['outposts'] | undefined, itemIds, issues);
+  const known = {
+    items: itemIds,
+    structures: new Set(collected.structures.map((x) => x.entry.id)),
+    loot: new Set(collected.loot.map((x) => x.entry.id)),
+  };
+  checkSurvivors(balance.survivors as Balance['survivors'] | undefined, known, issues);
+  const mastCost = (balance.campaign as Balance['campaign'] | undefined)?.mast.cost ?? [];
+  const never = neverSold(
+    collected.structures.map((x) => x.entry),
+    mastCost,
+  );
+  checkTrader(balance.trader as Balance['trader'] | undefined, itemIds, never, issues);
 }
 
 /** Radio (B25): the bench is a structure; every drop names a real loot table; the weather has a calm default. */

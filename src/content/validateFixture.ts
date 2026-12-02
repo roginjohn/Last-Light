@@ -250,6 +250,15 @@ export function base(): Record<string, unknown> {
       rescue: { delay: 2 },
       final: { scale: 1.5, health: 1.2, boss: 'walker' },
     },
+    'balance/trader.json': {
+      first: 2,
+      every: [3, 4],
+      reach: 3,
+      stock: 1,
+      times: 1,
+      trust: { trades: [1, 2, 3, 4], discount: 0.1 },
+      offers: [{ id: 'cloth-for-crowbar', give: { item: 'cloth', count: 2 }, get: { item: 'crowbar', count: 1 }, trust: 1, weight: 1 }],
+    },
     'balance/survivors.json': {
       cap: 2,
       bed: 'plank-wall',
