@@ -58,6 +58,7 @@ export const StructureSchema = v.strictObject({
       'seed-store',
       'scarecrow',
       'sprinkler',
+      'cleaning-table',
     ]),
   ),
   depth: v.optional(v.pipe(v.number(), v.gtValue(0), v.maxValue(2))),

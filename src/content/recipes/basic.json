@@ -724,5 +724,173 @@
       "count": 4
     },
     "group": "material"
+  },
+  {
+    "id": "fiberglass-rod",
+    "name": "Fiberglass rod",
+    "station": "workbench-1",
+    "time": 20,
+    "inputs": [
+      {
+        "item": "scrap-metal",
+        "count": 3
+      },
+      {
+        "item": "tape",
+        "count": 2
+      },
+      {
+        "item": "wire",
+        "count": 3
+      }
+    ],
+    "output": {
+      "item": "fiberglass-rod",
+      "count": 1
+    },
+    "group": "tool"
+  },
+  {
+    "id": "spinner",
+    "name": "Spinner lure",
+    "station": "workbench-1",
+    "time": 8,
+    "inputs": [
+      {
+        "item": "scrap-metal",
+        "count": 1
+      },
+      {
+        "item": "wire",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "spinner",
+      "count": 2
+    },
+    "group": "tool"
+  },
+  {
+    "id": "spoon-lure",
+    "name": "Spoon lure",
+    "station": "workbench-1",
+    "time": 8,
+    "inputs": [
+      {
+        "item": "scrap-metal",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "spoon-lure",
+      "count": 1
+    },
+    "group": "tool"
+  },
+  {
+    "id": "fish-trap",
+    "name": "Fish trap",
+    "station": "workbench-1",
+    "time": 15,
+    "inputs": [
+      {
+        "item": "wire",
+        "count": 4
+      },
+      {
+        "item": "planks",
+        "count": 2
+      },
+      {
+        "item": "nails",
+        "count": 4
+      }
+    ],
+    "output": {
+      "item": "fish-trap",
+      "count": 1
+    },
+    "group": "tool"
+  },
+  {
+    "id": "cast-net",
+    "name": "Cast net",
+    "station": "hand",
+    "time": 12,
+    "inputs": [
+      {
+        "item": "cloth",
+        "count": 3
+      },
+      {
+        "item": "fiber",
+        "count": 8
+      }
+    ],
+    "output": {
+      "item": "cast-net",
+      "count": 1
+    },
+    "group": "tool"
+  },
+  {
+    "id": "fish-spear",
+    "name": "Fish spear",
+    "station": "hand",
+    "time": 8,
+    "inputs": [
+      {
+        "item": "planks",
+        "count": 1
+      },
+      {
+        "item": "scrap-metal",
+        "count": 2
+      },
+      {
+        "item": "tape",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "fish-spear",
+      "count": 1
+    },
+    "group": "tool"
+  },
+  {
+    "id": "clean-fish",
+    "name": "Clean fish",
+    "station": "cleaning-table",
+    "time": 6,
+    "inputs": [
+      {
+        "item": "raw-fish",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "fish-chunks",
+      "count": 3
+    },
+    "group": "food"
+  },
+  {
+    "id": "fish-oil",
+    "name": "Fish oil",
+    "station": "cleaning-table",
+    "time": 12,
+    "inputs": [
+      {
+        "item": "raw-fish",
+        "count": 3
+      }
+    ],
+    "output": {
+      "item": "fish-oil",
+      "count": 1
+    },
+    "group": "material"
   }
 ]

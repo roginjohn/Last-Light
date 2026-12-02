@@ -6,6 +6,7 @@ import { playerOf } from '../sim/player';
 import type { FishingView, FishLogView } from '../ui/fishing/types';
 import type { HudStore } from '../ui/store';
 import { EN } from '../ui/strings/en';
+import { EN_FISH as X } from '../ui/strings/enFish';
 import type * as FishingRender from '../render/features/fishing';
 
 const F = EN.fishing;
@@ -26,7 +27,10 @@ export function installFishing({ sim, content, scene, hud, settings, onFrame, gr
   const water = sim.water;
   const surface = (x: number, z: number) => groundHeight(x, z) + water.depth(x, z);
   let fx: ReturnType<typeof FishingRender.createFishingFx> | null = null;
-  void import('../render/features/fishing').then((m) => (fx = m.createFishingFx(scene, sim, f, rook.eid, surface)));
+  void import('../render/features/fishing').then((m) => {
+    fx = m.createFishingFx(scene, sim, f, rook.eid, surface);
+    sim.events.emit('base/changed', { wall: -1, what: 'loaded' }); // the cleaning table has its model now (B43)
+  });
 
   const now = () => performance.now() / 1000;
   const feed = (text: string) => hud.pushFeed(text, '', now());
@@ -48,6 +52,12 @@ export function installFishing({ sim, content, scene, hud, settings, onFrame, gr
   sim.events.on('fishing/escaped', () => lost('escaped'));
   sim.events.on('fishing/snapped', () => lost('snapped'));
   sim.events.on('fishing/stopped', (e) => feed(F.feed.stopped[e.why] ?? ''));
+  sim.events.on('fishing/trap', (e) =>
+    feed(e.what === 'set' ? X.trap.feed.set(e.count) : e.what === 'emptied' ? X.trap.feed.emptied(e.count) : X.trap.feed[e.what]),
+  );
+  sim.events.on('fishing/net', (e) => feed(e.refused ? X.net.refused : X.net.feed(e.count)));
+  sim.events.on('fishing/speared', (e) => void (e.hit || feed(X.spear.feed.miss)));
+  sim.events.on('fishing/lore', (e) => feed(X.lore(e.title)));
 
   let quick: boolean | null = null,
     frame = 0,
@@ -62,20 +72,20 @@ export function installFishing({ sim, content, scene, hud, settings, onFrame, gr
     else if (mine && same(current, mine)) hud.set(hud.prompt, null);
     mine = next;
   };
+  const cardNow = () => (card && card.until > now() ? card.view : null);
   onFrame((dt) => {
     // The setting can change any time: the sim hears it as a command (deterministic replays).
     if (settings.quickFish !== quick) sim.commands.push('fishing/rules', { quick: (quick = settings.quickFish) });
     fx?.update(dt);
     const touch = hud.inputMode.peek() === 'touch';
     const state = f.state();
-    if (state === 'idle' && frame++ % LOOK_EVERY === 0) {
-      const T = sim.c.Transform;
-      const x = T.x[rook.eid] ?? 0,
-        z = T.z[rook.eid] ?? 0;
-      canCast = f.spotFrom(x, z) !== null && !getBase(sim)?.claimed(x, z); // something else takes E here (B28: filling the can)
-    }
-    showPrompt(promptFor(state, canCast, f));
-    hud.set(hud.fishing, panel(f, state, touch) ?? (card && card.until > now() ? card.view : null));
+    const T = sim.c.Transform;
+    const x = T.x[rook.eid] ?? 0,
+      z = T.z[rook.eid] ?? 0;
+    // Something else may take E here (B28: filling the can).
+    if (state === 'idle' && frame++ % LOOK_EVERY === 0) canCast = f.spotFrom(x, z) !== null && !getBase(sim)?.claimed(x, z);
+    showPrompt(gearPrompt(f, x, z) ?? promptFor(state, canCast, f));
+    hud.set(hud.fishing, panel(f, state, touch) ?? cardNow());
     if (hud.menu.peek() === 'settings' && f.version() !== logKey) [logKey] = [f.version(), hud.set(hud.fishLog, logView(f, content))];
   });
   hud.set(hud.fishLog, logView(f, content));
@@ -84,6 +94,18 @@ export function installFishing({ sim, content, scene, hud, settings, onFrame, gr
   debugValue('fishing.bait', () => f.bait());
   debugValue('fishing.tension', () => Math.round((f.fight()?.tension ?? 0) * 100) / 100);
   debugValue('fishing.log', () => [...f.log()].map(([id, x]) => `${id}:${x.count}`).join(','));
+}
+
+/** The gear's prompt (B43): hauling the net, a trap beside him, the spear in the shallows. */
+function gearPrompt(f: Fishing, x: number, z: number): Prompt | null {
+  const g = f.gear;
+  const hauling = g.netting();
+  if (hauling !== null) return { key: '', text: X.net.hauling, detail: '', progress: hauling };
+  const t = f.state() === 'idle' ? g.trapNear(x, z) : -1;
+  const trap = t >= 0 ? g.traps()[t] : undefined;
+  if (trap) return { key: 'E', text: trap.catch.length ? X.trap.empty(trap.catch.length) : X.trap.take, detail: '' };
+  const spear = g.spear();
+  return spear.ready && f.state() === 'idle' ? { key: 'E', text: X.spear.text, detail: X.spear.hold, progress: spear.progress } : null;
 }
 
 /** The context prompt: hook on a bite, reel in a fight, fish where Rook could cast. */
@@ -123,11 +145,28 @@ function logView(f: Fishing, content: FeatureContext['content']): FishLogView {
     ...r.junkTable.map((j) => ({ id: j.id, name: j.name, rare: !!j.rare, fish: false })),
   ];
   const log = f.log();
-  const rows = kinds
-    .filter((k) => log.has(k.id))
-    .map((k) => {
-      const x = log.get(k.id) ?? { count: 0, best: 0 };
-      return { id: k.id, name: k.name, count: x.count, best: k.fish && x.best > 0 ? `${x.best.toFixed(1)} kg` : '', rare: k.rare };
-    });
-  return { rows, found: rows.length, total: kinds.length };
+  const hints = new Map([
+    ...r.species.map((s) => [s.id, hintOf(s)] as const),
+    ...r.junkTable.map((j) => [j.id, `${waters(j.water)} · ${X.hint.junk}`] as const),
+  ]);
+  const rows = kinds.map((k) => {
+    const x = log.get(k.id);
+    const best = k.fish && x && x.best > 0 ? `${x.best.toFixed(1)} kg` : '';
+    return { id: k.id, name: x ? k.name : X.unknown, count: x?.count ?? 0, best, rare: k.rare, found: !!x, hint: hints.get(k.id) ?? '' };
+  });
+  const lore = f.lore().flatMap((id) => r.lore.filter((l) => l.id === id).map((l) => ({ title: l.title, text: l.text })));
+  return { rows, found: rows.filter((x) => x.found).length, total: kinds.length, lore };
+}
+
+const waters = (list: readonly string[]) => list.map((w) => X.water[w] ?? w).join(', ');
+/** Where and when to look for a species not yet caught (B43): "river, lake · on a lure". */
+function hintOf(s: FeatureContext['content']['balance']['fishing']['species'][number]): string {
+  const when = [
+    s.when === 'night' && X.hint.night,
+    s.when === 'day' && X.hint.day,
+    s.rare && X.hint.rare,
+    s.lure && X.hint.lure,
+    s.boat && X.hint.boat,
+  ];
+  return [waters(s.water), ...when.filter(Boolean)].join(' · ');
 }

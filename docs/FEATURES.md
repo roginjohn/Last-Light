@@ -45,7 +45,7 @@
 | F38 | Survivors (7 roles, needs, injuries, jobs) | 1.0 | B40 | Done |
 | F39 | Wandering trader | 1.0 | B41 | Done |
 | F40 | Full farming (fields, soil, compost, sprinkler, greenhouse winter, crows, trampling, 8 crops, oil press, biodiesel) | 1.0 | B42 | Done |
-| F41 | Full fishing (all species, lures, traps, net, spear, junk and treasure, fish oil) | 1.0 | B43 | Planned |
+| F41 | Full fishing (all species, lures, traps, net, spear, junk and treasure, fish oil) | 1.0 | B43 | Done |
 | F42 | Weather effects, forecast, lightning rod; fire spread, cold/heat, toxic zones and masks | 1.0 | B44 | Planned |
 | F43 | Crawler, Screamer, Bloater, horde boss, evolving zombies, roaming hordes | 1.0 | B45 | Planned |
 | F44 | **Rekindle the Grid** | 1.0 | B46 | Planned |

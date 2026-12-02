@@ -49,8 +49,10 @@ test('farming: pick seeds, plant, grow, harvest', async ({ page }) => {
   await expect.poll(async () => String(await debug(page, 'farming.bed')), { timeout: 10_000 }).toMatch(/^corn 3/);
   await expect(card).toContainText('Ready to harvest');
   await expect(page.locator('#ui .ll-prompt')).toContainText('Harvest corn');
-  await pressUntil(page, 'farming.bed', String(await debug(page, 'farming.bed')));
-  expect(String(await debug(page, 'farming.bed'))).toMatch(/^empty/);
+  // Hold E until the bed is empty (waiting for "any change" could stop at the water ticking down).
+  await page.keyboard.down('e');
+  await expect.poll(async () => String(await debug(page, 'farming.bed')), { timeout: 10_000 }).toMatch(/^empty/);
+  await page.keyboard.up('e');
   await expect(page.locator('#ui .ll-feed')).toContainText('Harvest');
   expect(errors).toEqual([]);
 });

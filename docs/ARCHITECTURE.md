@@ -45,7 +45,8 @@ src/
 │  ├─ slots.ts           EQUIP_SLOTS (its own module, so the game doesn't load the schemas)
 │  ├─ virtual.d.ts       types for `virtual:content` and `virtual:content-text`
 │  ├─ text.ts            textOf(kind, id): item, structure and tech descriptions, served apart for the menus (ADR 0028, B27)
-│  └─ index.ts           CONTENT: `virtual:content` (validated when bundled, tools/build/contentPlugin.ts; ADR 0028) → registries
+│  └─ index.ts           CONTENT: `virtual:content` (validated when bundled, tools/build/contentPlugin.ts; ADR 0028) → registries;
+│                        loadMaps() adds the maps and the late balance sections (`virtual:content-late`, ADR 0048) at boot
 ├─ platform/
 │  ├─ capabilities.ts    WebGL 2 + IndexedDB check
 │  ├─ device.ts          device hints (cores, memory, mobile, GPU string); size classes, safe areas, watchLayout (M1)
@@ -115,7 +116,10 @@ src/
 │  │                     rain, trampling, soil, save part; grow.ts (pure growth, water, harvest with soil); outdoors.ts (storms
 │  │                     flatten tall crops, crows and the scarecrow/Scout, sprinklers on power)
 │  ├─ power/handle.ts    powerOf(sim): whether a piece is powered (B42: the sprinkler)
-│  ├─ fishing/           registerFishing (ADR 0032): cast/wait/bite/fight state machine, interruptions, the catch, fish log save part; line.ts (pure tension bar, bite roll, catch count)
+│  ├─ fishing/           registerFishing (ADR 0032, 0048): cast/wait/bite/fight, rods and lures, casting from a boat's seat
+│  │                     (seat.ts: the driving module asks), lore from bottles, the fish log save part; line.ts (pure: tension
+│  │                     bar, canBite availability rules, rollBite, gearCatch); gear.ts (traps set from the inventory and filled
+│  │                     at dawn, the cast net, the spear in the shallows)
 │  ├─ radio/             registerRadio (ADR 0030): weather each day; a bench hears 2–3 seeded messages (roll.ts, pure); supply crate; horde warning → director
 │  │                     (never dies), saves; brain.ts (his behaviour tree), steer.ts (gates and corners), types.ts
 │  ├─ traps/             registerTraps: spike strips, barbed wire (a slow field), tripwire alarms; uses, rearming; saves uses
@@ -192,6 +196,7 @@ src/
 │                        scout.ts (Scout's visual and clips player, nose markers, "WOOF!", B24; lazy chunk)
 │                        garage.ts (donors in the world, B34; lazy chunk), vehicles.ts (vehicles through the render bridge, part by
 │                        part, tilted to the ground, boats rolled by their hull; the headlight spot; B35–B36; lazy chunk)
+│                        fishing.ts draws trap floats and registers the cleaning table's model (B43);
 │                        farming.ts also registers the farm's piece models with base.ts (addPieceModels, B42)
 │                        trader.ts (Mack and his cart where he trades today; B41; lazy chunk)
 │                        survivors.ts (a figure each, walking or lying in a bunk, with a DOM label over the head; B40; lazy chunk)

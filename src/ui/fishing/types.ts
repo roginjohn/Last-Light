@@ -18,7 +18,10 @@ export interface FishingView {
 
 /** The fish log (B27) on the pause menu's Character page: one row per species or junk caught. */
 export interface FishLogView {
-  rows: readonly { id: string; name: string; count: number; best: string; rare: boolean }[];
+  /** Every kind there is (B43): found ones with their count and best; the rest as "???" with where and when to look. */
+  rows: readonly { id: string; name: string; count: number; best: string; rare: boolean; found: boolean; hint: string }[];
+  /** Lore read from bottles (B43). */
+  lore: readonly { title: string; text: string }[];
   /** Kinds caught of all there are (e.g. 3 of 6). */
   found: number;
   total: number;

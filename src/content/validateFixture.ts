@@ -297,6 +297,8 @@ export function base(): Record<string, unknown> {
     'balance/fishing.json': {
       ...structuredClone(FISHING),
       bait: ['cloth'],
+      lures: ['cloth'],
+      rods: [{ item: 'cloth', sweet: 0, reach: 0 }],
       species: FISHING.species.map((s) => ({ ...s, item: 'cloth' })),
       junkTable: FISHING.junkTable.map((j) => ({ ...j, loot: 'drops' })),
     },

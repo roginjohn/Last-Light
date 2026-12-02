@@ -11,7 +11,8 @@
     "dawnDusk": 1.3,
     "deep": 1.2,
     "deepFrom": 1.8,
-    "pier": 1.25
+    "pier": 1.25,
+    "lure": 1.3
   },
   "tension": {
     "reel": 0.9,
@@ -40,7 +41,10 @@
       "sweet": 0.36,
       "time": 3.5,
       "pull": 0.1,
-      "dart": 0
+      "dart": 0,
+      "trap": true,
+      "net": true,
+      "spear": true
     },
     {
       "id": "trout",
@@ -52,7 +56,8 @@
       "sweet": 0.3,
       "time": 4.5,
       "pull": 0.15,
-      "dart": 0.45
+      "dart": 0.45,
+      "spear": true
     },
     {
       "id": "carp",
@@ -89,7 +94,9 @@
       "sweet": 0.3,
       "time": 5,
       "pull": 0.2,
-      "dart": 0.2
+      "dart": 0.2,
+      "when": "night",
+      "spear": true
     },
     {
       "id": "mackerel",
@@ -101,7 +108,9 @@
       "sweet": 0.34,
       "time": 3.5,
       "pull": 0.12,
-      "dart": 0.5
+      "dart": 0.5,
+      "net": true,
+      "trap": true
     },
     {
       "id": "flounder",
@@ -113,7 +122,130 @@
       "sweet": 0.32,
       "time": 4.5,
       "pull": 0.1,
-      "dart": 0.1
+      "dart": 0.1,
+      "spear": true
+    },
+    {
+      "id": "pike",
+      "name": "Pike",
+      "water": ["river", "lake"],
+      "weight": 2,
+      "item": "raw-fish",
+      "kg": [2, 6],
+      "sweet": 0.2,
+      "time": 6,
+      "pull": 0.35,
+      "dart": 0.5,
+      "lure": true
+    },
+    {
+      "id": "grayling",
+      "name": "Grayling",
+      "water": ["river"],
+      "weight": 3,
+      "item": "raw-fish",
+      "kg": [0.4, 1.2],
+      "sweet": 0.3,
+      "time": 4,
+      "pull": 0.15,
+      "dart": 0.3,
+      "when": "day"
+    },
+    {
+      "id": "bass",
+      "name": "Largemouth bass",
+      "water": ["lake"],
+      "weight": 3,
+      "item": "raw-fish",
+      "kg": [0.8, 3],
+      "sweet": 0.26,
+      "time": 5,
+      "pull": 0.25,
+      "dart": 0.4,
+      "lure": true
+    },
+    {
+      "id": "eel",
+      "name": "Eel",
+      "water": ["lake", "river"],
+      "weight": 3,
+      "item": "raw-fish",
+      "kg": [0.5, 2],
+      "sweet": 0.24,
+      "time": 5,
+      "pull": 0.3,
+      "dart": 0.2,
+      "when": "night",
+      "trap": true
+    },
+    {
+      "id": "bullhead",
+      "name": "Bullhead",
+      "water": ["marsh", "flood"],
+      "weight": 5,
+      "item": "raw-fish",
+      "kg": [0.2, 0.8],
+      "sweet": 0.34,
+      "time": 3.5,
+      "pull": 0.12,
+      "dart": 0.05,
+      "trap": true,
+      "net": true,
+      "spear": true
+    },
+    {
+      "id": "sea-bass",
+      "name": "Sea bass",
+      "water": ["sea"],
+      "weight": 2,
+      "item": "raw-fish",
+      "kg": [1, 4],
+      "sweet": 0.22,
+      "time": 5.5,
+      "pull": 0.3,
+      "dart": 0.45,
+      "lure": true
+    },
+    {
+      "id": "squid",
+      "name": "Squid",
+      "water": ["sea"],
+      "weight": 2,
+      "item": "raw-fish",
+      "kg": [0.3, 1.2],
+      "sweet": 0.3,
+      "time": 4,
+      "pull": 0.2,
+      "dart": 0.6,
+      "when": "night",
+      "net": true
+    },
+    {
+      "id": "cod",
+      "name": "Cod",
+      "water": ["sea"],
+      "weight": 4,
+      "item": "raw-fish",
+      "kg": [2, 8],
+      "sweet": 0.22,
+      "time": 6,
+      "pull": 0.35,
+      "dart": 0.2,
+      "boat": true
+    },
+    {
+      "id": "halibut",
+      "name": "Halibut",
+      "water": ["sea"],
+      "weight": 1.5,
+      "item": "raw-fish",
+      "kg": [5, 20],
+      "sweet": 0.16,
+      "time": 8,
+      "pull": 0.45,
+      "dart": 0.25,
+      "boat": true,
+      "lure": true
     }
   ],
   "junkTable": [
@@ -131,6 +263,103 @@
       "weight": 1,
       "loot": "sealed-case",
       "rare": true
+    },
+    {
+      "id": "message-bottle",
+      "name": "Message in a bottle",
+      "water": ["lake", "river", "sea", "marsh"],
+      "weight": 2,
+      "loot": "junk-bottle",
+      "lore": true
+    },
+    {
+      "id": "old-boot",
+      "name": "Old boot",
+      "water": ["lake", "river", "marsh", "flood"],
+      "weight": 4,
+      "loot": "junk-boot"
+    },
+    {
+      "id": "drift-crate",
+      "name": "Drifting crate",
+      "water": ["sea"],
+      "weight": 3,
+      "loot": "junk-crate"
+    },
+    {
+      "id": "snagged-lure",
+      "name": "Snagged lure",
+      "water": ["river", "lake", "sea"],
+      "weight": 2,
+      "loot": "junk-lure"
+    },
+    {
+      "id": "sea-chest",
+      "name": "Sea chest",
+      "water": ["sea"],
+      "weight": 0.6,
+      "loot": "sealed-case",
+      "rare": true
+    }
+  ],
+  "lures": ["spoon-lure", "spinner"],
+  "rods": [
+    {
+      "item": "carbon-rod",
+      "sweet": 0.08,
+      "reach": 4
+    },
+    {
+      "item": "fiberglass-rod",
+      "sweet": 0.04,
+      "reach": 2
+    },
+    {
+      "item": "improvised-rod",
+      "sweet": 0,
+      "reach": 0
+    }
+  ],
+  "boat": {
+    "deep": 3
+  },
+  "trap": {
+    "max": 4,
+    "hold": 3,
+    "daily": [1, 2],
+    "reach": 3,
+    "minDepth": 0.6
+  },
+  "net": {
+    "time": 2.5,
+    "catch": [2, 4],
+    "minDepth": 1.2
+  },
+  "spear": {
+    "hold": 1.5,
+    "chance": 0.55,
+    "minDepth": 0.25
+  },
+  "lore": [
+    {
+      "id": "bottle-1",
+      "title": "To whoever finds this",
+      "text": "We left Millbrook on the 3rd. The radio said the masts were the way out: get the signal up and they'll come. — R. & Dee"
+    },
+    {
+      "id": "bottle-2",
+      "title": "Hale Farm",
+      "text": "The farmhouse cellar holds. Sunflowers by the barn: the old press still works. Biodiesel, if you know how."
+    },
+    {
+      "id": "bottle-3",
+      "title": "The lighthouse keeper",
+      "text": "Day 40. The isle is quiet. I lit the lamp every night until the oil ran out. If you see it dark, I'm gone."
+    },
+    {
+      "id": "bottle-4",
+      "title": "Coordinates",
+      "text": "Rescue frequency 104.7. They answer once five masts call. Don't stop at four."
     }
   ]
 }

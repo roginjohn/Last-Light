@@ -23,9 +23,11 @@ export interface Fight {
 
 export type FightResult = 'fighting' | 'caught' | 'escaped' | 'snapped';
 
-export function startFight(rules: Rules, s: Species, quick: boolean): Fight {
+/** A fight's start; a better rod widens the sweet spot by `wider` (B43). */
+export function startFight(rules: Rules, s: Species, quick: boolean, wider = 0): Fight {
   const t = rules.tension;
-  return { tension: t.start, progress: 0, slack: 0, dart: 0, lo: t.centre - s.sweet / 2, hi: t.centre + s.sweet / 2, quick };
+  const w = Math.min(0.9, s.sweet + wider) / 2;
+  return { tension: t.start, progress: 0, slack: 0, dart: 0, lo: t.centre - w, hi: t.centre + w, quick };
 }
 
 /**
@@ -64,21 +66,58 @@ function pullOf(t: Rules['tension'], s: Species, reel: boolean): number {
   return reel ? t.reel + s.pull : s.pull * 0.5 - t.ease;
 }
 
-/** What a bite is: a fish of the water here, or junk. Rare ones only at dawn or dusk with bait, never with quick-fish. */
+export type Water = 'lake' | 'river' | 'sea' | 'marsh' | 'flood';
+export type Junk = Rules['junkTable'][number];
+
+/** What's true of a cast (B43): the light, what's on the hook, where it's cast from. */
+export interface BiteCtx {
+  dawnDusk: boolean;
+  /** It's night (night-only species bite; day-only ones don't). */
+  night?: boolean;
+  bait: boolean;
+  /** A lure is on: predators bite. */
+  lure?: boolean;
+  /** Cast from a boat into deep water: the deep-sea species bite. */
+  boat?: boolean;
+  quick: boolean;
+}
+
+/**
+ * Whether a species can bite on this cast (B43, GAME_PLAN §12; the water is checked by the caller):
+ * rare ones only at dawn or dusk with bait and never quick-fishing; night or day ones by the hour;
+ * predators only on a lure; deep-sea ones only from a boat over deep water.
+ */
+export function canBite(s: Species, c: BiteCtx): boolean {
+  if (s.rare && !(c.dawnDusk && c.bait && !c.quick)) return false;
+  if (s.when === 'night' && !c.night) return false;
+  if (s.when === 'day' && c.night) return false;
+  if (s.lure && !c.lure) return false;
+  return !s.boat || !!c.boat;
+}
+
+/** What a bite is: a fish of the water here that can bite now (`canBite`), or junk. */
 export function rollBite(
   rules: Rules,
   rng: Rng,
-  water: 'lake' | 'river' | 'sea' | 'marsh' | 'flood',
-  o: { dawnDusk: boolean; bait: boolean; quick: boolean },
-): { kind: 'fish'; species: Species } | { kind: 'junk'; junk: Rules['junkTable'][number] } {
-  const rareOk = o.dawnDusk && o.bait && !o.quick;
+  water: Water,
+  c: BiteCtx,
+): { kind: 'fish'; species: Species } | { kind: 'junk'; junk: Junk } {
+  const rareOk = c.dawnDusk && c.bait && !c.quick;
   const junk = rules.junkTable.filter((j) => j.water.includes(water) && (!j.rare || rareOk));
-  if (!o.quick && junk.length > 0 && rng.next() < rules.junk) {
+  if (!c.quick && junk.length > 0 && rng.next() < rules.junk) {
     const j = weighted(rng, junk);
     if (j) return { kind: 'junk', junk: j };
   }
-  const fish = rules.species.filter((s) => s.water.includes(water) && (!s.rare || rareOk));
+  const fish = rules.species.filter((s) => s.water.includes(water) && canBite(s, c));
   return { kind: 'fish', species: weighted(rng, fish) ?? rules.species[0]! };
+}
+
+/** What a trap, the cast net or the spear takes here (B43): its species of this water, by the hour; none of the rare, lure or boat ones. */
+export function gearCatch(rules: Rules, rng: Rng, water: Water, gear: 'trap' | 'net' | 'spear', night: boolean): Species | null {
+  const fish = rules.species.filter(
+    (s) => s[gear] && s.water.includes(water) && canBite(s, { dawnDusk: false, night, bait: false, quick: false }),
+  );
+  return weighted(rng, fish) ?? null;
 }
 
 function weighted<T extends { weight: number }>(rng: Rng, list: readonly T[]): T | undefined {

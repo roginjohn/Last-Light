@@ -2,7 +2,7 @@ import * as v from 'valibot';
 import { assembleContent, type Content, type ContentData } from './assemble';
 import { checkCrafting, checkProgression } from './validateCrafting';
 import { checkMaps } from './validateWorld';
-import { checkFarmingBalance } from './validateFarm';
+import { checkFarmingBalance, checkFishingBalance } from './validateFarm';
 import { checkOutposts, checkSurvivors, checkTrader, checkVehicles, neverSold } from './validateVehicles';
 import {
   BALANCE_SCHEMAS,
@@ -182,7 +182,11 @@ function checkBalanceReferences(balance: Partial<Record<string, unknown>>, c: Co
   itemRef('balance/power.json', '.fuel', (balance.power as { fuel?: string } | undefined)?.fuel);
   checkScoutBalance(balance.scout as Balance['scout'] | undefined, c, issues);
   checkRadioBalance(balance.radio as Balance['radio'] | undefined, c, issues);
-  checkFishingBalance(balance.fishing as Balance['fishing'] | undefined, c, issues);
+  checkFishingBalance(
+    balance.fishing as Balance['fishing'] | undefined,
+    { items: c.items.map((x) => x.entry), loot: c.loot.map((x) => x.entry.id) },
+    issues,
+  );
   checkFarmingBalance(
     balance.farming as Balance['farming'] | undefined,
     { items: c.items.map((x) => x.entry), structures: c.structures.map((x) => x.entry) },
@@ -200,20 +204,6 @@ function checkBalanceReferences(balance: Partial<Record<string, unknown>>, c: Co
   const site = (balance.scavenge as { site?: string } | undefined)?.site;
   if (site && !c.sites.some((s) => s.entry.id === site))
     issues.push({ file: 'balance/scavenge.json', where: '.site', message: `unknown site "${site}"` });
-}
-
-/** Fishing (B27): bait and catches are real items, junk names real loot tables. */
-function checkFishingBalance(f: Balance['fishing'] | undefined, c: Collected, issues: ContentIssue[]): void {
-  if (!f) return;
-  const file = 'balance/fishing.json';
-  const item = (id: string) => c.items.some((i) => i.entry.id === id);
-  f.bait.forEach((b, i) => item(b) || issues.push({ file, where: `.bait[${i}]`, message: `unknown item "${b}"` }));
-  f.species.forEach((s, i) => item(s.item) || issues.push({ file, where: `.species[${i}].item`, message: `unknown item "${s.item}"` }));
-  f.junkTable.forEach(
-    (j, i) =>
-      c.loot.some((l) => l.entry.id === j.loot) ||
-      issues.push({ file, where: `.junkTable[${i}].loot`, message: `unknown loot table "${j.loot}"` }),
-  );
 }
 
 /** Outposts (B38), survivors (B40) and the trader (B41): their references, and what the trader may never sell. */
