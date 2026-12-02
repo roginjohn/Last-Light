@@ -4,111 +4,287 @@
   "reach": 3.5,
   "stock": 5,
   "times": 2,
-  "trust": { "trades": [3, 8, 15, 25], "discount": 0.08 },
+  "trust": {
+    "trades": [3, 8, 15, 25],
+    "discount": 0.08
+  },
   "offers": [
     {
       "id": "planks-for-bandages",
-      "give": { "item": "planks", "count": 20 },
-      "get": { "item": "bandage", "count": 3 },
+      "give": {
+        "item": "planks",
+        "count": 20
+      },
+      "get": {
+        "item": "bandage",
+        "count": 3
+      },
       "trust": 1,
       "weight": 4
     },
     {
       "id": "cans-for-antibiotics",
-      "give": { "item": "canned-food", "count": 6 },
-      "get": { "item": "antibiotics", "count": 2 },
+      "give": {
+        "item": "canned-food",
+        "count": 6
+      },
+      "get": {
+        "item": "antibiotics",
+        "count": 2
+      },
       "trust": 1,
       "weight": 3
     },
     {
       "id": "scrap-for-cans",
-      "give": { "item": "scrap-metal", "count": 15 },
-      "get": { "item": "canned-food", "count": 4 },
+      "give": {
+        "item": "scrap-metal",
+        "count": 15
+      },
+      "get": {
+        "item": "canned-food",
+        "count": 4
+      },
       "trust": 1,
       "weight": 4
     },
     {
       "id": "logs-for-water",
-      "give": { "item": "logs", "count": 10 },
-      "get": { "item": "water-bottle", "count": 4 },
+      "give": {
+        "item": "logs",
+        "count": 10
+      },
+      "get": {
+        "item": "water-bottle",
+        "count": 4
+      },
       "trust": 1,
       "weight": 4
     },
     {
       "id": "fiber-for-seeds",
-      "give": { "item": "fiber", "count": 12 },
-      "get": { "item": "corn-seeds", "count": 6 },
+      "give": {
+        "item": "fiber",
+        "count": 12
+      },
+      "get": {
+        "item": "corn-seeds",
+        "count": 6
+      },
       "trust": 1,
       "weight": 3
     },
     {
       "id": "fish-for-fuel",
-      "give": { "item": "smoked-fish", "count": 4 },
-      "get": { "item": "fuel", "count": 3 },
+      "give": {
+        "item": "smoked-fish",
+        "count": 4
+      },
+      "get": {
+        "item": "fuel",
+        "count": 3
+      },
       "trust": 1,
       "weight": 3
     },
-    { "id": "stone-for-tape", "give": { "item": "stone", "count": 12 }, "get": { "item": "tape", "count": 4 }, "trust": 1, "weight": 3 },
+    {
+      "id": "stone-for-tape",
+      "give": {
+        "item": "stone",
+        "count": 12
+      },
+      "get": {
+        "item": "tape",
+        "count": 4
+      },
+      "trust": 1,
+      "weight": 3
+    },
     {
       "id": "nails-for-wrench",
-      "give": { "item": "nails", "count": 20 },
-      "get": { "item": "wrench", "count": 1 },
+      "give": {
+        "item": "nails",
+        "count": 20
+      },
+      "get": {
+        "item": "wrench",
+        "count": 1
+      },
       "trust": 2,
       "weight": 2
     },
     {
       "id": "cloth-for-flashlight",
-      "give": { "item": "cloth", "count": 10 },
-      "get": { "item": "flashlight", "count": 1 },
+      "give": {
+        "item": "cloth",
+        "count": 10
+      },
+      "get": {
+        "item": "flashlight",
+        "count": 1
+      },
       "trust": 2,
       "weight": 2
     },
     {
       "id": "scrap-for-car-battery",
-      "give": { "item": "scrap-metal", "count": 30 },
-      "get": { "item": "car-battery", "count": 1 },
+      "give": {
+        "item": "scrap-metal",
+        "count": 30
+      },
+      "get": {
+        "item": "car-battery",
+        "count": 1
+      },
       "trust": 2,
       "weight": 2
     },
-    { "id": "fuel-for-machete", "give": { "item": "fuel", "count": 6 }, "get": { "item": "machete", "count": 1 }, "trust": 3, "weight": 2 },
+    {
+      "id": "fuel-for-machete",
+      "give": {
+        "item": "fuel",
+        "count": 6
+      },
+      "get": {
+        "item": "machete",
+        "count": 1
+      },
+      "trust": 3,
+      "weight": 2
+    },
     {
       "id": "scrap-for-batteries-blueprint",
-      "give": { "item": "scrap-metal", "count": 40 },
-      "get": { "item": "blueprint-batteries", "count": 1 },
+      "give": {
+        "item": "scrap-metal",
+        "count": 40
+      },
+      "get": {
+        "item": "blueprint-batteries",
+        "count": 1
+      },
       "trust": 3,
       "weight": 2,
       "rare": true
     },
     {
       "id": "cans-for-engine",
-      "give": { "item": "canned-food", "count": 12 },
-      "get": { "item": "engine-i4", "count": 1 },
+      "give": {
+        "item": "canned-food",
+        "count": 12
+      },
+      "get": {
+        "item": "engine-i4",
+        "count": 1
+      },
       "trust": 3,
       "weight": 1
     },
     {
       "id": "fish-for-outboard",
-      "give": { "item": "smoked-fish", "count": 10 },
-      "get": { "item": "outboard-mk2", "count": 1 },
+      "give": {
+        "item": "smoked-fish",
+        "count": 10
+      },
+      "get": {
+        "item": "outboard-mk2",
+        "count": 1
+      },
       "trust": 4,
       "weight": 1,
       "rare": true
     },
     {
       "id": "parts-for-antibiotics-blueprint",
-      "give": { "item": "machine-parts", "count": 6 },
-      "get": { "item": "blueprint-antibiotics", "count": 1 },
+      "give": {
+        "item": "machine-parts",
+        "count": 6
+      },
+      "get": {
+        "item": "blueprint-antibiotics",
+        "count": 1
+      },
       "trust": 4,
       "weight": 1,
       "rare": true
     },
     {
       "id": "carp-for-axe-blueprint",
-      "give": { "item": "golden-carp", "count": 1 },
-      "get": { "item": "blueprint-fire-axe", "count": 1 },
+      "give": {
+        "item": "golden-carp",
+        "count": 1
+      },
+      "get": {
+        "item": "blueprint-fire-axe",
+        "count": 1
+      },
       "trust": 5,
       "weight": 1,
       "rare": true
+    },
+    {
+      "id": "cans-for-sunflower-seeds",
+      "give": {
+        "item": "canned-food",
+        "count": 3
+      },
+      "get": {
+        "item": "sunflower-seeds",
+        "count": 6
+      },
+      "trust": 1,
+      "weight": 3
+    },
+    {
+      "id": "logs-for-wheat-seeds",
+      "give": {
+        "item": "logs",
+        "count": 8
+      },
+      "get": {
+        "item": "wheat-seeds",
+        "count": 8
+      },
+      "trust": 1,
+      "weight": 3
+    },
+    {
+      "id": "fiber-for-flax-seeds",
+      "give": {
+        "item": "fiber",
+        "count": 10
+      },
+      "get": {
+        "item": "flax-seeds",
+        "count": 6
+      },
+      "trust": 1,
+      "weight": 2
+    },
+    {
+      "id": "fish-for-herb-seeds",
+      "give": {
+        "item": "smoked-fish",
+        "count": 2
+      },
+      "get": {
+        "item": "herb-seeds",
+        "count": 6
+      },
+      "trust": 1,
+      "weight": 2
+    },
+    {
+      "id": "scrap-for-glass",
+      "give": {
+        "item": "scrap-metal",
+        "count": 12
+      },
+      "get": {
+        "item": "glass",
+        "count": 3
+      },
+      "trust": 2,
+      "weight": 2
     }
   ]
 }

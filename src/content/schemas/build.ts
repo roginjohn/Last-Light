@@ -22,7 +22,7 @@ export const StructureSchema = v.strictObject({
    * power pieces make, store or carry power, lights light the ground at night, traps hurt or warn (B23);
    * garden beds grow crops (B28): on the ground like traps, nobody is blocked by them.
    */
-  kind: v.picklist(['wall', 'gate', 'station', 'power', 'light', 'trap', 'bed']),
+  kind: v.picklist(['wall', 'gate', 'station', 'power', 'light', 'trap', 'bed', 'farm']),
   /** 1 = wood … 4 = reinforced. */
   tier: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(4)),
   hp: Positive,
@@ -51,6 +51,13 @@ export const StructureSchema = v.strictObject({
       'garage',
       'dock',
       'bunk',
+      'field',
+      'greenhouse',
+      'compost',
+      'oil-press',
+      'seed-store',
+      'scarecrow',
+      'sprinkler',
     ]),
   ),
   depth: v.optional(v.pipe(v.number(), v.gtValue(0), v.maxValue(2))),
@@ -106,6 +113,8 @@ export const PowerBalanceSchema = v.strictObject({
   cableRange: Positive,
   /** The item a generator burns, and how much its tank holds (units of that item). */
   fuel: Id,
+  /** Other items a generator burns like fuel (B42: biodiesel). */
+  also: v.optional(v.array(Id), []),
   tank: Positive,
   /** Fuel a generator burns per second at full output (it burns `idle` of that whenever it runs). */
   burn: Positive,

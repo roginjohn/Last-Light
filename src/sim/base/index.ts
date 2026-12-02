@@ -106,6 +106,9 @@ export function wallBox(x: number, z: number, rot: 0 | 1, length: number, thickn
   return { x, z, hw: length / 2, hd: thickness / 2, rot: rot * (Math.PI / 2) };
 }
 
+/** Pieces walked over, with no collider: traps, plots (beds, fields, the greenhouse) and the farm's pieces (B42). */
+const flat = (s: Structure) => s.kind === 'trap' || s.kind === 'bed' || s.kind === 'farm';
+
 const bases = new WeakMap<Simulation, BaseHandle>();
 
 /** The simulation's base, if one was registered (scavenging gives way to wall repair, B14; building, B17). */
@@ -162,7 +165,7 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
     walls.active.push(0);
     walls.gate.push(s.kind === 'gate' ? 1 : 0);
     walls.station.push(piece(s) ? 1 : 0);
-    walls.solid.push(s.kind === 'trap' || s.kind === 'bed' ? 0 : 1);
+    walls.solid.push(flat(s) ? 0 : 1);
     walls.exists.push(1);
     colliders.push(-1);
     raise(i);
@@ -360,7 +363,7 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
     walls.structure[i] = s.id;
     walls.gate[i] = s.kind === 'gate' ? 1 : 0;
     walls.station[i] = piece(s) ? 1 : 0;
-    walls.solid[i] = s.kind === 'trap' || s.kind === 'bed' ? 0 : 1;
+    walls.solid[i] = flat(s) ? 0 : 1;
     walls.max[i] = w.max;
     walls.hp[i] = Math.min(w.max, w.hp);
     walls.exists[i] = w.exists ? 1 : 0;

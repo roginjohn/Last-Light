@@ -131,7 +131,8 @@
         "water": 1,
         "haze": 0.5,
         "rain": true,
-        "waves": 2.4
+        "waves": 2.4,
+        "storm": true
       }
     ]
   }

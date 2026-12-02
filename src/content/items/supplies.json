@@ -50,7 +50,7 @@
     "category": "tool",
     "stack": 1,
     "weight": 0.3,
-    "description": "Lights a cone ahead: you see further and zombies in the beam slow down. One battery lasts 2\u00bd minutes.",
+    "description": "Lights a cone ahead: you see further and zombies in the beam slow down. One battery lasts 2½ minutes.",
     "equip": "tool",
     "charge": 150
   },
@@ -176,6 +176,17 @@
     "use": {
       "food": 55,
       "water": 20
+    }
+  },
+  {
+    "id": "bread",
+    "name": "Bread",
+    "category": "food",
+    "stack": 10,
+    "weight": 0.3,
+    "description": "A heavy farmhouse loaf. Also good bait.",
+    "use": {
+      "food": 35
     }
   }
 ]

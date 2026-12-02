@@ -37,8 +37,8 @@ function Card({ p, selected, onSelect }: { p: PieceView; selected: boolean; onSe
 }
 
 type Tab = 'wall' | 'gate' | 'station' | 'trap' | 'power' | 'bed';
-/** Lights share the Light & power tab (B23). Garden beds have the Food & water tab (B28). */
-const tabOf = (k: PieceView['kind']): Tab => (k === 'light' ? 'power' : k);
+/** Lights share the Light & power tab (B23). Garden beds have the Food & water tab (B28), with the farm's pieces (B42). */
+const tabOf = (k: PieceView['kind']): Tab => (k === 'light' ? 'power' : k === 'farm' ? 'bed' : k);
 
 /** The piece carousel: Walls, Gates, Stations (B18), Traps and Light & power (B23), Food & water (B28); the rest of the build menu shows as coming later. */
 function Carousel({ v, hud, phone }: { v: BuildView; hud: HudStore; phone: boolean }): JSX.Element {

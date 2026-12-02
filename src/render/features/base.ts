@@ -37,8 +37,13 @@ const GATE = new THREE.Color('#F2C38E');
 const WHITE = new THREE.Color('#ffffff');
 const SHAKE_TIME = 0.18;
 type PieceModel = NonNullable<Structure['model']>;
-/** Every piece that isn't a wall or gate draws its own model (stations B18; power, lights and traps B23). */
-const PIECE_MODELS: Record<PieceModel, (k: BuildKit, depth: number) => THREE.Object3D> = {
+type PieceBuilder = (k: BuildKit, depth: number) => THREE.Object3D;
+/**
+ * Every piece that isn't a wall or gate draws its own model (stations B18; power, lights and traps
+ * B23). The farm's pieces (B42) come with the farming chunk after startup (`addPieceModels`); until
+ * then such a piece shows as a plain slab.
+ */
+const PIECE_MODELS: Partial<Record<PieceModel, PieceBuilder>> = {
   workbench,
   sawhorse,
   kitchen,
@@ -56,6 +61,14 @@ const PIECE_MODELS: Record<PieceModel, (k: BuildKit, depth: number) => THREE.Obj
   dock: dockSlip,
   bunk,
 };
+
+let modelsAdded = 0;
+/** More piece models, loaded after startup (B42). Emit `base/changed` after, so pieces rebuild. */
+export function addPieceModels(models: Partial<Record<PieceModel, PieceBuilder>>): void {
+  Object.assign(PIECE_MODELS, models);
+  modelsAdded++;
+}
+const slab: PieceBuilder = (k, depth) => k.mesh(new THREE.BoxGeometry(1.8, 0.25, depth * 0.9).translate(0, 0.125, 0), '#7a6a52');
 
 /** One baked model drawn once per wall segment (a few instanced draws for every wall). */
 class SegmentBatch {
@@ -137,7 +150,7 @@ export function createBaseVisuals(
     const shown: number[] = [];
     for (let i = 0; i < walls.box.length; i++)
       if (walls.station[i] === 1 && walls.exists[i] === 1 && walls.active[i] === 1 && stations[walls.structure[i] ?? '']) shown.push(i);
-    const key = shown.map((i) => `${i}:${walls.structure[i]}`).join(',');
+    const key = `${modelsAdded}|${shown.map((i) => `${i}:${walls.structure[i]}`).join(',')}`;
     if (key === piecesKey) return;
     piecesKey = key;
     if (pieces) {
@@ -157,7 +170,7 @@ export function createBaseVisuals(
         b = walls.box[i];
       if (!def || !b) continue;
       kit.reseed(`piece-${walls.structure[i]}`); // the same piece always looks the same
-      const o = PIECE_MODELS[def.model](kit, def.depth);
+      const o = (PIECE_MODELS[def.model] ?? slab)(kit, def.depth);
       o.position.set(b.x, groundHeight(b.x, b.z), b.z);
       o.rotation.y = b.rot;
       g.add(o);

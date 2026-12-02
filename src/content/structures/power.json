@@ -122,5 +122,35 @@
       "radius": 8
     },
     "description": "Lights 8 m around it at night: zombies in the light are slowed and Rook sees them coming."
+  },
+  {
+    "id": "sprinkler",
+    "name": "Sprinkler",
+    "kind": "power",
+    "tier": 1,
+    "hp": 40,
+    "cost": [
+      {
+        "item": "scrap-metal",
+        "count": 4
+      },
+      {
+        "item": "wire",
+        "count": 2
+      },
+      {
+        "item": "tape",
+        "count": 2
+      }
+    ],
+    "tint": "#6f8fa0",
+    "model": "sprinkler",
+    "depth": 0.6,
+    "tech": "electrics",
+    "power": {
+      "role": "load",
+      "watts": 40
+    },
+    "description": "Waters every plot within 5 m while it has power (it runs with the lights, overnight)."
   }
 ]

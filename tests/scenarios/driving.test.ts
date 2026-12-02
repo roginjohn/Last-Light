@@ -180,6 +180,25 @@ describe('driving (B35): in the game', () => {
     expect(s.d.driving()).toBeNull(); // a long press pours; it doesn't get in
   });
 
+  it('biodiesel (B42, from the oil press) pours in like fuel, and the truck runs on it', () => {
+    const s = scene();
+    s.placeTruck(192, 40);
+    s.truck.fuel = 0;
+    s.inv.backpack.add('biodiesel', 2, s.inv.rules);
+    expect(s.d.actionAt(s.T.x[s.p.eid]!, s.T.z[s.p.eid]!)?.refuel).toBe(true);
+    s.hold(true);
+    s.seconds(0.3 + D.pour * 2 + 0.2);
+    s.hold(false);
+    s.step();
+    expect(s.truck.fuel).toBeCloseTo(2 * D.litres, 5);
+    expect(s.inv.backpack.count('biodiesel')).toBe(0);
+    s.tap();
+    s.setDrive({ mz: 1 });
+    s.seconds(4);
+    expect(s.carOf().z - 40).toBeGreaterThan(10);
+    expect(s.truck.fuel).toBeLessThan(2 * D.litres);
+  });
+
   it('it rams walkers in its way at speed, wearing its front; a Brute stops it dead', () => {
     const s = scene();
     const zs = getZombies(s.sim, CONTENT);

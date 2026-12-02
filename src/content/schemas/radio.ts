@@ -77,6 +77,8 @@ export const RadioBalanceSchema = v.strictObject({
           rain: v.optional(v.boolean(), false),
           /** Waves × on open water (B33: storms raise the sea; small boats will feel it, B36). */
           waves: v.optional(v.pipe(v.number(), v.minValue(0)), 1),
+          /** A storm (B42): it flattens tall crops in the open, a stage a day. */
+          storm: v.optional(v.boolean(), false),
         }),
       ),
       v.minLength(1),

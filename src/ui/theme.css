@@ -1502,6 +1502,12 @@ kbd {
   color: var(--ll-muted);
   font-size: 13px;
 }
+.ll-garden .ll-soil {
+  color: #f2c14b;
+}
+.ll-garden .ll-risk {
+  color: #f2a541;
+}
 .ll-garden > span.alert {
   color: var(--ll-accent);
 }

@@ -178,6 +178,8 @@ export const VehiclesBalanceSchema = v.strictObject({
     reach: Positive,
     /** The item poured into tanks, litres per unit, and seconds to pour one. */
     fuel: Id,
+    /** Other items poured in like fuel (B42: biodiesel). */
+    also: v.optional(v.array(Id), []),
     litres: Positive,
     pour: Positive,
     /** Litres an hour a running engine burns standing still. */

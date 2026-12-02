@@ -302,6 +302,18 @@
         "weight": 1,
         "min": 2,
         "max": 3
+      },
+      {
+        "item": "herb-seeds",
+        "weight": 1,
+        "min": 2,
+        "max": 4
+      },
+      {
+        "item": "glass",
+        "weight": 2,
+        "min": 1,
+        "max": 2
       }
     ]
   },
@@ -374,6 +386,30 @@
         "weight": 1,
         "min": 1,
         "max": 1
+      },
+      {
+        "item": "wheat-seeds",
+        "weight": 1,
+        "min": 3,
+        "max": 6
+      },
+      {
+        "item": "flax-seeds",
+        "weight": 1,
+        "min": 3,
+        "max": 5
+      },
+      {
+        "item": "sunflower-seeds",
+        "weight": 1,
+        "min": 3,
+        "max": 5
+      },
+      {
+        "item": "glass",
+        "weight": 1,
+        "min": 1,
+        "max": 3
       }
     ]
   },

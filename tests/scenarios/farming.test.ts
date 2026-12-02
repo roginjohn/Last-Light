@@ -17,6 +17,8 @@ import { WorldMap } from '../../src/world/map';
 import { waterOf } from '../../src/world/water';
 
 const R = CONTENT.balance.farming;
+const BED_PLOT = R.plots.find((p) => p.structure === 'garden-bed')!;
+const SPOTS = BED_PLOT.spots;
 const TIME = CONTENT.balance.time;
 const CYCLE = TIME.day + TIME.dusk + TIME.night + TIME.dawn;
 const crop = (id: string) => R.crops.find((c) => c.id === id)!;
@@ -27,7 +29,7 @@ const BED = { x: 30, z: 6 };
 
 describe('farming (B28): growth math', () => {
   const grow = (id: string, days: number, water = 1, heat = 1) => {
-    const b: Bed = { crop: id, plants: 6, grown: 0, water };
+    const b: Bed = { crop: id, plants: 6, grown: 0, water, soil: 1 };
     const steps = Math.round((days * CYCLE) / 1);
     for (let i = 0; i < steps; i++) {
       if (water >= 1) b.water = 1; // kept watered
@@ -46,7 +48,7 @@ describe('farming (B28): growth math', () => {
 
   it('a full bed dries in about a day (thirsty crops sooner, heat sooner); a dry bed stops growing; nothing rots', () => {
     const dryAfter = (id: string, heat = 1) => {
-      const b: Bed = { crop: id, plants: 6, grown: 0, water: 1 };
+      const b: Bed = { crop: id, plants: 6, grown: 0, water: 1, soil: 1 };
       let t = 0;
       while (b.water > 0 && t < CYCLE * 3) [t] = [t + 1, growStep(b, crop(id), R, { dt: 1, cycle: CYCLE, heat })];
       return t / CYCLE;
@@ -55,19 +57,19 @@ describe('farming (B28): growth math', () => {
     expect(dryAfter('lettuce')).toBeLessThan(dryAfter('corn'));
     expect(dryAfter('potato')).toBeGreaterThan(dryAfter('corn'));
     expect(dryAfter('corn', 1.5)).toBeCloseTo(dryAfter('corn') / 1.5, 1);
-    const dry: Bed = { crop: 'corn', plants: 6, grown: 0.4, water: 0 };
+    const dry: Bed = { crop: 'corn', plants: 6, grown: 0.4, water: 0, soil: 1 };
     growStep(dry, crop('corn'), R, { dt: 100, cycle: CYCLE, heat: 1 });
     expect(dry.grown).toBe(0.4);
-    const ready: Bed = { crop: 'potato', plants: 6, grown: 1, water: 0 };
+    const ready: Bed = { crop: 'potato', plants: 6, grown: 1, water: 0, soil: 1 };
     growStep(ready, crop('potato'), R, { dt: CYCLE * 10, cycle: CYCLE, heat: 1 });
     expect(stageOf(ready.grown)).toBe(3);
   });
 
-  it('a bed of six feeds part of a day: 30–45 food a day on average for every crop', () => {
+  it('a bed of six feeds part of a day: 30–45 food a day on average for every food crop (B42: the others are materials)', () => {
     const need = 0.075 * CYCLE; // survival.json food drain at rest, per day
-    for (const c of R.crops) {
+    for (const c of R.crops.filter((x) => CONTENT.items.get(x.item).use?.food)) {
       const food = CONTENT.items.get(c.item).use?.food ?? 0;
-      const perDay = (food * c.yield * R.spots) / c.days;
+      const perDay = (food * c.yield * SPOTS) / c.days;
       expect(perDay, c.id).toBeGreaterThanOrEqual(30);
       expect(perDay, c.id).toBeLessThanOrEqual(45);
       expect(perDay / need, c.id).toBeLessThan(1); // part of it, never all
@@ -86,7 +88,7 @@ function home(o: { radio?: boolean; seed?: number } = {}) {
   if (o.radio) registerRadio(sim, CONTENT, base, inv, p);
   const farm = registerFarming(sim, CONTENT, base, inv, p);
   const ctx = { events: sim.events } as SimContext;
-  const bed = base.edit.add(ctx, CONTENT.structures.get(R.bed), BED.x, BED.z, 0);
+  const bed = base.edit.add(ctx, CONTENT.structures.get(BED_PLOT.structure), BED.x, BED.z, 0);
   let interact = false;
   const step = (n = 1) => {
     for (let i = 0; i < n; i++) {
@@ -132,10 +134,10 @@ describe('farming (B28): at the bed', () => {
     const seeds = g.inv.stash!.count('seed-potatoes');
     g.tap();
     expect(g.events).toContain('farming/planted');
-    expect(g.inv.stash!.count('seed-potatoes')).toBe(seeds - R.spots);
+    expect(g.inv.stash!.count('seed-potatoes')).toBe(seeds - SPOTS);
     const b = g.farm.bed(g.bed)!;
     expect(b.crop?.id).toBe('potato');
-    expect(b.plants).toBe(R.spots);
+    expect(b.plants).toBe(SPOTS);
     // Ready (debug growth), then harvest.
     g.sim.commands.push('farming/debugGrow', { days: crop('potato').days });
     g.step();
@@ -143,8 +145,8 @@ describe('farming (B28): at the bed', () => {
     expect(g.events).toContain('farming/ready');
     g.tap();
     expect(g.events).toContain('farming/harvested');
-    expect(potatoes()).toBe(crop('potato').yield * R.spots);
-    expect(g.inv.backpack.count('seed-potatoes')).toBe(Math.round(crop('potato').seedsBack * R.spots));
+    expect(potatoes()).toBe(crop('potato').yield * SPOTS);
+    expect(g.inv.backpack.count('seed-potatoes')).toBe(Math.round(crop('potato').seedsBack * SPOTS));
     expect(g.farm.bed(g.bed)!.crop).toBeNull();
   });
 
@@ -275,7 +277,7 @@ describe('farming (B28): rain, zombies and saves', () => {
 
 describe('farming (B28): content', () => {
   it('beds come with Farming tech; the can by hand; stew and baked potato at the kitchen; corn is bait', () => {
-    const bed = CONTENT.structures.get(R.bed);
+    const bed = CONTENT.structures.get(BED_PLOT.structure);
     expect(bed.kind).toBe('bed');
     expect(bed.tech).toBe('farming');
     expect(CONTENT.tech.get('farming').requires).toContain('basic-tools');
