@@ -12,7 +12,7 @@ import { feedOf, ownPrompt, type Prompt } from './prompt';
 const SHOCK_QUIET = 8;
 
 /** Rekindle the Grid's body (B46): loaded after startup; its save slice waits for it. */
-export function installGrid({ sim, content, scene, hud, onFrame, groundHeight, debugValue }: FeatureContext): void {
+export function installGrid({ sim, content, scene, hud, quality, onFrame, groundHeight, debugValue }: FeatureContext): void {
   const base = getBase(sim),
     inv = getInventory(sim),
     rook = playerOf(sim);
@@ -22,7 +22,7 @@ export function installGrid({ sim, content, scene, hud, onFrame, groundHeight, d
   if (!grid) return;
 
   let fx: ReturnType<typeof GridRender.createGridFx> | null = null;
-  void import('../render/features/grid').then((m) => (fx = m.createGridFx(scene, grid, rules, groundHeight)));
+  void import('../render/features/grid').then((m) => (fx = m.createGridFx(scene, grid, rules, groundHeight, quality)));
   void import('../ui/map/gridOverlay').then((m) => setMapOverlay(m.drawGridOverlay));
 
   const feed = feedOf(hud);

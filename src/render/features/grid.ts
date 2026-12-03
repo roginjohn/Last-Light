@@ -3,11 +3,10 @@ import { BuildKit, lampPost } from '../../assets';
 import { charger, downedPole, freezer, tankPump } from '../../assets/builders/grid';
 import type { Content } from '../../content';
 import type { Grid } from '../../sim/grid';
+import type { QualityPreset } from '../quality';
 
 type Rules = NonNullable<Content['balance']['grid']>;
 
-/** Real point lights at the lamps nearest Rook (the rest are glow only). */
-const NEAR_LIGHTS = 3;
 /** A lamp head hangs this high (the lamp-post builder's head, 4.2 m post). */
 const HEAD = 4.0;
 
@@ -33,7 +32,7 @@ function glowTexture(): THREE.Texture {
  * Rekindle the Grid on screen (B46, mockup 29: lit corridors).
  * - **Far lights:** every lit streetlight in town glows at dusk and night as an emissive point,
  *   unfogged, so lit corridors read from far away.
- * - **Pools:** a warm additive pool on the ground under each, and real point lights on the few nearest Rook.
+ * - **Pools:** a warm additive pool on the ground under each, and real point lights on the nearest few to Rook (by quality tier).
  * - **Grid props:** a hum glow over each repaired substation, sparks at broken ones and at downed lines
  *   (a snapped pole), the freezers, chargers and the tank pump with a status lamp (green lit, red dark),
  *   and the poles for yard lights where a zone has no streetlights.
@@ -44,6 +43,7 @@ export function createGridFx(
   grid: Grid,
   rules: Rules,
   ground: (x: number, z: number) => number,
+  preset: QualityPreset,
 ): { update(dt: number, focus: { x: number; z: number } | null): void } {
   const root = new THREE.Group();
   root.name = 'grid';
@@ -144,11 +144,18 @@ export function createGridFx(
   pools.frustumCulled = false;
   pools.count = 0;
   root.add(pools);
-  const near = Array.from({ length: NEAR_LIGHTS }, () => {
-    const l = new THREE.PointLight('#ffcf8a', 0, rules.lamps.radius * 2.2, 1.6);
-    root.add(l);
-    return l;
-  });
+  // Real point lights on the lamps nearest Rook (half the tier's floodlight spots, at least one).
+  // Lights cost every pixel even when dark, so there are none until a zone is first lit; then the
+  // lighting recompiles once, at the repair, never at nightfall.
+  const near: THREE.PointLight[] = [];
+  const nearMax = Math.max(1, Math.floor(preset.floodSpots / 2));
+  const growNear = () => {
+    while (near.length < nearMax) {
+      const l = new THREE.PointLight('#ffcf8a', 0, rules.lamps.radius * 2.2, 1.6);
+      root.add(l);
+      near.push(l);
+    }
+  };
 
   let version = -1,
     on: boolean | null = null,
@@ -175,6 +182,7 @@ export function createGridFx(
     for (const p of poles) p.m.visible = !lines.get(p.id)?.up;
     for (const s of sparks) s.sp.visible = subs.has(s.id) ? !subs.get(s.id)?.up : !lines.get(s.id)?.up;
     for (const h of hums) h.sp.visible = !!subs.get(h.id)?.up;
+    if (heads.length) growNear();
   };
 
   return {

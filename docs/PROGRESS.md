@@ -82,7 +82,7 @@
   - home's zone lit powers the base (400 W);
   - the trade-off: day roamers × 1.5.
 - **Outages on the radio:** after a stormy day a line may come down; from night 8 Brutes may wreck a substation. Seeded, announced the same morning.
-- **On screen:** far lights (every lit lamp glows, unfogged), warm ground pools, real lights on the nearest three, substation hum, sparks and snapped poles, pump/freezer/charger models with status lamps, prompts with progress, feed lines.
+- **On screen:** far lights (every lit lamp glows, unfogged), warm ground pools, real lights on the nearest one to three (by quality), substation hum, sparks and snapped poles, pump/freezer/charger models with status lamps, prompts with progress, feed lines.
 - **The night map:** the map darkens at dusk and night; lit zones, streetlights and live lines glow (even over unexplored tiles); substations and lines show where seen.
 - **Startup** is 246.0 kB; the grid loads after it.
 

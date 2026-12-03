@@ -47,7 +47,7 @@ The map already had three substations (B31's transformer yards north, east and w
    Everything else loads in the grid chunk.
 7. **On screen** (the grid's render chunk, `render/features/grid.ts`):
    - **far lights:** every lit lamp head as an additive, unfogged point, so lit corridors read from afar;
-   - a warm pool on the ground under each lamp, and real point lights on the three nearest Rook;
+   - a warm pool on the ground under each lamp, and real point lights on the nearest one to three to Rook (by quality tier; none until a zone is first lit, so lighting never recompiles at nightfall);
    - a blue hum over each repaired substation, sparks at broken ones and at downed lines (a snapped-pole model);
    - the tank pump, freezer and charger models, each with a status lamp (green when lit, red when dark);
    - poles for the yard lights;
