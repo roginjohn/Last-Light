@@ -47,7 +47,7 @@
 | F40 | Full farming (fields, soil, compost, sprinkler, greenhouse winter, crows, trampling, 8 crops, oil press, biodiesel) | 1.0 | B42 | Done |
 | F41 | Full fishing (all species, lures, traps, net, spear, junk and treasure, fish oil) | 1.0 | B43 | Done |
 | F42 | Weather effects, forecast, lightning rod; fire spread, cold/heat, toxic zones and masks | 1.0 | B44 | Done |
-| F43 | Crawler, Screamer, Bloater, horde boss, evolving zombies, roaming hordes | 1.0 | B45 | Planned |
+| F43 | Crawler, Screamer, Bloater, horde boss, evolving zombies, roaming hordes | 1.0 | B45 | Done |
 | F44 | **Rekindle the Grid** | 1.0 | B46 | Planned |
 | F45 | **Horde Tides** | 1.0 | B47 | Planned |
 | F46 | Signature sites, lock-and-key, safe rooms | 1.0 | B48 | Planned |

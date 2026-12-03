@@ -201,6 +201,12 @@ function checkBalanceReferences(balance: Partial<Record<string, unknown>>, c: Co
     director.roster.forEach((r, i) => {
       if (!zombies.has(r.zombie)) issues.push({ file, where: `.roster[${i}].zombie`, message: `unknown zombie "${r.zombie}"` });
     });
+    const more = [
+      ['.armor.zombie', director.armor?.zombie],
+      ['.packs.zombie', director.packs?.zombie],
+      ...(director.escorts?.spawns ?? []).map((s, i) => [`.escorts.spawns[${i}].zombie`, s.zombie] as const),
+    ] as const;
+    for (const [where, id] of more) if (id && !zombies.has(id)) issues.push({ file, where, message: `unknown zombie "${id}"` });
   }
   const site = (balance.scavenge as { site?: string } | undefined)?.site;
   if (site && !c.sites.some((s) => s.entry.id === site))
@@ -225,6 +231,8 @@ function checkWorldBalance(balance: Record<string, unknown>, collected: Collecte
   checkTrader(balance.trader as Balance['trader'] | undefined, itemIds, never, issues);
   const entries = { items: collected.items.map((x) => x.entry), structures: collected.structures.map((x) => x.entry) };
   checkHazardsBalance(balance.hazards as Balance['hazards'] | undefined, entries, issues);
+  const mask = (balance.roster as Balance['roster'] | undefined)?.bloater.mask;
+  if (mask && !itemIds.has(mask)) issues.push({ file: 'balance/roster.json', where: '.bloater.mask', message: `unknown item "${mask}"` });
 }
 
 /** Radio (B25): the bench is a structure; every drop names a real loot table; the weather has a calm default. */

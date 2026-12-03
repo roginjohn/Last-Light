@@ -50,6 +50,7 @@ function App(o: UiOptions): JSX.Element {
           onReload={o.reload}
           skills={o.hud.skills.value}
           fishLog={o.hud.fishLog.value}
+          guide={o.hud.roster.value}
           saves={o.hud.saves.value ? { v: o.hud.saves.value, a: o.hud.actions.saves } : null}
         />
       )}

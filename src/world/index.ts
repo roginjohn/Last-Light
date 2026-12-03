@@ -86,10 +86,12 @@ export function dangerAt(
   home: { x: number; z: number },
   x: number,
   z: number,
-): { loot: number; roamers: number; runners: number } {
+): { loot: number; roamers: number; runners: number; crawlers: number } {
   const d = Math.hypot(x - home.x, z - home.z);
   const ring = def.danger.find((r) => d <= r.r) ?? def.danger[def.danger.length - 1];
-  return ring ? { loot: ring.loot, roamers: ring.roamers, runners: ring.runners } : { loot: 1, roamers: 0, runners: 0 };
+  return ring
+    ? { loot: ring.loot, roamers: ring.roamers, runners: ring.runners, crawlers: ring.crawlers }
+    : { loot: 1, roamers: 0, runners: 0, crawlers: 0 };
 }
 
 /** Ground scatter must leave free: every site, every base's home and spawn points, and where supply crates land (B25). */

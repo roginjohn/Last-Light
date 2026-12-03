@@ -11,6 +11,13 @@ import type { Simulation } from '../simulation';
  * and `content/balance/`.
  */
 
+declare module '../../core/events' {
+  interface GameEventMap {
+    /** A zombie was spawned (B45: the roster hides day Crawlers). Reused object. */
+    'zombie/spawned': { eid: number; zombie: string };
+  }
+}
+
 /** Visual kind for a zombie type, e.g. "zombie/walker". */
 export const zombieVisual = (zombieId: string): string => `zombie/${zombieId}`;
 
@@ -46,6 +53,7 @@ export function getZombies(sim: Simulation, content: Content): Zombies {
   const Zombie: ZombieStores = { type: u16(), heading: f32(), homeX: f32(), homeZ: f32(), leash: f32() };
   const combat = getCombat(sim, content);
   const brain = registerZombieAI(sim, content, Zombie);
+  const spawned = { eid: 0, zombie: '' };
   const spawn = (zombieId: string, x: number, z: number, leash: number): number => {
     const def = content.zombies.get(zombieId);
     const eid = sim.spawn(x, 0, z, sim.rng.range(-Math.PI, Math.PI));
@@ -63,6 +71,9 @@ export function getZombies(sim: Simulation, content: Content): Zombies {
     Zombie.homeZ[eid] = z;
     Zombie.leash[eid] = leash;
     brain.reset(eid);
+    spawned.eid = eid;
+    spawned.zombie = def.id;
+    sim.events.emit('zombie/spawned', spawned);
     return eid;
   };
   const zombies: Zombies = { Zombie, brain, spawn };

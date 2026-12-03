@@ -1,5 +1,6 @@
 import { signal, type Signal } from '@preact/signals';
 import { hashPin, type Settings } from '../core/settings';
+import type { FieldGuideView } from './roster/types';
 import type { ClockStatus, NightStatus } from './hud/clockText';
 import type { BuildView } from './build/types';
 import type { CraftActions, CraftView, TrackView } from './crafting/types';
@@ -157,6 +158,8 @@ export interface HudStore {
   fishing: Signal<FishingView | null>;
   /** The fish log (B27) for the Character page, or null without fishing. */
   fishLog: Signal<FishLogView | null>;
+  /** The field guide (B45) for the Character page, or null without the roster. */
+  roster: Signal<FieldGuideView | null>;
   /** Hazard chips under the vitals (B44): cold or hot, toxin, the mask's filter; text ready-made. Null without hazards. */
   hazards: Signal<{ chips: readonly { id: string; text: string; low: boolean }[] } | null>;
   /** The garden bed card (B28) while Rook is at a bed, or null. */
@@ -222,6 +225,7 @@ export function createHudStore(): HudStore {
     scoutMenu: signal(false),
     fishing: signal(null),
     fishLog: signal(null),
+    roster: signal(null),
     garden: signal(null),
     hazards: signal(null),
     feed,

@@ -30,6 +30,8 @@ export interface DebugApi {
   ignite(wall: number): void;
   /** Lightning strikes now, storm or not (B44 tests). */
   strike(): void;
+  /** A zombie of that type `dx`, `dz` metres from Rook, facing him (B45 tests). */
+  spawnZombie(zombie: string, dx: number, dz: number): void;
   /** Every vehicle part, a frame and a wrench into the stash, and the slots' tech (B34 tests). */
   garageKit(): void;
   /** A ready vehicle of that kind (best parts, full tank) beside Rook (B35 tests). */

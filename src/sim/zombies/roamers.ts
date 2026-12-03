@@ -46,6 +46,7 @@ export function registerRoamers(
 
   const lurk = content.balance.zombies.drownedPerTile;
   const hasDrowned = content.zombies.has('drowned');
+  const hasCrawler = content.zombies.has('crawler');
   /** Wading-deep water of the sea, a marsh or a flood (B33): where the Drowned wait. */
   const shallows = (x: number, z: number) => {
     const kind = map.water.bodyAt(x, z)?.kind;
@@ -76,7 +77,8 @@ export function registerRoamers(
       const x = rng.range(tile.minX + 2, tile.maxX - 2),
         z = rng.range(tile.minZ + 2, tile.maxZ - 2);
       if (Math.hypot(x - rx, z - rz) < MIN_GAP || !open(x, z)) continue;
-      const kind = rng.next() < ring.runners ? 'runner' : 'walker';
+      const roll = rng.next();
+      const kind = roll < ring.runners ? 'runner' : roll < ring.runners + ring.crawlers && hasCrawler ? 'crawler' : 'walker'; // Crawlers hide in the grass (B45)
       roamers.push(zombies.spawn(kind, x, z, LEASH));
       placed++;
     }

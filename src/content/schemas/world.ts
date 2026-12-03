@@ -228,6 +228,8 @@ const RingSchema = v.strictObject({
   roamers: Index,
   /** Share of roamers that are runners rather than walkers. */
   runners: v.optional(v.pipe(v.number(), v.minValue(0), v.maxValue(1)), 0),
+  /** Share of roamers that are Crawlers hiding in the grass (B45). */
+  crawlers: v.optional(v.pipe(v.number(), v.minValue(0), v.maxValue(1)), 0),
 });
 
 export const MapSchema = v.strictObject({

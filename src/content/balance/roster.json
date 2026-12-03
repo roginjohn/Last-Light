@@ -1,0 +1,25 @@
+{
+  "crawler": { "lunge": 2.2, "grab": 1.5, "hold": 1.2, "nose": 15 },
+  "screamer": { "windup": 1.4, "radius": 100, "cooldown": 15 },
+  "bloater": { "radius": 3.2, "seconds": 8, "dps": 6, "zombieDps": 5, "mask": "gas-mask" },
+  "guide": { "see": 12 },
+  "hordes": {
+    "count": 3,
+    "size": [8, 14],
+    "speed": 0.5,
+    "hear": 160,
+    "near": 55,
+    "far": 95,
+    "spot": 60,
+    "minFromHome": 200,
+    "keepOut": 120,
+    "runners": 0.2,
+    "crawlers": 0.1,
+    "reform": 2
+  },
+  "evolve": [
+    { "night": 15, "id": "armor" },
+    { "night": 20, "id": "packs" },
+    { "night": 25, "id": "escorts" }
+  ]
+}

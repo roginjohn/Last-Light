@@ -3433,19 +3433,22 @@
         "r": 220,
         "loot": 1.25,
         "roamers": 3,
-        "runners": 0.1
+        "runners": 0.1,
+        "crawlers": 0.1
       },
       {
         "r": 330,
         "loot": 1.5,
         "roamers": 5,
-        "runners": 0.25
+        "runners": 0.25,
+        "crawlers": 0.15
       },
       {
         "r": 1000,
         "loot": 1.8,
         "roamers": 7,
-        "runners": 0.35
+        "runners": 0.35,
+        "crawlers": 0.15
       }
     ]
   }

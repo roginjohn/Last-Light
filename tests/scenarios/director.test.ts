@@ -17,8 +17,13 @@ const NIGHT = 'first-night';
 const quiet = (night: number): PlanInputs => ({ night, rating: 0, loudSeconds: 0, weakest: null, gate: null });
 const count = (p: NightPlan, zombie?: string) =>
   p.waves.reduce((n, w) => n + w.spawns.reduce((m, s) => m + (zombie && s.zombie !== zombie ? 0 : s.count), 0), 0);
-const cost = (p: NightPlan) =>
-  p.waves.reduce((n, w) => n + w.spawns.reduce((m, s) => m + s.count * (D.roster.find((r) => r.zombie === s.zombie)?.cost ?? 0), 0), 0);
+/** Threat points spent: armored walkers (B45) are walkers in scrap armor, bought at a walker's cost. */
+const costOf = (zombie: string) =>
+  D.roster.find((r) => r.zombie === (zombie === D.armor?.zombie ? D.roster[0]!.zombie : zombie))?.cost ?? 0;
+const cost = (p: NightPlan) => p.waves.reduce((n, w) => n + w.spawns.reduce((m, s) => m + s.count * costOf(s.zombie), 0), 0);
+/** Rounding Screamers up to whole packs (B45) can spend up to a pack less one over the budget. */
+const packSlack = (night: number) =>
+  D.packs && night >= D.packs.from ? (D.packs.size - 1) * (D.roster.find((r) => r.zombie === D.packs!.zombie)?.cost ?? 0) : 0;
 
 describe('night director (B19): nights 1–30 stay within bands', () => {
   const plans = Array.from({ length: 30 }, (_, i) => planNight(CONTENT, NIGHT, quiet(i + 1)));
@@ -62,7 +67,8 @@ describe('night director (B19): nights 1–30 stay within bands', () => {
       expect(zombies, `night ${p.night}`).toBeGreaterThanOrEqual(10);
       expect(zombies, `night ${p.night}`).toBeLessThanOrEqual(D.maxPerWave * p.waves.length);
       // Spent within one roster cost of the budget (walkers fill up), unless a wave was trimmed to fit.
-      if (zombies < D.maxPerWave) expect(Math.abs(cost(p) - p.budget), `night ${p.night}`).toBeLessThanOrEqual(D.roster[0]!.cost + 0.01);
+      if (zombies < D.maxPerWave)
+        expect(Math.abs(cost(p) - p.budget), `night ${p.night}`).toBeLessThanOrEqual(D.roster[0]!.cost + packSlack(p.night) + 0.01);
       expect(p.health).toBeGreaterThanOrEqual(1);
       expect(p.health).toBeLessThanOrEqual(D.health.cap);
     }
