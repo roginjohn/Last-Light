@@ -1,6 +1,6 @@
 import type { JSX } from 'preact';
 import { EN } from '../strings/en';
-import { BaseChips } from './BaseChips';
+import { BaseChips, HazardChips } from './BaseChips';
 import { ScoutButton, ScoutPanel } from './Scout';
 import { FishingPanel } from './Fishing';
 import { GardenCard } from './Garden';
@@ -57,6 +57,7 @@ function Vitals({ hud }: { hud: HudStore }): JSX.Element {
       <Bar label="Stamina" value={v.stamina} max={v.staminaMax} color="var(--ll-stamina)" />
       <Needs hud={hud} />
       <BaseChips hud={hud} />
+      <HazardChips hud={hud} />
     </section>
   );
 }

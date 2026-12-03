@@ -88,7 +88,7 @@
     "budget": 1.25
   },
   "weather": {
-    "forecast": 3,
+    "forecast": 5,
     "kinds": [
       {
         "id": "clear",
@@ -96,7 +96,8 @@
         "weight": 5,
         "sight": 1,
         "water": 1,
-        "haze": 0
+        "haze": 0,
+        "noise": 1
       },
       {
         "id": "fog",
@@ -104,7 +105,8 @@
         "weight": 2,
         "sight": 0.65,
         "water": 1,
-        "haze": 1
+        "haze": 1,
+        "noise": 1
       },
       {
         "id": "heat",
@@ -112,16 +114,19 @@
         "weight": 2,
         "sight": 1,
         "water": 1.5,
-        "haze": 0
+        "haze": 0,
+        "noise": 1
       },
       {
         "id": "rain",
         "name": "Rain",
         "weight": 2,
-        "sight": 0.85,
+        "sight": 0.75,
         "water": 1,
         "haze": 0.4,
-        "rain": true
+        "rain": true,
+        "noise": 0.7,
+        "wet": true
       },
       {
         "id": "storm",
@@ -132,7 +137,9 @@
         "haze": 0.5,
         "rain": true,
         "waves": 2.4,
-        "storm": true
+        "storm": true,
+        "noise": 0.6,
+        "wet": true
       }
     ]
   }

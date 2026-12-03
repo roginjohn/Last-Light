@@ -103,6 +103,8 @@ async function boot(): Promise<void> {
         claimOutpost: (id) => game.sim.commands.push('outpost/debugClaim', { id }),
         repairMast: (id) => game.sim.commands.push('campaign/debugMast', { id }),
         traderVisit: () => game.sim.commands.push('trader/debugVisit', {}),
+        ignite: (wall) => game.sim.commands.push('hazards/debugIgnite', { wall }),
+        strike: () => game.sim.commands.push('hazards/debugStrike', {}),
         survivorJoin: (role) => game.sim.commands.push('survivors/debugJoin', { role: role as never }),
       }),
     );

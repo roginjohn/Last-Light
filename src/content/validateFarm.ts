@@ -59,3 +59,29 @@ export function checkFishingBalance(
     if (j.lore && !f.lore.length) issues.push({ file, where: `.junkTable[${i}].lore`, message: 'a bottle, but no lore to find' });
   });
 }
+
+/** Hazards (B44): the pieces that burn, the rod and the spark are structures; water, masks, filters, the tank's item and the jacket are items. */
+export function checkHazardsBalance(
+  h: Balance['hazards'] | undefined,
+  c: { items: readonly Item[]; structures: readonly Structure[] },
+  issues: { file: string; where: string; message: string }[],
+): void {
+  if (!h) return;
+  const file = 'balance/hazards.json';
+  const item = (where: string, id: string) =>
+    c.items.some((i) => i.id === id) || issues.push({ file, where, message: `unknown item "${id}"` });
+  const piece = (where: string, id: string) =>
+    c.structures.some((s) => s.id === id) || issues.push({ file, where, message: `unknown structure "${id}"` });
+  h.fire.burns.forEach((id, i) => piece(`.fire.burns[${i}]`, id));
+  piece('.lightning.rod', h.lightning.rod);
+  piece('.fire.spark.structure', h.fire.spark.structure);
+  h.fire.water.forEach((id, i) => item(`.fire.water[${i}]`, id));
+  for (const [k, to] of Object.entries(h.fire.empty)) {
+    item(`.fire.empty.${k}`, k);
+    item(`.fire.empty.${k}`, to);
+  }
+  item('.toxic.mask', h.toxic.mask);
+  item('.toxic.filter', h.toxic.filter);
+  item('.tank.item', h.tank.item);
+  item('.warmth.jacket', h.warmth.jacket);
+}

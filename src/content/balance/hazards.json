@@ -1,0 +1,66 @@
+{
+  "lightning": {
+    "every": [15, 45],
+    "chance": 0.6,
+    "rod": "lightning-rod",
+    "radius": 12
+  },
+  "fire": {
+    "burns": ["wood-wall", "wood-gate", "sawhorse", "bunk", "compost-bin", "scarecrow", "garden-bed", "field", "seed-store"],
+    "burn": 45,
+    "dps": 4,
+    "spread": 0.08,
+    "reach": 2.2,
+    "max": 6,
+    "near": 1.6,
+    "hurt": 3,
+    "water": ["water-bottle", "watering-can-full"],
+    "empty": {
+      "watering-can-full": "watering-can"
+    },
+    "spark": {
+      "structure": "generator",
+      "perMinute": 0.05
+    }
+  },
+  "warmth": {
+    "night": 0.006,
+    "wet": 1.5,
+    "swim": 0.02,
+    "heat": 0.004,
+    "recover": 0.03,
+    "jacket": "field-jacket",
+    "jacketCut": 0.5,
+    "warn": 0.6,
+    "dps": 0.6
+  },
+  "toxic": {
+    "mask": "gas-mask",
+    "filter": "mask-filter",
+    "filterSeconds": 90,
+    "rate": 0.08,
+    "recover": 0.05,
+    "dps": 1.5,
+    "zones": [
+      {
+        "id": "st-agnes",
+        "name": "St. Agnes quarantine",
+        "x": -144,
+        "z": 144,
+        "r": 26
+      },
+      {
+        "id": "route-9-spill",
+        "name": "Route 9 fuel spill",
+        "x": 205,
+        "z": -32,
+        "r": 16
+      }
+    ]
+  },
+  "tank": {
+    "item": "water-bottle",
+    "every": 60,
+    "max": 8
+  }
+}

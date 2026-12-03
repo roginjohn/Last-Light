@@ -22,7 +22,7 @@ export function weaponStats(w: Weapon, durability: number): SlotView['stats'] {
 /** Rook's level, XP and points. */
 export const levelView = (p: Progression): LevelView => ({ level: p.level(), xp: p.xp(), need: p.need(), points: p.points() });
 
-const KIND_ORDER = { wall: 0, gate: 1, station: 2, trap: 3, power: 4, light: 5, bed: 6, farm: 7 } as const;
+const KIND_ORDER = { wall: 0, gate: 1, station: 2, trap: 3, power: 4, light: 5, bed: 6, yard: 7 } as const;
 /** Structures in carousel order: walls, gates, stations, traps, power and lights, then garden beds, each by tier. */
 export const byTier = (content: Content) =>
   [...content.structures.all].sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a.tier - b.tier);

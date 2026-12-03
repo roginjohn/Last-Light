@@ -2,7 +2,7 @@ import * as v from 'valibot';
 import { assembleContent, type Content, type ContentData } from './assemble';
 import { checkCrafting, checkProgression } from './validateCrafting';
 import { checkMaps } from './validateWorld';
-import { checkFarmingBalance, checkFishingBalance } from './validateFarm';
+import { checkFarmingBalance, checkFishingBalance, checkHazardsBalance } from './validateFarm';
 import { checkOutposts, checkSurvivors, checkTrader, checkVehicles, neverSold } from './validateVehicles';
 import {
   BALANCE_SCHEMAS,
@@ -93,8 +93,8 @@ export function parseContent(files: Readonly<Record<string, unknown>>): { conten
       issues.push({ file, where: '', message: `unknown content folder "${folder ?? ''}"` });
     }
   }
-  for (const section of Object.keys(BALANCE_SCHEMAS)) {
-    if (!(section in balance)) issues.push({ file: `balance/${section}.json`, where: '', message: 'missing balance file' });
+  for (const [section, schema] of Object.entries(BALANCE_SCHEMAS)) {
+    if (!(section in balance) && schema.type !== 'optional') issues.push({ file: `balance/${section}.json`, where: '', message: 'missing balance file' });
   }
   for (const name of Object.keys(collected) as CollectionName[]) checkUniqueIds(name, collected, issues);
   checkReferences(collected, issues);
@@ -222,6 +222,8 @@ function checkWorldBalance(balance: Record<string, unknown>, collected: Collecte
     mastCost,
   );
   checkTrader(balance.trader as Balance['trader'] | undefined, itemIds, never, issues);
+  const entries = { items: collected.items.map((x) => x.entry), structures: collected.structures.map((x) => x.entry) };
+  checkHazardsBalance(balance.hazards as Balance['hazards'] | undefined, entries, issues);
 }
 
 /** Radio (B25): the bench is a structure; every drop names a real loot table; the weather has a calm default. */

@@ -25,7 +25,11 @@ export class NoiseBoard {
     this.time.fill(-Infinity);
   }
 
+  /** Every noise's reach × this (B44: the day's weather; rain covers your steps). */
+  scale = 1;
+
   emit(x: number, z: number, radius: number, time: number, byPlayer = false): void {
+    radius *= this.scale;
     if (radius <= 0) return;
     const i = this.next;
     this.next = (this.next + 1) % this.capacity;

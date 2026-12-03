@@ -37,12 +37,12 @@ function Card({ p, selected, onSelect }: { p: PieceView; selected: boolean; onSe
 }
 
 type Tab = 'wall' | 'gate' | 'station' | 'trap' | 'power' | 'bed';
-/** Lights share the Light & power tab (B23). Garden beds have the Food & water tab (B28), with the farm's pieces (B42). */
-const tabOf = (k: PieceView['kind']): Tab => (k === 'light' ? 'power' : k === 'farm' ? 'bed' : k);
+/** Lights share the Light & power tab (B23). Garden beds have the Food & water tab (B28), with yard pieces (B42); a piece may name its own tab (B44). */
+const tabOf = (p: Pick<PieceView, 'kind' | 'tab'>): Tab => p.tab ?? (p.kind === 'light' ? 'power' : p.kind === 'yard' ? 'bed' : p.kind);
 
 /** The piece carousel: Walls, Gates, Stations (B18), Traps and Light & power (B23), Food & water (B28); the rest of the build menu shows as coming later. */
 function Carousel({ v, hud, phone }: { v: BuildView; hud: HudStore; phone: boolean }): JSX.Element {
-  const [tab, setTab] = useState<Tab>(tabOf(v.pieces.find((p) => p.id === v.selected)?.kind ?? 'wall'));
+  const [tab, setTab] = useState<Tab>(tabOf(v.pieces.find((p) => p.id === v.selected) ?? { kind: 'wall' }));
   const a = hud.actions.build;
   return (
     <div class="ll-panel ll-build-bar" data-ui-control>
@@ -62,7 +62,7 @@ function Carousel({ v, hud, phone }: { v: BuildView; hud: HudStore; phone: boole
       <div class="ll-build-row">
         <div class="ll-pieces">
           {v.pieces
-            .filter((p) => tabOf(p.kind) === tab)
+            .filter((p) => tabOf(p) === tab)
             .map((p) => (
               <Card key={p.id} p={p} selected={p.id === v.selected} onSelect={() => a.select(p.id)} />
             ))}

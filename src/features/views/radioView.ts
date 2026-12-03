@@ -28,23 +28,50 @@ export interface RadioViewInput {
   points: ReadonlyMap<string, { x: number; z: number }>;
   /** The radio's named sites (B40: where a distress call comes from). */
   sites?: readonly { id: string; name: string }[];
+  /** What weather does beyond the radio (B44): the wet warmth drain, the rain tank, lightning; and in-game hour length. */
+  effects?: { wet: number; tankEvery: number; hourSeconds: number } | null | undefined;
 }
 
 /**
  * The Radio tab (B25, mockup 19), built from the sim. A chunk of its own, loaded just after startup.
  */
-export function radioView({ radio, clock, home, points }: RadioViewInput): RadioView {
+export function radioView({ radio, clock, home, points, effects }: RadioViewInput): RadioView {
   const day = clock.day(),
     hour = clock.hour();
   const heading = R.heading(day, formatHour(hour));
   const frequency = (88 + ((day * 37) % 200) / 10).toFixed(1);
   if (!radio.hasBench() && radio.events().length === 0) return { heading, frequency, signal: 0, cards: [], empty: R.noBench };
   if (radio.events().length === 0) return { heading, frequency, signal: 2, cards: [], empty: R.quiet };
-  const cards = radio.events().map((e) => cardOf(e, { radio, clock, home, points }, day, hour));
+  const cards = radio.events().map((e) => cardOf(e, { radio, clock, home, points, effects }, day, hour));
   return { heading, frequency, signal: 3, cards, empty: null };
 }
 
-function weatherCard(radio: Radio, forecast: readonly string[], day: number): RadioCard {
+type Kind = ReturnType<Radio['weather']>;
+type Effect = NonNullable<RadioCard['effects']>[number];
+const pct = (k: number) => `${k > 1 ? '+' : '−'}${Math.round(Math.abs(k - 1) * 100)}%`;
+
+/** What today's weather does to play (B44, mockup 20): only the effects that apply. */
+export function weatherEffects(w: Kind, fx: RadioViewInput['effects']): Effect[] {
+  const E = R.weather.effect;
+  const out: Effect[] = [];
+  if (w.noise !== 1) out.push({ id: 'noise', label: E.noise, value: pct(w.noise), good: w.noise < 1 });
+  if (w.sight !== 1) out.push({ id: 'sight', label: E.sight, value: pct(w.sight), good: w.sight < 1 });
+  if (w.water !== 1) out.push({ id: 'water', label: E.water, value: pct(w.water), good: w.water < 1 });
+  if (fx && w.wet) {
+    const hours = Math.max(0.5, Math.round((fx.tankEvery / fx.hourSeconds) * 2) / 2);
+    out.push({ id: 'tank', label: E.tank, value: E.tankRate(hours), good: true });
+    out.push({ id: 'fire', label: E.fire, value: E.blocked, good: true });
+    out.push({ id: 'wet', label: E.wet, value: `×${fx.wet}`, good: false });
+  }
+  if (fx && w.water > 1) {
+    out.push({ id: 'spark', label: E.spark, value: E.risk, good: false });
+    out.push({ id: 'hot', label: E.hot, value: E.risk, good: false });
+  }
+  if (fx && w.storm) out.push({ id: 'lightning', label: E.lightning, value: E.strikes, good: false });
+  return out;
+}
+
+function weatherCard(radio: Radio, forecast: readonly string[], day: number, fx: RadioViewInput['effects']): RadioCard {
   const w = radio.weather();
   return {
     kind: 'weather',
@@ -53,7 +80,9 @@ function weatherCard(radio: Radio, forecast: readonly string[], day: number): Ra
     whenLabel: R.weather.whenLabel,
     when: w.name,
     danger: 0,
-    forecast: forecast.map((id, i) => ({ day: R.weather.days[i] ?? `Day ${day + i}`, id, name: radio.weatherOf(id)?.name ?? id })),
+    forecast: forecast.map((id, i) => ({ day: R.weather.days[i] ?? R.weather.day(day + i), id, name: radio.weatherOf(id)?.name ?? id })),
+    effects: weatherEffects(w, fx),
+    note: R.weather.note[w.id] ?? '',
   };
 }
 
@@ -88,7 +117,7 @@ const traderCard = (site: string, today: boolean): RadioCard => ({
 });
 
 function cardOf(e: RadioEvent, input: RadioViewInput, day: number, hour: number): RadioCard {
-  if (e.kind === 'weather') return weatherCard(input.radio, e.forecast, day);
+  if (e.kind === 'weather') return weatherCard(input.radio, e.forecast, day, input.effects);
   if (e.kind === 'drop') return dropCard(input.radio, input.home, e, hour);
   if (e.kind === 'distress') {
     const site = input.sites?.find((s) => s.id === e.site);

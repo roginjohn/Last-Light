@@ -330,7 +330,7 @@ export function registerPower(sim: Simulation, content: Content, base: BaseHandl
     },
   });
 
-  setPowerHandle(sim, { lit: (wall) => lit.has(wall) });
+  setPowerHandle(sim, { lit: (wall) => lit.has(wall), running: (wall) => running.has(wall) });
   return {
     networks: () => {
       if (dirty) rebuild();

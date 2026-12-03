@@ -23,3 +23,18 @@ export function BaseChips({ hud }: { hud: HudStore }): JSX.Element | null {
     </div>
   );
 }
+
+/** Cold, heat, toxin and the mask's filter (B44): chips with ready text from the hazards chunk; red when it hurts. */
+export function HazardChips({ hud }: { hud: HudStore }): JSX.Element | null {
+  const chips = hud.hazards.value?.chips;
+  if (!chips?.length) return null;
+  return (
+    <div class="ll-base-chips ll-hazard-chips" role="status" aria-label="Hazards">
+      {chips.map((c) => (
+        <span key={c.id} class={`ll-chip ${c.id}${c.low ? ' low' : ''}`}>
+          {c.text}
+        </span>
+      ))}
+    </div>
+  );
+}

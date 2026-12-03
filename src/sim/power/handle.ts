@@ -4,6 +4,8 @@ import type { Simulation } from '../simulation';
 export interface PowerHandle {
   /** Whether this piece is powered now (a light, or any load such as a sprinkler). */
   lit(wall: number): boolean;
+  /** Whether this generator is running now (B44: on a hot day one may spark a fire). */
+  running(wall: number): boolean;
 }
 
 const handles = new WeakMap<Simulation, PowerHandle>();
