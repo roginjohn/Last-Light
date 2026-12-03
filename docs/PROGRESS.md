@@ -105,7 +105,7 @@
   - a camped tide makes a bigger night, then strikes; lured away, the night is ordinary;
   - bodies near Rook; the forecast; the roamers' sweep; the lookout and rebuilding; saves.
 - A new e2e test: a tide placed walking for home shows on the map with its red path; a firework used from the backpack turns it, and its path goes green.
-- E2E_RESULTS
+- The verify set and maintenance pass. The single-core e2e run: 182 passed, 5 failed, 14 skipped. All five were one-core timeouts seen before (the three-tile walk and four phone screenshots), and all pass on a rerun with normal cores. GitHub CI still can't start (billing).
 
 ---
 
