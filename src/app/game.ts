@@ -183,6 +183,7 @@ export class Game {
         setCameraFocus: (eid) => (this.focusEntity = eid),
         cameraFocus: () => this.focusPosition(),
         debugValue: (key, read) => this.debugReaders.set(key, read),
+        featureOn: (id) => this.flags.isEnabled(id),
         settings,
         hud: this.ui.hud,
         scene: this.view.scene,

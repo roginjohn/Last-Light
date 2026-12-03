@@ -1,0 +1,375 @@
+{
+  "sites": [
+    {
+      "id": "police-station",
+      "name": "Millbrook police station",
+      "rooms": [
+        {
+          "name": "the lobby"
+        },
+        {
+          "name": "the break room",
+          "kind": "safe",
+          "hint": "A break room with a bolt on the door: bar it (E at the door) and you can rest on the cot."
+        },
+        {
+          "name": "the hallway"
+        },
+        {
+          "name": "records",
+          "kind": "teach",
+          "lesson": "screamer",
+          "hint": "A Screamer, on its own. When it sees you it stops and draws breath: hit it first, or come up behind it for a takedown."
+        },
+        {
+          "name": "the cells",
+          "kind": "test",
+          "lesson": "screamer"
+        },
+        {
+          "name": "the armory"
+        }
+      ],
+      "doors": [
+        {
+          "name": "the front door"
+        },
+        {
+          "name": "the break room door",
+          "bar": true
+        },
+        {},
+        {},
+        {
+          "name": "the cells door",
+          "lock": {
+            "item": "cell-keys"
+          }
+        },
+        {
+          "name": "the armory door",
+          "lock": {
+            "item": "armory-key"
+          }
+        }
+      ],
+      "points": [
+        {
+          "id": "front-desk",
+          "name": "Front desk",
+          "kind": "search",
+          "x": 19.5,
+          "z": 2,
+          "model": "desk",
+          "note": "Duty log: \"Cell keys back in the records cabinet. The armory key stays with the sergeant.\""
+        },
+        {
+          "id": "break-cot",
+          "name": "Cot",
+          "kind": "bed",
+          "x": 22.6,
+          "z": 14.6,
+          "model": "cot"
+        },
+        {
+          "id": "break-locker",
+          "name": "Break room locker",
+          "kind": "search",
+          "x": 17,
+          "z": 15.1,
+          "model": "locker",
+          "gives": [
+            {
+              "item": "canned-food",
+              "count": 2
+            },
+            {
+              "item": "water-bottle",
+              "count": 2
+            },
+            {
+              "item": "bandage",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "id": "records-cabinet",
+          "name": "Records cabinet",
+          "kind": "search",
+          "x": 1,
+          "z": 1.2,
+          "model": "cabinet",
+          "gives": [
+            {
+              "item": "cell-keys",
+              "count": 1
+            }
+          ],
+          "note": "The cell keys, filed under C."
+        },
+        {
+          "id": "sergeant-desk",
+          "name": "Sergeant's desk",
+          "kind": "search",
+          "x": 2,
+          "z": 9.8,
+          "model": "desk",
+          "gives": [
+            {
+              "item": "armory-key",
+              "count": 1
+            }
+          ],
+          "note": "The sergeant's desk. His armory key is still on its hook."
+        },
+        {
+          "id": "armory-lockers",
+          "name": "Armory lockers",
+          "kind": "goal",
+          "x": 2,
+          "z": 15.1,
+          "model": "locker",
+          "gives": [
+            {
+              "item": "riot-vest",
+              "count": 1
+            },
+            {
+              "item": "machete",
+              "count": 1
+            },
+            {
+              "item": "bandage",
+              "count": 3
+            }
+          ]
+        }
+      ],
+      "residents": [
+        {
+          "zombie": "walker",
+          "x": 19,
+          "z": 6.5
+        },
+        {
+          "zombie": "walker",
+          "x": 22,
+          "z": 3
+        },
+        {
+          "zombie": "walker",
+          "x": 14,
+          "z": 12
+        },
+        {
+          "zombie": "screamer",
+          "x": 8,
+          "z": 3
+        },
+        {
+          "zombie": "screamer",
+          "x": 5,
+          "z": 8.5
+        },
+        {
+          "zombie": "walker",
+          "x": 2.5,
+          "z": 7.5
+        },
+        {
+          "zombie": "walker",
+          "x": 8,
+          "z": 10
+        },
+        {
+          "zombie": "walker",
+          "x": 10,
+          "z": 7
+        },
+        {
+          "zombie": "armored-walker",
+          "x": 6,
+          "z": 13.5
+        }
+      ]
+    },
+    {
+      "id": "water-plant",
+      "name": "Pinewood water treatment plant",
+      "rooms": [
+        {
+          "name": "the office"
+        },
+        {
+          "name": "the locker room",
+          "kind": "safe",
+          "hint": "The locker room bolts from inside: bar the door (E at the door) and rest on the cot."
+        },
+        {
+          "name": "the pump hall",
+          "kind": "teach",
+          "lesson": "bloater",
+          "hint": "A Bloater. Killed up close it bursts into a toxic cloud: hit it from range, walk it onto a trap, or wear the gas mask."
+        },
+        {
+          "name": "the filtration hall",
+          "kind": "test",
+          "lesson": "bloater"
+        },
+        {
+          "name": "the control room"
+        }
+      ],
+      "doors": [
+        {
+          "name": "the front door"
+        },
+        {
+          "name": "the locker room door",
+          "bar": true
+        },
+        {},
+        {},
+        {
+          "name": "the control room shutter",
+          "lock": {
+            "switch": true
+          }
+        }
+      ],
+      "points": [
+        {
+          "id": "shift-desk",
+          "name": "Shift desk",
+          "kind": "search",
+          "x": 26,
+          "z": 2,
+          "model": "desk",
+          "note": "Shift log: \"Spare fuses in the filtration hall cabinet. The control room breaker is in the pump hall.\""
+        },
+        {
+          "id": "locker-cot",
+          "name": "Cot",
+          "kind": "bed",
+          "x": 26.6,
+          "z": 11.6,
+          "model": "cot"
+        },
+        {
+          "id": "staff-lockers",
+          "name": "Staff lockers",
+          "kind": "search",
+          "x": 21,
+          "z": 12.1,
+          "model": "locker",
+          "gives": [
+            {
+              "item": "mask-filter",
+              "count": 2
+            },
+            {
+              "item": "water-bottle",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "id": "maintenance-cabinet",
+          "name": "Maintenance cabinet",
+          "kind": "search",
+          "x": 1,
+          "z": 18.8,
+          "model": "cabinet",
+          "gives": [
+            {
+              "item": "fuse",
+              "count": 1
+            }
+          ],
+          "note": "A spare cartridge fuse, still in its box."
+        },
+        {
+          "id": "breaker",
+          "name": "Breaker box",
+          "kind": "switch",
+          "x": 19.4,
+          "z": 12.1,
+          "model": "breaker",
+          "needs": "fuse",
+          "opens": 4
+        },
+        {
+          "id": "plant-controls",
+          "name": "Plant controls",
+          "kind": "goal",
+          "x": 19,
+          "z": 19.1,
+          "model": "console",
+          "effect": "water"
+        }
+      ],
+      "residents": [
+        {
+          "zombie": "walker",
+          "x": 24.5,
+          "z": 5.5
+        },
+        {
+          "zombie": "bloater",
+          "x": 14,
+          "z": 6
+        },
+        {
+          "zombie": "bloater",
+          "x": 5,
+          "z": 4
+        },
+        {
+          "zombie": "bloater",
+          "x": 5,
+          "z": 15
+        },
+        {
+          "zombie": "crawler",
+          "x": 2.5,
+          "z": 9
+        },
+        {
+          "zombie": "crawler",
+          "x": 8,
+          "z": 18
+        },
+        {
+          "zombie": "walker",
+          "x": 23,
+          "z": 17
+        }
+      ]
+    }
+  ],
+  "wake": 45,
+  "sleep": 95,
+  "reach": 1.8,
+  "hold": {
+    "search": 1.5,
+    "switch": 3,
+    "goal": 6,
+    "unlock": 1.5,
+    "bar": 0.6,
+    "bed": 2
+  },
+  "goalNoise": 40,
+  "armor": [
+    {
+      "item": "riot-vest",
+      "value": 0.25
+    }
+  ],
+  "water": [
+    {
+      "item": "water-bottle",
+      "count": 3
+    }
+  ]
+}

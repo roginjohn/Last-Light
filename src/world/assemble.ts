@@ -40,7 +40,14 @@ function footprint(p: Prop): number {
   return REACH[p.kind] ?? (ROOM[p.kind] ?? 1.2) * 0.8;
 }
 /** Props sized by `w` × `d` options (their defaults). */
-const SIZED: Partial<Record<PropKind, [number, number]>> = { house: [7, 6], shop: [10, 8], slab: [1, 1], clinic: [14, 10], barn: [10, 8] };
+const SIZED: Partial<Record<PropKind, [number, number]>> = {
+  house: [7, 6],
+  shop: [10, 8],
+  slab: [1, 1],
+  clinic: [14, 10],
+  barn: [10, 8],
+  site: [24, 16],
+};
 /** Reach of the B31 places that aren't sized by options. */
 const REACH: Partial<Record<PropKind, number>> = {
   'gas-canopy': 6,

@@ -109,6 +109,7 @@ async function boot(): Promise<void> {
         gridFix: (id = 'all') => game.sim.commands.push('grid/debugFix', { id }),
         tidePlace: (x, z, size = 140, goal = 'home') => game.sim.commands.push('tides/debugPlace', { x, z, size, goal }),
         tideKit: () => game.sim.commands.push('tides/debugKit', {}),
+        siteGo: (site, point) => game.sim.commands.push('sites/debugGo', point ? { site, point } : { site }),
         survivorJoin: (role) => game.sim.commands.push('survivors/debugJoin', { role: role as never }),
       }),
     );

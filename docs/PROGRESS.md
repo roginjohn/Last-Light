@@ -4,13 +4,13 @@
 
 ## Current state
 - **Milestone:** Milestone M5 · Depth (B40–B51) is under way. Milestone M4 · World and travel (B31–B39) is built. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B47 · Horde Tides (done). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
+- **Last completed batch:** B48 · Signature sites (done). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
 - **GitHub CI can't run right now:** GitHub won't start the CI job: "recent account payments have failed or your spending limit needs to be increased" (Settings → Billing & plans). At your request B31–B33 were merged (PR #40) on the local checks alone, and each batch since is merged the same way: the full verify, maintenance and single-core e2e run here first.
 - **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
 - **Waiting on you: the driving feel gate (B35).** Drive the pickup and the motorbike on the live build: on the road, off it, into a crowd, and turn round with the stick pointing behind you. Does it feel good? If not, what's wrong: too slidey, too stiff, too slow, the camera? (If it can't be made to feel right, the plan's fallback is a physics engine for vehicles.) A quick way in: `?debug=1`, then in the console `__lastLight.vehicleReady('pickup')` or `('motorbike')` beside you.
 - **Waiting on you: the boat feel gate (B36).** Row on Mirror Lake and the Alder River: pull away from the pier, turn, run into the shallows, tie up at the pier and leave one loose to watch it drift. Does rowing feel right (too slow, too twitchy, too tiring)? Does the bob and roll read as water? A quick way in: `?debug=1`, then `__lastLight.vehicleReady('rowboat')` or `('raft')` and walk to the Mirror Lake pier (the boat waits at its end).
 - **Waiting on you: G4, finish a short campaign.** Pause → Save → New game → **Custom**, set *Relay masts to repair* to 1 or 2 (shorter days if you like), Start. Find the masts (map), repair them (2 electronics, 3 wire, 1 battery each; hold E; it's loud), hold out through the Final Night two nights later, and be home at dawn. Was it worth it? Too long, too short, too hard? A quick way in: `?debug=1`, then `__lastLight.repairMast('relay-mast-1')`.
-- **Next batch:** **B48 · Signature sites**, when you say go.
+- **Next batch:** **B49 · Shipyard, trawler, full vehicles**, when you say go. All JS is at 418.3 of 420 kB after B48, so B49 opens with a budget review.
 - **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
@@ -20,6 +20,7 @@
   - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
   - Did crafting and building costs, and food and water, feel right?
   I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) alongside the next batches.
+  - New in B48: signature sites. Two set pieces, mostly indoors, pinned on the map. **The Millbrook police station** (west of Millbrook): the front desk's log says where the keys are. The cell keys are in the records cabinet, where a lone Screamer teaches you to hit it before it shrieks. The sergeant's desk in the cells (a Screamer with company) has the armory key. The armory lockers hold a riot vest (+25% armor while worn), a machete and bandages. **The Pinewood water treatment plant** (north-east): a spare fuse in the filtration hall (Bloaters and Crawlers, after a lone Bloater in the pump hall) fits the breaker, which raises the control room's shutter. Restart the plant (loud), and 3 bottles of water reach your stash every dawn. Each site has a safe room: bar its door (E, from inside) and sleep on the cot at night. Are the routes readable? Is the payoff worth the fight? A quick way in: `?debug=1`, then `__lastLight.siteGo('police-station')` or `('water-plant')` (outside the front door), or with a point such as `('police-station', 'records-cabinet')` or a door `('police-station', 'door:4')`.
   - New in B47: Horde Tides. From day 3 two tides of 100–300 walk the map, about two tiles a day. The river stops them: they cross only at the Route 9 bridge and the new Mill bridge west of Millbrook. The morning radio says where the nearest one is and how many days it is from you; the Millbrook water tower (hold E at its foot) spots every tide in range, and spotted tides go on the map with their path. A tide that reaches home camps there and that night's horde is far bigger. You can't kill one, only steer it: set off a firework (crafted in pairs), leave a looping radio or a pile of 5 pumpkins, rig a car alarm with a battery (hold E at a car), or sound a vehicle's horn, and a tide in earshot turns toward it (its path on the map goes green). Lit zones (B46) pull them at night. Blow a bridge with a bridge charge (use it on the deck, then run: 8 s), and rebuild it later with planks, nails and logs. Near you a tide is real zombies; far off it's dust on the horizon. Is steering a tide satisfying? Is a camped night too much? A quick way in: `?debug=1`, then `__lastLight.tidePlace(30, 220)` (a tide south of home, walking for it) and `__lastLight.tideKit()` (two fireworks and a charge).
   - New in B46: Rekindle the Grid. Pinewood's power is out. Repair the north substation (2 electronics, 3 wire, 2 scrap metal; hold E; it's loud), then the downed lines (2 wire each, at the snapped poles) to light the zones one by one. A lit zone's streetlights come on at dusk: zombies under them are seen and slowed. The Route 9 pump gives fuel, freezers frozen dinners, chargers batteries (refilled each dawn); your flashlight charges there; a claimed outpost gets an electric fence; with Pinewood Street lit, home's power gets 400 W. But lit zones hum and draw more zombies by day, storms bring lines down and, late on, Brutes wreck substations (the radio says where). At night the map shows what you've lit. Is the grid worth the upkeep? A quick way in: `?debug=1`, then `__lastLight.gridFix('all')` (or a single id such as `'north-substation'`), and skip to dusk.
   - New in B45: the full zombie roster. Crawlers hide under cars and in the grass out of town and grab your legs if you walk onto one: sweep the flashlight ahead or let Scout lead (his nose finds them). A Screamer that sees you stops and draws breath; kill or stagger it before it shrieks, or everything within 100 m comes. A Bloater bursts into a toxic cloud when it dies: use a trap, keep your distance, or wear the gas mask. From night 15 walkers wear scrap armor (blunt weapons and traps), from night 20 Screamers come in threes, from night 25 the boss brings escorts; the radio warns at dusk. Three roaming hordes drift toward noise; once spotted they're on the map. Pause → Character has the field guide. Do the nights feel varied now? Is any type unfair? A quick way in: `?debug=1`, then `__lastLight.spawnZombie('screamer', 0, 6)` (or `'crawler'`, `'bloater'`, `'armored-walker'`).
@@ -69,6 +70,42 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B48 · Signature sites (2026-12-03)
+**Done** (ADR 0053). Both sites can be finished, and the content checks prove it on every build.
+- **One plan, three readers:** a site's floor plan (rooms and doors as rectangles and gaps) is a `site` prop on the map. The tile builder draws its walls and colliders from it, the sim its rooms and locks, and the content checks its route.
+- **The building:** walls from the plan (each shared wall once, doorways cut), lintels, windows, a flat roof that's cut away while Rook is inside, a collider per wall run, level ground under it.
+- **Millbrook police station:**
+  - Rooms: lobby, break room (safe), hallway, records (teach: one Screamer), cells (test: a Screamer and walkers), armory (an armored walker).
+  - The route: the cell keys from the records cabinet open the cells; the sergeant's desk there has the armory key; the armory lockers are the goal.
+  - The reward: the **riot vest** (+0.25 armor while worn), a machete, bandages.
+- **Pinewood water treatment plant:**
+  - Rooms: office, locker room (safe), pump hall (teach: one Bloater), filtration hall (test: Bloaters and Crawlers), control room.
+  - The route: a fuse from the filtration hall's maintenance cabinet fits the breaker in the pump hall, which raises the control room's shutter; the plant controls are the goal.
+  - The reward: once restarted (loud), **3 bottles of water in the stash each dawn**.
+- **Locks:** a key is used up in its lock (hold E, either side); a switch opens its door once its part is fitted. Shut doors are colliders with their own tag, so the nav grid never bakes a closed door in.
+- **Safe rooms:** nothing waits inside. The door bars from inside (hold E), and the cot sleeps through to dawn at dusk or night, like an outpost bed. A bar lifts when Rook is far away, so he's never locked out.
+- **Teach → test:** the first step into a teach room gives its hint in the feed. The checks make sure each teach room (and the safe room) comes before its test.
+- **Residents** come out within 45 m and go back past 95 m; the dead stay dead (saved). With `?flags=-zombies` there are none.
+- **On screen:**
+  - furniture at each point, turned to face its room (desk, filing cabinet, lockers, breaker box, console, cot);
+  - steel doors with locks, a roll-up shutter, the bar's planks;
+  - the plant console's light;
+  - prompts with progress and their reasons (find the key, no power, needs a fuse, the cot is for nights);
+  - feed lines and map pins.
+- **Startup** is 247.0 kB; the sites load after it. All JS is 418.3 of 420 kB.
+
+**Verified**
+- 704 unit tests pass. New for B48 (15):
+  - **the key-before-lock validator:** both sites are on the map and finishable (every room reached, every lock opened, the goal reached); teach rooms and the safe room come before test rooms; a key moved behind its own lock, a switch without its part, and a test room swapped before its lesson all fail the checks;
+  - **both sites completable in the sim:** the police station from records to the riot vest (which armors Rook once worn); the plant from the fuse to the shutter to the controls, then water in the stash at dawn;
+  - **geometric reachability:** flooding each building's real wall colliders from outside reaches exactly the rooms the route allows without keys; with everything open, every room and every point can be reached;
+  - the safe room's bar (only from inside) and cot; residents waking and sleeping, the dead staying dead through a save; hints once;
+  - the plan geometry (doors' sides, issues, wall runs, plan ↔ world) and the building and furniture builders (scale, determinism, triangle budgets, colliders).
+- A new e2e test: the police station in the real game. Records (the hint shows) → the cell keys → the cells door unlocked from the hallway → the armory key → the armory door → the lockers. The site is done.
+- VERIFIED_E2E
 
 ---
 

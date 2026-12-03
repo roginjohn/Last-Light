@@ -37,6 +37,8 @@ export interface DebugApi {
   /** Puts the first horde tide at (x, z), spotted, heading home or anywhere (B47). */
   tidePlace(x: number, z: number, size?: number, goal?: 'home' | 'wander'): void;
   tideKit(): void;
+  /** B48: Rook beside a signature site's point, or outside its front door. */
+  siteGo(site: string, point?: string): void;
   /** Every vehicle part, a frame and a wrench into the stash, and the slots' tech (B34 tests). */
   garageKit(): void;
   /** A ready vehicle of that kind (best parts, full tank) beside Rook (B35 tests). */

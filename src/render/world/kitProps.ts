@@ -30,6 +30,7 @@ import {
   lighthouse,
   wreck,
   container,
+  siteBuilding,
   rock,
   sandbags,
   shop,
@@ -42,6 +43,7 @@ import {
   type WindowState,
 } from '../../assets';
 import type { PropKind } from '../../content/schemas';
+import { planOf } from '../../core/siteLayout';
 import type { Placed } from '../../world';
 
 type Opts = Placed['o'];
@@ -150,6 +152,10 @@ const BUILDERS: Record<PropKind, Builder> = {
   lighthouse: (k, { x, z, rot }) => lighthouse(k, x, z, rot),
   wreck: (k, { x, z, rot }) => wreck(k, x, z, rot),
   container: (k, { x, z, rot, o }) => container(k, x, z, rot, color(o, 'color'), num(o, 'tilt', 0)),
+  site: (k, { x, z, rot, o }) => {
+    const plan = planOf(o);
+    return plan ? siteBuilding(k, x, z, rot, plan, colors(o, 'wall', 'trim')) : new THREE.Group();
+  },
 };
 
 /**

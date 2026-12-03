@@ -27,9 +27,24 @@ const COLOURS: Record<string, string> = {
   wrecks: '#8DB8D6',
   marsh: '#A9BE8E',
   lowtown: '#B9C4B8',
+  police: '#C9C2D2',
+  'water-plant': '#B4CBD0',
 };
 /** Kits that are places worth a pin (the rest are just ground). */
-const PLACES = new Set(['town-centre', 'gas-stop', 'clinic', 'farm', 'quarry', 'campground', 'substation', 'wrecks', 'marsh', 'lowtown']);
+const PLACES = new Set([
+  'town-centre',
+  'gas-stop',
+  'clinic',
+  'farm',
+  'quarry',
+  'campground',
+  'substation',
+  'wrecks',
+  'marsh',
+  'lowtown',
+  'police',
+  'water-plant',
+]);
 
 /** The map's fixed shapes, built once from content (B32): tiles with place names and colours, roads, water, pins. */
 export function mapBase(content: Content, home: { x: number; z: number }): MapBase {
