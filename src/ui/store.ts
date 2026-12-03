@@ -157,6 +157,8 @@ export interface HudStore {
   fishing: Signal<FishingView | null>;
   /** The fish log (B27) for the Character page, or null without fishing. */
   fishLog: Signal<FishLogView | null>;
+  /** Hazard chips under the vitals (B44): cold or hot, toxin, the mask's filter; text ready-made. Null without hazards. */
+  hazards: Signal<{ chips: readonly { id: string; text: string; low: boolean }[] } | null>;
   /** The garden bed card (B28) while Rook is at a bed, or null. */
   garden: Signal<GardenView | null>;
   /** Scout's command menu is open (G, or the HUD's Scout button). */
@@ -221,6 +223,7 @@ export function createHudStore(): HudStore {
     fishing: signal(null),
     fishLog: signal(null),
     garden: signal(null),
+    hazards: signal(null),
     feed,
     prompt: signal(null),
     menu: signal<Menu>('none'),

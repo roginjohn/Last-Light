@@ -289,5 +289,13 @@
     "stack": 20,
     "weight": 0.5,
     "description": "Rendered at the cleaning table. Burns in the generator, and traders like it."
+  },
+  {
+    "id": "mask-filter",
+    "name": "Mask filter",
+    "category": "material",
+    "stack": 10,
+    "weight": 0.1,
+    "description": "A charcoal cartridge for the gas mask: about a minute and a half of toxic air each."
   }
 ]

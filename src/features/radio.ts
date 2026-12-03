@@ -61,6 +61,9 @@ export const radio: FeatureModule = {
         hud.set(hud.prompt, { key: 'E', text: radio.drop()?.opened ? R.more : R.open, detail: '', progress: radio.openProgress() });
       else if (text === R.open || text === R.more) hud.set(hud.prompt, null);
     };
+    const hz = content.balance.hazards,
+      t = content.balance.time;
+    const effects = hz ? { wet: hz.warmth.wet, tankEvery: hz.tank.every, hourSeconds: (t.day + t.dusk + t.night + t.dawn) / 24 } : null;
     let key = '',
       haze = -1;
     onFrame((dt) => {
@@ -73,7 +76,7 @@ export const radio: FeatureModule = {
       const next = `${radio.version()}|${clock.day()}|${Math.floor(clock.hour() * 4)}|${radio.hasBench()}`;
       if (next === key && hud.radio.peek()) return;
       key = next;
-      hud.radio.value = views.radioView({ radio, clock, home: def.home, points, sites: content.balance.radio.drop.sites });
+      hud.radio.value = views.radioView({ radio, clock, home: def.home, points, sites: content.balance.radio.drop.sites, effects });
     });
     debugValue('radio.events', () =>
       radio

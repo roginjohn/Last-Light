@@ -106,8 +106,8 @@ export function wallBox(x: number, z: number, rot: 0 | 1, length: number, thickn
   return { x, z, hw: length / 2, hd: thickness / 2, rot: rot * (Math.PI / 2) };
 }
 
-/** Pieces walked over, with no collider: traps, plots (beds, fields, the greenhouse) and the farm's pieces (B42). */
-const flat = (s: Structure) => s.kind === 'trap' || s.kind === 'bed' || s.kind === 'farm';
+/** Pieces walked over, with no collider: traps, plots (beds, fields, the greenhouse) and yard pieces (B42: the scarecrow; B44: the lightning rod). */
+const flat = (s: Structure) => s.kind === 'trap' || s.kind === 'bed' || s.kind === 'yard';
 
 const bases = new WeakMap<Simulation, BaseHandle>();
 

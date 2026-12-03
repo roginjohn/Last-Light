@@ -22,7 +22,7 @@ export const StructureSchema = v.strictObject({
    * power pieces make, store or carry power, lights light the ground at night, traps hurt or warn (B23);
    * garden beds grow crops (B28): on the ground like traps, nobody is blocked by them.
    */
-  kind: v.picklist(['wall', 'gate', 'station', 'power', 'light', 'trap', 'bed', 'farm']),
+  kind: v.picklist(['wall', 'gate', 'station', 'power', 'light', 'trap', 'bed', 'yard']),
   /** 1 = wood … 4 = reinforced. */
   tier: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(4)),
   hp: Positive,
@@ -59,9 +59,12 @@ export const StructureSchema = v.strictObject({
       'scarecrow',
       'sprinkler',
       'cleaning-table',
+      'lightning-rod',
     ]),
   ),
   depth: v.optional(v.pipe(v.number(), v.gtValue(0), v.maxValue(2))),
+  /** The build menu tab it shows on, when not its kind's (B44: the lightning rod, a yard piece, under Light & power). */
+  tab: v.optional(v.picklist(['station', 'trap', 'power', 'bed'])),
   /** A tech node that must be known to build it (B18). */
   tech: v.optional(Id),
   /**

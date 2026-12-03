@@ -10,6 +10,10 @@ export interface RadioCard {
   danger: number;
   /** Weather: the days ahead. */
   forecast?: { day: string; name: string; id: string }[];
+  /** Weather (B44, mockup 20): what today's weather does to play; `good` colours the value. */
+  effects?: { id: string; label: string; value: string; good: boolean }[];
+  /** Weather: a line on what the day's weather means. */
+  note?: string;
 }
 
 /** The Radio tab (B25): the bench's display and this morning's messages. */

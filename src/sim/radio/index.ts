@@ -129,6 +129,7 @@ export function registerRadio(sim: Simulation, content: Content, base: BaseHandl
     weather = k;
     todays.set(sim, weather);
     setSightScale(sim, weather.sight);
+    noise.scale = weather.noise; // B44: rain and storms cover noise
     mods.set('weather', weather.water === 1 ? [] : [{ stat: 'water.drain', op: 'mul', value: weather.water }]);
   };
 

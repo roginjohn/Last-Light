@@ -892,5 +892,51 @@
       "count": 1
     },
     "group": "material"
+  },
+  {
+    "id": "gas-mask",
+    "name": "Gas mask",
+    "station": "workbench-1",
+    "time": 20,
+    "inputs": [
+      {
+        "item": "cloth",
+        "count": 3
+      },
+      {
+        "item": "scrap-metal",
+        "count": 2
+      },
+      {
+        "item": "tape",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "gas-mask",
+      "count": 1
+    },
+    "group": "tool"
+  },
+  {
+    "id": "mask-filter",
+    "name": "Mask filter",
+    "station": "hand",
+    "time": 6,
+    "inputs": [
+      {
+        "item": "cloth",
+        "count": 1
+      },
+      {
+        "item": "fiber",
+        "count": 3
+      }
+    ],
+    "output": {
+      "item": "mask-filter",
+      "count": 1
+    },
+    "group": "medical"
   }
 ]

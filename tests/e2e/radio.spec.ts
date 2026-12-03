@@ -34,7 +34,7 @@ test('radio: build a bench, read the messages, open a supply crate', async ({ pa
   await page.getByRole('tab', { name: 'Radio', exact: true }).click();
   const tab = page.getByRole('region', { name: /Radio bench · Day 5/ });
   await expect(tab.getByRole('heading', { name: 'Weather report' })).toBeVisible({ timeout: 20_000 });
-  await expect(tab.getByRole('list', { name: 'Forecast' }).getByRole('listitem')).toHaveCount(3);
+  await expect(tab.getByRole('list', { name: 'Forecast' }).getByRole('listitem')).toHaveCount(5);
   await page.keyboard.press('Escape');
 
   // A crate beside Rook: down, then held open.

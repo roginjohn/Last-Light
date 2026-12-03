@@ -17,6 +17,7 @@ import { CampaignBalanceSchema } from './campaign';
 import { OutpostsBalanceSchema } from './outposts';
 import { SurvivorsBalanceSchema } from './survivors';
 import { TraderBalanceSchema } from './trader';
+import { HazardsBalanceSchema } from './hazards';
 import { PartSchema, VehiclesBalanceSchema } from './vehicles';
 
 /**
@@ -249,6 +250,8 @@ export const BALANCE_SCHEMAS = {
   survivors: v.optional(SurvivorsBalanceSchema),
   /** The wandering trader: visits, offers, trust (B41). */
   trader: v.optional(TraderBalanceSchema),
+  /** Hazards: lightning, fire, warmth, toxic zones, the rain tank (B44). */
+  hazards: v.optional(HazardsBalanceSchema),
   /** The open world: the map played, tile streaming and the world checks (B22). */
   world: WorldBalanceSchema,
   /** The day/night cycle (B12, GAME_PLAN §2). Phase lengths in real seconds at 1× speed. */

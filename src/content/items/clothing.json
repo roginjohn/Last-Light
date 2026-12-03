@@ -34,5 +34,14 @@
     "weight": 1.4,
     "description": "Steel toes and new laces.",
     "equip": "feet"
+  },
+  {
+    "id": "gas-mask",
+    "name": "Gas mask",
+    "category": "clothing",
+    "stack": 1,
+    "weight": 0.6,
+    "description": "Worn, it keeps toxic air out while it has a filter (filters in the backpack are used up inside a toxic zone).",
+    "equip": "head"
   }
 ]

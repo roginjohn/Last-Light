@@ -75,6 +75,7 @@ export function view(sim: Simulation, content: Content, base: BaseHandle, b: Bui
       id: s.id,
       name: s.name,
       kind: s.kind,
+      ...(s.tab ? { tab: s.tab } : {}),
       tier: s.tier,
       hp: s.hp,
       description: textOf('structures', s.id),

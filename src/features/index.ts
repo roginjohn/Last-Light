@@ -21,6 +21,7 @@ import { trader } from './trader';
 import { water } from './water';
 import { fishing } from './fishing';
 import { farming } from './farming';
+import { hazards } from './hazards';
 import { scout } from './scout';
 import { crafting } from './crafting';
 import { progression } from './progression';
@@ -54,6 +55,7 @@ export const FEATURES: readonly FeatureModule[] = [
   water,
   fishing,
   farming,
+  hazards,
   crafting,
   progression,
   audio,

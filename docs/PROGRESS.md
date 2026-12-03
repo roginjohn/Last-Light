@@ -4,13 +4,13 @@
 
 ## Current state
 - **Milestone:** Milestone M5 · Depth (B40–B51) is under way. Milestone M4 · World and travel (B31–B39) is built. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B43 · Full fishing (done). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
+- **Last completed batch:** B44 · Weather and hazards (done). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
 - **GitHub CI can't run right now:** GitHub won't start the CI job: "recent account payments have failed or your spending limit needs to be increased" (Settings → Billing & plans). At your request B31–B33 were merged (PR #40) on the local checks alone, and each batch since is merged the same way: the full verify, maintenance and single-core e2e run here first.
 - **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
 - **Waiting on you: the driving feel gate (B35).** Drive the pickup and the motorbike on the live build: on the road, off it, into a crowd, and turn round with the stick pointing behind you. Does it feel good? If not, what's wrong: too slidey, too stiff, too slow, the camera? (If it can't be made to feel right, the plan's fallback is a physics engine for vehicles.) A quick way in: `?debug=1`, then in the console `__lastLight.vehicleReady('pickup')` or `('motorbike')` beside you.
 - **Waiting on you: the boat feel gate (B36).** Row on Mirror Lake and the Alder River: pull away from the pier, turn, run into the shallows, tie up at the pier and leave one loose to watch it drift. Does rowing feel right (too slow, too twitchy, too tiring)? Does the bob and roll read as water? A quick way in: `?debug=1`, then `__lastLight.vehicleReady('rowboat')` or `('raft')` and walk to the Mirror Lake pier (the boat waits at its end).
 - **Waiting on you: G4, finish a short campaign.** Pause → Save → New game → **Custom**, set *Relay masts to repair* to 1 or 2 (shorter days if you like), Start. Find the masts (map), repair them (2 electronics, 3 wire, 1 battery each; hold E; it's loud), hold out through the Final Night two nights later, and be home at dawn. Was it worth it? Too long, too short, too hard? A quick way in: `?debug=1`, then `__lastLight.repairMast('relay-mast-1')`.
-- **Next batch:** **B44 · Weather and hazards**, when you say go.
+- **Next batch:** **B45 · The full zombie roster**, when you say go.
 - **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
@@ -20,6 +20,7 @@
   - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
   - Did crafting and building costs, and food and water, feel right?
   I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) alongside the next batches.
+  - New in B44: weather that changes plans. Rain and storms hide your noise (−30%, −40%) and shorten zombies' sight; the Radio tab lists each day's effects and the next five days. Storms throw lightning: build a lightning rod (power tab) near your floodlights, or one goes out or a wooden wall catches fire. Fire spreads between wooden pieces (never in the rain): carry a water bottle and press E by the flames. Nights away from home chill you (faster when wet; the field jacket helps); hot days heat you. The St. Agnes quarantine and the Route 9 spill are toxic: wear a gas mask with filters. In the rain the stash fills with water. Does the weather change what you do each day? A quick way in: `?debug=1`, then `__lastLight.strike()` or `__lastLight.ignite(0)`.
   - New in B43: the full fishing. Sixteen species now, each with its rules: eels, catfish and squid at night; grayling by day; pike, bass, sea bass and halibut only on a lure (craft a spinner or spoon at the workbench); cod and halibut only from a boat over deep sea (sit in a boat out on the water and press E to cast). Fiberglass and carbon rods make the fight easier. Set fish traps from the inventory at the shore (they fill each dawn), throw a cast net from a pier or a boat, or wade into the shallows with a spear and hold E. Bottles carry notes. The cleaning table makes fish oil (the generator burns it). The fish log (pause → Character) shows every kind, with hints for the ones you haven't caught. Is it worth chasing them all?
   - New in B42: the full farm. Build field plots (18 plants; crows and storms out there), a greenhouse (needs glass from houses and shops: weatherproof, water it), a compost bin, an oil press, a seed store, a scarecrow and a sprinkler (on your power, it waters what's around it overnight). Four new crops: herbs (medicine), flax (cloth), sunflowers (biodiesel for vehicles and the generator) and wheat (bread, bait). Work compost into a planted plot with E to raise its soil (★ to ★★★, +25% a star). Does a farm feel worth running now? Are crows and storms fair? A quick way in: `?debug=1`, then `__lastLight.place('field', 30, 6)` and `__lastLight.farmKit()`.
   - New in B41: the trader. Every 3–4 days (first on day 3) Mack's cart comes to one of your outposts, or your base before you have one; the radio says where the day before. Walk up, press E, and the Trader tab shows his five offers: your surplus for medicine, food, seeds, tools, parts and the odd blueprint. Trading builds trust (1–5): better offers, lower asks. Is he worth the trip? Are the prices fair? A quick way in: `?debug=1`, then `__lastLight.traderVisit()`.
@@ -65,6 +66,28 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B44 · Weather and hazards (2026-12-03)
+**Done** (ADR 0049). Weather changes plans.
+- **Weather effects:** rain and storms cover your noise (×0.7, ×0.6) and shorten zombies' sight; wet days stop fire spreading, fill the rain tank and chill faster; heat makes you thirsty and can make a generator spark.
+- **A 5-day forecast** on the Radio tab, exact (the same seeded roll the morning uses), with mockup 20's weather effects panel.
+- **Lightning** in storms: a lightning rod (new yard piece, power tab) within 12 m takes the strike; otherwise a floodlight goes out or wood catches fire.
+- **Fire:** spreads between wooden pieces, at most 6 at once, never in the wet, each piece once per fire; E with water puts it out; standing in it hurts.
+- **Warmth:** cold nights away from home (wet, swimming), hot days; the field jacket halves the cold; at either end it hurts.
+- **Toxic zones** (St. Agnes, the Route 9 spill) with the gas mask and filters.
+- **On screen:** flames, toxic haze, the bolt and flash, the rod's model, HUD chips (Cold/Hot, Toxin, Filter), the douse prompt, feed lines.
+- **Startup** is 244.6 kB.
+
+**Verified**
+- 637 unit tests pass. New for B44:
+  - **effect modifiers:** each weather's noise scale and zombie sight; a noise in the rain reaches 70%; warmth by night, wet, jacket, home, heat and swimming; toxin without a mask, none with one until the filter runs out; the radio panel's rows; the rain tank fills to its cap only in the wet;
+  - **fire spread bounded:** it spreads, never past 6 at once, and every fire ends; in the rain it never spreads and burns out alone; E with a bottle puts it out;
+  - **forecast accuracy:** five days, each the day's real weather, for several seeds and days, and the sim's weather on each of those days matches;
+  - lightning: a rod takes it, without one a light or wood is hit; strikes only in storms; hazards are saved.
+- A new e2e test: fire, lightning and toxic air with the HUD chip. The radio e2e expects five forecast days.
+- The verify set and maintenance pass. The single-core e2e run: 178 passed, 6 failed, 14 skipped. All six were one-core timeouts (the garage strip, the three-tile walk, four phone screenshots), as in B41–B43, and all pass on a rerun with normal cores (one phone screenshot needed a second rerun on its own). GitHub CI still can't start (billing).
 
 ---
 

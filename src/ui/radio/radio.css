@@ -152,6 +152,36 @@
   color: var(--ll-muted);
   font-size: 12px;
 }
+.ll-forecast li.rain b,
+.ll-forecast li.storm b {
+  color: #3f6f9a;
+}
+/* Weather effects (B44, mockup 20). */
+.ll-weather-effects {
+  display: grid;
+  gap: 2px;
+  margin: 10px 0 0;
+  font-size: 14px;
+}
+.ll-weather-effects div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ll-weather-effects dd {
+  margin: 0;
+  font-weight: 700;
+}
+.ll-weather-effects dd.good {
+  color: #2f7a3e;
+}
+.ll-weather-effects dd.bad {
+  color: #b5452b;
+}
+.ll-weather-note {
+  color: var(--ll-muted);
+  font-size: 13px;
+}
 .ll-forecast li.fog b {
   color: #5d6f78;
 }

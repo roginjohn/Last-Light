@@ -350,7 +350,7 @@
   {
     "id": "scarecrow",
     "name": "Scarecrow",
-    "kind": "farm",
+    "kind": "yard",
     "tier": 1,
     "hp": 30,
     "cost": [
@@ -398,5 +398,28 @@
     "depth": 1,
     "tech": "basic-tools",
     "description": "A slatted table with a tub and a gutting board: cleans fish into bait and renders fish oil."
+  },
+  {
+    "id": "lightning-rod",
+    "name": "Lightning rod",
+    "kind": "yard",
+    "tab": "power",
+    "tier": 1,
+    "hp": 50,
+    "cost": [
+      {
+        "item": "scrap-metal",
+        "count": 4
+      },
+      {
+        "item": "wire",
+        "count": 4
+      }
+    ],
+    "tint": "#9aa4ab",
+    "model": "lightning-rod",
+    "depth": 0.5,
+    "tech": "electrics",
+    "description": "A copper-tipped mast grounded deep: lightning strikes it instead of floodlights and wooden walls within 12 m."
   }
 ]

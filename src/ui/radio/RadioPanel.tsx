@@ -77,6 +77,17 @@ function Card({ c }: { c: RadioCard }): JSX.Element {
             ))}
           </ol>
         )}
+        {c.effects && c.effects.length > 0 && (
+          <dl class="ll-weather-effects" aria-label={R.weather.effectsTitle}>
+            {c.effects.map((f) => (
+              <div key={f.id} class={f.id}>
+                <dt>{f.label}</dt>
+                <dd class={f.good ? 'good' : 'bad'}>{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {c.note && <p class="ll-weather-note">{c.note}</p>}
       </div>
       <div class="ll-radio-when">
         <small>{c.whenLabel}</small>
