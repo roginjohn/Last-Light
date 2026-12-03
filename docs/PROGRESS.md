@@ -87,7 +87,7 @@
   - **forecast accuracy:** five days, each the day's real weather, for several seeds and days, and the sim's weather on each of those days matches;
   - lightning: a rod takes it, without one a light or wood is hit; strikes only in storms; hazards are saved.
 - A new e2e test: fire, lightning and toxic air with the HUD chip. The radio e2e expects five forecast days.
-- E2E_RESULT_PLACEHOLDER
+- The verify set and maintenance pass. The single-core e2e run: 178 passed, 6 failed, 14 skipped. All six were one-core timeouts (the garage strip, the three-tile walk, four phone screenshots), as in B41–B43, and all pass on a rerun with normal cores (one phone screenshot needed a second rerun on its own). GitHub CI still can't start (billing).
 
 ---
 
