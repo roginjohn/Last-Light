@@ -34,6 +34,9 @@ export interface DebugApi {
   spawnZombie(zombie: string, dx: number, dz: number): void;
   /** Repairs a grid substation or line for nothing ('all': everything) (B46). */
   gridFix(id?: string): void;
+  /** Puts the first horde tide at (x, z), spotted, heading home or anywhere (B47). */
+  tidePlace(x: number, z: number, size?: number, goal?: 'home' | 'wander'): void;
+  tideKit(): void;
   /** Every vehicle part, a frame and a wrench into the stash, and the slots' tech (B34 tests). */
   garageKit(): void;
   /** A ready vehicle of that kind (best parts, full tank) beside Rook (B35 tests). */

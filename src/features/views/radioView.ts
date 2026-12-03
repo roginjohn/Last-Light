@@ -149,6 +149,15 @@ function cardOf(e: RadioEvent, input: RadioViewInput, day: number, hour: number)
       when: R.outage.when,
       danger: e.danger,
     };
+  if (e.kind === 'tide')
+    return {
+      kind: 'tide',
+      title: R.tide.title(e.size),
+      body: e.days === null ? R.tide.elsewhere(e.dir, e.dist) : R.tide.coming(e.dir, e.dist, e.days),
+      whenLabel: R.tide.whenLabel,
+      when: R.tide.when(e.days),
+      danger: e.days === null ? 1 : e.danger + (e.days <= 1 ? 1 : 0),
+    };
   const p = input.points.get(e.point);
   return {
     kind: 'horde',

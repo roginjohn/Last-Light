@@ -16,7 +16,9 @@ export type RadioEvent =
   /** The trader (B41): Mack's cart is at `site` (a name) today, or gets there tomorrow. */
   | { kind: 'trader'; id: 'trader'; danger: 0; site: string; today: boolean }
   /** An outage (B46): a storm brought a line down, or Brutes wrecked a substation. */
-  | { kind: 'outage'; id: 'outage'; danger: 1; cause: 'storm' | 'brute'; name: string };
+  | { kind: 'outage'; id: 'outage'; danger: 1; cause: 'storm' | 'brute'; name: string }
+  /** A horde tide's forecast (B47): how many, which side of home, how far, and days out if it's coming. */
+  | { kind: 'tide'; id: 'tide'; danger: 2; size: number; dir: string; dist: number; days: number | null };
 
 function weighted<T extends { weight: number }>(rng: Rng, list: readonly T[]): T | undefined {
   const total = list.reduce((n, x) => n + x.weight, 0);
@@ -47,6 +49,8 @@ export interface RollInputs {
   trader?: { site: string; today: boolean } | null;
   /** This morning's grid outage (B46), if any: always heard, like the trader. */
   outage?: { cause: 'storm' | 'brute'; name: string } | null;
+  /** The horde tide nearest home (B47), if any: always heard. */
+  tide?: { size: number; dir: string; dist: number; days: number | null } | null;
 }
 
 /**
@@ -62,6 +66,7 @@ export function rollMorning(rules: Rules, input: RollInputs): RadioEvent[] {
   if (input.rescue) out.push({ kind: 'rescue', id: 'rescue', danger: 0, final: input.rescue });
   if (input.trader) out.push({ kind: 'trader', id: 'trader', danger: 0, ...input.trader });
   if (input.outage) out.push({ kind: 'outage', id: 'outage', danger: 1, ...input.outage });
+  if (input.tide) out.push({ kind: 'tide', id: 'tide', danger: 2, ...input.tide });
   const extra = out.length - 1;
   let open = rules.table.filter((t) => t.from <= input.day && !(t.kind === 'horde' && (input.bigNight || input.points.length === 0)));
   while (out.length < want + extra && open.length > 0) {

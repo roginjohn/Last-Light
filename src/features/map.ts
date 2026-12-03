@@ -7,6 +7,7 @@ import { campaignOf } from '../sim/campaign/hook';
 import { getOutposts } from '../sim/outposts/handle';
 import { rosterOf } from '../sim/roster/hook';
 import { gridOf } from '../sim/grid/hook';
+import { tidesOf } from '../sim/tides/hook';
 import { getScout } from '../sim/scout';
 import { getClock } from '../sim/time';
 import type { MapBase, MapPin } from '../ui/map/types';
@@ -99,6 +100,12 @@ export const map: FeatureModule = {
       const grid = gridOf(sim);
       return { night: phase === 'dusk' || phase === 'night', ...(grid ? { grid: grid.map() } : {}) };
     };
+    /** Horde tides (B47): spotted ones on the map with where they're heading. */
+    const tidesKey = () => tidesOf(sim)?.version() ?? -1;
+    const tidesView = () => {
+      const t = tidesOf(sim);
+      return t ? { tides: t.map() } : {};
+    };
     onFrame((dt, camera) => {
       if (!views) return;
       base ??= views.mapBase(content, rook.home);
@@ -113,7 +120,7 @@ export const map: FeatureModule = {
       const live = livePins();
       // Only a change re-renders the map and minimap: standing still costs nothing.
       const trips = travel();
-      const key = `${JSON.stringify(trips)}${gridKey()},${Math.round(rx * 2)},${Math.round(rz * 2)},${Math.round(heading * 20)},${Math.round(yaw * 50)},${explore.version()},${live.map((p) => `${Math.round(p.x)}:${Math.round(p.z)}`).join(';')}`;
+      const key = `${JSON.stringify(trips)}${gridKey()},${tidesKey()},${Math.round(rx * 2)},${Math.round(rz * 2)},${Math.round(heading * 20)},${Math.round(yaw * 50)},${explore.version()},${live.map((p) => `${Math.round(p.x)}:${Math.round(p.z)}`).join(';')}`;
       if (key === last) return;
       last = key;
       hud.hasMap.value = true;
@@ -128,6 +135,7 @@ export const map: FeatureModule = {
         masts: { found: mastsFound(base), total: MASTS, ...(campaignOf(sim)?.progress() ?? {}) },
         ...(trips ? { travel: trips } : {}),
         ...gridView(),
+        ...tidesView(),
       };
     });
     debugValue('map.explored', () => getExplore(sim)?.count() ?? 0);

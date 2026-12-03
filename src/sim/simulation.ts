@@ -36,6 +36,8 @@ export interface WaterRules {
   body(x: number, z: number): 'lake' | 'river' | 'sea' | 'marsh' | 'flood' | null;
   /** Whether (x, z) is on a pier's deck (B27). */
   pier(x: number, z: number): boolean;
+  /** Takes a pier's deck away (a blown bridge, B47), or puts it back. */
+  blow(id: string, down: boolean): void;
 }
 
 export type SimSystem = (ctx: SimContext) => void;

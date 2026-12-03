@@ -18,6 +18,8 @@ export interface WaterWorld {
   ground?(x: number, z: number): number;
   body?(x: number, z: number): 'lake' | 'river' | 'sea' | 'marsh' | 'flood' | null;
   pier?(x: number, z: number): boolean;
+  /** Takes a pier's deck away (a blown bridge, B47), or puts it back. */
+  blow?(id: string, down: boolean): void;
 }
 
 export function registerWater(sim: Simulation, content: Content, world: WaterWorld): void {
@@ -31,6 +33,7 @@ export function registerWater(sim: Simulation, content: Content, world: WaterWor
     wadeScale: w.zombieWade,
     body: world.body ?? (() => null),
     pier: world.pier ?? (() => false),
+    blow: world.blow ?? (() => {}),
   };
   // Bodies stand on the drawn ground (on the bed when wading); a swimmer floats with his head out.
   sim.addSystem(

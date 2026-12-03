@@ -48,6 +48,12 @@ export interface MapView {
     zones: { area: readonly [number, number, number, number]; lit: boolean }[];
     lamps: { x: number; z: number }[];
   };
+  /** Horde tides once they've loaded (B47): spotted tides and their paths, lures, bridges. */
+  tides?: {
+    tides: { x: number; z: number; size: number; goal: 'lure' | 'glow' | 'home' | 'wander'; path: { x: number; z: number }[] }[];
+    lures: { x: number; z: number; kind: string }[];
+    bridges: { x: number; z: number; blown: boolean }[];
+  };
   /** Fast travel (B38), by pin id ('home' or an outpost's): the trip's game minutes, or why not. */
   travel?: Record<string, { minutes: number; why: string | null }>;
 }

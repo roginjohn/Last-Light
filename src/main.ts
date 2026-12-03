@@ -107,6 +107,8 @@ async function boot(): Promise<void> {
         strike: () => game.sim.commands.push('hazards/debugStrike', {}),
         spawnZombie: (zombie, dx, dz) => game.sim.commands.push('roster/debugSpawn', { zombie, dx, dz }),
         gridFix: (id = 'all') => game.sim.commands.push('grid/debugFix', { id }),
+        tidePlace: (x, z, size = 140, goal = 'home') => game.sim.commands.push('tides/debugPlace', { x, z, size, goal }),
+        tideKit: () => game.sim.commands.push('tides/debugKit', {}),
         survivorJoin: (role) => game.sim.commands.push('survivors/debugJoin', { role: role as never }),
       }),
     );

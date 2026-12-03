@@ -938,5 +938,113 @@
       "count": 1
     },
     "group": "medical"
+  },
+  {
+    "id": "firework",
+    "name": "Firework",
+    "station": "workbench-1",
+    "time": 12,
+    "inputs": [
+      {
+        "item": "fuel",
+        "count": 1
+      },
+      {
+        "item": "cloth",
+        "count": 1
+      },
+      {
+        "item": "tape",
+        "count": 1
+      },
+      {
+        "item": "scrap-metal",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "firework",
+      "count": 2
+    },
+    "group": "tool"
+  },
+  {
+    "id": "loop-radio",
+    "name": "Looping radio",
+    "station": "workbench-1",
+    "time": 20,
+    "inputs": [
+      {
+        "item": "electronics",
+        "count": 2
+      },
+      {
+        "item": "battery",
+        "count": 2
+      },
+      {
+        "item": "wire",
+        "count": 1
+      },
+      {
+        "item": "scrap-metal",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "loop-radio",
+      "count": 1
+    },
+    "group": "tool"
+  },
+  {
+    "id": "pumpkin-pile",
+    "name": "Pumpkin pile",
+    "station": "hand",
+    "time": 6,
+    "inputs": [
+      {
+        "item": "pumpkin",
+        "count": 5
+      }
+    ],
+    "output": {
+      "item": "pumpkin-pile",
+      "count": 1
+    },
+    "group": "tool"
+  },
+  {
+    "id": "bridge-charge",
+    "name": "Bridge charge",
+    "station": "workbench-1",
+    "time": 30,
+    "inputs": [
+      {
+        "item": "fuel",
+        "count": 4
+      },
+      {
+        "item": "electronics",
+        "count": 1
+      },
+      {
+        "item": "wire",
+        "count": 2
+      },
+      {
+        "item": "tape",
+        "count": 2
+      },
+      {
+        "item": "scrap-metal",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "bridge-charge",
+      "count": 1
+    },
+    "group": "tool"
   }
 ]

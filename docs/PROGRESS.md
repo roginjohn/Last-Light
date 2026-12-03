@@ -4,13 +4,13 @@
 
 ## Current state
 - **Milestone:** Milestone M5 · Depth (B40–B51) is under way. Milestone M4 · World and travel (B31–B39) is built. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B46 · Rekindle the Grid (done). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
+- **Last completed batch:** B47 · Horde Tides (done). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
 - **GitHub CI can't run right now:** GitHub won't start the CI job: "recent account payments have failed or your spending limit needs to be increased" (Settings → Billing & plans). At your request B31–B33 were merged (PR #40) on the local checks alone, and each batch since is merged the same way: the full verify, maintenance and single-core e2e run here first.
 - **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
 - **Waiting on you: the driving feel gate (B35).** Drive the pickup and the motorbike on the live build: on the road, off it, into a crowd, and turn round with the stick pointing behind you. Does it feel good? If not, what's wrong: too slidey, too stiff, too slow, the camera? (If it can't be made to feel right, the plan's fallback is a physics engine for vehicles.) A quick way in: `?debug=1`, then in the console `__lastLight.vehicleReady('pickup')` or `('motorbike')` beside you.
 - **Waiting on you: the boat feel gate (B36).** Row on Mirror Lake and the Alder River: pull away from the pier, turn, run into the shallows, tie up at the pier and leave one loose to watch it drift. Does rowing feel right (too slow, too twitchy, too tiring)? Does the bob and roll read as water? A quick way in: `?debug=1`, then `__lastLight.vehicleReady('rowboat')` or `('raft')` and walk to the Mirror Lake pier (the boat waits at its end).
 - **Waiting on you: G4, finish a short campaign.** Pause → Save → New game → **Custom**, set *Relay masts to repair* to 1 or 2 (shorter days if you like), Start. Find the masts (map), repair them (2 electronics, 3 wire, 1 battery each; hold E; it's loud), hold out through the Final Night two nights later, and be home at dawn. Was it worth it? Too long, too short, too hard? A quick way in: `?debug=1`, then `__lastLight.repairMast('relay-mast-1')`.
-- **Next batch:** **B47 · Horde Tides**, when you say go.
+- **Next batch:** **B48 · Signature sites**, when you say go.
 - **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
@@ -20,6 +20,7 @@
   - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
   - Did crafting and building costs, and food and water, feel right?
   I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) alongside the next batches.
+  - New in B47: Horde Tides. From day 3 two tides of 100–300 walk the map, about two tiles a day. The river stops them: they cross only at the Route 9 bridge and the new Mill bridge west of Millbrook. The morning radio says where the nearest one is and how many days it is from you; the Millbrook water tower (hold E at its foot) spots every tide in range, and spotted tides go on the map with their path. A tide that reaches home camps there and that night's horde is far bigger. You can't kill one, only steer it: set off a firework (crafted in pairs), leave a looping radio or a pile of 5 pumpkins, rig a car alarm with a battery (hold E at a car), or sound a vehicle's horn, and a tide in earshot turns toward it (its path on the map goes green). Lit zones (B46) pull them at night. Blow a bridge with a bridge charge (use it on the deck, then run: 8 s), and rebuild it later with planks, nails and logs. Near you a tide is real zombies; far off it's dust on the horizon. Is steering a tide satisfying? Is a camped night too much? A quick way in: `?debug=1`, then `__lastLight.tidePlace(30, 220)` (a tide south of home, walking for it) and `__lastLight.tideKit()` (two fireworks and a charge).
   - New in B46: Rekindle the Grid. Pinewood's power is out. Repair the north substation (2 electronics, 3 wire, 2 scrap metal; hold E; it's loud), then the downed lines (2 wire each, at the snapped poles) to light the zones one by one. A lit zone's streetlights come on at dusk: zombies under them are seen and slowed. The Route 9 pump gives fuel, freezers frozen dinners, chargers batteries (refilled each dawn); your flashlight charges there; a claimed outpost gets an electric fence; with Pinewood Street lit, home's power gets 400 W. But lit zones hum and draw more zombies by day, storms bring lines down and, late on, Brutes wreck substations (the radio says where). At night the map shows what you've lit. Is the grid worth the upkeep? A quick way in: `?debug=1`, then `__lastLight.gridFix('all')` (or a single id such as `'north-substation'`), and skip to dusk.
   - New in B45: the full zombie roster. Crawlers hide under cars and in the grass out of town and grab your legs if you walk onto one: sweep the flashlight ahead or let Scout lead (his nose finds them). A Screamer that sees you stops and draws breath; kill or stagger it before it shrieks, or everything within 100 m comes. A Bloater bursts into a toxic cloud when it dies: use a trap, keep your distance, or wear the gas mask. From night 15 walkers wear scrap armor (blunt weapons and traps), from night 20 Screamers come in threes, from night 25 the boss brings escorts; the radio warns at dusk. Three roaming hordes drift toward noise; once spotted they're on the map. Pause → Character has the field guide. Do the nights feel varied now? Is any type unfair? A quick way in: `?debug=1`, then `__lastLight.spawnZombie('screamer', 0, 6)` (or `'crawler'`, `'bloater'`, `'armored-walker'`).
   - New in B44: weather that changes plans. Rain and storms hide your noise (−30%, −40%) and shorten zombies' sight; the Radio tab lists each day's effects and the next five days. Storms throw lightning: build a lightning rod (power tab) near your floodlights, or one goes out or a wooden wall catches fire. Fire spreads between wooden pieces (never in the rain): carry a water bottle and press E by the flames. Nights away from home chill you (faster when wet; the field jacket helps); hot days heat you. The St. Agnes quarantine and the Route 9 spill are toxic: wear a gas mask with filters. In the rain the stash fills with water. Does the weather change what you do each day? A quick way in: `?debug=1`, then `__lastLight.strike()` or `__lastLight.ignite(0)`.
@@ -68,6 +69,43 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B47 · Horde Tides (2026-12-03)
+**Done** (ADR 0052). A tide can be steered away from home.
+- **Tides:** two of 100–300 form from day 3 (at least 260 m from home) and walk about two tiles a day on a tile graph: dry edges only, so the river and the sea block them and only bridges cross. The goal is the newest lure in earshot, else a lit zone at dusk or night, else home (40%), else a wander.
+- **Home:** a tide that reaches home camps. By day it raises that night's budget, and at nightfall it strikes and is spent. Lured away before dusk, the night is ordinary.
+- **Lures:**
+  - the firework (crafted ×2; 420 m, 20 s);
+  - the looping radio (240 m, a day);
+  - the pumpkin pile (5 pumpkins; 140 m, 3 days, silent);
+  - a car alarm rigged with a battery (300 m, 2 min);
+  - the vehicle horn (260 m).
+
+  Lure noise isn't Rook's: it doesn't grow the night.
+- **Bridges:**
+  - The bridge charge blows the Route 9 bridge or the new Mill bridge after an 8 s fuse. It hurts within 10 m, and half a tide on the deck is lost.
+  - A blown deck no longer carries anyone, and every tide re-plans.
+  - Rebuild with 16 planks, 10 nails and 6 logs.
+- **Near Rook:** a tide is up to 24 real zombies, refilled as they die; each kill comes off its size.
+- **Forecast:** the morning radio's tide card (size, direction, distance, days away), the Millbrook water tower lookout, and spotting within 150 m.
+- **Roamers** thin where a tide passed.
+- **On screen:**
+  - the map: a red mass labelled "Horde tide · ~N", its path red and dotted while it walks on its own and green and dashed once steered, lure rings, and blown-bridge crosses;
+  - the world: dust over far tides, lure models (firework sparks, the radio's blinking light, pumpkins, a flashing car alarm), the charge, the blast and broken deck stubs;
+  - prompts and feed lines.
+- **Startup** is 246.5 kB; the tides load after it.
+
+**Verified**
+- 689 unit tests pass. New for B47 (15):
+  - **tide pathing:** edges stay dry; with both bridges blown the north is cut off; a tide walks about two tiles a day and camps at home; a lure out of pull isn't heard; the horn and a car alarm turn one; a lit zone pulls it at night;
+  - **can't cross deep water:** with both bridges blown, a tide north of the river never reaches home;
+  - **steered away from home:** a firework turns a homeward tide, which reaches the lure instead;
+  - a camped tide makes a bigger night, then strikes; lured away, the night is ordinary;
+  - bodies near Rook; the forecast; the roamers' sweep; the lookout and rebuilding; saves.
+- A new e2e test: a tide placed walking for home shows on the map with its red path; a firework used from the backpack turns it, and its path goes green.
+- The verify set and maintenance pass. The single-core e2e run: 182 passed, 5 failed, 14 skipped. All five were one-core timeouts seen before (the three-tile walk and four phone screenshots), and all pass on a rerun with normal cores. GitHub CI still can't start (billing).
 
 ---
 

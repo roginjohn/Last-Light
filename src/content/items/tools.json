@@ -92,5 +92,49 @@
     "use": {
       "fish": "net"
     }
+  },
+  {
+    "id": "firework",
+    "name": "Firework",
+    "category": "tool",
+    "stack": 5,
+    "weight": 0.4,
+    "description": "Set it down and run: a minute of bangs and light that turns a horde tide from far off.",
+    "use": {
+      "tide": "firework"
+    }
+  },
+  {
+    "id": "loop-radio",
+    "name": "Looping radio",
+    "category": "tool",
+    "stack": 2,
+    "weight": 1.2,
+    "description": "A radio on a loop of static and old songs. Set down, it calls a tide for a day.",
+    "use": {
+      "tide": "radio"
+    }
+  },
+  {
+    "id": "pumpkin-pile",
+    "name": "Pumpkin pile",
+    "category": "tool",
+    "stack": 2,
+    "weight": 6,
+    "description": "Pumpkins left to rot. The smell draws a near tide for days, quietly.",
+    "use": {
+      "tide": "pile"
+    }
+  },
+  {
+    "id": "bridge-charge",
+    "name": "Bridge charge",
+    "category": "tool",
+    "stack": 1,
+    "weight": 3,
+    "description": "Set it at a bridge over the river. Once the deck is gone, tides can't cross there.",
+    "use": {
+      "tide": "charge"
+    }
   }
 ]

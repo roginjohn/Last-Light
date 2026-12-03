@@ -24,6 +24,12 @@ const Icon: Record<RadioCard['kind'], JSX.Element> = {
       <path d="M3 21 21 3" stroke="#b9473e" stroke-width="2" />
     </svg>
   ),
+  tide: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M2 15c3-3 5-3 8 0s5 3 8 0 3-2 4-2v5H2Z" fill="#8e9f7a" />
+      <path d="M2 11c3-3 5-3 8 0s5 3 8 0" fill="none" stroke="#b9473e" stroke-width="1.6" stroke-dasharray="2 2" />
+    </svg>
+  ),
   horde: (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <rect x="6" y="4" width="12" height="13" rx="4" fill="#8e9f7a" />
