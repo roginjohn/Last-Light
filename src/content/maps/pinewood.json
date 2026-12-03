@@ -96,6 +96,15 @@
           "deck": 0.15
         },
         {
+          "id": "mill-bridge",
+          "x": -168,
+          "z": -47,
+          "len": 24,
+          "width": 4,
+          "axis": "z",
+          "deck": 0.15
+        },
+        {
           "id": "gull-bay-jetty",
           "x": 257,
           "z": -84,

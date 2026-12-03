@@ -3,7 +3,7 @@ import { getBase } from '../sim/base';
 import { registerGrid, type Grid } from '../sim/grid';
 import { getInventory } from '../sim/inventory';
 import { playerOf } from '../sim/player';
-import { setMapOverlay } from '../ui/map/draw';
+import { addMapOverlay } from '../ui/map/draw';
 import { EN_GRID as G } from '../ui/strings/enGrid';
 import type * as GridRender from '../render/features/grid';
 import { feedOf, ownPrompt, type Prompt } from './prompt';
@@ -23,7 +23,7 @@ export function installGrid({ sim, content, scene, hud, quality, onFrame, ground
 
   let fx: ReturnType<typeof GridRender.createGridFx> | null = null;
   void import('../render/features/grid').then((m) => (fx = m.createGridFx(scene, grid, rules, groundHeight, quality)));
-  void import('../ui/map/gridOverlay').then((m) => setMapOverlay(m.drawGridOverlay));
+  void import('../ui/map/gridOverlay').then((m) => addMapOverlay(m.drawGridOverlay, 0));
 
   const feed = feedOf(hud);
   const itemName = (id: string) => (content.items.has(id) ? content.items.get(id).name : id).toLowerCase();

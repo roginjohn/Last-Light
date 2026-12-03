@@ -130,6 +130,10 @@ src/
 │  │                     streetlights as a perception ground field (lamps.ts), services (pump, freezer, charger), charging,
 │  │                     electric fences, outages at dawn; hook.ts (gridOf: base power feed, roamer draw, the radio's
 │  │                     outage, the map); save part
+│  ├─ tides/             registerTides (ADR 0052): horde tides on a tile graph (graph.ts: dry edges, bridges, Dijkstra, pure),
+│  │                     tide.ts (form, steer by lure > glow > home > wander, advance, camp), work.ts (lures from the pack,
+│  │                     car alarms, the bridge charge and fuse, rebuilding, the lookout), bodies.ts (zombies near Rook),
+│  │                     save.ts; hook.ts (tidesOf: the radio's forecast, roamers' sweep, the map)
 │  ├─ radio/             registerRadio (ADR 0030, 0049): weather each day (noise scale, wet; 5-day forecast); a bench hears 2–3 seeded messages (roll.ts, pure); supply crate; horde warning → director
 │  │                     (never dies), saves; brain.ts (his behaviour tree), steer.ts (gates and corners), types.ts
 │  ├─ traps/             registerTraps: spike strips, barbed wire (a slow field), tripwire alarms; uses, rearming; saves uses
@@ -207,6 +211,8 @@ src/
 │                        scout.ts (Scout's visual and clips player, nose markers, "WOOF!", B24; lazy chunk)
 │                        grid.ts (far lights, ground pools, nearest point lights, substation hum, sparks, snapped
 │                        poles, service models; B46; lazy chunk)
+│                        tides.ts (dust over far tides, lure models and their lights, the charge, the blast, broken
+│                        deck stubs; B47; lazy chunk)
 │                        garage.ts (donors in the world, B34; lazy chunk), vehicles.ts (vehicles through the render bridge, part by
 │                        part, tilted to the ground, boats rolled by their hull; the headlight spot; B35–B36; lazy chunk)
 │                        fishing.ts draws trap floats and registers the cleaning table's model (B43);
@@ -237,7 +243,7 @@ src/
 │  ├─ inventory/         InventoryScreen.tsx (desktop mockup 08 / phone mockup 38 layouts, Backpack and Crafting tabs, keyboard), Slot.tsx,
 │  │                     Details.tsx (details + phone action panel), useSlotDrag.ts (mouse drag, long-press drag),
 │  │                     ItemIcon.tsx, types.ts, phone.css
-│  ├─ map/               the map (B32): draw.ts (flat map drawing, projection, pins, bearings; setMapOverlay, B46), gridOverlay.ts (the night map, lazy), MapPanel.tsx (the Map tab),
+│  ├─ map/               the map (B32): draw.ts (flat map drawing, projection, pins, bearings; addMapOverlay, B46–B47), gridOverlay.ts (the night map, lazy), tidesOverlay.ts (tides and their paths, lazy), MapPanel.tsx (the Map tab),
 │  │                     Minimap.tsx (the HUD's minimap), types.ts, map.css
 │  └─ strings/           every UI string: en.ts (+ enLoop.ts, B18 on); enMenus.ts holds the menus' strings, which load with the menus (ADR 0028)
 └─ dev/

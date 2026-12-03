@@ -49,7 +49,7 @@
 | F42 | Weather effects, forecast, lightning rod; fire spread, cold/heat, toxic zones and masks | 1.0 | B44 | Done |
 | F43 | Crawler, Screamer, Bloater, horde boss, evolving zombies, roaming hordes | 1.0 | B45 | Done |
 | F44 | **Rekindle the Grid** | 1.0 | B46 | Done |
-| F45 | **Horde Tides** | 1.0 | B47 | Planned |
+| F45 | **Horde Tides** | 1.0 | B47 | Done |
 | F46 | Signature sites, lock-and-key, safe rooms | 1.0 | B48 | Planned |
 | F47 | Shipyard, trawler, full boat upgrades; van, armored truck, vehicle customization | 1.0 | B49 | Planned |
 | F48 | Full weapon roster, throwables, mods, forge | 1.0 | B50 | Planned |

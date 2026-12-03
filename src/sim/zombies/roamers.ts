@@ -6,6 +6,7 @@ import { getClock } from '../time';
 import type { Simulation } from '../simulation';
 import type { Zombies } from '.';
 import { gridOf } from '../grid/hook';
+import { tidesOf } from '../tides/hook';
 
 /** Seconds between looks at where Rook is. */
 const EVERY = 1;
@@ -74,7 +75,8 @@ export function registerRoamers(
     const ring = dangerAt(def, home, cx, cz);
     const rng = new Rng(`${def.seed}/${tile.id}/roamers/${day}`);
     let placed = 0;
-    const want = Math.round(ring.roamers * (gridOf(sim)?.drawAt(cx, cz) ?? 1)); // a lit zone draws more (B46)
+    // A lit zone draws more (B46); a tide that passed swept them along (B47).
+    const want = Math.round(ring.roamers * (gridOf(sim)?.drawAt(cx, cz) ?? 1) * (tidesOf(sim)?.sweptAt(cx, cz) ?? 1));
     for (let tries = 0; tries < want * 12 && placed < want && roamers.length < MAX; tries++) {
       const x = rng.range(tile.minX + 2, tile.maxX - 2),
         z = rng.range(tile.minZ + 2, tile.maxZ - 2);

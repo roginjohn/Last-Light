@@ -75,6 +75,16 @@ export const EN_RADIO = {
     whenLabel: 'repair',
     when: 'Wire and parts',
   },
+  tide: {
+    title: (size: number) => `Horde tide · ~${size}`,
+    coming: (dir: string, metres: number, days: number) =>
+      days <= 0
+        ? `"It's at your door. The tide from the ${dir} is camped round your place: tonight, it's coming over the walls. Lure it off before dark."`
+        : `"A tide's moving your way from the ${dir}, ${metres} m out, two tiles a day. Turn it with noise, or cut it off at a bridge."`,
+    elsewhere: (dir: string, metres: number) => `"A tide's drifting ${metres} m to your ${dir}. Not heading your way. Yet."`,
+    whenLabel: 'reaches you',
+    when: (days: number | null) => (days === null ? 'Not coming' : days <= 0 ? 'Tonight' : days === 1 ? '1 day' : `${days} days`),
+  },
   horde: {
     title: 'Horde warning',
     body: (side: string) => `A large horde is moving in from the ${side}. Expect a heavy night from that side.`,

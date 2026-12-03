@@ -14,8 +14,10 @@ export const UseEffectSchema = v.pipe(
     cures: v.optional(v.boolean()),
     /** Fishing gear used from the inventory (B43): set a fish trap at the shore, or throw a cast net. */
     fish: v.optional(v.picklist(['trap', 'net'])),
+    /** Horde Tides (B47): set down a lure (a firework, a looping radio, a pumpkin pile), or a charge at a bridge. */
+    tide: v.optional(v.picklist(['firework', 'radio', 'pile', 'charge'])),
   }),
-  v.check((u) => !!(u.food || u.water || u.health || u.cures || u.fish), 'a use effect must do something'),
+  v.check((u) => !!(u.food || u.water || u.health || u.cures || u.fish || u.tide), 'a use effect must do something'),
 );
 
 const Need = v.strictObject({

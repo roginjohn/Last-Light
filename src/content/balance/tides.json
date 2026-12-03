@@ -1,0 +1,49 @@
+{
+  "count": 2,
+  "from": 3,
+  "size": [100, 300],
+  "tilesPerDay": 2,
+  "minFromHome": 260,
+  "homeChance": 0.4,
+  "reform": 3,
+  "graph": { "maxDepth": 0.3, "road": 6, "roadCost": 0.7 },
+  "bodies": { "near": 70, "far": 110, "max": 24, "spread": 12, "refill": 4, "runners": 0.15, "crawlers": 0.1 },
+  "spot": 150,
+  "home": { "reach": 70, "perBudget": 120, "maxBudget": 2.5 },
+  "glow": 220,
+  "sweep": { "roamers": 0.25, "days": 2 },
+  "linger": 120,
+  "maxLures": 6,
+  "lures": {
+    "firework": { "item": "firework", "pull": 420, "seconds": 20, "noise": 80, "noiseEvery": 2 },
+    "radio": { "item": "loop-radio", "pull": 240, "seconds": 810, "noise": 25, "noiseEvery": 6 },
+    "pile": { "item": "pumpkin-pile", "pull": 140, "seconds": 2430, "noise": 0, "noiseEvery": 10 },
+    "alarm": {
+      "pull": 300,
+      "seconds": 120,
+      "noise": 60,
+      "noiseEvery": 3,
+      "cost": [{ "item": "battery", "count": 1 }],
+      "hold": 2,
+      "reach": 3
+    },
+    "horn": { "pull": 260, "seconds": 5 }
+  },
+  "bridges": [
+    { "id": "route-9-bridge", "name": "the Route 9 bridge" },
+    { "id": "mill-bridge", "name": "Mill bridge" }
+  ],
+  "charge": { "item": "bridge-charge", "reach": 14, "fuse": 8, "blast": 10, "damage": 40, "noise": 150 },
+  "rebuild": {
+    "cost": [
+      { "item": "planks", "count": 16 },
+      { "item": "nails", "count": 10 },
+      { "item": "logs", "count": 6 }
+    ],
+    "hold": 8,
+    "reach": 5,
+    "noise": 30
+  },
+  "lookouts": [{ "id": "millbrook-water-tower", "name": "the Millbrook water tower", "x": -130, "z": 15, "range": 320 }],
+  "lookout": { "hold": 2, "reach": 7 }
+}

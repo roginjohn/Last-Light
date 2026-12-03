@@ -175,6 +175,14 @@ export class Water {
   }
 
   private readonly pierDefs: readonly PierDef[];
+  /** Piers that are down (B47: a blown bridge): no deck to stand on. */
+  private readonly down = new Set<string>();
+
+  /** A bridge blown (B47), or rebuilt. */
+  setDown(id: string, down: boolean): void {
+    if (down) this.down.add(id);
+    else this.down.delete(id);
+  }
 
   private readonly bank: number;
 
@@ -190,6 +198,7 @@ export class Water {
   /** The pier under (x, z), or null. */
   pierAt(x: number, z: number): PierDef | null {
     for (const p of this.pierDefs) {
+      if (this.down.has(p.id)) continue;
       const [along, across] = p.axis === 'x' ? [x - p.x, z - p.z] : [z - p.z, x - p.x];
       if (Math.abs(along) <= p.len / 2 && Math.abs(across) <= p.width / 2) return p;
     }
@@ -273,11 +282,13 @@ export function waterOf(map: { depthAt(x: number, z: number): number; standAt(x:
   ground(x: number, z: number): number;
   body(x: number, z: number): WaterKind | null;
   pier(x: number, z: number): boolean;
+  blow(id: string, down: boolean): void;
 } {
   return {
     depth: map.depthAt,
     ground: map.standAt,
     body: (x, z) => map.water.bodyAt(x, z)?.kind ?? null,
     pier: (x, z) => map.water.pierAt(x, z) !== null,
+    blow: (id, down) => map.water.setDown(id, down),
   };
 }

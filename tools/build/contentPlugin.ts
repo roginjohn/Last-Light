@@ -26,6 +26,7 @@ const LATE_BALANCE = [
   'hazards',
   'roster',
   'grid',
+  'tides',
 ] as const;
 /** Kinds whose descriptions only menus show: served apart (ADR 0028), so they load with those menus. */
 const TEXT_KINDS = ['items', 'structures', 'tech'] as const;
