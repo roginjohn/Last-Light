@@ -16,11 +16,14 @@ type Rules = NonNullable<Content['balance']['hazards']>['fire'];
  * Fire at the base (B44, GAME_PLAN §7): a burning piece takes `dps` for `burn` seconds (or until it
  * falls); each second it may catch one flammable piece within `reach` (`spread`), but never more than
  * `max` burn at once and never in wet weather. So a fire is bounded: in time (every fire burns out),
- * in number (`max`), and by the weather.
+ * in number (`max`), and by the weather. A piece burns once per fire: a fire ends when nothing unburned
+ * is left within reach.
  */
 export class Fires {
   /** Wall → seconds left burning. */
   readonly burning = new Map<number, number>();
+  /** Pieces this fire already burned: they don't catch again until every fire is out (so a fire always ends). */
+  private readonly charred = new Set<number>();
   private tick = 0;
 
   constructor(
@@ -36,7 +39,7 @@ export class Fires {
   }
 
   ignite(ctx: SimContext | null, i: number, how: 'lit' | 'spread', events: SimContext['events']): boolean {
-    if (!this.flammable(i) || this.burning.has(i) || this.burning.size >= this.rules.max) return false;
+    if (!this.flammable(i) || this.burning.has(i) || this.charred.has(i) || this.burning.size >= this.rules.max) return false;
     this.burning.set(i, this.rules.burn);
     (ctx?.events ?? events).emit('hazards/fire', { wall: i, what: how });
     return true;
@@ -61,7 +64,7 @@ export class Fires {
 
   /** One step: once a second, damage, burning out, and (dry weather only) spreading. */
   step(ctx: SimContext, wet: boolean): void {
-    if (!this.burning.size) return;
+    if (!this.burning.size) return void this.charred.clear();
     this.tick += ctx.dt;
     if (this.tick < 1) return;
     const dt = this.tick;
@@ -70,6 +73,7 @@ export class Fires {
     for (const [i, left] of [...this.burning]) {
       if (W.exists[i] !== 1 || W.active[i] !== 1 || left - dt <= 0) {
         this.burning.delete(i);
+        this.charred.add(i);
         ctx.events.emit('hazards/fire', { wall: i, what: 'out' });
         continue;
       }

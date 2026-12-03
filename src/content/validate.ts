@@ -94,7 +94,8 @@ export function parseContent(files: Readonly<Record<string, unknown>>): { conten
     }
   }
   for (const [section, schema] of Object.entries(BALANCE_SCHEMAS)) {
-    if (!(section in balance) && schema.type !== 'optional') issues.push({ file: `balance/${section}.json`, where: '', message: 'missing balance file' });
+    if (!(section in balance) && schema.type !== 'optional')
+      issues.push({ file: `balance/${section}.json`, where: '', message: 'missing balance file' });
   }
   for (const name of Object.keys(collected) as CollectionName[]) checkUniqueIds(name, collected, issues);
   checkReferences(collected, issues);

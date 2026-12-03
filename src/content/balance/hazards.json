@@ -8,7 +8,7 @@
   "fire": {
     "burns": ["wood-wall", "wood-gate", "sawhorse", "bunk", "compost-bin", "scarecrow", "garden-bed", "field", "seed-store"],
     "burn": 45,
-    "dps": 4,
+    "dps": 2,
     "spread": 0.08,
     "reach": 2.2,
     "max": 6,
