@@ -1,6 +1,6 @@
 import { query } from 'bitecs';
 import type { FeatureModule } from '../app/featureModule';
-import { registerZombieCrowds } from '../render/features/zombies';
+import { registerZombieCrowds, zombieCrowd } from '../render/features/zombies';
 import { CROWD_CLIP } from '../render/crowd';
 import { AiState } from '../sim/ai/brain';
 import { registerZombies } from '../sim/zombies';
@@ -24,10 +24,11 @@ export const zombies: FeatureModule = {
       debugValue('zombies.roamers', roamers.count);
     }
     debugValue('zombies.heroes', () => [...visuals.values()].reduce((n, v) => n + v.heroCount, 0));
-    // Hit reactions and deaths on the crowd visuals (B08).
-    const byKind = new Map(content.zombies.all.map((z) => [`zombie/${z.id}`, visuals.get(z.visual)]));
+    // Hit reactions and deaths on the crowd visuals (B08); late archetypes' crowds come later (B45).
+    const byKind = new Map(content.zombies.all.map((z) => [`zombie/${z.id}`, z.visual]));
+    const crowdOf = (eid: number) => zombieCrowd(sim, byKind.get(sim.c.Visual.kind[eid] ?? '') ?? '');
     sim.events.on('combat/hit', (e) => {
-      const visual = byKind.get(sim.c.Visual.kind[e.target] ?? '');
+      const visual = crowdOf(e.target);
       if (!visual) return;
       if (e.killed) {
         visual.kill(e.target, 'zombie-death', CROWD_CLIP.dead);
@@ -37,7 +38,7 @@ export const zombies: FeatureModule = {
     });
     // Claws (B09) and wall-banging (B10): hero zombies swipe or pound while attacking.
     sim.events.on('ai/attack', (e) => {
-      const visual = byKind.get(sim.c.Visual.kind[e.eid] ?? '');
+      const visual = crowdOf(e.eid);
       if (e.start) visual?.playOn(e.eid, e.kind === 'bang' ? 'zombie-bang' : 'zombie-claw');
       else visual?.stopOn(e.eid);
     });

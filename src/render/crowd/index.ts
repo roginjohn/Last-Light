@@ -1,4 +1,4 @@
-import { BuildKit, character, type CharacterRig } from '../../assets';
+import { BuildKit, character, type CharacterKind, type CharacterRig } from '../../assets';
 import { ZOMBIE_CLIPS } from '../../assets/clips/zombie';
 import { bakeClips, crowdGeometry } from './bake';
 import { CrowdBatch } from './batch';
@@ -6,10 +6,14 @@ import { CrowdBatch } from './batch';
 export { CrowdBatch } from './batch';
 export { HeroCrowd } from './heroes';
 
+/** Archetypes built at startup; the late ones (B45: Crawler, Screamer, Bloater, armored) come with the roster chunk. */
 export type CrowdArchetype = 'walker' | 'runner' | 'brute' | 'drowned';
 
 /** Shirt colour in crowd builds; those parts take each instance's tint instead. */
 const TINT_MARKER = '#ffffff';
+
+/** Builds a crowd-LOD rig whose shirt parts are drawn in `shirt` (the tint marker). */
+export type CrowdRigBuilder = (kit: BuildKit, shirt: string) => CharacterRig;
 
 /** Shirt tints per archetype (the hero builder's palette), so a crowd doesn't look cloned. */
 export const CROWD_TINTS: Readonly<Record<CrowdArchetype, readonly string[]>> = {
@@ -27,14 +31,15 @@ export const CROWD_CLIP = { shamble: 0, lurch: 1, idle: 2, claw: 3, bang: 4, dea
  * and the baked zombie clips. Baking runs at load (about 4 ms per archetype on a desktop CPU; ADR 0006).
  */
 export function createZombieCrowd(
-  archetype: CrowdArchetype,
+  archetype: string,
   capacity: number,
   shadows: boolean,
   heroCapacity = 0,
   seed = 'zombie-crowd',
+  build: CrowdRigBuilder = (k, shirt) => character(k, archetype as CharacterKind, { lod: 'crowd', shirt, phase: 0, stride: 0 }),
 ): { batch: CrowdBatch; rig: CharacterRig } {
   const kit = new BuildKit(`${seed}-${archetype}`);
-  const rig = character(kit, archetype, { lod: 'crowd', shirt: TINT_MARKER, phase: 0, stride: 0 });
+  const rig = build(kit, TINT_MARKER);
   const bake = bakeClips(rig, ZOMBIE_CLIPS);
   return { batch: new CrowdBatch(crowdGeometry(rig, TINT_MARKER), bake, capacity, shadows, heroCapacity), rig };
 }

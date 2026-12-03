@@ -1,3 +1,4 @@
+import type { FieldGuideView } from '../roster/types';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { useFocusTrap } from '../controls';
@@ -31,6 +32,8 @@ export interface PauseMenuProps {
   skills?: SkillsView | null;
   /** The fish log (B27), shown on the Character page. */
   fishLog?: FishLogView | null;
+  /** The field guide (B45), shown on the Character page. */
+  guide?: FieldGuideView | null;
   /** Saves (B21), for the Save page; null on test pages (no saves). */
   saves?: { v: NonNullable<HudStore['saves']['value']>; a: HudStore['actions']['saves'] } | null;
 }
@@ -104,7 +107,7 @@ export function PauseMenu(props: PauseMenuProps): JSX.Element {
             {shown === 'settings' && <QuickSettings store={props.store} activeGraphics={props.activeGraphics} onReload={props.onReload} />}
             {shown === 'touch' && <TouchSettings store={props.store} />}
             {shown === 'help' && <Help touch={props.touch} />}
-            {shown === 'character' && props.skills && <Character v={props.skills} fish={props.fishLog} />}
+            {shown === 'character' && props.skills && <Character v={props.skills} fish={props.fishLog} guide={props.guide} />}
             {shown === 'save' && props.saves && <SavePage v={props.saves.v} a={props.saves.a} />}
           </div>
         </div>

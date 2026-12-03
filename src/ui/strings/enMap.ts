@@ -34,6 +34,7 @@ export const EN_MAP = {
     scout: 'Scout',
     vehicle: 'Donor vehicle',
     outpost: 'Outpost',
+    horde: 'Roaming horde',
   },
   travel: (minutes: number) => `Fast travel · ~${minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`}`,
   travelWhy: {

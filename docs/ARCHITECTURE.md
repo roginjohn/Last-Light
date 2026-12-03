@@ -6,7 +6,7 @@
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
-├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, power, scout, radio, garage, driving, water, fishing, farming, crafting, progression, audio; outposts, campaign, survivors, trader with their …Live.ts chunks); index.ts = FEATURES; audioRoutes.ts (lazy) bridges game events to the audio layer;
+├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, power, scout, radio, garage, driving, water, fishing, farming, crafting, progression, audio; outposts, campaign, survivors, trader, hazards, roster with their …Live.ts chunks); index.ts = FEATURES; audioRoutes.ts (lazy) bridges game events to the audio layer;
 │                        views/ (craftingView, buildView, progressView: lazy view builders; shared.ts: leaf helpers only, ADR 0023)
 ├─ app/
 │  ├─ game.ts            composes sim + renderer + input + screens + features; runs the loop; layout watcher,
@@ -122,6 +122,10 @@ src/
 │  │                     at dawn, the cast net, the spear in the shallows)
 │  ├─ hazards/           registerHazards (ADR 0049): lightning and the rod, fire (fire.ts: bounded spread, douse with E),
 │  │                     warmth (warmth.ts, pure), toxic zones and the gas mask's filter, the rain tank; save part
+│  ├─ roster/            registerRoster (ADR 0050): crawler.ts (hide, grab; light, Scout's nose and hits reveal), screamer.ts
+│  │                     (draw breath, shriek: alert within 100 m, cut off by a kill or stagger), bloater.ts (toxic cloud on
+│  │                     death; the gas mask), hordes.ts (roaming hordes: dots that drift to noise, bodies near Rook, spotted
+│  │                     on the map, reform), the field guide; hook.ts (rosterOf: the map's spotted hordes); save part
 │  ├─ radio/             registerRadio (ADR 0030, 0049): weather each day (noise scale, wet; 5-day forecast); a bench hears 2–3 seeded messages (roll.ts, pure); supply crate; horde warning → director
 │  │                     (never dies), saves; brain.ts (his behaviour tree), steer.ts (gates and corners), types.ts
 │  ├─ traps/             registerTraps: spike strips, barbed wire (a slow field), tripwire alarms; uses, rearming; saves uses
@@ -186,10 +190,11 @@ src/
 │  │                     actions, crossfades, procedural lean/breathing/look-at); dogPose.ts (Scout's clip player, B24)
 │  ├─ crowd/             instanced animated crowds (ADR 0006): bake.ts (clips → texture, joint-space geometry),
 │  │                     material.ts (skinning shader patch + depth), batch.ts (CrowdBatch: instancing, culling,
-│  │                     hero rows), heroes.ts (HeroCrowd: CPU-posed nearest zombies, phase hand-over)
+│  │                     hero rows), heroes.ts (HeroCrowd: CPU-posed nearest zombies, phase hand-over); createZombieCrowd takes a rig builder (B45)
 │  ├─ colliders.ts       extractColliders(): builder footprints → world boxes for the sim
 │  ├─ vfx/               pooled effects: particles.ts, decals.ts (shader fade), damageNumbers.ts (DOM pool)
-│  └─ features/          player.ts (Rook + crowbar, Animator), zombies.ts (hero crowds), combatFx.ts (gore tiers),
+│  └─ features/          player.ts (Rook + crowbar, Animator), zombies.ts (hero crowds per archetype; addLateZombieCrowds
+│                        registers archetypes after startup, B45), combatFx.ts (gore tiers),
 │                        base.ts (instanced barricades and rubble, splinters, gates, station models), bags.ts (dropped bags),
 │                        scavenge.ts (gather nodes: one baked batch, rebuilt when a node is spent or grows back),
 │                        stealth.ts (flashlight spot light and beam, noise ring, ? and ! markers as instanced billboards),
@@ -200,6 +205,8 @@ src/
 │                        part, tilted to the ground, boats rolled by their hull; the headlight spot; B35–B36; lazy chunk)
 │                        fishing.ts draws trap floats and registers the cleaning table's model (B43);
 │                        hazards.ts (flames, toxic haze, the lightning bolt and flash, the lightning rod's model; B44; lazy chunk)
+│                        roster.ts (the Crawler, Screamer, Bloater and armored crowds from assets/builders/roster.ts, shriek
+│                        rings, cloud domes; B45; lazy chunk)
 │                        farming.ts also registers the farm's piece models with base.ts (addPieceModels, B42)
 │                        trader.ts (Mack and his cart where he trades today; B41; lazy chunk)
 │                        survivors.ts (a figure each, walking or lying in a bunk, with a DOM label over the head; B40; lazy chunk)

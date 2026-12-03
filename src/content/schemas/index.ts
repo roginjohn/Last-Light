@@ -18,6 +18,7 @@ import { OutpostsBalanceSchema } from './outposts';
 import { SurvivorsBalanceSchema } from './survivors';
 import { TraderBalanceSchema } from './trader';
 import { HazardsBalanceSchema } from './hazards';
+import { RosterBalanceSchema } from './roster';
 import { PartSchema, VehiclesBalanceSchema } from './vehicles';
 
 /**
@@ -92,7 +93,7 @@ export const WeaponSchema = v.pipe(
   v.check((w) => w.windup < w.cooldown, 'windup must be shorter than cooldown'),
 );
 
-const ZOMBIE_VISUALS = ['walker', 'runner', 'brute', 'drowned'] as const;
+const ZOMBIE_VISUALS = ['walker', 'runner', 'brute', 'drowned', 'crawler', 'screamer', 'bloater', 'armored'] as const;
 
 export const ZombieSchema = v.strictObject({
   id: Id,
@@ -101,7 +102,8 @@ export const ZombieSchema = v.strictObject({
   visual: v.picklist(ZOMBIE_VISUALS),
   /** Behavior tree archetype (B09): walkers crowd in, runners rush and flank, brutes push through. */
   /** drowned (B33): lurks in shallow water, quick in it and slow out of it, and can go into deep water. */
-  behavior: v.picklist(['walker', 'runner', 'brute', 'drowned']),
+  /** crawler, screamer, bloater (B45): hides and grabs legs; shrieks to call the crowd; bursts into a toxic cloud. */
+  behavior: v.picklist(['walker', 'runner', 'brute', 'drowned', 'crawler', 'screamer', 'bloater']),
   health: Positive,
   /** Collision radius, metres. */
   radius: v.pipe(v.number(), v.gtValue(0), v.maxValue(1.5)),
@@ -252,6 +254,8 @@ export const BALANCE_SCHEMAS = {
   trader: v.optional(TraderBalanceSchema),
   /** Hazards: lightning, fire, warmth, toxic zones, the rain tank (B44). */
   hazards: v.optional(HazardsBalanceSchema),
+  /** The full zombie roster: Crawler, Screamer and Bloater rules, roaming hordes, the radio's warnings (B45). */
+  roster: v.optional(RosterBalanceSchema),
   /** The open world: the map played, tile streaming and the world checks (B22). */
   world: WorldBalanceSchema,
   /** The day/night cycle (B12, GAME_PLAN §2). Phase lengths in real seconds at 1× speed. */

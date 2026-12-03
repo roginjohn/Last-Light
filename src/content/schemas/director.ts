@@ -37,6 +37,26 @@ export const DirectorBalanceSchema = v.pipe(
       v.array(v.strictObject({ zombie: Id, from: v.pipe(v.number(), v.integer(), v.minValue(1)), share: Share, cost: Positive })),
       v.minLength(1),
     ),
+    /** Zombies that change over time (B45, GAME_PLAN §7): from night `from`, `share` of the walkers come as `zombie` (scrap armor). */
+    armor: v.optional(v.strictObject({ from: v.pipe(v.number(), v.integer(), v.minValue(1)), zombie: Id, share: Share })),
+    /**
+     * From night `from`, `zombie` comes in packs of
+     * `size` (its count rounds up to whole packs, each pack from one spawn point).
+     */
+    packs: v.optional(
+      v.strictObject({
+        zombie: Id,
+        from: v.pipe(v.number(), v.integer(), v.minValue(1)),
+        size: v.pipe(v.number(), v.integer(), v.minValue(2)),
+      }),
+    ),
+    /** From night `from`, the boss brings these escorts on Big Nights (B45). */
+    escorts: v.optional(
+      v.strictObject({
+        from: v.pipe(v.number(), v.integer(), v.minValue(1)),
+        spawns: v.array(v.strictObject({ zombie: Id, count: v.pipe(v.number(), v.integer(), v.minValue(1)) })),
+      }),
+    ),
     /** Waves per night: `normal`, then `late` from night `lateFrom`; Big Nights have `late`. */
     waves: v.strictObject({
       normal: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(5)),
