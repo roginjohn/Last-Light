@@ -86,7 +86,7 @@
   - **nights 1–30 variety:** each type appears from its night, armor from 15, packs of three from 20, the boss on 7/14/21/28 with escorts on 28 inside the wave cap, five or more kinds from night 8 and six or more from 15; the director's cost bands still hold;
   - roaming hordes: the count, spotted, bodies near and a dot far (keeping its size), drift toward noise and the keep-out ring, saves; the field guide (not while a Crawler hides).
 - A new e2e test: a Screamer shrieks, a Crawler grabs, the field guide, a horde spotted.
-- E2E_RESULTS
+- The verify set and maintenance pass. The single-core e2e run: 179 passed, 6 failed, 14 skipped. All six were one-core timeouts (the garage strip, the three-tile walk, four phone screenshots), as in B41–B44, and all pass on a rerun with normal cores. GitHub CI still can't start (billing).
 
 ---
 
