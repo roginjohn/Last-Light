@@ -66,6 +66,15 @@ export const EN_RADIO = {
     now: 'Today',
     next: 'Tomorrow',
   },
+  outage: {
+    title: 'Power outage',
+    body: {
+      storm: (line: string) => `"Lineman, the storm took down the ${line} line overnight. Everything past it is dark until it's fixed."`,
+      brute: (sub: string) => `"Brutes tore into the ${sub} overnight. It's down, and everything it fed has gone dark."`,
+    },
+    whenLabel: 'repair',
+    when: 'Wire and parts',
+  },
   horde: {
     title: 'Horde warning',
     body: (side: string) => `A large horde is moving in from the ${side}. Expect a heavy night from that side.`,

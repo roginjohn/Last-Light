@@ -18,6 +18,12 @@ const Icon: Record<RadioCard['kind'], JSX.Element> = {
       <path d="M4 7.5 12 12l8-4.5M12 12v9" fill="none" stroke="#7a5233" stroke-width="1.4" />
     </svg>
   ),
+  outage: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M13 2 5 14h6l-2 8 10-13h-6l2-7Z" fill="#e8b04b" />
+      <path d="M3 21 21 3" stroke="#b9473e" stroke-width="2" />
+    </svg>
+  ),
   horde: (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <rect x="6" y="4" width="12" height="13" rx="4" fill="#8e9f7a" />

@@ -8,6 +8,7 @@ import { nightBudget } from '../director/plan';
 import type { Inventory } from '../inventory';
 import { campaignOf } from '../campaign/hook';
 import { traderOf } from '../trader/hook';
+import { gridOf } from '../grid/hook';
 import { persist, S } from '../persist';
 import { PlayerState, type PlayerHandle } from '../player';
 import { modifiersOf } from '../progression/modifiers';
@@ -122,7 +123,8 @@ export function registerRadio(sim: Simulation, content: Content, base: BaseHandl
   const channels = () => {
     const c = campaignOf(sim);
     const trader = traderOf(sim)?.announce(day) ?? null;
-    return { ...(c ? { channels: c.channels(), rescue: c.rescueAfter() } : {}), trader };
+    const outage = gridOf(sim)?.outage(day) ?? null; // B46
+    return { ...(c ? { channels: c.channels(), rescue: c.rescueAfter() } : {}), trader, outage };
   };
   const applyWeather = (d: number) => setWeather(weatherOn(rules, sim.seed, d));
   const setWeather = (k: WeatherKind) => {

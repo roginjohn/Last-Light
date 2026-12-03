@@ -3,6 +3,7 @@ import { assembleContent, type Content, type ContentData } from './assemble';
 import { checkCrafting, checkProgression } from './validateCrafting';
 import { checkMaps } from './validateWorld';
 import { checkFarmingBalance, checkFishingBalance, checkHazardsBalance } from './validateFarm';
+import { checkGridBalance } from './validateGrid';
 import { checkOutposts, checkSurvivors, checkTrader, checkVehicles, neverSold } from './validateVehicles';
 import {
   BALANCE_SCHEMAS,
@@ -233,6 +234,7 @@ function checkWorldBalance(balance: Record<string, unknown>, collected: Collecte
   checkHazardsBalance(balance.hazards as Balance['hazards'] | undefined, entries, issues);
   const mask = (balance.roster as Balance['roster'] | undefined)?.bloater.mask;
   if (mask && !itemIds.has(mask)) issues.push({ file: 'balance/roster.json', where: '.bloater.mask', message: `unknown item "${mask}"` });
+  checkGridBalance(balance.grid as Balance['grid'] | undefined, itemIds, issues);
 }
 
 /** Radio (B25): the bench is a structure; every drop names a real loot table; the weather has a calm default. */

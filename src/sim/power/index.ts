@@ -10,6 +10,7 @@ import { PlayerState, type PlayerHandle } from '../player';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
 import { getClock } from '../time';
 import { setPowerHandle } from './handle';
+import { gridOf } from '../grid/hook';
 
 declare module '../../core/events' {
   interface GameEventMap {
@@ -152,7 +153,8 @@ export function registerPower(sim: Simulation, content: Content, base: BaseHandl
     const solar = net.filter((n) => n.s.power?.role === 'solar').reduce((w, n) => w + n.s.power!.watts * sun, 0);
     const gens = net.filter((n) => n.s.power?.role === 'generator' && (fuel.get(n.wall) ?? 0) > 0);
     const bats = net.filter((n) => n.s.power?.role === 'battery');
-    let have = solar;
+    // Home's zone on the grid (B46): the grid feeds every network there.
+    let have = solar + (net[0] ? (gridOf(sim)?.feedAt(net[0].x, net[0].z) ?? 0) : 0);
     // Generators start when solar can't cover the load: each gives its full output (the spare charges batteries).
     for (const g of gens) {
       if (have >= need) break;
