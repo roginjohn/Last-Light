@@ -39,6 +39,15 @@ export interface MapView {
   live: MapPin[];
   /** Relay masts found of the campaign's total (B32 counts the ones seen; restoring them comes later). */
   masts: { found: number; total: number; repaired?: number; needed?: number };
+  /** Dusk and night (B46): the map darkens and lit zones glow. */
+  night?: boolean;
+  /** The power grid once it has loaded (B46): substations, lines, lit zones and lamps. */
+  grid?: {
+    substations: { x: number; z: number; up: boolean }[];
+    lines: { points: { x: number; z: number }[]; up: boolean; live: boolean }[];
+    zones: { area: readonly [number, number, number, number]; lit: boolean }[];
+    lamps: { x: number; z: number }[];
+  };
   /** Fast travel (B38), by pin id ('home' or an outpost's): the trip's game minutes, or why not. */
   travel?: Record<string, { minutes: number; why: string | null }>;
 }

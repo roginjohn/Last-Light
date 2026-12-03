@@ -140,6 +140,15 @@ function cardOf(e: RadioEvent, input: RadioViewInput, day: number, hour: number)
       when: R.rescue.when(e.final),
       danger: 0,
     };
+  if (e.kind === 'outage')
+    return {
+      kind: 'outage',
+      title: R.outage.title,
+      body: R.outage.body[e.cause](e.name),
+      whenLabel: R.outage.whenLabel,
+      when: R.outage.when,
+      danger: e.danger,
+    };
   const p = input.points.get(e.point);
   return {
     kind: 'horde',

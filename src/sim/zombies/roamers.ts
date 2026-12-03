@@ -5,6 +5,7 @@ import { dangerAt, WorldMap } from '../../world';
 import { getClock } from '../time';
 import type { Simulation } from '../simulation';
 import type { Zombies } from '.';
+import { gridOf } from '../grid/hook';
 
 /** Seconds between looks at where Rook is. */
 const EVERY = 1;
@@ -73,7 +74,8 @@ export function registerRoamers(
     const ring = dangerAt(def, home, cx, cz);
     const rng = new Rng(`${def.seed}/${tile.id}/roamers/${day}`);
     let placed = 0;
-    for (let tries = 0; tries < ring.roamers * 12 && placed < ring.roamers && roamers.length < MAX; tries++) {
+    const want = Math.round(ring.roamers * (gridOf(sim)?.drawAt(cx, cz) ?? 1)); // a lit zone draws more (B46)
+    for (let tries = 0; tries < want * 12 && placed < want && roamers.length < MAX; tries++) {
       const x = rng.range(tile.minX + 2, tile.maxX - 2),
         z = rng.range(tile.minZ + 2, tile.maxZ - 2);
       if (Math.hypot(x - rx, z - rz) < MIN_GAP || !open(x, z)) continue;

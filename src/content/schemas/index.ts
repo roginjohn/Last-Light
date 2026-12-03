@@ -19,6 +19,7 @@ import { SurvivorsBalanceSchema } from './survivors';
 import { TraderBalanceSchema } from './trader';
 import { HazardsBalanceSchema } from './hazards';
 import { RosterBalanceSchema } from './roster';
+import { GridBalanceSchema } from './grid';
 import { PartSchema, VehiclesBalanceSchema } from './vehicles';
 
 /**
@@ -256,6 +257,8 @@ export const BALANCE_SCHEMAS = {
   hazards: v.optional(HazardsBalanceSchema),
   /** The full zombie roster: Crawler, Screamer and Bloater rules, roaming hordes, the radio's warnings (B45). */
   roster: v.optional(RosterBalanceSchema),
+  /** Rekindle the Grid: substations, lines, lit zones and what they give, outages (B46). */
+  grid: v.optional(GridBalanceSchema),
   /** The open world: the map played, tile streaming and the world checks (B22). */
   world: WorldBalanceSchema,
   /** The day/night cycle (B12, GAME_PLAN §2). Phase lengths in real seconds at 1× speed. */

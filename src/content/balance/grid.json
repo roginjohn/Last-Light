@@ -1,0 +1,268 @@
+{
+  "reach": 2.6,
+  "substations": [
+    {
+      "id": "north-substation",
+      "name": "North substation",
+      "x": -50,
+      "z": -142,
+      "source": true
+    },
+    {
+      "id": "east-substation",
+      "name": "East substation",
+      "x": 142,
+      "z": 194
+    },
+    {
+      "id": "west-substation",
+      "name": "West substation",
+      "x": -192.5,
+      "z": 240
+    }
+  ],
+  "zones": [
+    {
+      "id": "pinewood-street",
+      "name": "Pinewood Street",
+      "area": [-72, -24, 72, 24],
+      "home": true
+    },
+    {
+      "id": "millbrook",
+      "name": "Millbrook",
+      "area": [-216, -72, -72, 72]
+    },
+    {
+      "id": "route-9",
+      "name": "Route 9 gas stop",
+      "area": [168, -24, 216, 24]
+    },
+    {
+      "id": "st-agnes",
+      "name": "St. Agnes Clinic",
+      "area": [-168, 120, -120, 168]
+    },
+    {
+      "id": "hale-farm",
+      "name": "Hale Farm",
+      "area": [-72, 120, 24, 168],
+      "lights": [
+        {
+          "x": -44,
+          "z": 140
+        },
+        {
+          "x": -16,
+          "z": 140
+        },
+        {
+          "x": 8,
+          "z": 140
+        }
+      ]
+    },
+    {
+      "id": "campground",
+      "name": "Mirror Lake campground",
+      "area": [72, 24, 120, 120],
+      "lights": [
+        {
+          "x": 92,
+          "z": 52
+        },
+        {
+          "x": 100,
+          "z": 72
+        },
+        {
+          "x": 92,
+          "z": 96
+        }
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "north-street",
+      "from": "north-substation",
+      "to": "pinewood-street",
+      "fault": {
+        "x": -24,
+        "z": -72
+      }
+    },
+    {
+      "id": "north-millbrook",
+      "from": "north-substation",
+      "to": "millbrook",
+      "fault": {
+        "x": -96,
+        "z": -72
+      }
+    },
+    {
+      "id": "street-route-9",
+      "from": "pinewood-street",
+      "to": "route-9",
+      "fault": {
+        "x": 120,
+        "z": 2.5
+      }
+    },
+    {
+      "id": "street-east",
+      "from": "pinewood-street",
+      "to": "east-substation",
+      "fault": {
+        "x": 16,
+        "z": 100
+      }
+    },
+    {
+      "id": "east-campground",
+      "from": "east-substation",
+      "to": "campground",
+      "fault": {
+        "x": 110,
+        "z": 130
+      }
+    },
+    {
+      "id": "north-west",
+      "from": "north-substation",
+      "to": "west-substation",
+      "fault": {
+        "x": -168,
+        "z": 60
+      }
+    },
+    {
+      "id": "west-clinic",
+      "from": "west-substation",
+      "to": "st-agnes",
+      "fault": {
+        "x": -170,
+        "z": 190
+      }
+    },
+    {
+      "id": "west-farm",
+      "from": "west-substation",
+      "to": "hale-farm",
+      "fault": {
+        "x": -100,
+        "z": 145
+      }
+    }
+  ],
+  "repair": {
+    "substation": {
+      "cost": [
+        {
+          "item": "electronics",
+          "count": 2
+        },
+        {
+          "item": "wire",
+          "count": 3
+        },
+        {
+          "item": "scrap-metal",
+          "count": 2
+        }
+      ],
+      "hold": 6,
+      "noise": 30
+    },
+    "line": {
+      "cost": [
+        {
+          "item": "wire",
+          "count": 2
+        }
+      ],
+      "hold": 4,
+      "noise": 20
+    }
+  },
+  "lamps": {
+    "radius": 7,
+    "slow": 0.8,
+    "phases": ["dusk", "night"]
+  },
+  "services": [
+    {
+      "id": "route-9-pump",
+      "kind": "pump",
+      "zone": "route-9",
+      "x": 201,
+      "z": -14.5,
+      "item": "fuel",
+      "per": 2,
+      "stock": 6,
+      "hold": 2.5
+    },
+    {
+      "id": "route-9-freezer",
+      "kind": "freezer",
+      "zone": "route-9",
+      "x": 209.5,
+      "z": 2.5,
+      "item": "frozen-dinner",
+      "per": 1,
+      "stock": 3,
+      "hold": 1.2
+    },
+    {
+      "id": "millbrook-freezer",
+      "kind": "freezer",
+      "zone": "millbrook",
+      "x": -150,
+      "z": -7,
+      "item": "frozen-dinner",
+      "per": 1,
+      "stock": 3,
+      "hold": 1.2
+    },
+    {
+      "id": "millbrook-charger",
+      "kind": "charger",
+      "zone": "millbrook",
+      "x": -136.5,
+      "z": -6,
+      "item": "battery",
+      "per": 1,
+      "stock": 2,
+      "hold": 2
+    },
+    {
+      "id": "street-charger",
+      "kind": "charger",
+      "zone": "pinewood-street",
+      "x": 17.5,
+      "z": -4,
+      "item": "battery",
+      "per": 1,
+      "stock": 1,
+      "hold": 2
+    }
+  ],
+  "charge": 0.02,
+  "fence": {
+    "damage": 8,
+    "stagger": 0.6
+  },
+  "feed": 400,
+  "draw": 1.5,
+  "outages": {
+    "storm": {
+      "weather": ["storm"],
+      "chance": 0.5
+    },
+    "brute": {
+      "from": 8,
+      "chance": 0.15
+    }
+  }
+}

@@ -6,6 +6,7 @@ import { getGarage } from '../sim/garage/handle';
 import { campaignOf } from '../sim/campaign/hook';
 import { getOutposts } from '../sim/outposts/handle';
 import { rosterOf } from '../sim/roster/hook';
+import { gridOf } from '../sim/grid/hook';
 import { getScout } from '../sim/scout';
 import { getClock } from '../sim/time';
 import type { MapBase, MapPin } from '../ui/map/types';
@@ -91,6 +92,13 @@ export const map: FeatureModule = {
       b.pins.filter(
         (p) => p.kind === 'mast' && explore.seen(Math.floor((p.x - b.origin.x) / b.size), Math.floor((p.z - b.origin.z) / b.size)),
       ).length;
+    /** Night and the power grid (B46): the overlay darkens the map at dusk and night and lights lit zones. */
+    const gridKey = () => `${getClock(sim)?.phase()},${gridOf(sim)?.version() ?? -1}`;
+    const gridView = () => {
+      const phase = getClock(sim)?.phase();
+      const grid = gridOf(sim);
+      return { night: phase === 'dusk' || phase === 'night', ...(grid ? { grid: grid.map() } : {}) };
+    };
     onFrame((dt, camera) => {
       if (!views) return;
       base ??= views.mapBase(content, rook.home);
@@ -105,7 +113,7 @@ export const map: FeatureModule = {
       const live = livePins();
       // Only a change re-renders the map and minimap: standing still costs nothing.
       const trips = travel();
-      const key = `${JSON.stringify(trips)}${getClock(sim)?.phase()},${Math.round(rx * 2)},${Math.round(rz * 2)},${Math.round(heading * 20)},${Math.round(yaw * 50)},${explore.version()},${live.map((p) => `${Math.round(p.x)}:${Math.round(p.z)}`).join(';')}`;
+      const key = `${JSON.stringify(trips)}${gridKey()},${Math.round(rx * 2)},${Math.round(rz * 2)},${Math.round(heading * 20)},${Math.round(yaw * 50)},${explore.version()},${live.map((p) => `${Math.round(p.x)}:${Math.round(p.z)}`).join(';')}`;
       if (key === last) return;
       last = key;
       hud.hasMap.value = true;
@@ -119,6 +127,7 @@ export const map: FeatureModule = {
         live,
         masts: { found: mastsFound(base), total: MASTS, ...(campaignOf(sim)?.progress() ?? {}) },
         ...(trips ? { travel: trips } : {}),
+        ...gridView(),
       };
     });
     debugValue('map.explored', () => getExplore(sim)?.count() ?? 0);

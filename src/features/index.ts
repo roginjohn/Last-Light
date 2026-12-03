@@ -23,6 +23,7 @@ import { fishing } from './fishing';
 import { farming } from './farming';
 import { hazards } from './hazards';
 import { roster } from './roster';
+import { grid } from './grid';
 import { scout } from './scout';
 import { crafting } from './crafting';
 import { progression } from './progression';
@@ -58,6 +59,7 @@ export const FEATURES: readonly FeatureModule[] = [
   farming,
   hazards,
   roster,
+  grid,
   crafting,
   progression,
   audio,

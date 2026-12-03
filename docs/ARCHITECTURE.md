@@ -6,7 +6,7 @@
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
-├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, power, scout, radio, garage, driving, water, fishing, farming, crafting, progression, audio; outposts, campaign, survivors, trader, hazards, roster with their …Live.ts chunks); index.ts = FEATURES; audioRoutes.ts (lazy) bridges game events to the audio layer;
+├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, power, scout, radio, garage, driving, water, fishing, farming, crafting, progression, audio; outposts, campaign, survivors, trader, hazards, roster, grid with their …Live.ts chunks); index.ts = FEATURES; audioRoutes.ts (lazy) bridges game events to the audio layer;
 │                        views/ (craftingView, buildView, progressView: lazy view builders; shared.ts: leaf helpers only, ADR 0023)
 ├─ app/
 │  ├─ game.ts            composes sim + renderer + input + screens + features; runs the loop; layout watcher,
@@ -126,6 +126,10 @@ src/
 │  │                     (draw breath, shriek: alert within 100 m, cut off by a kill or stagger), bloater.ts (toxic cloud on
 │  │                     death; the gas mask), hordes.ts (roaming hordes: dots that drift to noise, bodies near Rook, spotted
 │  │                     on the map, reform), the field guide; hook.ts (rosterOf: the map's spotted hordes); save part
+│  ├─ grid/              registerGrid (ADR 0051): substations, lines and zones (graph.ts: poweredNodes, pure), repairs on E,
+│  │                     streetlights as a perception ground field (lamps.ts), services (pump, freezer, charger), charging,
+│  │                     electric fences, outages at dawn; hook.ts (gridOf: base power feed, roamer draw, the radio's
+│  │                     outage, the map); save part
 │  ├─ radio/             registerRadio (ADR 0030, 0049): weather each day (noise scale, wet; 5-day forecast); a bench hears 2–3 seeded messages (roll.ts, pure); supply crate; horde warning → director
 │  │                     (never dies), saves; brain.ts (his behaviour tree), steer.ts (gates and corners), types.ts
 │  ├─ traps/             registerTraps: spike strips, barbed wire (a slow field), tripwire alarms; uses, rearming; saves uses
@@ -201,6 +205,8 @@ src/
 │                        build.ts (the ghost, the build grid, target and weakest-wall outlines),
 │                        power.ts (cables, the floodlight spot pool and ground glows, spent-trap rings, B23; lazy chunk),
 │                        scout.ts (Scout's visual and clips player, nose markers, "WOOF!", B24; lazy chunk)
+│                        grid.ts (far lights, ground pools, nearest point lights, substation hum, sparks, snapped
+│                        poles, service models; B46; lazy chunk)
 │                        garage.ts (donors in the world, B34; lazy chunk), vehicles.ts (vehicles through the render bridge, part by
 │                        part, tilted to the ground, boats rolled by their hull; the headlight spot; B35–B36; lazy chunk)
 │                        fishing.ts draws trap floats and registers the cleaning table's model (B43);
@@ -231,7 +237,7 @@ src/
 │  ├─ inventory/         InventoryScreen.tsx (desktop mockup 08 / phone mockup 38 layouts, Backpack and Crafting tabs, keyboard), Slot.tsx,
 │  │                     Details.tsx (details + phone action panel), useSlotDrag.ts (mouse drag, long-press drag),
 │  │                     ItemIcon.tsx, types.ts, phone.css
-│  ├─ map/               the map (B32): draw.ts (flat map drawing, projection, pins, bearings), MapPanel.tsx (the Map tab),
+│  ├─ map/               the map (B32): draw.ts (flat map drawing, projection, pins, bearings; setMapOverlay, B46), gridOverlay.ts (the night map, lazy), MapPanel.tsx (the Map tab),
 │  │                     Minimap.tsx (the HUD's minimap), types.ts, map.css
 │  └─ strings/           every UI string: en.ts (+ enLoop.ts, B18 on); enMenus.ts holds the menus' strings, which load with the menus (ADR 0028)
 └─ dev/

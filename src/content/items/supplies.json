@@ -23,6 +23,17 @@
     }
   },
   {
+    "id": "frozen-dinner",
+    "name": "Frozen dinner",
+    "category": "food",
+    "stack": 5,
+    "weight": 0.5,
+    "description": "From a freezer that hums again. Thawed on the way, still a proper meal.",
+    "use": {
+      "food": 60
+    }
+  },
+  {
     "id": "water-bottle",
     "name": "Water bottle",
     "category": "water",

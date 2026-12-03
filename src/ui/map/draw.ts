@@ -20,6 +20,11 @@ export interface Layers {
   live: boolean;
 }
 
+/** Drawn over the ground and fog, under the pins: the grid's night overlay (B46) registers it from its own chunk. */
+type Overlay = (g: CanvasRenderingContext2D, v: MapView, cam: MapCamera, big: boolean) => void;
+let overlay: Overlay | null = null;
+export const setMapOverlay = (o: Overlay | null): void => void (overlay = o);
+
 /** A world point on screen. */
 export function toScreen(cam: MapCamera, x: number, z: number): [number, number] {
   const fx = Math.sin(cam.up),
@@ -290,6 +295,7 @@ export function drawMap(g: CanvasRenderingContext2D, v: MapView, cam: MapCamera,
   g.textBaseline = 'middle';
   drawGround(g, v, cam);
   drawFog(g, v, cam, big);
+  overlay?.(g, v, cam, big);
   const pins = visiblePins(v, layers);
   for (const p of pins) drawPin(g, cam, p, big, big ? 7 : 4);
   if (v.waypoint) drawWaypoint(g, cam, v.waypoint, big ? 8 : 5);

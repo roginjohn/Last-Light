@@ -4,13 +4,13 @@
 
 ## Current state
 - **Milestone:** Milestone M5 · Depth (B40–B51) is under way. Milestone M4 · World and travel (B31–B39) is built. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B45 · The full zombie roster (done). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
+- **Last completed batch:** B46 · Rekindle the Grid (done). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
 - **GitHub CI can't run right now:** GitHub won't start the CI job: "recent account payments have failed or your spending limit needs to be increased" (Settings → Billing & plans). At your request B31–B33 were merged (PR #40) on the local checks alone, and each batch since is merged the same way: the full verify, maintenance and single-core e2e run here first.
 - **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
 - **Waiting on you: the driving feel gate (B35).** Drive the pickup and the motorbike on the live build: on the road, off it, into a crowd, and turn round with the stick pointing behind you. Does it feel good? If not, what's wrong: too slidey, too stiff, too slow, the camera? (If it can't be made to feel right, the plan's fallback is a physics engine for vehicles.) A quick way in: `?debug=1`, then in the console `__lastLight.vehicleReady('pickup')` or `('motorbike')` beside you.
 - **Waiting on you: the boat feel gate (B36).** Row on Mirror Lake and the Alder River: pull away from the pier, turn, run into the shallows, tie up at the pier and leave one loose to watch it drift. Does rowing feel right (too slow, too twitchy, too tiring)? Does the bob and roll read as water? A quick way in: `?debug=1`, then `__lastLight.vehicleReady('rowboat')` or `('raft')` and walk to the Mirror Lake pier (the boat waits at its end).
 - **Waiting on you: G4, finish a short campaign.** Pause → Save → New game → **Custom**, set *Relay masts to repair* to 1 or 2 (shorter days if you like), Start. Find the masts (map), repair them (2 electronics, 3 wire, 1 battery each; hold E; it's loud), hold out through the Final Night two nights later, and be home at dawn. Was it worth it? Too long, too short, too hard? A quick way in: `?debug=1`, then `__lastLight.repairMast('relay-mast-1')`.
-- **Next batch:** **B46 · Rekindle the Grid**, when you say go.
+- **Next batch:** **B47 · Horde Tides**, when you say go.
 - **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
@@ -20,6 +20,7 @@
   - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
   - Did crafting and building costs, and food and water, feel right?
   I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) alongside the next batches.
+  - New in B46: Rekindle the Grid. Pinewood's power is out. Repair the north substation (2 electronics, 3 wire, 2 scrap metal; hold E; it's loud), then the downed lines (2 wire each, at the snapped poles) to light the zones one by one. A lit zone's streetlights come on at dusk: zombies under them are seen and slowed. The Route 9 pump gives fuel, freezers frozen dinners, chargers batteries (refilled each dawn); your flashlight charges there; a claimed outpost gets an electric fence; with Pinewood Street lit, home's power gets 400 W. But lit zones hum and draw more zombies by day, storms bring lines down and, late on, Brutes wreck substations (the radio says where). At night the map shows what you've lit. Is the grid worth the upkeep? A quick way in: `?debug=1`, then `__lastLight.gridFix('all')` (or a single id such as `'north-substation'`), and skip to dusk.
   - New in B45: the full zombie roster. Crawlers hide under cars and in the grass out of town and grab your legs if you walk onto one: sweep the flashlight ahead or let Scout lead (his nose finds them). A Screamer that sees you stops and draws breath; kill or stagger it before it shrieks, or everything within 100 m comes. A Bloater bursts into a toxic cloud when it dies: use a trap, keep your distance, or wear the gas mask. From night 15 walkers wear scrap armor (blunt weapons and traps), from night 20 Screamers come in threes, from night 25 the boss brings escorts; the radio warns at dusk. Three roaming hordes drift toward noise; once spotted they're on the map. Pause → Character has the field guide. Do the nights feel varied now? Is any type unfair? A quick way in: `?debug=1`, then `__lastLight.spawnZombie('screamer', 0, 6)` (or `'crawler'`, `'bloater'`, `'armored-walker'`).
   - New in B44: weather that changes plans. Rain and storms hide your noise (−30%, −40%) and shorten zombies' sight; the Radio tab lists each day's effects and the next five days. Storms throw lightning: build a lightning rod (power tab) near your floodlights, or one goes out or a wooden wall catches fire. Fire spreads between wooden pieces (never in the rain): carry a water bottle and press E by the flames. Nights away from home chill you (faster when wet; the field jacket helps); hot days heat you. The St. Agnes quarantine and the Route 9 spill are toxic: wear a gas mask with filters. In the rain the stash fills with water. Does the weather change what you do each day? A quick way in: `?debug=1`, then `__lastLight.strike()` or `__lastLight.ignite(0)`.
   - New in B43: the full fishing. Sixteen species now, each with its rules: eels, catfish and squid at night; grayling by day; pike, bass, sea bass and halibut only on a lure (craft a spinner or spoon at the workbench); cod and halibut only from a boat over deep sea (sit in a boat out on the water and press E to cast). Fiberglass and carbon rods make the fight easier. Set fish traps from the inventory at the shore (they fill each dawn), throw a cast net from a pier or a boat, or wade into the shallows with a spear and hold E. Bottles carry notes. The cleaning table makes fish oil (the generator burns it). The fish log (pause → Character) shows every kind, with hints for the ones you haven't caught. Is it worth chasing them all?
@@ -67,6 +68,33 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B46 · Rekindle the Grid (2026-12-03)
+**Done** (ADR 0051). The night map visibly lights up.
+- **The grid:** three substations (the north one fed from outside), six zones and eight lines, as a graph. Power runs from a repaired source along repaired lines; zones pass it on; a broken substation stops it.
+- **Repairs:** hold E with the parts at a substation (2 electronics, 3 wire, 2 scrap metal) or a downed line's snapped pole (2 wire). Both are loud.
+- **Lit zones:** streetlights at dusk and night (zombies within 7 m seen and slowed); Hale Farm and the campground get yard lights. Also:
+  - services: the Route 9 pump (fuel), freezers (frozen dinners), chargers (batteries), refilled each dawn while lit and nothing while dark;
+  - the flashlight charges there;
+  - a claimed outpost gets an electric fence;
+  - home's zone lit powers the base (400 W);
+  - the trade-off: day roamers × 1.5.
+- **Outages on the radio:** after a stormy day a line may come down; from night 8 Brutes may wreck a substation. Seeded, announced the same morning.
+- **On screen:** far lights (every lit lamp glows, unfogged), warm ground pools, real lights on the nearest one to three (by quality), substation hum, sparks and snapped poles, pump/freezer/charger models with status lamps, prompts with progress, feed lines.
+- **The night map:** the map darkens at dusk and night; lit zones, streetlights and live lines glow (even over unexplored tiles); substations and lines show where seen.
+- **Startup** is 246.0 kB; the grid loads after it.
+
+**Verified**
+- 674 unit tests pass. New for B46 (15):
+  - **graph connectivity:** nothing lit until the source is repaired, power only along repaired lines, zones pass it on, a broken substation stops it, every node lit with everything repaired, a cut line darkens only what hangs off it;
+  - **pump fuel only when powered:** the Route 9 pump gives nothing and says why while dark, fuel once the grid reaches it, runs dry for the day and refills at dawn; freezers and chargers; the flashlight charging (not out of town);
+  - repairs spend the parts (and do nothing without them); streetlights slow zombies only at night and only near a lit lamp; home's feed and the roamer draw;
+  - outages: storm lines down, the same seed and day always agree, once a morning, nothing without a storm or nothing repaired, Brutes from night 8;
+  - saves; every grid point on dry, open ground away from things to search; every zone has lights.
+- A new e2e test: the pump says "no power" and gives nothing, fuel once repaired; at night the streetlights come on and the map glows.
+- The verify set and maintenance pass. The single-core e2e run: 173 passed, 13 failed, 14 skipped. All thirteen were one-core timeouts (the garage strip, the three-tile walk, four phone screenshots and a phone first launch as before; combat, fishing, survival, two settings reloads and the new grid test waiting on a slow tick), and all pass on a rerun with normal cores. The grid's point lights now exist only once a zone is lit (they cost every pixel even when dark). GitHub CI still can't start (billing).
 
 ---
 
