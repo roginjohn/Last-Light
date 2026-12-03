@@ -94,7 +94,7 @@
   - outages: storm lines down, the same seed and day always agree, once a morning, nothing without a storm or nothing repaired, Brutes from night 8;
   - saves; every grid point on dry, open ground away from things to search; every zone has lights.
 - A new e2e test: the pump says "no power" and gives nothing, fuel once repaired; at night the streetlights come on and the map glows.
-- E2E_RESULT
+- The verify set and maintenance pass. The single-core e2e run: 173 passed, 13 failed, 14 skipped. All thirteen were one-core timeouts (the garage strip, the three-tile walk, four phone screenshots and a phone first launch as before; combat, fishing, survival, two settings reloads and the new grid test waiting on a slow tick), and all pass on a rerun with normal cores. The grid's point lights now exist only once a zone is lit (they cost every pixel even when dark). GitHub CI still can't start (billing).
 
 ---
 
