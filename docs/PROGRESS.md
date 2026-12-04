@@ -121,7 +121,7 @@
   - **ammo crafting:** workbench → Metalworking → Forging, the forge placed, gunpowder then pistol rounds;
   - the debug kit.
 - A new e2e test (the arsenal): a pistol raised with 12 rounds on the HUD, a shot spends one and warns in the feed, the swap key lowers it.
-- E2E_RESULTS_PLACEHOLDER
+- Single-core e2e: 188 passed, 2 failed, 14 skipped (46 min). The two failures were load-related, the same phone visual snapshots as in B49 (pause menu and inventory at 852×393) timing out taking their screenshot. After a rebuild, the phone visual set, the boot test and the arsenal test all pass on normal cores (16 passed).
 
 ---
 
