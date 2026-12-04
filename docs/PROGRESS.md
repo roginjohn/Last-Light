@@ -174,7 +174,11 @@
   - map choice and per-map slots; decks (standing, walls, stairs, shots over parapets) and ziplines (the ride, no ride without E or from the foot).
 - A new e2e test: Harbor's rooftop home (walls 6/6), the zipline down to the street, a street fire.
 - Local verify: tsc, lint, format, filesize, depcruise, knip, content, unit tests, build, size, maint.
-- Budgets: startup 252.4 of 262 kB; all JS 455.1 of 520 kB.
+- Single-core e2e: 180 passed, 12 failed, 14 skipped (1.1 h). After a rebuild, all 12 pass on normal cores (with the Harbor test: 17 passed; the map soak passes alone):
+  - garage, grid and tides: E holds and map pixels that timed out under load;
+  - three UI tests and two phone screenshots: the reload took over the 5 s ready wait; boot on one core is about 0.25 s slower than B51 (4.1–4.3 s against 3.9–4.0 s), mostly Harbor's map data, which every boot loads (a per-map chunk would trim it);
+  - two phone screenshots, the world walk and the map soak: slow under load, as in B49–B51.
+- Budgets: startup 252.2 of 262 kB; all JS 455.0 of 520 kB.
 
 ---
 
