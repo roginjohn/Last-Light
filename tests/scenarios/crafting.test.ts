@@ -83,8 +83,7 @@ describe('crafting (B18): content', () => {
     const L = CONTENT.balance.levels;
     const noRecipe = new Set([CONTENT.balance.survivors?.bed, ...Object.keys(L?.beds ?? {}), L?.watch.structure]);
     for (const r of CONTENT.recipes.all) expect(['hand', ...stations]).toContain(r.station);
-    for (const s of stations.filter((x) => !noRecipe.has(x)))
-      expect(CONTENT.recipes.all.some((r) => r.station === s)).toBe(true);
+    for (const s of stations.filter((x) => !noRecipe.has(x))) expect(CONTENT.recipes.all.some((r) => r.station === s)).toBe(true);
   });
 });
 

@@ -34,7 +34,7 @@ Until now, home had no building of its own, and building had one fixed radius (1
 
    Content checks prove that every id is real, the levels run 1…n in order, a level never shrinks the radius or the cap, and no piece asks for a level past the top.
 2. **The safehouse** is the home building: a 4 × 2.6 m cabin in the yard's north-east corner, its door facing the yard.
-   - It blocks like any building (a fixed collider).
+   - It blocks like any building (a fixed collider). It is baked into one draw per surface (the mast light apart), so a phone's night stays within its draw budget.
    - It is placed clear of Rook's spawn and of every spot the tests build on. Survivors now idle in the yard's south half.
    - Levels load only in a game with a clock. The `?spawns=` sandbox (fixed light, no days) has none: its test scenes put zombies about home, where the safehouse would stand.
 3. **Raising the base** (`sim/levels`) means holding E on the safehouse door step (1 m) for 2.5 s, by day, with every need met.

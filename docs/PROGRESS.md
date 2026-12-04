@@ -162,7 +162,12 @@
   - the watchtower's warning and the guard's reach.
 - The crafting test now also lets the bunkhouse and the watchtower stand without a recipe, like the bunk.
 - A new e2e test: the door's card at level 1 (✗ Workbench, the cost); raised to Haven (the feed, the top); build mode's level, walls 18 / 60 and the Decor tab.
-- Single-core e2e: see the PR.
+- Local verify: tsc, lint, format, filesize, depcruise, knip, content, 755 unit tests, build, size, maint.
+- Single-core e2e: 182 passed, 9 failed, 14 skipped (53.7 min). After fixes, all 9 pass on normal cores:
+  - boot and combat (the safehouse stood in their path; levels are now off in the `?spawns=` sandbox);
+  - power (the door claimed E 1.6 m out; now 1 m, so the generator beside it keeps its prompt);
+  - the phone's night draw budget (112 of 90: the cabin is now baked, 62);
+  - four phone screenshots (capture timed out under load) and the map soak (its count wobbled under load; it passes alone, every lap the same).
 
 ---
 
