@@ -56,15 +56,18 @@ function workplace(base: BaseHandle, content: Content, role: Role): Spot | null 
     case 'fisher':
       return pieceWhere(base, modelIs(content, 'smoker', 'dock'));
     case 'guard':
-      return guardPost(base);
+      return guardPost(base, content);
     case 'medic':
+      return pieceWhere(base, modelIs(content, 'med')) ?? { x: base.home.x, z: base.home.z }; // B51: at the med station
     case 'scavenger':
       return { x: base.home.x, z: base.home.z };
   }
 }
 
-/** The guard's post: inside the walls, toward the weakest one. */
-function guardPost(base: BaseHandle): Spot {
+/** The guard's post: up a watchtower if one stands (B51), else inside the walls toward the weakest one. */
+function guardPost(base: BaseHandle, content: Content): Spot {
+  const tower = pieceWhere(base, modelIs(content, 'watchtower'));
+  if (tower) return tower;
   const w = base.weakest(true);
   const b = w >= 0 ? base.walls.box[w] : undefined;
   if (!b) return { x: base.home.x + 3, z: base.home.z - 3 };
@@ -83,10 +86,17 @@ export function activityOf(base: BaseHandle, content: Content, s: Who, _i: numbe
 /** Where a survivor heads now: their workplace by day, their bunk at night (the guard's post), a step apart from the others. */
 export function jobSpot(base: BaseHandle, content: Content, s: Who, i: number, phase: DayPhase): Spot {
   const a = activityOf(base, content, s, i, phase);
-  const bunk = pieceWhere(base, modelIs(content, 'bunk'), i);
-  const home = { x: base.home.x + Math.cos(i * 1.7) * 2.2, z: base.home.z + Math.sin(i * 1.7) * 2.2 };
+  const bunk = pieceWhere(base, modelIs(content, 'bunk', 'bunkhouse'), i);
+  // Idle about the yard's south half: the safehouse stands in its north-east corner (B51).
+  const home = { x: base.home.x + Math.cos(i * 1.7) * 2.2, z: base.home.z + Math.abs(Math.sin(i * 1.7)) * 2.2 };
   const at =
-    a === 'sleep' || a === 'rest' ? bunk : a === 'watch' ? guardPost(base) : a === 'work' ? workplace(base, content, s.role) : null;
+    a === 'sleep' || a === 'rest'
+      ? bunk
+      : a === 'watch'
+        ? guardPost(base, content)
+        : a === 'work'
+          ? workplace(base, content, s.role)
+          : null;
   if (!at) return home;
   return { x: at.x + Math.cos(i * 2.1) * 1.1, z: at.z + Math.sin(i * 2.1) * 1.1 };
 }

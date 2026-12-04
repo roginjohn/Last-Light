@@ -2,6 +2,7 @@ import type { FeatureModule } from '../app/featureModule';
 import { createBuildVisuals } from '../render/features/build';
 import { getBase, wallBox } from '../sim/base';
 import { registerBuilding, type Piece } from '../sim/base/build';
+import { levelOf } from '../sim/base/levelHook';
 import { getInventory } from '../sim/inventory';
 import type { Simulation } from '../sim/simulation';
 import { getClock } from '../sim/time';
@@ -136,7 +137,7 @@ export const build: FeatureModule = {
             : null,
         target: box(c.target),
         weakest: box(base.weakest()),
-        area: { x: base.home.x, z: base.home.z, radius: content.balance.build.radius },
+        area: { x: base.home.x, z: base.home.z, radius: levelOf(sim)?.radius() ?? content.balance.build.radius },
       });
     });
     debugValue('build.open', () => c.open);

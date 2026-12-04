@@ -113,6 +113,7 @@ async function boot(): Promise<void> {
         siteGo: (site, point) => game.sim.commands.push('sites/debugGo', point ? { site, point } : { site }),
         arsenalKit: (weapon, ammo = 20) => game.sim.commands.push('arsenal/debugKit', { weapon, ammo }),
         shipyardStage: () => game.sim.commands.push('shipyard/debugStage', {}),
+        levelUp: () => game.sim.commands.push('levels/debugRaise', {}),
         survivorJoin: (role) => game.sim.commands.push('survivors/debugJoin', { role: role as never }),
       }),
     );

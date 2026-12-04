@@ -101,7 +101,7 @@
     "model": "radio",
     "depth": 0.9,
     "tech": "electrics",
-    "description": "A shortwave set on a desk. Every morning it hears 2\u20133 messages: supply drops, horde warnings, the weather."
+    "description": "A shortwave set on a desk. Every morning it hears 2–3 messages: supply drops, horde warnings, the weather."
   },
   {
     "id": "smoker",
@@ -447,5 +447,236 @@
     "depth": 1.2,
     "tech": "forging",
     "description": "Coal hearth, bellows and an anvil. Crossbows, bolts, rounds, pipe bombs, scopes and silencers."
+  },
+  {
+    "id": "bunkhouse",
+    "name": "Bunkhouse",
+    "kind": "station",
+    "tier": 1,
+    "hp": 160,
+    "cost": [
+      {
+        "item": "planks",
+        "count": 14
+      },
+      {
+        "item": "nails",
+        "count": 16
+      },
+      {
+        "item": "cloth",
+        "count": 8
+      },
+      {
+        "item": "logs",
+        "count": 4
+      }
+    ],
+    "tint": "#7a6a52",
+    "model": "bunkhouse",
+    "depth": 2,
+    "tech": "workbench-1",
+    "level": 3,
+    "description": "A little hut with two bunks. Two survivors sleep here."
+  },
+  {
+    "id": "watchtower",
+    "name": "Watchtower",
+    "kind": "station",
+    "tier": 1,
+    "hp": 180,
+    "cost": [
+      {
+        "item": "logs",
+        "count": 8
+      },
+      {
+        "item": "planks",
+        "count": 10
+      },
+      {
+        "item": "nails",
+        "count": 12
+      }
+    ],
+    "tint": "#8b6a45",
+    "model": "watchtower",
+    "depth": 2,
+    "tech": "workbench-1",
+    "level": 3,
+    "description": "A lookout on stilts. At night it calls out zombies coming, and a guard posted up there reaches farther."
+  },
+  {
+    "id": "med-station",
+    "name": "Med station",
+    "kind": "station",
+    "tier": 1,
+    "hp": 100,
+    "cost": [
+      {
+        "item": "planks",
+        "count": 6
+      },
+      {
+        "item": "cloth",
+        "count": 6
+      },
+      {
+        "item": "nails",
+        "count": 6
+      },
+      {
+        "item": "glass",
+        "count": 2
+      }
+    ],
+    "tint": "#c94a3c",
+    "model": "med",
+    "depth": 1,
+    "tech": "workbench-1",
+    "level": 2,
+    "description": "A cot and a supply cabinet. Resting beside it heals you, the injured mend faster, and it makes first-aid kits."
+  },
+  {
+    "id": "bench",
+    "name": "Bench",
+    "kind": "yard",
+    "tab": "decor",
+    "tier": 1,
+    "hp": 40,
+    "cost": [
+      {
+        "item": "planks",
+        "count": 4
+      },
+      {
+        "item": "nails",
+        "count": 4
+      }
+    ],
+    "tint": "#8b6a45",
+    "model": "bench",
+    "depth": 1,
+    "level": 1,
+    "description": "Somewhere to sit at the end of the day. Decor cheers up the survivors: they work a little better."
+  },
+  {
+    "id": "planter",
+    "name": "Planter",
+    "kind": "yard",
+    "tab": "decor",
+    "tier": 1,
+    "hp": 30,
+    "cost": [
+      {
+        "item": "planks",
+        "count": 3
+      },
+      {
+        "item": "compost",
+        "count": 1
+      }
+    ],
+    "tint": "#5f8a3c",
+    "model": "planter",
+    "depth": 1,
+    "level": 1,
+    "description": "A box of flowers. Decor cheers up the survivors: they work a little better."
+  },
+  {
+    "id": "flagpole",
+    "name": "Flagpole",
+    "kind": "yard",
+    "tab": "decor",
+    "tier": 1,
+    "hp": 30,
+    "cost": [
+      {
+        "item": "logs",
+        "count": 1
+      },
+      {
+        "item": "cloth",
+        "count": 3
+      }
+    ],
+    "tint": "#e07b39",
+    "model": "flag",
+    "depth": 1,
+    "level": 2,
+    "description": "An orange flag over home, seen from the road. Decor cheers up the survivors."
+  },
+  {
+    "id": "picnic-table",
+    "name": "Picnic table",
+    "kind": "yard",
+    "tab": "decor",
+    "tier": 1,
+    "hp": 50,
+    "cost": [
+      {
+        "item": "planks",
+        "count": 6
+      },
+      {
+        "item": "nails",
+        "count": 6
+      }
+    ],
+    "tint": "#8b6a45",
+    "model": "picnic-table",
+    "depth": 2,
+    "level": 2,
+    "description": "Meals together. Decor cheers up the survivors: they work a little better."
+  },
+  {
+    "id": "string-lights",
+    "name": "String lights",
+    "kind": "yard",
+    "tab": "decor",
+    "tier": 1,
+    "hp": 20,
+    "cost": [
+      {
+        "item": "logs",
+        "count": 2
+      },
+      {
+        "item": "wire",
+        "count": 2
+      },
+      {
+        "item": "glass",
+        "count": 1
+      }
+    ],
+    "tint": "#ffd27a",
+    "model": "string-lights",
+    "depth": 1,
+    "level": 3,
+    "description": "Warm bulbs between two posts, lit at night. Decor cheers up the survivors."
+  },
+  {
+    "id": "wind-chimes",
+    "name": "Wind chimes",
+    "kind": "yard",
+    "tab": "decor",
+    "tier": 1,
+    "hp": 20,
+    "cost": [
+      {
+        "item": "scrap-metal",
+        "count": 2
+      },
+      {
+        "item": "wire",
+        "count": 1
+      }
+    ],
+    "tint": "#9aa5ab",
+    "model": "chimes",
+    "depth": 1,
+    "level": 4,
+    "description": "Scrap that rings in the breeze. Decor cheers up the survivors."
   }
 ]

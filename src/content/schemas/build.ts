@@ -61,11 +61,23 @@ export const StructureSchema = v.strictObject({
       'cleaning-table',
       'lightning-rod',
       'forge',
+      // B51: base levels' pieces and decor.
+      'bunkhouse',
+      'watchtower',
+      'med',
+      'bench',
+      'flag',
+      'planter',
+      'string-lights',
+      'picnic-table',
+      'chimes',
     ]),
   ),
   depth: v.optional(v.pipe(v.number(), v.gtValue(0), v.maxValue(2))),
   /** The build menu tab it shows on, when not its kind's (B44: the lightning rod, a yard piece, under Light & power). */
-  tab: v.optional(v.picklist(['station', 'trap', 'power', 'bed'])),
+  tab: v.optional(v.picklist(['station', 'trap', 'power', 'bed', 'decor'])),
+  /** The base level it needs (B51: the bunkhouse and watchtower at 3, decor and the med station sooner). */
+  level: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(5))),
   /** A tech node that must be known to build it (B18). */
   tech: v.optional(Id),
   /**

@@ -1046,5 +1046,30 @@
       "count": 1
     },
     "group": "tool"
+  },
+  {
+    "id": "first-aid-kit",
+    "name": "First-aid kit",
+    "station": "med-station",
+    "time": 8,
+    "inputs": [
+      {
+        "item": "bandage",
+        "count": 2
+      },
+      {
+        "item": "herbs",
+        "count": 2
+      },
+      {
+        "item": "cloth",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "first-aid-kit",
+      "count": 1
+    },
+    "group": "medical"
   }
 ]

@@ -9,6 +9,7 @@ import { knowsTech } from '../crafting/tech';
 import { modifiersOf } from '../progression/modifiers';
 import { getOutposts } from '../outposts/handle';
 import { MAX_WALLS, wallBox, type BaseHandle } from './index';
+import { levelOf } from './levelHook';
 
 /** Where a piece goes: its structure and grid cell (centre in whole metres; rot 0 along x, 1 along z). */
 export interface Piece {
@@ -24,10 +25,11 @@ export interface Piece {
  * there), blocked (a building, car, tree or rock), occupied (someone stands there), maze (it would
  * seal home off from the outside, GAME_PLAN §8.1), cost (missing materials), top (no higher tier),
  * breached (repair it first), limit (the base has as many segments as it can), tech (a station whose
- * tech isn't learned yet, B18), unknown (no such structure or wall).
+ * tech isn't learned yet, B18), level (a piece the base level doesn't allow yet, B51), unknown (no
+ * such structure or wall).
  */
 export type Refusal =
-  'night' | 'area' | 'overlap' | 'blocked' | 'occupied' | 'maze' | 'cost' | 'top' | 'breached' | 'limit' | 'tech' | 'unknown';
+  'night' | 'area' | 'overlap' | 'blocked' | 'occupied' | 'maze' | 'cost' | 'top' | 'breached' | 'limit' | 'tech' | 'level' | 'unknown';
 
 declare module '../../core/commands' {
   interface GameCommandMap {
@@ -164,7 +166,7 @@ export function registerBuilding(sim: Simulation, content: Content, base: BaseHa
   const mazeSafe = (p: Piece, s: Structure): boolean => {
     const r = content.balance.player.radius;
     const STEP = 0.5;
-    const half = Math.ceil((rules.radius + 4) / STEP);
+    const half = Math.ceil(((levelOf(sim)?.radius() ?? rules.radius) + 4) / STEP);
     const piece =
       s.kind === 'gate' || s.kind === 'trap' || s.kind === 'bed' ? null : wallBox(p.x, p.z, p.rot, rules.segment, halfDepth(s.id) * 2);
     const pc = piece ? Math.cos(piece.rot) : 0,
@@ -217,6 +219,19 @@ export function registerBuilding(sim: Simulation, content: Content, base: BaseHa
     return there >= (content.balance.outposts?.walls ?? 0) ? 'limit' : 'ok';
   };
 
+  /**
+   * The base level's caps at home (B51): wall and gate segments near home, and a piece's own limit
+   * (watchtowers).
+   */
+  const homeFull = (s: Structure, walls: number, limit: number | undefined): boolean => {
+    const r = (levelOf(sim)?.radius() ?? rules.radius) + 1;
+    const near = (i: number) => W.exists[i] && Math.hypot(W.box[i]!.x - base.home.x, W.box[i]!.z - base.home.z) <= r;
+    const kindOf = (i: number) => (content.structures.has(W.structure[i]!) ? content.structures.get(W.structure[i]!).kind : '');
+    if ((s.kind === 'wall' || s.kind === 'gate') && W.box.filter((_, i) => near(i) && /^(wall|gate)$/.test(kindOf(i))).length >= walls)
+      return true;
+    return limit !== undefined && W.box.filter((_, i) => near(i) && W.structure[i] === s.id).length >= limit;
+  };
+
   /** The ground itself: not over another wall, the static world or someone standing there. */
   const ground = (p: Piece): Refusal | null => (overlaps(p) ? 'overlap' : blocked(p) ? 'blocked' : occupied(p) ? 'occupied' : null);
 
@@ -224,11 +239,14 @@ export function registerBuilding(sim: Simulation, content: Content, base: BaseHa
     if (!content.structures.has(p.structure) || !Number.isInteger(p.x) || !Number.isInteger(p.z)) return 'unknown';
     const s = content.structures.get(p.structure);
     if (s.tech && !knowsTech(sim, content, s.tech)) return 'tech';
+    const lv = levelOf(sim);
+    if (s.level && (lv?.level() ?? 1) < s.level) return 'level';
     if (night()) return 'night';
     if (W.box.length >= MAX_WALLS) return 'limit';
-    const home = Math.hypot(p.x - base.home.x, p.z - base.home.z) <= rules.radius;
+    const home = Math.hypot(p.x - base.home.x, p.z - base.home.z) <= (lv?.radius() ?? rules.radius);
     const outpost = home ? 'ok' : outpostRoom(p, s);
     if (outpost !== 'ok') return outpost;
+    if (home && lv && homeFull(s, lv.walls(), lv.limit(s.id))) return 'limit';
     return ground(p) ?? (home && !mazeSafe(p, s) ? 'maze' : affordable(s) ? null : 'cost');
   };
   const checkUpgrade = (i: number): Refusal | null => {

@@ -1,6 +1,7 @@
 import type { Content } from '../../content';
 import type { BaseHandle } from '../../sim/base';
 import type { Building, Piece, Refusal } from '../../sim/base/build';
+import { levelOf } from '../../sim/base/levelHook';
 import { getNight } from '../../sim/director';
 import type { Simulation } from '../../sim/simulation';
 import type { BuildView, CostView } from '../../ui/build/types';
@@ -63,6 +64,20 @@ function tonight(sim: Simulation): string | null {
     .join(' · ');
 }
 
+/** The base level and the walls and gates standing near home against its cap (B51). */
+function levelView(sim: Simulation, content: Content, base: BaseHandle): BuildView['level'] {
+  const lv = levelOf(sim);
+  const def = content.balance.levels?.levels[(lv?.level() ?? 1) - 1];
+  if (!lv || !def) return null;
+  const W = base.walls;
+  const walls = W.box.filter((b, i) => {
+    const id = W.structure[i] ?? '';
+    const kind = content.structures.has(id) ? content.structures.get(id).kind : '';
+    return W.exists[i] && (kind === 'wall' || kind === 'gate') && Math.hypot(b.x - base.home.x, b.z - base.home.z) <= lv.radius() + 1;
+  }).length;
+  return { n: lv.level(), name: def.name, walls, cap: lv.walls() };
+}
+
 export function view(sim: Simulation, content: Content, base: BaseHandle, b: Building, c: Ghost, speed: number): BuildView {
   const W = base.walls;
   const why = (r: Refusal | null) => (r ? (B.reasons[r] ?? r) : null);
@@ -87,6 +102,7 @@ export function view(sim: Simulation, content: Content, base: BaseHandle, b: Bui
     ghost: c.piece ? { ok: check === null, reason: why(check) } : null,
     target: targetView(content, base, b, c.target),
     rating: base.rating(),
+    level: levelView(sim, content, base),
     weakest: weak >= 0 ? { side: B.side[sideOf(base, weak)] ?? '', pct: Math.round((hpOf(W, weak) / (W.max[weak] ?? 1)) * 100) } : null,
     materials: items.map((item) => ({ item, name: content.items.get(item).name, count: b.have(item) })),
     speed,

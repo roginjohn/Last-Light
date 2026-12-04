@@ -43,6 +43,8 @@ export interface DebugApi {
   arsenalKit(weapon: string, ammo?: number): void;
   /** B49: the shipyard's next stage, started and done for nothing (the last launches the trawler). */
   shipyardStage(): void;
+  /** B51: the base's next level, free. */
+  levelUp(): void;
   /** Every vehicle part, a frame and a wrench into the stash, and the slots' tech (B34 tests). */
   garageKit(): void;
   /** A ready vehicle of that kind (best parts, full tank) beside Rook (B35 tests). */

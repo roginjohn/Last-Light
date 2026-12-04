@@ -24,6 +24,7 @@ import { TidesBalanceSchema } from './tides';
 import { ShipyardBalanceSchema } from './shipyard';
 import { SitesBalanceSchema } from './sites';
 import { PartSchema, VehiclesBalanceSchema } from './vehicles';
+import { LevelsBalanceSchema } from './levels';
 import { ArsenalBalanceSchema, ModSchema, ShotSchema, ThrowSchema } from './arsenal';
 
 /**
@@ -278,6 +279,8 @@ export const BALANCE_SCHEMAS = {
   shipyard: v.optional(ShipyardBalanceSchema),
   /** Ranged weapons, throwables and mods (B50). */
   arsenal: v.optional(ArsenalBalanceSchema),
+  /** Base levels 1–5, the safehouse and its pieces (B51). */
+  levels: v.optional(LevelsBalanceSchema),
   /** The open world: the map played, tile streaming and the world checks (B22). */
   world: WorldBalanceSchema,
   /** The day/night cycle (B12, GAME_PLAN §2). Phase lengths in real seconds at 1× speed. */

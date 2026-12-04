@@ -36,7 +36,7 @@ function Card({ p, selected, onSelect }: { p: PieceView; selected: boolean; onSe
   );
 }
 
-type Tab = 'wall' | 'gate' | 'station' | 'trap' | 'power' | 'bed';
+type Tab = 'wall' | 'gate' | 'station' | 'trap' | 'power' | 'bed' | 'decor';
 /** Lights share the Light & power tab (B23). Garden beds have the Food & water tab (B28), with yard pieces (B42); a piece may name its own tab (B44). */
 const tabOf = (p: Pick<PieceView, 'kind' | 'tab'>): Tab => p.tab ?? (p.kind === 'light' ? 'power' : p.kind === 'yard' ? 'bed' : p.kind);
 
@@ -47,7 +47,7 @@ function Carousel({ v, hud, phone }: { v: BuildView; hud: HudStore; phone: boole
   return (
     <div class="ll-panel ll-build-bar" data-ui-control>
       <nav class="ll-build-tabs" role="tablist" aria-label={B.title}>
-        {(['wall', 'gate', 'station', 'trap', 'power', 'bed'] as const).map((k) => (
+        {(['wall', 'gate', 'station', 'trap', 'power', 'bed', 'decor'] as const).map((k) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>
             {B.tabs[k]}
           </button>
@@ -134,6 +134,23 @@ function Selected({ v }: { v: BuildView }): JSX.Element | null {
   );
 }
 
+/** The base level and the walls at home against its cap (B51). */
+function BaseLevel({ level }: { level: BuildView['level'] }) {
+  if (!level) return null;
+  return (
+    <>
+      <div class="ll-kv" data-testid="base-level">
+        <span>{B.level}</span>
+        <b>{`${level.n} · ${level.name}`}</b>
+      </div>
+      <div class="ll-kv">
+        <span>{B.wallCap}</span>
+        <b class={level.walls >= level.cap ? 'warn' : ''}>{`${level.walls} / ${level.cap}`}</b>
+      </div>
+    </>
+  );
+}
+
 /**
  * Build mode (B17, mockups 07 and 40). Desktop: the keys panel, the defense panel with the
  * selected piece or the wall under the cursor, and the carousel. Phone: a status pill, Done, the
@@ -177,6 +194,7 @@ export function BuildMode({ hud, phone }: { hud: HudStore; phone: boolean }): JS
             <b>{v.tonight}</b>
           </div>
         )}
+        <BaseLevel level={v.level} />
         <div class="ll-kv">
           <span>{B.rating}</span>
           <b>{v.rating}</b>

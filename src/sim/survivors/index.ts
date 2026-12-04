@@ -8,6 +8,8 @@ import { persist, S } from '../persist';
 import { PlayerState, type PlayerHandle } from '../player';
 import { getRadio } from '../radio';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
+import { levelOf } from '../base/levelHook';
+import { setSurvivorCount } from './hook';
 import { getClock } from '../time';
 import { dawnWork, type DawnLine, type Survivor } from './dawn';
 import { activityOf, jobSpot, type Activity } from './jobs';
@@ -94,11 +96,12 @@ export function registerSurvivors(
   const bump = () => version++;
   const sites = content.balance.radio.drop.sites;
 
-  const beds = () => Math.min(rules.cap, base.standingOf(rules.bed));
+  // B51: bunkhouses and the safehouse's second floor are beds too, and decor cheers them up.
+  const beds = () => Math.min(rules.cap, levelOf(sim)?.beds(base.standingOf) ?? base.standingOf(rules.bed));
   const neglected = (s: Survivor, i: number) => !s.fed || i >= beds();
-  const effectOf = (s: Survivor, i: number) => (neglected(s, i) || s.injured > 0 ? rules.neglect : 1);
-  const moodOf = (s: Survivor, i: number): Mood =>
-    s.injured > 0 ? 'hurt' : neglected(s, i) ? 'low' : people.some((p, j) => p.role === 'cook' && !neglected(p, j)) ? 'happy' : 'steady';
+  const effectOf = (s: Survivor, i: number) => (neglected(s, i) || s.injured > 0 ? rules.neglect : 1 + (levelOf(sim)?.morale().bonus ?? 0));
+  const cheered = () => people.some((p, j) => p.role === 'cook' && !neglected(p, j)) || !!levelOf(sim)?.morale().happy;
+  const moodOf = (s: Survivor, i: number): Mood => (s.injured > 0 ? 'hurt' : neglected(s, i) ? 'low' : cheered() ? 'happy' : 'steady');
   const phase = () => getClock(sim)?.phase() ?? 'day';
 
   const freshName = () => {
@@ -221,6 +224,7 @@ export function registerSurvivors(
     },
   });
 
+  setSurvivorCount(sim, () => people.length);
   return {
     list: () => people.map(view),
     beds,
@@ -229,6 +233,6 @@ export function registerSurvivors(
     near,
     why,
     progress: () => Math.min(1, held / rules.recruit.hold),
-    version: () => version + base.standingOf(rules.bed) * 1000,
+    version: () => version + beds() * 1000,
   };
 }

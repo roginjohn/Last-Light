@@ -14,7 +14,7 @@ export interface PieceView {
   name: string;
   kind: 'wall' | 'gate' | 'station' | 'power' | 'light' | 'trap' | 'bed' | 'yard';
   /** Its tab, when not its kind's (B44). */
-  tab?: 'station' | 'trap' | 'power' | 'bed';
+  tab?: 'station' | 'trap' | 'power' | 'bed' | 'decor';
   tier: number;
   hp: number;
   description: string;
@@ -42,6 +42,8 @@ export interface BuildView {
     demolish: string | null;
   } | null;
   rating: number;
+  /** The base level (B51): its number and name, and the walls standing at home against its cap. Null before levels load. */
+  level: { n: number; name: string; walls: number; cap: number } | null;
   weakest: { side: string; pct: number } | null;
   /** Building materials Rook has (backpack and stash). */
   materials: readonly { item: string; name: string; count: number }[];

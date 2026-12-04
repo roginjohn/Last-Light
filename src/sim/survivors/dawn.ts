@@ -10,6 +10,7 @@ import { rollLoot } from '../scavenge/loot';
 import type { SimContext, Simulation } from '../simulation';
 import type { DayPhase } from '../time';
 import { peekZombies } from '../zombies';
+import { levelOf } from '../base/levelHook';
 
 /** A survivor living at the base (B40). */
 export interface Survivor {
@@ -147,7 +148,7 @@ export function dawnWork(sim: Simulation, content: Content, d: Deps) {
       const k = d.effectOf(s, i);
       return { name: s.name, role: s.role, effect: k, amount: jobs[s.role](k), hungry: hungry[i]! };
     });
-    for (const s of people) if (s.injured > 0 && s.role !== 'medic') s.injured = Math.max(0, s.injured - 1);
+    for (const s of people) if (s.injured > 0 && s.role !== 'medic') s.injured = Math.max(0, s.injured - 1 - (levelOf(sim)?.mend() ?? 0));
     dusk = [];
     refresh();
     d.bump();
@@ -168,10 +169,11 @@ export function dawnWork(sim: Simulation, content: Content, d: Deps) {
     let target = -1,
       dist = Infinity;
     const T = sim.c.Transform;
-    for (const o of combat.grid.query(guard.x, guard.z, R.range)) {
+    const range = R.range * (levelOf(sim)?.guardReach() ?? 1); // B51: posted up a watchtower
+    for (const o of combat.grid.query(guard.x, guard.z, range)) {
       if (combat.isDead(o) || !hasComponent(sim.world, o, z.Zombie)) continue;
       const dd = Math.hypot(T.x[o]! - guard.x, T.z[o]! - guard.z);
-      if (dd <= R.range && dd < dist) [target, dist] = [o, dd];
+      if (dd <= range && dd < dist) [target, dist] = [o, dd];
     }
     if (target < 0) return;
     combat.hurt(ctx, target, R.damage * d.effectOf(guard, g));
