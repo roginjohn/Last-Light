@@ -7,10 +7,12 @@ import type { FeatureModule } from '../app/featureModule';
  */
 export const levels: FeatureModule = {
   id: 'levels',
-  description: 'Base levels (B51): the safehouse grows from a cabin to a haven; each level widens the build area and raises the wall cap.',
+  description:
+    'Base levels (B51): the safehouse grows from a cabin to a haven; each level widens the build area and raises the wall cap. Off in the `?spawns=` sandbox.',
   defaultEnabled: true,
   install(ctx) {
     // The whole feature (its sim, the safehouse and the pieces' models, the text) loads after startup.
-    if (ctx.content.balance.levels) void import('./levelsLive').then((m) => m.installLevels(ctx));
+    // Not in the sandbox (no clock, no days): its test scenes put zombies about home where the safehouse stands.
+    if (ctx.content.balance.levels && ctx.time) void import('./levelsLive').then((m) => m.installLevels(ctx));
   },
 };
