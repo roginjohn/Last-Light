@@ -366,6 +366,14 @@ function checkWeaponItems(
       issues.push({ file, where: `[${index}].equip`, message: `weapon "${entry.id}" is equipped by its class, not "equip"` });
     if (!weapons.has(entry.id)) issues.push({ file, where: `[${index}]`, message: `weapon item "${entry.id}" has no stats in weapons/` });
   }
+  // B50: a shot's ammo is an ammo item; a mod fits weapons that exist.
+  for (const { file, index, entry } of c.weapons) {
+    const ammo = entry.shot?.ammo;
+    if (ammo && items.get(ammo)?.category !== 'ammo')
+      issues.push({ file, where: `[${index}].shot.ammo`, message: `"${ammo}" is not an ammo item` });
+  }
+  for (const { file, index, entry } of c.items)
+    for (const id of entry.mod?.fits ?? []) if (!weapons.has(id)) ref(file, index, 'mod.fits', 'weapon', id, weapons);
 }
 
 function checkReferences(c: Collected, issues: ContentIssue[]): void {

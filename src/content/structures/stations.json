@@ -101,7 +101,7 @@
     "model": "radio",
     "depth": 0.9,
     "tech": "electrics",
-    "description": "A shortwave set on a desk. Every morning it hears 2–3 messages: supply drops, horde warnings, the weather."
+    "description": "A shortwave set on a desk. Every morning it hears 2\u20133 messages: supply drops, horde warnings, the weather."
   },
   {
     "id": "smoker",
@@ -421,5 +421,31 @@
     "depth": 0.5,
     "tech": "electrics",
     "description": "A copper-tipped mast grounded deep: lightning strikes it instead of floodlights and wooden walls within 12 m."
+  },
+  {
+    "id": "forge",
+    "name": "Forge",
+    "kind": "station",
+    "tier": 1,
+    "hp": 220,
+    "cost": [
+      {
+        "item": "stone",
+        "count": 12
+      },
+      {
+        "item": "scrap-metal",
+        "count": 10
+      },
+      {
+        "item": "machine-parts",
+        "count": 2
+      }
+    ],
+    "tint": "#d2582a",
+    "model": "forge",
+    "depth": 1.2,
+    "tech": "forging",
+    "description": "Coal hearth, bellows and an anvil. Crossbows, bolts, rounds, pipe bombs, scopes and silencers."
   }
 ]

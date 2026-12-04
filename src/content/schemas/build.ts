@@ -60,6 +60,7 @@ export const StructureSchema = v.strictObject({
       'sprinkler',
       'cleaning-table',
       'lightning-rod',
+      'forge',
     ]),
   ),
   depth: v.optional(v.pipe(v.number(), v.gtValue(0), v.maxValue(2))),

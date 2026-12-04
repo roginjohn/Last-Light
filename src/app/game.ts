@@ -133,7 +133,8 @@ export class Game {
     this.screens.push({ id: 'game', pausesSim: false });
     this.ui = new GameUi(opts.settings ?? DEFAULT_SETTINGS, opts.saveSettings ?? (() => {}), this.screens, this.view, opts.tier);
     const settings = this.ui.live;
-    const reach = Math.max(...CONTENT.weapons.all.map((w) => w.range)) + 1;
+    // Melee reach only: a raised ranged weapon aims itself (B50), a rifle's 48 m would swamp touch aim.
+    const reach = Math.max(...CONTENT.weapons.all.filter((w) => w.class === 'melee').map((w) => w.range)) + 1;
     this.controls = new GameControls({
       canvas,
       view: this.view,

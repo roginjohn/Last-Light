@@ -117,9 +117,11 @@ export function registerZombieAI(
     bb.attackT.fill(-1);
     noise.clear();
   });
-  // Noise: swings that connect make noise at the target (a silent takedown makes none, B15).
+  // Noise: swings that connect make noise at the target (a silent takedown makes none, B15); a shot
+  // that lands only thuds (B50: the shot itself was heard where it was fired).
   sim.events.on('combat/hit', (h) => {
-    const w = content.weapons.has(h.weapon) ? content.weapons.get(h.weapon).noise : h.weapon === 'takedown' ? 0 : 4;
+    const def = content.weapons.has(h.weapon) ? content.weapons.get(h.weapon) : null;
+    const w = def ? (def.class === 'ranged' ? 2 : def.noise) : h.weapon === 'takedown' ? 0 : 4;
     noise.emit(h.x, h.z, w, sim.tick * SIM_STEP, hasComponent(sim.world, h.attacker, Prey));
   });
 

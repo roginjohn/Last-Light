@@ -296,7 +296,7 @@ function stepPlayer(
   P.dodgeBuffer[e] = Math.max(0, P.dodgeBuffer[e]! - dt);
   attack.step(ctx, e, input, P, t, ctx.world.components.Transform.rot[e]!, P.dodgeLeft[e]! > 0);
   if (P.dodgeLeft[e]! > 0) stepDodge(ctx, e, P, t);
-  else stepLocomotion(ctx, e, input, P, t, (attack.swinging(e) ? attack.moveScale : 1) * (band === 1 && w ? w.wadeSpeed : 1));
+  else stepLocomotion(ctx, e, input, P, t, attack.moveScaleOf(e) * (band === 1 && w ? w.wadeSpeed : 1));
   if (attack.swinging(e) && P.dodgeLeft[e]! <= 0) P.state[e] = PlayerState.Attack;
 }
 

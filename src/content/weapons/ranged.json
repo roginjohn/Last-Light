@@ -1,0 +1,142 @@
+[
+  {
+    "id": "slingshot",
+    "class": "ranged",
+    "damageType": "blunt",
+    "damage": 16,
+    "arc": 10,
+    "windup": 0.15,
+    "range": 18,
+    "cooldown": 0.7,
+    "staminaCost": 3,
+    "durability": 200,
+    "knockback": 0.4,
+    "critChance": 0.05,
+    "stagger": 0.5,
+    "feedback": "small",
+    "noise": 3,
+    "shot": {
+      "ammo": "pebble",
+      "speed": 30,
+      "recover": 0.6
+    }
+  },
+  {
+    "id": "bow",
+    "class": "ranged",
+    "damageType": "edged",
+    "damage": 32,
+    "arc": 10,
+    "windup": 0.45,
+    "range": 26,
+    "cooldown": 1.0,
+    "staminaCost": 6,
+    "durability": 150,
+    "knockback": 0.3,
+    "critChance": 0.2,
+    "stagger": 0.3,
+    "feedback": "medium",
+    "noise": 4,
+    "shot": {
+      "ammo": "arrow",
+      "speed": 40,
+      "recover": 0.5
+    }
+  },
+  {
+    "id": "crossbow",
+    "class": "ranged",
+    "damageType": "edged",
+    "damage": 70,
+    "arc": 10,
+    "windup": 0.2,
+    "range": 32,
+    "cooldown": 2.2,
+    "staminaCost": 2,
+    "durability": 120,
+    "knockback": 0.6,
+    "critChance": 0.15,
+    "stagger": 0.6,
+    "feedback": "large",
+    "noise": 6,
+    "shot": {
+      "ammo": "bolt",
+      "speed": 55,
+      "recover": 0.6,
+      "pierce": 1,
+      "armorPierce": 0.5
+    }
+  },
+  {
+    "id": "pistol",
+    "class": "ranged",
+    "damageType": "edged",
+    "damage": 30,
+    "arc": 10,
+    "windup": 0.05,
+    "range": 24,
+    "cooldown": 0.35,
+    "staminaCost": 0,
+    "durability": 300,
+    "knockback": 0.4,
+    "critChance": 0.1,
+    "stagger": 0.3,
+    "feedback": "medium",
+    "noise": 55,
+    "shot": {
+      "ammo": "pistol-ammo",
+      "speed": 90,
+      "spread": 3,
+      "armorPierce": 0.2,
+      "gun": true
+    }
+  },
+  {
+    "id": "shotgun",
+    "class": "ranged",
+    "damageType": "edged",
+    "damage": 14,
+    "arc": 10,
+    "windup": 0.05,
+    "range": 12,
+    "cooldown": 1.1,
+    "staminaCost": 0,
+    "durability": 200,
+    "knockback": 1.4,
+    "critChance": 0,
+    "stagger": 0.6,
+    "feedback": "large",
+    "noise": 80,
+    "shot": {
+      "ammo": "shells",
+      "pellets": 8,
+      "spread": 24,
+      "speed": 70,
+      "gun": true
+    }
+  },
+  {
+    "id": "rifle",
+    "class": "ranged",
+    "damageType": "edged",
+    "damage": 100,
+    "arc": 10,
+    "windup": 0.1,
+    "range": 48,
+    "cooldown": 1.6,
+    "staminaCost": 0,
+    "durability": 220,
+    "knockback": 0.8,
+    "critChance": 0.25,
+    "stagger": 0.8,
+    "feedback": "large",
+    "noise": 95,
+    "shot": {
+      "ammo": "rifle-ammo",
+      "speed": 120,
+      "pierce": 2,
+      "armorPierce": 0.8,
+      "gun": true
+    }
+  }
+]

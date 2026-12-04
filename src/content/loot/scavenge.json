@@ -68,6 +68,18 @@
         "weight": 1,
         "min": 1,
         "max": 1
+      },
+      {
+        "item": "shells",
+        "weight": 1,
+        "min": 2,
+        "max": 4
+      },
+      {
+        "item": "firecracker",
+        "weight": 1,
+        "min": 1,
+        "max": 3
       }
     ]
   },
@@ -230,6 +242,12 @@
         "weight": 1,
         "min": 1,
         "max": 1
+      },
+      {
+        "item": "bottle",
+        "weight": 2,
+        "min": 1,
+        "max": 2
       }
     ]
   },
@@ -324,6 +342,12 @@
       {
         "item": "mask-filter",
         "weight": 1,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "item": "bottle",
+        "weight": 2,
         "min": 1,
         "max": 2
       }
@@ -428,6 +452,12 @@
         "weight": 1,
         "min": 1,
         "max": 2
+      },
+      {
+        "item": "firecracker",
+        "weight": 1,
+        "min": 2,
+        "max": 4
       }
     ]
   },

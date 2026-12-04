@@ -6,7 +6,7 @@
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
-├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, power, scout, radio, garage, driving, water, fishing, farming, crafting, progression, audio; outposts, campaign, survivors, trader, hazards, roster, grid with their …Live.ts chunks); index.ts = FEATURES; audioRoutes.ts (lazy) bridges game events to the audio layer;
+├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, power, scout, radio, garage, driving, water, fishing, farming, crafting, progression, audio; outposts, campaign, survivors, trader, hazards, roster, grid, tides, sites, shipyard, arsenal with their …Live.ts chunks); index.ts = FEATURES; audioRoutes.ts (lazy) bridges game events to the audio layer;
 │                        views/ (craftingView, buildView, progressView: lazy view builders; shared.ts: leaf helpers only, ADR 0023)
 ├─ app/
 │  ├─ game.ts            composes sim + renderer + input + screens + features; runs the loop; layout watcher,
@@ -66,6 +66,7 @@ src/
 │  ├─ builders/coast.ts  reeds, lighthouse, wreck, shipping container (B33)
 │  ├─ builders/vehicles.ts  pickup and bicycle drawn part by part (B34; the Garage lift itself is in structures.ts)
 │  ├─ builders/bigVehicles.ts  van, armored truck and trawler part by part; boat upgrades (sail, plating, hook); decals (B49)
+│  ├─ builders/arsenal.ts  the forge, the six ranged weapons and the throwables in the air (B50)
 │  ├─ builders/yard.ts   the shipyard's slipway (ramp, rails, cradle, gantry crane) and boat shed, with colliders (B49)
 │  ├─ builders/sites.ts  a signature site's building from its plan: walls, lintels, windows, cut-away roof, wall colliders (B48);
 │  │                     siteFurniture.ts its furniture and door leaves (lazy, with the sites chunk)
@@ -144,6 +145,9 @@ src/
 │  │                     that wake near Rook, hints, the riot vest's armor, the plant's dawn water; save.ts
 │  ├─ shipyard/          registerShipyard (ADR 0054; after startup): the trawler hulk's three paid stages (hold E, done at
 │  │                     the next dawn: a due day, saved), the launch into the garage, the hulk's collider
+│  ├─ arsenal/           registerArsenal (ADR 0055; after startup): hand.ts (the raised ranged weapon: draw, aim assist,
+│  │                     shots, projectiles swept against walls and bodies, pierce, recovered ammo, gun noise), throws.ts
+│  │                     (lure, cracker, fire and blast throwables), mods.ts (fit, wear, effective stats), hook.ts (HUD)
 │  ├─ radio/             registerRadio (ADR 0030, 0049): weather each day (noise scale, wet; 5-day forecast); a bench hears 2–3 seeded messages (roll.ts, pure); supply crate; horde warning → director
 │  │                     (never dies), saves; brain.ts (his behaviour tree), steer.ts (gates and corners), types.ts
 │  ├─ traps/             registerTraps: spike strips, barbed wire (a slow field), tripwire alarms; uses, rearming; saves uses
@@ -228,6 +232,8 @@ src/
 │                        deck stubs; B47; lazy chunk)
 │                        sites.ts (signature sites' furniture, locked doors, the shutter and the bar; B48; lazy chunk)
 │                        shipyard.ts (the hulk by stage, the work lamp; B49; lazy chunk)
+│                        arsenal.ts (shot streaks, tracers, muzzle flash, throw arcs, flames, sparks, blasts; the forge
+│                        and the ranged weapons in Rook's hand; B50; lazy chunk)
 │                        garage.ts (donors in the world, B34; lazy chunk), vehicles.ts (vehicles through the render bridge, part by
 │                        part, tilted to the ground, boats rolled by their hull; the headlight spot; B35–B36; lazy chunk)
 │                        fishing.ts draws trap floats and registers the cleaning table's model (B43);

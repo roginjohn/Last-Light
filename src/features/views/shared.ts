@@ -10,12 +10,14 @@ import type { LevelView } from '../../ui/progress/types';
  */
 
 /** A weapon's stats as the inventory and crafting show them. */
-export function weaponStats(w: Weapon, durability: number): SlotView['stats'] {
+export function weaponStats(w: Weapon, durability: number, mods: readonly string[] = []): SlotView['stats'] {
+  const loud = w.noise >= 40 ? 'Very high' : w.noise >= 8 ? 'High' : w.noise >= 5 ? 'Medium' : 'Low';
   return [
-    { label: 'Damage', value: String(w.damage) },
+    { label: 'Damage', value: w.shot && w.shot.pellets > 1 ? `${w.damage} × ${w.shot.pellets}` : String(w.damage) },
     { label: 'Durability', value: `${Math.ceil(durability)}/${w.durability}` },
-    { label: 'Swing noise', value: w.noise >= 8 ? 'High' : w.noise >= 5 ? 'Medium' : 'Low' },
-    { label: 'Stamina', value: String(w.staminaCost) },
+    { label: w.shot ? 'Shot noise' : 'Swing noise', value: loud },
+    ...(w.shot ? [{ label: 'Range', value: `${w.range} m` }] : [{ label: 'Stamina', value: String(w.staminaCost) }]),
+    ...(mods.length ? [{ label: 'Mods', value: mods.join(', ') }] : []),
   ];
 }
 

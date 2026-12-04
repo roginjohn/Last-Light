@@ -39,6 +39,8 @@ export interface DebugApi {
   tideKit(): void;
   /** B48: Rook beside a signature site's point, or outside its front door. */
   siteGo(site: string, point?: string): void;
+  /** B50: that ranged weapon raised in Rook's hand, `ammo` rounds and one of each throwable. */
+  arsenalKit(weapon: string, ammo?: number): void;
   /** B49: the shipyard's next stage, started and done for nothing (the last launches the trawler). */
   shipyardStage(): void;
   /** Every vehicle part, a frame and a wrench into the stash, and the slots' tech (B34 tests). */

@@ -1,0 +1,13 @@
+{
+  "assistCone": 7,
+  "autoCone": 40,
+  "moveScale": 0.55,
+  "throwSpeed": 14,
+  "throwMin": 3,
+  "throwDefault": 10,
+  "throwStamina": 6,
+  "throwCooldown": 0.8,
+  "selfBlast": 0.5,
+  "selfFire": 6,
+  "blastKnockback": 2.5
+}

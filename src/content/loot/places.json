@@ -104,6 +104,24 @@
         "weight": 1,
         "min": 1,
         "max": 1
+      },
+      {
+        "item": "pistol",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "pistol-ammo",
+        "weight": 2,
+        "min": 3,
+        "max": 8
+      },
+      {
+        "item": "gunpowder",
+        "weight": 1,
+        "min": 1,
+        "max": 2
       }
     ]
   },
@@ -179,6 +197,30 @@
       },
       {
         "item": "oars",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "rifle",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "rifle-ammo",
+        "weight": 1,
+        "min": 2,
+        "max": 5
+      },
+      {
+        "item": "arrow",
+        "weight": 2,
+        "min": 3,
+        "max": 8
+      },
+      {
+        "item": "bow",
         "weight": 1,
         "min": 1,
         "max": 1

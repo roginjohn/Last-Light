@@ -1,0 +1,167 @@
+[
+  {
+    "id": "pebble",
+    "name": "Pebbles",
+    "category": "ammo",
+    "stack": 50,
+    "weight": 0.05,
+    "description": "Round stones for a slingshot. Knapped from any rock."
+  },
+  {
+    "id": "arrow",
+    "name": "Arrows",
+    "category": "ammo",
+    "stack": 30,
+    "weight": 0.05,
+    "description": "Wooden shafts with nail heads. Often worth picking up again."
+  },
+  {
+    "id": "bolt",
+    "name": "Crossbow bolts",
+    "category": "ammo",
+    "stack": 30,
+    "weight": 0.08,
+    "description": "Short steel-tipped bolts from the forge."
+  },
+  {
+    "id": "pistol-ammo",
+    "name": "Pistol rounds",
+    "category": "ammo",
+    "stack": 60,
+    "weight": 0.02,
+    "description": "Hand-loaded at the forge or found in a holster. Rare."
+  },
+  {
+    "id": "shells",
+    "name": "Shotgun shells",
+    "category": "ammo",
+    "stack": 40,
+    "weight": 0.04,
+    "description": "Buckshot. Rare; the forge can pack more."
+  },
+  {
+    "id": "rifle-ammo",
+    "name": "Rifle rounds",
+    "category": "ammo",
+    "stack": 40,
+    "weight": 0.03,
+    "description": "Long brass cartridges. The rarest thing in Pinewood."
+  },
+  {
+    "id": "gunpowder",
+    "name": "Gunpowder",
+    "category": "material",
+    "stack": 50,
+    "weight": 0.05,
+    "description": "Charcoal and saltpeter from the compost, ground at the forge."
+  },
+  {
+    "id": "bottle",
+    "name": "Empty bottle",
+    "category": "tool",
+    "stack": 10,
+    "weight": 0.3,
+    "description": "Throw it: the smash draws them away from you.",
+    "throw": {
+      "kind": "lure",
+      "range": 16,
+      "noise": 24
+    }
+  },
+  {
+    "id": "firecracker",
+    "name": "Firecracker",
+    "category": "tool",
+    "stack": 10,
+    "weight": 0.1,
+    "description": "Throw it: it crackles for six seconds and everything nearby goes to look.",
+    "throw": {
+      "kind": "cracker",
+      "range": 14,
+      "noise": 30,
+      "time": 6
+    }
+  },
+  {
+    "id": "molotov",
+    "name": "Molotov",
+    "category": "tool",
+    "stack": 10,
+    "weight": 0.5,
+    "description": "A bottle of fuel and a rag. Burns a patch of ground; nothing likes to walk through it.",
+    "throw": {
+      "kind": "fire",
+      "range": 13,
+      "noise": 10,
+      "radius": 2.5,
+      "damage": 14,
+      "time": 7
+    }
+  },
+  {
+    "id": "pipe-bomb",
+    "name": "Pipe bomb",
+    "category": "tool",
+    "stack": 10,
+    "weight": 0.8,
+    "description": "Two-second fuse. Clears a crowd and brings the next one.",
+    "throw": {
+      "kind": "blast",
+      "range": 14,
+      "noise": 100,
+      "radius": 5,
+      "damage": 150,
+      "fuse": 2
+    }
+  },
+  {
+    "id": "grip-tape",
+    "name": "Grip tape",
+    "category": "part",
+    "stack": 5,
+    "weight": 0.1,
+    "description": "Wrap a handle with it: every swing or draw costs less stamina.",
+    "mod": {
+      "fits": ["crowbar", "baseball-bat", "spiked-bat", "machete", "fire-axe", "bow", "slingshot"],
+      "stamina": 0.75
+    }
+  },
+  {
+    "id": "nail-wrap",
+    "name": "Nail wrap",
+    "category": "part",
+    "stack": 5,
+    "weight": 0.4,
+    "description": "Nails driven through a bat or a crowbar: hits harder.",
+    "mod": {
+      "fits": ["crowbar", "baseball-bat"],
+      "damage": 1.25
+    }
+  },
+  {
+    "id": "scope",
+    "name": "Scope",
+    "category": "part",
+    "stack": 5,
+    "weight": 0.4,
+    "description": "Ground glass in a forged tube. Longer range and cleaner crits.",
+    "mod": {
+      "fits": ["bow", "crossbow", "pistol", "rifle"],
+      "range": 1.4,
+      "crit": 0.1
+    }
+  },
+  {
+    "id": "silencer",
+    "name": "Silencer",
+    "category": "part",
+    "stack": 5,
+    "weight": 0.6,
+    "description": "Baffles in a pipe. A gun goes quiet for a dozen shots, then it is worn out.",
+    "mod": {
+      "fits": ["pistol", "rifle"],
+      "noise": 0.25,
+      "shots": 12
+    }
+  }
+]

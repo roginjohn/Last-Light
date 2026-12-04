@@ -1,5 +1,6 @@
 import type { FeatureModule } from '../app/featureModule';
 import type { Content } from '../content';
+import type { Item } from '../content/schemas';
 import { EQUIP_SLOTS } from '../content/slots';
 import { createBagVisuals } from '../render/features/bags';
 import type { Container, Stack } from '../sim/inventory/containers';
@@ -20,8 +21,11 @@ const SLOT_LABELS: Record<(typeof EQUIP_SLOTS)[number], string> = {
   back: 'Back',
 };
 
-/** What using an item is called (B16): eat, drink or use; null when it can't be used. */
-function useVerb(use: { food?: number | undefined; water?: number | undefined } | undefined): SlotView['use'] {
+/** What using an item is called (B16): eat, drink or use; throw or fit (B50); null when it can't be used. */
+function useVerb(item: Item | null): SlotView['use'] {
+  if (item?.throw) return 'throw';
+  if (item?.mod) return 'fit';
+  const use = item?.use;
   if (!use) return null;
   return use.food ? 'eat' : use.water ? 'drink' : 'use';
 }
@@ -37,18 +41,23 @@ function slotView(content: Content, s: Stack | null, wear?: number): SlotView | 
     category: item?.category ?? 'material',
     count: s.count,
     stack: item?.stack ?? 1,
-    use: useVerb(item?.use),
-    ...weaponView(content, s.item, dur),
+    use: useVerb(item),
+    ...weaponView(
+      content,
+      s.item,
+      dur,
+      s.mods?.map((m) => (content.items.has(m.id) ? content.items.get(m.id).name : m.id)),
+    ),
   };
 }
 
 /** A weapon's wear (0..1) and stats, a vehicle part's wear (B34); −1 and none for everything else. */
-function weaponView(content: Content, id: string, durability: number): Pick<SlotView, 'wear' | 'stats'> {
+function weaponView(content: Content, id: string, durability: number, mods?: string[]): Pick<SlotView, 'wear' | 'stats'> {
   const part = content.items.has(id) ? content.items.get(id).part : undefined;
   if (part) return { wear: Math.max(0, Math.min(1, durability / part.durability)), stats: [] };
   if (!content.weapons.has(id)) return { wear: -1, stats: [] };
   const w = content.weapons.get(id);
-  return { wear: Math.max(0, Math.min(1, durability / w.durability)), stats: weaponStats(w, durability) };
+  return { wear: Math.max(0, Math.min(1, durability / w.durability)), stats: weaponStats(w, durability, mods) };
 }
 
 /** The stash pane: the home stash, or (beside a vehicle, B36) its cargo under its name. */
@@ -113,9 +122,10 @@ export const inventory: FeatureModule = {
         ),
       ),
     );
-    // Items with a use (food, water, medicine) are survival's (B16); the rest can't be used yet.
+    // Items with a use (food, water, medicine) are survival's (B16); throwables and mods the arsenal's (B50); the rest can't be used yet.
     sim.events.on('inventory/use', ({ item }) => {
-      if (!content.items.has(item) || !content.items.get(item).use) feed(EN.feed.cantUse);
+      const def = content.items.has(item) ? content.items.get(item) : null;
+      if (!def || !(def.use || def.throw || def.mod)) feed(EN.feed.cantUse);
     });
     let seen = -1,
       reach = false,

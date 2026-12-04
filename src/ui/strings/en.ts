@@ -4,6 +4,8 @@ import { EN_LOOP } from './enLoop';
 export const EN = {
   rook: 'Rook',
   fists: 'Bare hands',
+  /** A raised ranged weapon's ammo left (B50). */
+  ammo: (n: number, name: string) => (n > 0 ? `${n} ${name.toLowerCase()}` : `No ${name.toLowerCase()}`),
   down: 'You’re down',
   downDetail: 'Getting back up at home…',
   sprint: 'Sprint',
@@ -59,6 +61,9 @@ export const EN = {
     eat: 'Eat',
     drink: 'Drink',
     use: 'Use',
+    /** B50: throwables, and mods fitted to the weapon in hand. */
+    throw: 'Throw',
+    fit: 'Fit to weapon',
     feed: {
       foodWarn: 'Getting hungry',
       waterWarn: 'Getting thirsty',

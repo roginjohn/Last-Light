@@ -129,6 +129,14 @@ function routeEvents(
     alarm(6, 3);
   });
   ev.on('player/down', () => play('down'));
+  // The combat toolkit (B50), from the existing takes: a bowstring's whoosh, a gun's crack, a blast.
+  ev.on('arsenal/fired', (f) => (f.gun ? play(f.silenced ? 'trap' : 'wall-break', f, f.silenced ? 0.5 : 1) : play('swing', f, 0.7)));
+  ev.on('arsenal/empty', () => play('ui-error'));
+  ev.on('arsenal/landed', (l) => void (l.kind !== 'blast' && play(l.kind === 'fire' ? 'wall-hit' : 'trap', l, 0.8)));
+  ev.on('arsenal/blast', (b) => {
+    play('wall-break', b, 1);
+    alarm(3, 2);
+  });
   // The base.
   ev.on('base/wallHit', (w) => play('wall-hit', w));
   ev.on('base/wallBroken', (w) => {

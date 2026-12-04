@@ -2,6 +2,7 @@ import type * as THREE from 'three';
 import { attachItem, BuildKit, character, crowbar, fishingRod, type CharacterRig } from '../../assets';
 import { ROOK_ACTIONS, ROOK_LOCOMOTION } from '../../assets/clips/rook';
 import type { Content } from '../../content';
+import { arsenalOf } from '../../sim/arsenal/hook';
 import { PlayerState, type PlayerHandle } from '../../sim/player';
 import type { Simulation } from '../../sim/simulation';
 import { Animator } from '../anim/animator';
@@ -23,6 +24,9 @@ interface RookAnim {
   weapon: THREE.Object3D | null;
   /** The fishing rod (B27), made the first time he fishes. */
   rod: THREE.Object3D | null;
+  /** The raised ranged weapon (B50) and its id ("" for none). */
+  ranged: THREE.Object3D | null;
+  rangedId: string;
 }
 
 /** Whether Rook holds the fishing rod (B27): the fishing visuals set it. */
@@ -39,6 +43,12 @@ function seat(obj: THREE.Object3D, weapon: THREE.Object3D | null | undefined, se
   if (seated === 1) obj.position.y += 0.45;
   if (weapon) weapon.visible = armed && !seated;
   return seated === 1;
+}
+
+/** Builds a ranged weapon's model for Rook's hand (B50): the arsenal chunk sets it when it loads. */
+const rangedModels = new WeakMap<Simulation, (id: string) => THREE.Object3D>();
+export function setRangedModels(sim: Simulation, build: (id: string) => THREE.Object3D): void {
+  rangedModels.set(sim, build);
 }
 
 export function holdRod(sim: Simulation, on: boolean): void {
@@ -72,6 +82,8 @@ export function createRookVisual(): THREE.Object3D {
     swingId: 0,
     weapon,
     rod: null,
+    ranged: null,
+    rangedId: '',
   };
   rig.root.userData.anim = anim;
   return rig.root;
@@ -116,7 +128,16 @@ export function rookAnimation(sim: Simulation, player: PlayerHandle, content: Co
       a.swingId = swingId;
       a.animator.play('rook-swing', 0.04, (SWING_IMPACT * swingClip.duration) / windupOf(eid));
     }
-    const seated = seat(obj, a.weapon, Player.seated[eid] ?? 0, !fishing && (Attack.weapon[eid] ?? -1) >= 0);
+    // The raised ranged weapon (B50) takes the melee weapon's place in his hand.
+    const ranged = arsenalOf(sim)?.ranged()?.weapon ?? '';
+    if (ranged !== a.rangedId) {
+      a.ranged?.removeFromParent();
+      const build = rangedModels.get(sim);
+      a.ranged = ranged && build ? attachItem(a.rig, 'weaponHand', build(ranged)) : null;
+      a.rangedId = ranged;
+    }
+    const seated = seat(obj, a.weapon, Player.seated[eid] ?? 0, !fishing && !ranged && (Attack.weapon[eid] ?? -1) >= 0);
+    if (a.ranged) a.ranged.visible = !fishing && !(Player.seated[eid] ?? 0);
     a.state = fishing && state === PlayerState.Repair ? PlayerState.Idle : state;
     a.animator.setLocomotion(speed, seated || CROUCHED.has(state));
     if (dt > 0) {
