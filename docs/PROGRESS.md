@@ -10,7 +10,7 @@
 - **Waiting on you: the driving feel gate (B35).** Drive the pickup and the motorbike on the live build: on the road, off it, into a crowd, and turn round with the stick pointing behind you. Does it feel good? If not, what's wrong: too slidey, too stiff, too slow, the camera? (If it can't be made to feel right, the plan's fallback is a physics engine for vehicles.) A quick way in: `?debug=1`, then in the console `__lastLight.vehicleReady('pickup')` or `('motorbike')` beside you.
 - **Waiting on you: the boat feel gate (B36).** Row on Mirror Lake and the Alder River: pull away from the pier, turn, run into the shallows, tie up at the pier and leave one loose to watch it drift. Does rowing feel right (too slow, too twitchy, too tiring)? Does the bob and roll read as water? A quick way in: `?debug=1`, then `__lastLight.vehicleReady('rowboat')` or `('raft')` and walk to the Mirror Lake pier (the boat waits at its end).
 - **Waiting on you: G4, finish a short campaign.** Pause → Save → New game → **Custom**, set *Relay masts to repair* to 1 or 2 (shorter days if you like), Start. Find the masts (map), repair them (2 electronics, 3 wire, 1 battery each; hold E; it's loud), hold out through the Final Night two nights later, and be home at dawn. Was it worth it? Too long, too short, too hard? A quick way in: `?debug=1`, then `__lastLight.repairMast('relay-mast-1')`.
-- **Next batch:** **B50 · Full weapons**, when you say go. The budgets were raised in B49 at your go-ahead (ADR 0054): startup 247.3 of 262 kB, all JS 427.9 of 520 kB.
+- **Next batch:** **B50 · Full weapons**, when you say go. The budgets were raised in B49 at your go-ahead (ADR 0054): startup 247.4 of 262 kB, all JS 428.1 of 520 kB.
 - **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
@@ -118,7 +118,7 @@
   - the place: the slipway and the shed on the shipyard tile, the hulk on dry ground, the launch deep enough;
   - the Garage tab's Looks (apply and rename).
 - A new e2e test (the shipyard): the hulk's prompts (claim the yard, then Metalworking), three stages to the launch, fast travel home and then to the trawler's wheel (the boat HUD, never in the water), and home again.
-- E2E_RESULTS
+- Single-core e2e: 180 passed, 9 failed, 14 skipped (45 min). Six were the mobile Garage tab's touch audit, a real B49 bug: the new paint swatches were 32 px, and the folded `<details>` still laid out its controls under the note. Fixed: 44 px swatches and name field, and Looks opens behind a toggle that renders its controls only when open. The other three were load-related: two phone visual snapshots (pause menu, inventory at 852×393) timed out taking their screenshot, and the full-map streaming soak counted 6 GPU geometries over its slack (138 against 132) after its second lap. After a rebuild, all nine pass on normal cores (the soak three times in all), as do the shipyard test, the phone visual set and the desktop Garage test.
 
 ---
 

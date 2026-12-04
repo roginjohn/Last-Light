@@ -63,7 +63,7 @@ After B48, all JS was at 418.3 of 420 kB, startup at 247.0 of 250 kB and the til
    - **Models:** the van, the armored truck and the trawler, drawn part by part (`assets/builders/bigVehicles.ts`). Boat upgrades are drawn on every boat (a sail, plating, a hook).
    - **The hulk** shows its stages: bare ribs, then the hull, the engine and the wheelhouse, with a work lamp while a stage is underway.
    - **The slipway and the shed** (`assets/builders/yard.ts`) are built in the tile worker.
-   - **The Garage tab:** Looks (swatches, decals, apply with its cost, rename) and the new stats (sail, nets, salvage, bunk).
+   - **The Garage tab:** Looks behind a toggle (swatches, decals, apply with its cost, rename; 44 px targets on touch) and the new stats (sail, nets, salvage, bunk).
    - **HUD and prompts:** the boat HUD shows the sail. Prompts cover sleeping aboard, hauling the net (hauls left) and why not (night, shallow, done, worn), and the hulk's stage and its cost or why not.
    - **Feed lines** for each of these.
    - **Debug:** `shipyardStage()` and `travel(to)` (B49).
@@ -73,7 +73,7 @@ After B48, all JS was at 418.3 of 420 kB, startup at 247.0 of 250 kB and the til
 - Mobile outposts are any vehicle flagged `outpost`. A later houseboat or bus is one flag.
 - The trawler is slow to turn and needs 1.2 m of water. The launch and the open sea suit it; the lake and the river don't (it can't get there).
 - **Budgets after B49:**
-  - startup 247.3 of 262 kB;
-  - all JS 427.9 of 520 kB;
+  - startup 247.4 of 262 kB;
+  - all JS 428.1 of 520 kB;
   - the tile worker 58.5 of 72 kB;
-  - the largest lazy chunk 7.9 of 12 kB.
+  - the largest lazy chunk 8.0 of 12 kB.
