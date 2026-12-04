@@ -623,6 +623,7 @@
       "model": "trawler",
       "station": "dock",
       "launch": "shipyard-slip",
+      "outpost": true,
       "base": {
         "cargo": 24,
         "light": 0

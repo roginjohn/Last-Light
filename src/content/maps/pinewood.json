@@ -21,8 +21,16 @@
           "z": 0,
           "r": 9
         },
-        { "x": -192, "z": 48, "r": 16 },
-        { "x": 144, "z": -96, "r": 18 }
+        {
+          "x": -192,
+          "z": 48,
+          "r": 16
+        },
+        {
+          "x": 144,
+          "z": -96,
+          "r": 18
+        }
       ]
     },
     "roads": [
@@ -2476,6 +2484,98 @@
         ]
       },
       {
+        "id": "shipyard",
+        "name": "Gull Bay shipyard",
+        "grass": 18,
+        "scatter": [
+          {
+            "kinds": [
+              {
+                "kind": "rock",
+                "weight": 2
+              },
+              {
+                "kind": "debris",
+                "weight": 2
+              },
+              {
+                "kind": "tire",
+                "weight": 1
+              }
+            ],
+            "spacing": 8,
+            "max": 6,
+            "scale": [0.8, 1.4],
+            "roadMargin": 3,
+            "area": [0, 30, 20, 48]
+          }
+        ],
+        "props": [
+          {
+            "kind": "slipway",
+            "x": 20,
+            "z": 24,
+            "wet": true,
+            "o": {
+              "pts": [-24, 1.75, -12, 1.5, -6, 1.0, 6, -1.4],
+              "cradle": [-19, -9],
+              "deck": 2.24,
+              "crane": -14
+            }
+          },
+          {
+            "kind": "boat-shed",
+            "x": 2.5,
+            "z": 10,
+            "rot": 0
+          },
+          {
+            "kind": "crate",
+            "x": 8,
+            "z": 15,
+            "loot": {
+              "kind": "crate"
+            }
+          },
+          {
+            "kind": "barrel",
+            "x": 9.6,
+            "z": 16.4,
+            "chance": 0.7,
+            "loot": {
+              "kind": "barrel"
+            }
+          },
+          {
+            "kind": "container",
+            "x": 6,
+            "z": 3,
+            "rot": 0.25,
+            "o": {
+              "color": "#3E6A7A"
+            },
+            "loot": {
+              "kind": "shipping-container",
+              "dx": 3.4
+            }
+          },
+          {
+            "kind": "tire",
+            "x": 12,
+            "z": 34
+          },
+          {
+            "kind": "debris",
+            "x": 14,
+            "z": 8,
+            "o": {
+              "n": 5,
+              "spread": 1.6
+            }
+          }
+        ]
+      },
+      {
         "id": "wrecks",
         "name": "The wrecks",
         "grass": 0,
@@ -3591,7 +3691,7 @@
       "FFffFFFFYHF~",
       "FTTT---FfHb~",
       "FTST---ffGb~",
-      "MXTT---AfHb~",
+      "MXTT---AfHZ~",
       "fffCCffAfHb~",
       "ffKCWWfffHMw",
       "FffCCCCfPHfw",
@@ -3619,7 +3719,8 @@
       "m": "marsh",
       "L": "lowtown",
       "X": "police",
-      "Y": "water-plant"
+      "Y": "water-plant",
+      "Z": "shipyard"
     },
     "landmarks": [
       {

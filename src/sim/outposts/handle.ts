@@ -10,6 +10,11 @@ export type OutpostRefusal = 'cost' | 'boat' | 'night' | 'here' | 'unknown' | 'l
 /** Outposts as other modules see them (B38): build mode asks where they are, the map asks what's claimed. */
 export interface Outposts {
   list(): readonly { def: OutpostDef; claimed: boolean }[];
+  /**
+   * Mobile outposts (B49: the trawler, once it goes): fast travel reaches them wherever they lie. Their
+   * ids are `vehicle-<uid>`; they have no ground to build on and no camp (the bunk and the hold are aboard).
+   */
+  mobiles(): readonly { id: string; name: string; x: number; z: number }[];
   claimed(id: string): boolean;
   /** The claimed outpost whose ground (its square) holds (x, z), or null. */
   areaAt(x: number, z: number): OutpostDef | null;

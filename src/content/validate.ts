@@ -5,6 +5,7 @@ import { checkMaps } from './validateWorld';
 import { checkFarmingBalance, checkFishingBalance, checkHazardsBalance } from './validateFarm';
 import { checkGridBalance } from './validateGrid';
 import { checkTidesBalance } from './validateTides';
+import { checkShipyard } from './validateShipyard';
 import { checkSitesBalance } from './validateSites';
 import { checkOutposts, checkSurvivors, checkTrader, checkVehicles, neverSold } from './validateVehicles';
 import {
@@ -241,6 +242,8 @@ function checkWorldBalance(balance: Record<string, unknown>, collected: Collecte
   checkTidesBalance(balance.tides as Balance['tides'] | undefined, entries.items, played, issues);
   const zombies = collected.zombies.map((x) => x.entry);
   checkSitesBalance(balance.sites as Balance['sites'] | undefined, entries.items, zombies, played, issues);
+  const yard = { vehicles: balance.vehicles as Balance['vehicles'], outposts: balance.outposts as Balance['outposts'] | undefined };
+  if (yard.vehicles) checkShipyard(balance.shipyard as Balance['shipyard'] | undefined, yard, entries.items, new Set(collected.tech.map((t) => t.entry.id)), issues);
 }
 
 /** Radio (B25): the bench is a structure; every drop names a real loot table; the weather has a calm default. */

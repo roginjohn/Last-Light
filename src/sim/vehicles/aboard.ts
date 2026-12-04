@@ -105,4 +105,3 @@ export function aboardOf(w: DriveWorld, inventory: Inventory, cargo: (uid: numbe
     reset: () => void ([doing, held] = [null, 0]),
   };
 }
-export type Aboard = ReturnType<typeof aboardOf>;

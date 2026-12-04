@@ -87,6 +87,8 @@ const VehicleSchema = v.strictObject({
   station: v.optional(Id),
   /** A boat's launch spot when it's first put in the water (B37: the motorboat at Gull Bay); the first when left out. */
   launch: v.optional(Id),
+  /** A mobile outpost (B49: the trawler): once it goes, fast travel reaches it wherever it lies. */
+  outpost: v.optional(v.boolean(), false),
   base: VehicleStatsSchema,
   /** How it drives (B35): see HandlingSchema. */
   handling: v.optional(

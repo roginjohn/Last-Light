@@ -1,0 +1,91 @@
+{
+  "outpost": "shipyard",
+  "vehicle": "trawler",
+  "launch": "shipyard-slip",
+  "hulk": {
+    "x": 222,
+    "z": 48,
+    "rot": 0
+  },
+  "reach": 7,
+  "hold": 4,
+  "tech": "metalworking",
+  "stages": [
+    {
+      "id": "hull",
+      "name": "Patch the hull",
+      "cost": [
+        {
+          "item": "planks",
+          "count": 20
+        },
+        {
+          "item": "scrap-metal",
+          "count": 16
+        },
+        {
+          "item": "nails",
+          "count": 20
+        },
+        {
+          "item": "tape",
+          "count": 4
+        }
+      ],
+      "parts": {
+        "hull": "trawler-hull"
+      }
+    },
+    {
+      "id": "engine",
+      "name": "Rebuild the engine",
+      "cost": [
+        {
+          "item": "machine-parts",
+          "count": 6
+        },
+        {
+          "item": "scrap-metal",
+          "count": 8
+        },
+        {
+          "item": "wire",
+          "count": 4
+        },
+        {
+          "item": "fuel",
+          "count": 2
+        }
+      ],
+      "parts": {
+        "engine": "marine-diesel",
+        "tank": "trawler-tank"
+      }
+    },
+    {
+      "id": "cabin",
+      "name": "Raise the wheelhouse",
+      "cost": [
+        {
+          "item": "planks",
+          "count": 12
+        },
+        {
+          "item": "glass",
+          "count": 4
+        },
+        {
+          "item": "nails",
+          "count": 10
+        },
+        {
+          "item": "electronics",
+          "count": 2
+        }
+      ],
+      "parts": {
+        "cabin": "wheelhouse"
+      }
+    }
+  ]
+}

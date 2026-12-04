@@ -46,6 +46,11 @@ declare module '../../core/commands' {
     'vehicle/haul': { uid: number; launch: string };
     /** Debug only (`?debug=1`, tests): a vehicle of that kind with its best parts and a full tank, beside Rook. */
     'vehicle/debugReady': { vehicle: string };
+    /**
+     * Fast travel and a mobile outpost (B49): Rook goes aboard (at the wheel of) that vehicle wherever it
+     * is, or (`uid` null) leaves what he drives where it is, a boat at anchor, and stands at (x, z).
+     */
+    'vehicle/board': { uid: number | null; x?: number; z?: number };
   }
 }
 
@@ -250,18 +255,25 @@ export function registerDriving(
     }
   };
   const free = (x: number, z: number) => !w.sim.collision.resolve(x, z, 0.35, { x: 0, z: 0 }, true);
-  /** Out of a boat only onto land (or a pier); `force` (he died) drops him where it is. */
-  const exit = (ctx: SimContext, force = false) => {
+  /**
+   * Out of a boat only onto land (or a pier); `force` (he died) drops him where it is; `to` (fast
+   * travel away, B49) leaves it where it is, a boat at anchor, and puts him there.
+   */
+  const exit = (ctx: SimContext, force = false, to?: { x: number; z: number }) => {
     const r = w.driving !== null ? rideOf(w, w.driving) : null;
-    const land = r && isBoat(r.h) ? landing(w, r, free) : null;
-    if (r && isBoat(r.h) && !land && !force) return void ctx.events.emit('vehicle/noLand', { uid: r.c.uid });
+    const land = r && isBoat(r.h) && !to ? landing(w, r, free) : null;
+    if (r && isBoat(r.h) && !land && !force && !to) return void ctx.events.emit('vehicle/noLand', { uid: r.c.uid });
     w.driving = null;
     player.Player.seated[e] = 0;
     if (!r) return;
     r.c.vx = r.c.vz = 0;
     r.c.lights = false;
     r.c.sail = false;
-    if (land) {
+    if (to) {
+      T.x[e] = T.px[e] = to.x;
+      T.z[e] = T.pz[e] = to.z;
+      if (isBoat(r.h)) r.veh.moored = true;
+    } else if (land) {
       T.x[e] = T.px[e] = land.x;
       T.z[e] = T.pz[e] = land.z;
       moor(w, r);
@@ -343,6 +355,16 @@ export function registerDriving(
     else hitch(ctx, r, a.action === 'hitch');
   };
 
+  /** Fast travel to or from a mobile outpost (B49): aboard it where it lies, or off what he drives. */
+  const goAboard = (ctx: SimContext, p: { uid: number | null; x?: number; z?: number }) => {
+    if (p.uid === null) return void (w.driving !== null && exit(ctx, false, { x: p.x ?? T.x[e] ?? 0, z: p.z ?? T.z[e] ?? 0 }));
+    const r = w.driving === null ? rideOf(w, p.uid) : null;
+    if (!r) return;
+    T.x[e] = T.px[e] = r.c.x;
+    T.z[e] = T.pz[e] = r.c.z;
+    enter(ctx, r);
+  };
+
   // Headlights: a cone ahead of a vehicle with its lights on lights the ground and slows zombies in it.
   const lit = (x: number, z: number) => {
     for (const c of w.cars.values()) {
@@ -362,6 +384,7 @@ export function registerDriving(
     for (const cmd of ctx.commands) {
       if (cmd.type === 'vehicle/debugReady') debugReady(w, cmd.payload.vehicle, T.x[e] ?? 0, T.z[e] ?? 0);
       if (cmd.type === 'vehicle/haul') haul(w, ctx, cmd.payload.uid, cmd.payload.launch);
+      if (cmd.type === 'vehicle/board') goAboard(ctx, cmd.payload);
       if (cmd.type !== 'vehicle/drive') continue;
       const p = cmd.payload;
       Object.assign(input, {
