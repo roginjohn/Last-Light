@@ -248,7 +248,7 @@
 .ll-garage-looks {
   margin: 0 0 10px;
 }
-.ll-garage-looks summary {
+.ll-garage-looks-toggle {
   cursor: pointer;
   font-weight: 600;
   padding: 6px 0;
@@ -261,8 +261,8 @@
   margin: 0 0 8px;
 }
 .ll-garage-swatch {
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 2px solid #c9c4b6;
   cursor: pointer;
@@ -288,7 +288,7 @@
   font-size: 13px;
 }
 .ll-garage-name input {
-  min-height: 36px;
+  min-height: 44px;
   padding: 4px 8px;
   font: inherit;
 }

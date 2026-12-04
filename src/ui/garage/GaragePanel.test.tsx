@@ -135,6 +135,8 @@ describe('GaragePanel (B49): paint, decal and name', () => {
 
   it('pick a colour and a decal, then repaint; the same look can’t be applied again', () => {
     const { root, calls, click } = setup(withLooks());
+    expect(root.querySelector('[data-paint]')).toBeNull(); // folded away until asked for
+    click('[data-looks]');
     const apply = () => root.querySelector<HTMLButtonElement>('[data-look]')!;
     expect(apply().disabled).toBe(true);
     expect(apply().textContent).toBe('It already looks like that');
@@ -147,6 +149,7 @@ describe('GaragePanel (B49): paint, decal and name', () => {
 
   it('without a paint can it says so; a name is sent trimmed', () => {
     const { root, calls } = setup(withLooks({ why: 'None on hand' }));
+    act(() => root.querySelector<HTMLElement>('[data-looks]')!.click());
     act(() => root.querySelector<HTMLElement>('[data-paint="night"]')!.click());
     expect(root.querySelector<HTMLButtonElement>('[data-look]')!.disabled).toBe(true);
     expect(root.querySelector('[data-look]')!.textContent).toBe('None on hand');
