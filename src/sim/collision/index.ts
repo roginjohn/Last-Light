@@ -19,6 +19,8 @@ interface StoredBox extends BoxCollider {
   tag: number;
   /** A gate (B14): blocks everyone but bodies that pass gates (Rook). */
   gate: boolean;
+  /** World height of its top (B52): a line of fire from an eye above it passes over (a deck's parapet). */
+  top: number;
   id: number;
   cos: number;
   sin: number;
@@ -37,15 +39,15 @@ export class CollisionWorld {
   private readonly candidates: StoredBox[] = [];
   private readonly seenSeg = new Set<number>();
 
-  /** Adds a box; returns an id for `remove`. */
-  addBox(b: BoxCollider, tag = 0, gate = false): number {
+  /** Adds a box; returns an id for `remove`. `top` makes it low (B52): shots from above it pass over. */
+  addBox(b: BoxCollider, tag = 0, gate = false, top = Infinity): number {
     const id = this.nextId++;
     const cos = Math.cos(b.rot),
       sin = Math.sin(b.rot);
     // World-space half-size of the rotated box's bounds.
     const ex = Math.abs(cos) * b.hw + Math.abs(sin) * b.hd,
       ez = Math.abs(sin) * b.hw + Math.abs(cos) * b.hd;
-    const stored: StoredBox = { x: b.x, z: b.z, hw: b.hw, hd: b.hd, rot: b.rot, tag, gate, id, cos, sin, cells: [] };
+    const stored: StoredBox = { x: b.x, z: b.z, hw: b.hw, hd: b.hd, rot: b.rot, tag, gate, top, id, cos, sin, cells: [] };
     for (let cz = Math.floor((b.z - ez) / CELL); cz <= Math.floor((b.z + ez) / CELL); cz++) {
       for (let cx = Math.floor((b.x - ex) / CELL); cx <= Math.floor((b.x + ex) / CELL); cx++) {
         const key = cellKey(cx, cz);
@@ -155,9 +157,10 @@ export class CollisionWorld {
 
   /**
    * True if nothing static blocks the straight line between two points (line of sight, B09).
-   * Checks the boxes in cells along the segment with a slab test in each box's own frame.
+   * Checks the boxes in cells along the segment with a slab test in each box's own frame. From an
+   * `eye` (world height) above a low box's top, the line passes over it (B52: shooting off a roof).
    */
-  segmentClear(x0: number, z0: number, x1: number, z1: number): boolean {
+  segmentClear(x0: number, z0: number, x1: number, z1: number, eye = -Infinity): boolean {
     const len = Math.hypot(x1 - x0, z1 - z0);
     const steps = Math.max(1, Math.ceil(len / CELL));
     this.seenSeg.clear();
@@ -166,6 +169,7 @@ export class CollisionWorld {
       for (const b of this.query(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t, CELL * 0.75) as readonly StoredBox[]) {
         if (this.seenSeg.has(b.id)) continue;
         this.seenSeg.add(b.id);
+        if (b.top < eye) continue;
         if (segmentHitsBox(b, x0, z0, x1, z1)) return false;
       }
     }

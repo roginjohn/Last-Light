@@ -1,4 +1,7 @@
 import { capture, check, exportText, idbBackend, importBytes, memoryBackend, restore, SaveStore } from '../save';
+import { addToAccount, readAccount } from '../save/account';
+import { carriedOf, carryInto } from '../sim/progression/carry';
+import { mapIndex, noteMap, pickMap } from './mapChoice';
 import { getCombat } from '../sim/combat';
 import type { Content } from '../content';
 import { NEXT_RUN } from '../sim/run';
@@ -35,23 +38,35 @@ export class GameSaves {
     private readonly night: string,
     private readonly seed: string | number,
     private readonly hud: HudStore,
+    private readonly map: MapSlots,
   ) {}
 
-  /** Opens the slot (in memory where IndexedDB isn't available: the game runs, nothing persists). */
-  static async open(sim: Simulation, content: Content, night: string, seed: string | number, hud: HudStore): Promise<GameSaves> {
-    let backend;
-    try {
-      backend = await idbBackend();
-    } catch {
-      backend = memoryBackend();
-    }
-    return new GameSaves(new SaveStore(backend), sim, content, night, seed, hud);
+  /**
+   * Opens the played map's slot (B52: each map keeps its own save; in memory where IndexedDB isn't
+   * available: the game runs, nothing persists).
+   */
+  static async open(
+    sim: Simulation,
+    content: Content,
+    night: string,
+    seed: string | number,
+    hud: HudStore,
+    map: MapSlots,
+  ): Promise<GameSaves> {
+    return new GameSaves(new SaveStore(await backendFor(map.slot(map.id))), sim, content, night, seed, hud, map);
   }
 
-  /** Loads the slot into the game (call before its first tick). Returns whether a save was continued. */
+  /**
+   * Loads the slot into the game (call before its first tick). Returns whether a save was continued.
+   * A new game instead starts with what the account carries (B52): perks and known blueprints.
+   */
   async load(): Promise<boolean> {
     const r = await this.store.load(this.sim, { night: this.night });
     if (r.file) restore(this.sim, r.file);
+    else {
+      const got = carryInto(this.sim, this.content, readAccount(this.map.storage));
+      if (got.perks || got.blueprints) this.hud.pushFeed(S.carried(got.perks, got.blueprints), '', performance.now() / 1000);
+    }
     this.last = r.file ? Date.parse(r.file.savedAt) || Date.now() : 0;
     this.status(r.from === 'backup' ? S.fromBackup : r.problem && !r.file ? S.unreadable : null);
     return !!r.file;
@@ -67,7 +82,12 @@ export class GameSaves {
   }
 
   async save(): Promise<boolean> {
-    if (this.closing || this.unsafe()) return false;
+    return this.closing ? false : this.write();
+  }
+
+  /** Writes the save now if it's a quiet moment (a switch of map writes it even while closing). */
+  private async write(): Promise<boolean> {
+    if (this.unsafe()) return false;
     const day = getClock(this.sim)?.day() ?? 1;
     try {
       this.pending = this.store.write(capture(this.sim, { night: this.night, seed: this.seed, day }));
@@ -77,6 +97,9 @@ export class GameSaves {
       return false;
     }
     this.last = Date.now();
+    // What this game unlocked goes to the account (B52), and the menus learn this map's day.
+    addToAccount(this.map.storage, carriedOf(this.sim));
+    noteMap(this.map.storage, this.map.id, day);
     this.status(null);
     return true;
   }
@@ -110,14 +133,26 @@ export class GameSaves {
       save: () => void this.save(),
       exportFile: () => this.exportFile(),
       importFile: (f) => void this.importFile(f),
-      newGame: (run) =>
+      newGame: (run, map = this.map.id) =>
         void this.replace(async () => {
           try {
             if (run) localStorage.setItem(NEXT_RUN, JSON.stringify(run));
           } catch {
             /* storage refused: it starts a Campaign */
           }
-          await this.store.clear();
+          // Only the chosen map's save goes (B52): starting on another map keeps this one, saved first.
+          if (map === this.map.id) await this.store.clear();
+          else {
+            await this.write();
+            await (await backendFor(this.map.slot(map))).clear();
+          }
+          noteMap(this.map.storage, map, null);
+          pickMap(this.map.storage, map);
+        }),
+      switchMap: (map) =>
+        void this.replace(async () => {
+          await this.write();
+          pickMap(this.map.storage, map);
         }),
     };
     this.status(null);
@@ -125,11 +160,13 @@ export class GameSaves {
 
   private status(problem: string | null): void {
     const prev = this.hud.saves.peek();
+    const index = mapIndex(this.map.storage);
     this.hud.saves.value = {
       savedAt: this.last || null,
       day: getClock(this.sim)?.day() ?? 1,
       blocked: this.unsafe(),
       problem: problem ?? prev?.problem ?? null,
+      maps: this.map.all.map((m) => ({ ...m, day: index[m.id]?.day ?? null, current: m.id === this.map.id })),
     };
   }
 
@@ -167,5 +204,24 @@ export class GameSaves {
 
   dispose(): void {
     for (const s of this.stop.splice(0)) s();
+  }
+}
+
+/** The played map and how to reach the others' saves (B52). */
+export interface MapSlots {
+  id: string;
+  /** Every map, for the menus. */
+  all: { id: string; name: string; blurb: string }[];
+  /** The IndexedDB slot of a map's save. */
+  slot(map: string): string;
+  /** Where the map choice, the map index and the account live (localStorage, or null where it's blocked). */
+  storage: Storage | null;
+}
+
+async function backendFor(slot: string) {
+  try {
+    return await idbBackend(slot);
+  } catch {
+    return memoryBackend();
   }
 }

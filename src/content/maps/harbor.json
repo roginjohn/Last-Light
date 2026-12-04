@@ -1,0 +1,2413 @@
+[
+  {
+    "id": "harbor",
+    "name": "Harbor City",
+    "blurb": "Downtown and the docks: rooftop bases, ziplines between the towers, smoke from the fires, and Screamers.",
+    "seed": "harbor-city",
+    "tileSize": 48,
+    "origin": {
+      "x": -192,
+      "z": -192
+    },
+    "cols": 8,
+    "rows": 8,
+    "home": "ferry-street",
+    "heightmap": 17,
+    "height": {
+      "amplitude": 0.1,
+      "frequency": 0.05,
+      "blend": 3,
+      "flats": [
+        {
+          "x": 24,
+          "z": 26,
+          "r": 20
+        }
+      ]
+    },
+    "roads": [
+      {
+        "x": -120,
+        "z": 0,
+        "len": 384,
+        "width": 8,
+        "axis": "z"
+      },
+      {
+        "x": -24,
+        "z": 0,
+        "len": 384,
+        "width": 8,
+        "axis": "z"
+      },
+      {
+        "x": 72,
+        "z": 0,
+        "len": 384,
+        "width": 8,
+        "axis": "z"
+      },
+      {
+        "x": -26,
+        "z": -120,
+        "len": 332,
+        "width": 8,
+        "axis": "x"
+      },
+      {
+        "x": -26,
+        "z": -24,
+        "len": 332,
+        "width": 8,
+        "axis": "x"
+      },
+      {
+        "x": -26,
+        "z": 72,
+        "len": 332,
+        "width": 8,
+        "axis": "x"
+      }
+    ],
+    "water": {
+      "bank": 4,
+      "piers": [
+        {
+          "id": "marina-pier",
+          "x": 154,
+          "z": -40,
+          "len": 16,
+          "width": 2.5,
+          "axis": "x",
+          "deck": 0.15
+        },
+        {
+          "id": "ferry-pier",
+          "x": 154,
+          "z": 60,
+          "len": 16,
+          "width": 2.5,
+          "axis": "x",
+          "deck": 0.15
+        }
+      ],
+      "regions": [
+        {
+          "id": "harbor-bay",
+          "name": "the harbor",
+          "kind": "sea",
+          "access": "boat",
+          "level": -0.35,
+          "depth": 5,
+          "shelf": 14,
+          "points": [
+            {
+              "x": 146,
+              "z": -280
+            },
+            {
+              "x": 146,
+              "z": 280
+            },
+            {
+              "x": 420,
+              "z": 280
+            },
+            {
+              "x": 420,
+              "z": -280
+            }
+          ]
+        }
+      ]
+    },
+    "kits": [
+      {
+        "id": "downtown",
+        "ground": "paved",
+        "name": "Downtown",
+        "grass": 6,
+        "scatter": [
+          {
+            "kinds": [
+              {
+                "kind": "debris",
+                "weight": 2
+              },
+              {
+                "kind": "tire",
+                "weight": 1
+              }
+            ],
+            "spacing": 9,
+            "max": 4,
+            "roadMargin": 3
+          }
+        ],
+        "props": [
+          {
+            "kind": "shop",
+            "x": 37,
+            "z": 8.5,
+            "o": {
+              "w": 12,
+              "d": 8,
+              "h": 4.2,
+              "wall": "#A9A08E",
+              "awning": "#7A4A3A",
+              "airCon": true
+            },
+            "loot": {
+              "kind": "shop",
+              "dz": 4.6
+            }
+          },
+          {
+            "kind": "shop",
+            "x": 12,
+            "z": 40,
+            "rot": 3.1416,
+            "o": {
+              "w": 12,
+              "d": 8,
+              "h": 4,
+              "wall": "#9AA3A0",
+              "awning": "#4F6A5A"
+            },
+            "chance": 0.85,
+            "loot": {
+              "kind": "shop",
+              "dz": 4.6
+            }
+          },
+          {
+            "kind": "car",
+            "x": 24,
+            "z": 26,
+            "rot": 0.4,
+            "o": {
+              "color": "#7D8B95",
+              "rust": true
+            },
+            "chance": 0.7,
+            "loot": {
+              "kind": "car-trunk",
+              "dx": -2.6
+            }
+          },
+          {
+            "kind": "trash",
+            "x": 45,
+            "z": 20,
+            "o": {
+              "n": 3
+            },
+            "loot": {
+              "kind": "trash"
+            }
+          },
+          {
+            "kind": "crate",
+            "x": 3.5,
+            "z": 26,
+            "loot": {
+              "kind": "crate"
+            }
+          },
+          {
+            "kind": "barrel",
+            "x": 4.5,
+            "z": 28.4,
+            "chance": 0.6,
+            "loot": {
+              "kind": "barrel"
+            }
+          },
+          {
+            "kind": "lamp-post",
+            "x": 24,
+            "z": 2
+          },
+          {
+            "kind": "lamp-post",
+            "x": 24,
+            "z": 46,
+            "rot": 3.1416
+          },
+          {
+            "kind": "debris",
+            "x": 30,
+            "z": 20,
+            "o": {
+              "n": 5,
+              "spread": 1.6
+            }
+          }
+        ]
+      },
+      {
+        "id": "avenue",
+        "ground": "paved",
+        "name": "Harbor Avenue",
+        "grass": 4,
+        "scatter": [
+          {
+            "kinds": [
+              {
+                "kind": "debris",
+                "weight": 1
+              }
+            ],
+            "spacing": 10,
+            "max": 3,
+            "roadMargin": 3
+          }
+        ],
+        "props": [
+          {
+            "kind": "lamp-post",
+            "x": 18.5,
+            "z": 8,
+            "rot": 1.5708
+          },
+          {
+            "kind": "lamp-post",
+            "x": 29.5,
+            "z": 40,
+            "rot": -1.5708
+          },
+          {
+            "kind": "car",
+            "x": 17.5,
+            "z": 40,
+            "rot": 1.5708,
+            "o": {
+              "color": "#8C3B2E",
+              "rust": true
+            },
+            "chance": 0.8,
+            "loot": {
+              "kind": "car-trunk",
+              "dx": -2.6
+            }
+          },
+          {
+            "kind": "car",
+            "x": 30.5,
+            "z": 6,
+            "rot": 1.5708,
+            "o": {
+              "color": "#B9B2A2",
+              "rust": true
+            },
+            "chance": 0.6,
+            "loot": {
+              "kind": "car-trunk",
+              "dx": -2.6
+            }
+          },
+          {
+            "kind": "shop",
+            "x": 8,
+            "z": 41,
+            "rot": 3.1416,
+            "o": {
+              "w": 12,
+              "d": 7,
+              "h": 4,
+              "wall": "#B3A893",
+              "awning": "#8C5A3C"
+            },
+            "loot": {
+              "kind": "shop",
+              "dz": 4.1
+            }
+          },
+          {
+            "kind": "crate",
+            "x": 44,
+            "z": 8,
+            "loot": {
+              "kind": "crate"
+            }
+          },
+          {
+            "kind": "trash",
+            "x": 16.5,
+            "z": 30,
+            "o": {
+              "n": 2
+            },
+            "loot": {
+              "kind": "trash"
+            }
+          },
+          {
+            "kind": "barrel",
+            "x": 3,
+            "z": 30,
+            "chance": 0.7,
+            "loot": {
+              "kind": "barrel"
+            }
+          },
+          {
+            "kind": "sandbags",
+            "x": 34,
+            "z": 46,
+            "o": {
+              "len": 2.4
+            }
+          }
+        ]
+      },
+      {
+        "id": "cross-street",
+        "ground": "paved",
+        "name": "Cross Street",
+        "grass": 4,
+        "scatter": [
+          {
+            "kinds": [
+              {
+                "kind": "debris",
+                "weight": 1
+              }
+            ],
+            "spacing": 10,
+            "max": 3,
+            "roadMargin": 3
+          }
+        ],
+        "props": [
+          {
+            "kind": "lamp-post",
+            "x": 8,
+            "z": 18.5,
+            "rot": 6.2832
+          },
+          {
+            "kind": "lamp-post",
+            "x": 40,
+            "z": 29.5,
+            "rot": 3.1416
+          },
+          {
+            "kind": "car",
+            "x": 40,
+            "z": 17.5,
+            "rot": 6.2832,
+            "o": {
+              "color": "#8C3B2E",
+              "rust": true
+            },
+            "chance": 0.8,
+            "loot": {
+              "kind": "car-trunk",
+              "dx": -2.6
+            }
+          },
+          {
+            "kind": "car",
+            "x": 6,
+            "z": 30.5,
+            "rot": 6.2832,
+            "o": {
+              "color": "#B9B2A2",
+              "rust": true
+            },
+            "chance": 0.6,
+            "loot": {
+              "kind": "car-trunk",
+              "dx": -2.6
+            }
+          },
+          {
+            "kind": "shop",
+            "x": 41,
+            "z": 8,
+            "rot": 4.7124,
+            "o": {
+              "w": 12,
+              "d": 7,
+              "h": 4,
+              "wall": "#B3A893",
+              "awning": "#8C5A3C"
+            },
+            "loot": {
+              "kind": "shop",
+              "dz": 4.1
+            }
+          },
+          {
+            "kind": "crate",
+            "x": 8,
+            "z": 44,
+            "loot": {
+              "kind": "crate"
+            },
+            "rot": 1.5708
+          },
+          {
+            "kind": "trash",
+            "x": 30,
+            "z": 16.5,
+            "o": {
+              "n": 2
+            },
+            "loot": {
+              "kind": "trash"
+            },
+            "rot": 1.5708
+          },
+          {
+            "kind": "barrel",
+            "x": 30,
+            "z": 3,
+            "chance": 0.7,
+            "loot": {
+              "kind": "barrel"
+            },
+            "rot": 1.5708
+          },
+          {
+            "kind": "sandbags",
+            "x": 46,
+            "z": 34,
+            "o": {
+              "len": 2.4
+            },
+            "rot": 1.5708
+          }
+        ]
+      },
+      {
+        "id": "crossing",
+        "ground": "paved",
+        "name": "Downtown crossing",
+        "grass": 3,
+        "scatter": [],
+        "props": [
+          {
+            "kind": "lamp-post",
+            "x": 18.5,
+            "z": 18.5,
+            "rot": 0.7854
+          },
+          {
+            "kind": "lamp-post",
+            "x": 29.5,
+            "z": 29.5,
+            "rot": -2.3562
+          },
+          {
+            "kind": "shop",
+            "x": 38,
+            "z": 9,
+            "o": {
+              "w": 14,
+              "d": 10,
+              "h": 4.6,
+              "wall": "#A39A8C",
+              "awning": "#5E7A52",
+              "airCon": true
+            },
+            "loot": {
+              "kind": "shop",
+              "dz": 5.6
+            }
+          },
+          {
+            "kind": "shop",
+            "x": 38,
+            "z": 39,
+            "rot": 3.1416,
+            "o": {
+              "w": 14,
+              "d": 10,
+              "h": 4.4,
+              "wall": "#7E8A8E"
+            },
+            "chance": 0.8,
+            "loot": {
+              "kind": "medicine-cabinet",
+              "dz": 5.6
+            }
+          },
+          {
+            "kind": "car",
+            "x": 9,
+            "z": 34,
+            "rot": 0.3,
+            "o": {
+              "color": "#3E4A3A",
+              "rust": true
+            },
+            "loot": {
+              "kind": "car-trunk",
+              "dx": -2.6
+            }
+          },
+          {
+            "kind": "barrel",
+            "x": 4,
+            "z": 42,
+            "loot": {
+              "kind": "barrel"
+            }
+          },
+          {
+            "kind": "debris",
+            "x": 12,
+            "z": 42,
+            "o": {
+              "n": 6,
+              "spread": 2
+            }
+          },
+          {
+            "kind": "tire",
+            "x": 16,
+            "z": 38
+          }
+        ]
+      },
+      {
+        "id": "city-park",
+        "name": "Founders Park",
+        "grass": 55,
+        "scatter": [
+          {
+            "kinds": [
+              {
+                "kind": "broadleaf",
+                "weight": 3
+              },
+              {
+                "kind": "pine",
+                "weight": 1
+              }
+            ],
+            "spacing": 9,
+            "max": 8,
+            "scale": [1.0, 1.4],
+            "roadMargin": 3
+          },
+          {
+            "kinds": [
+              {
+                "kind": "bush",
+                "weight": 3
+              },
+              {
+                "kind": "rock",
+                "weight": 1
+              }
+            ],
+            "spacing": 6,
+            "max": 8,
+            "scale": [0.8, 1.2],
+            "roadMargin": 3
+          }
+        ],
+        "props": [
+          {
+            "kind": "picnic-table",
+            "x": 14,
+            "z": 14,
+            "rot": 0.3
+          },
+          {
+            "kind": "picnic-table",
+            "x": 34,
+            "z": 30,
+            "rot": 1.1,
+            "chance": 0.7
+          },
+          {
+            "kind": "fire-pit",
+            "x": 24,
+            "z": 22
+          },
+          {
+            "kind": "lamp-post",
+            "x": 6,
+            "z": 24
+          },
+          {
+            "kind": "lamp-post",
+            "x": 42,
+            "z": 24,
+            "rot": 3.1416
+          },
+          {
+            "kind": "broadleaf",
+            "x": 10,
+            "z": 34,
+            "scale": 1.3,
+            "loot": {
+              "kind": "tree"
+            }
+          },
+          {
+            "kind": "broadleaf",
+            "x": 38,
+            "z": 12,
+            "scale": 1.2,
+            "loot": {
+              "kind": "tree"
+            }
+          },
+          {
+            "kind": "trash",
+            "x": 28,
+            "z": 8,
+            "loot": {
+              "kind": "trash"
+            }
+          }
+        ]
+      },
+      {
+        "id": "docks",
+        "ground": "paved",
+        "name": "The docks",
+        "grass": 3,
+        "scatter": [
+          {
+            "kinds": [
+              {
+                "kind": "debris",
+                "weight": 2
+              },
+              {
+                "kind": "tire",
+                "weight": 1
+              }
+            ],
+            "spacing": 8,
+            "max": 4,
+            "roadMargin": 3,
+            "area": [26, 18, 46, 30]
+          }
+        ],
+        "props": [
+          {
+            "kind": "container",
+            "x": 34,
+            "z": 6,
+            "o": {
+              "color": "#3E6A7A"
+            },
+            "loot": {
+              "kind": "shipping-container",
+              "dx": 3.4
+            }
+          },
+          {
+            "kind": "container",
+            "x": 34,
+            "z": 13,
+            "o": {
+              "color": "#8C3B2E"
+            },
+            "chance": 0.8
+          },
+          {
+            "kind": "container",
+            "x": 42.5,
+            "z": 6,
+            "o": {
+              "color": "#5E7A52"
+            },
+            "chance": 0.7
+          },
+          {
+            "kind": "container",
+            "x": 34,
+            "z": 32,
+            "o": {
+              "color": "#A57A34"
+            },
+            "loot": {
+              "kind": "shipping-container",
+              "dx": 3.4
+            }
+          },
+          {
+            "kind": "container",
+            "x": 34,
+            "z": 39,
+            "o": {
+              "color": "#3E6A7A"
+            },
+            "chance": 0.7
+          },
+          {
+            "kind": "crate",
+            "x": 28,
+            "z": 22,
+            "loot": {
+              "kind": "crate"
+            }
+          },
+          {
+            "kind": "barrel",
+            "x": 29.6,
+            "z": 23.4,
+            "chance": 0.7,
+            "loot": {
+              "kind": "barrel"
+            }
+          },
+          {
+            "kind": "lamp-post",
+            "x": 44,
+            "z": 22
+          },
+          {
+            "kind": "tire",
+            "x": 26,
+            "z": 44
+          }
+        ]
+      },
+      {
+        "id": "dock-road",
+        "ground": "paved",
+        "name": "Quay Road",
+        "grass": 3,
+        "scatter": [],
+        "props": [
+          {
+            "kind": "container",
+            "x": 10,
+            "z": 8,
+            "o": {
+              "color": "#3E6A7A"
+            },
+            "loot": {
+              "kind": "shipping-container",
+              "dx": 3.4
+            }
+          },
+          {
+            "kind": "container",
+            "x": 24,
+            "z": 8,
+            "o": {
+              "color": "#8C3B2E"
+            },
+            "chance": 0.7
+          },
+          {
+            "kind": "container",
+            "x": 38,
+            "z": 8,
+            "o": {
+              "color": "#5E7A52"
+            },
+            "loot": {
+              "kind": "shipping-container",
+              "dx": 3.4
+            }
+          },
+          {
+            "kind": "container",
+            "x": 10,
+            "z": 40,
+            "o": {
+              "color": "#A57A34"
+            },
+            "chance": 0.8
+          },
+          {
+            "kind": "container",
+            "x": 24,
+            "z": 40,
+            "o": {
+              "color": "#3E6A7A"
+            },
+            "loot": {
+              "kind": "shipping-container",
+              "dx": 3.4
+            }
+          },
+          {
+            "kind": "crate",
+            "x": 38,
+            "z": 38,
+            "loot": {
+              "kind": "crate"
+            }
+          },
+          {
+            "kind": "barrel",
+            "x": 40,
+            "z": 40,
+            "loot": {
+              "kind": "barrel"
+            }
+          },
+          {
+            "kind": "lamp-post",
+            "x": 30,
+            "z": 17
+          }
+        ]
+      },
+      {
+        "id": "harbor",
+        "name": "the harbor",
+        "grass": 0,
+        "scatter": []
+      },
+      {
+        "id": "rooftop-yard",
+        "ground": "paved",
+        "name": "Ferry Street garage",
+        "grass": 14,
+        "scatter": [
+          {
+            "kinds": [
+              {
+                "kind": "bush",
+                "weight": 3
+              },
+              {
+                "kind": "rock",
+                "weight": 1
+              }
+            ],
+            "spacing": 6,
+            "max": 4,
+            "roadMargin": 3,
+            "area": [0, 40, 12, 48]
+          }
+        ],
+        "props": []
+      }
+    ],
+    "tiles": [
+      {
+        "id": "ferry-street",
+        "col": 4,
+        "row": 4,
+        "kit": "rooftop-yard",
+        "props": [
+          {
+            "kind": "rain-tank",
+            "x": 33,
+            "z": 19.5
+          },
+          {
+            "kind": "woodpile",
+            "x": 14.5,
+            "z": 18.5
+          },
+          {
+            "kind": "crate",
+            "x": 33.5,
+            "z": 33,
+            "o": {
+              "size": 0.8
+            }
+          },
+          {
+            "kind": "lamp-post",
+            "x": 13.5,
+            "z": 34.5
+          },
+          {
+            "kind": "car",
+            "x": 6,
+            "z": 8,
+            "rot": 0.2,
+            "o": {
+              "color": "#4E6A7A",
+              "rust": true
+            }
+          },
+          {
+            "kind": "car",
+            "x": 40,
+            "z": 42,
+            "rot": 2.9,
+            "o": {
+              "color": "#B9B2A2",
+              "rust": true
+            }
+          },
+          {
+            "kind": "car",
+            "x": 42,
+            "z": 8,
+            "rot": 1.4,
+            "o": {
+              "color": "#8C3B2E",
+              "rust": true
+            }
+          },
+          {
+            "kind": "shop",
+            "x": 6,
+            "z": 26,
+            "rot": 1.5708,
+            "o": {
+              "w": 10,
+              "d": 7,
+              "h": 4,
+              "wall": "#9A8270",
+              "awning": "#8C5A3C"
+            }
+          },
+          {
+            "kind": "trash",
+            "x": 44,
+            "z": 24,
+            "o": {
+              "n": 3
+            }
+          },
+          {
+            "kind": "sandbags",
+            "x": 22,
+            "z": 44,
+            "o": {
+              "len": 2.4
+            }
+          },
+          {
+            "kind": "lamp-post",
+            "x": 44,
+            "z": 30,
+            "rot": 3.1416
+          },
+          {
+            "kind": "barrel",
+            "x": 4.5,
+            "z": 40,
+            "o": {
+              "color": "#4A5A44"
+            }
+          },
+          {
+            "kind": "slab",
+            "x": 24,
+            "z": 45,
+            "o": {
+              "w": 10,
+              "d": 4,
+              "color": "concrete2"
+            }
+          }
+        ]
+      },
+      {
+        "id": "mast-1-block",
+        "col": 0,
+        "row": 0,
+        "kit": "downtown",
+        "props": [
+          {
+            "kind": "relay-mast",
+            "x": -179,
+            "z": -180
+          }
+        ]
+      },
+      {
+        "id": "mast-2-block",
+        "col": 6,
+        "row": 0,
+        "kit": "docks",
+        "props": [
+          {
+            "kind": "relay-mast",
+            "x": 110,
+            "z": -168
+          }
+        ]
+      },
+      {
+        "id": "mast-3-block",
+        "col": 0,
+        "row": 6,
+        "kit": "downtown",
+        "props": [
+          {
+            "kind": "relay-mast",
+            "x": -179,
+            "z": 108
+          }
+        ]
+      },
+      {
+        "id": "mast-4-block",
+        "col": 6,
+        "row": 6,
+        "kit": "docks",
+        "props": [
+          {
+            "kind": "relay-mast",
+            "x": 110,
+            "z": 120
+          }
+        ]
+      }
+    ],
+    "layout": ["-NBNBN-~", "EXEXEXR~", "BNBNPND~", "EXEXEXR~", "BNBN-ND~", "EXEXEXR~", "-NPNBN-~", "BNBNBND~"],
+    "legend": {
+      "B": "downtown",
+      "N": "avenue",
+      "E": "cross-street",
+      "X": "crossing",
+      "P": "city-park",
+      "D": "docks",
+      "R": "dock-road",
+      "~": "harbor"
+    },
+    "landmarks": [
+      {
+        "id": "relay-mast-1",
+        "name": "Relay Mast 1",
+        "kind": "mast",
+        "x": -179,
+        "z": -180
+      },
+      {
+        "id": "relay-mast-2",
+        "name": "Relay Mast 2",
+        "kind": "mast",
+        "x": 110,
+        "z": -168
+      },
+      {
+        "id": "relay-mast-3",
+        "name": "Relay Mast 3",
+        "kind": "mast",
+        "x": -179,
+        "z": 108
+      },
+      {
+        "id": "relay-mast-4",
+        "name": "Relay Mast 4",
+        "kind": "mast",
+        "x": 110,
+        "z": 120
+      },
+      {
+        "id": "harbor-crane",
+        "name": "the dockyard crane",
+        "kind": "tower",
+        "x": 118,
+        "z": 10
+      }
+    ],
+    "danger": [
+      {
+        "r": 90,
+        "loot": 1,
+        "roamers": 0
+      },
+      {
+        "r": 160,
+        "loot": 1.3,
+        "roamers": 3,
+        "runners": 0.15,
+        "screamers": 0.1
+      },
+      {
+        "r": 240,
+        "loot": 1.6,
+        "roamers": 5,
+        "runners": 0.25,
+        "crawlers": 0.05,
+        "screamers": 0.15
+      },
+      {
+        "r": 1000,
+        "loot": 1.9,
+        "roamers": 7,
+        "runners": 0.3,
+        "crawlers": 0.05,
+        "screamers": 0.2
+      }
+    ],
+    "decks": [
+      {
+        "id": "mast-1-0-0-a",
+        "kind": "roof",
+        "x": -179,
+        "z": -180,
+        "w": 18,
+        "d": 16,
+        "h": 9,
+        "stairs": [
+          {
+            "side": "s",
+            "at": -5,
+            "len": 10
+          }
+        ]
+      },
+      {
+        "id": "mast-1-0-0-b",
+        "kind": "floor",
+        "x": -157,
+        "z": -156,
+        "w": 18,
+        "d": 16,
+        "h": 6,
+        "stairs": [
+          {
+            "side": "n",
+            "at": 5,
+            "len": 7
+          }
+        ]
+      },
+      {
+        "id": "avenue-1-0-w",
+        "kind": "roof",
+        "x": -134,
+        "z": -176,
+        "w": 14,
+        "d": 20,
+        "h": 8,
+        "stairs": [
+          {
+            "side": "s",
+            "len": 9
+          }
+        ]
+      },
+      {
+        "id": "avenue-1-0-e",
+        "kind": "floor",
+        "x": -106,
+        "z": -160,
+        "w": 14,
+        "d": 20,
+        "h": 7,
+        "stairs": [
+          {
+            "side": "n",
+            "len": 8
+          }
+        ]
+      },
+      {
+        "id": "block-2-0-a",
+        "kind": "roof",
+        "x": -83,
+        "z": -180,
+        "w": 18,
+        "d": 16,
+        "h": 6,
+        "stairs": [
+          {
+            "side": "s",
+            "at": -5,
+            "len": 7
+          }
+        ]
+      },
+      {
+        "id": "block-2-0-b",
+        "kind": "roof",
+        "x": -61,
+        "z": -156,
+        "w": 18,
+        "d": 16,
+        "h": 4,
+        "stairs": [
+          {
+            "side": "n",
+            "at": 5,
+            "len": 5
+          }
+        ]
+      },
+      {
+        "id": "avenue-3-0-w",
+        "kind": "roof",
+        "x": -38,
+        "z": -176,
+        "w": 14,
+        "d": 20,
+        "h": 6,
+        "stairs": [
+          {
+            "side": "s",
+            "len": 7
+          }
+        ]
+      },
+      {
+        "id": "avenue-3-0-e",
+        "kind": "floor",
+        "x": -10,
+        "z": -160,
+        "w": 14,
+        "d": 20,
+        "h": 7,
+        "stairs": [
+          {
+            "side": "n",
+            "len": 8
+          }
+        ]
+      },
+      {
+        "id": "block-4-0-a",
+        "kind": "roof",
+        "x": 13,
+        "z": -180,
+        "w": 18,
+        "d": 16,
+        "h": 8,
+        "stairs": [
+          {
+            "side": "s",
+            "at": -5,
+            "len": 9
+          }
+        ]
+      },
+      {
+        "id": "block-4-0-b",
+        "kind": "floor",
+        "x": 35,
+        "z": -156,
+        "w": 18,
+        "d": 16,
+        "h": 6,
+        "stairs": [
+          {
+            "side": "n",
+            "at": 5,
+            "len": 7
+          }
+        ]
+      },
+      {
+        "id": "avenue-5-0-w",
+        "kind": "roof",
+        "x": 58,
+        "z": -176,
+        "w": 14,
+        "d": 20,
+        "h": 7,
+        "stairs": [
+          {
+            "side": "s",
+            "len": 8
+          }
+        ]
+      },
+      {
+        "id": "avenue-5-0-e",
+        "kind": "floor",
+        "x": 86,
+        "z": -160,
+        "w": 14,
+        "d": 20,
+        "h": 7,
+        "stairs": [
+          {
+            "side": "n",
+            "len": 8
+          }
+        ]
+      },
+      {
+        "id": "mast-2-6-0",
+        "kind": "roof",
+        "x": 110,
+        "z": -168,
+        "w": 18,
+        "d": 28,
+        "h": 8,
+        "stairs": [
+          {
+            "side": "s",
+            "at": -5,
+            "len": 9
+          }
+        ]
+      },
+      {
+        "id": "street-0-1-n",
+        "kind": "roof",
+        "x": -176,
+        "z": -134,
+        "w": 20,
+        "d": 14,
+        "h": 7,
+        "stairs": [
+          {
+            "side": "e",
+            "len": 8
+          }
+        ]
+      },
+      {
+        "id": "street-0-1-s",
+        "kind": "floor",
+        "x": -160,
+        "z": -106,
+        "w": 20,
+        "d": 14,
+        "h": 8,
+        "stairs": [
+          {
+            "side": "w",
+            "len": 9
+          }
+        ]
+      },
+      {
+        "id": "street-2-1-n",
+        "kind": "roof",
+        "x": -80,
+        "z": -134,
+        "w": 20,
+        "d": 14,
+        "h": 5,
+        "stairs": [
+          {
+            "side": "e",
+            "len": 6
+          }
+        ]
+      },
+      {
+        "id": "street-2-1-s",
+        "kind": "floor",
+        "x": -64,
+        "z": -106,
+        "w": 20,
+        "d": 14,
+        "h": 4,
+        "stairs": [
+          {
+            "side": "w",
+            "len": 5
+          }
+        ]
+      },
+      {
+        "id": "street-4-1-n",
+        "kind": "roof",
+        "x": 16,
+        "z": -134,
+        "w": 20,
+        "d": 14,
+        "h": 8,
+        "stairs": [
+          {
+            "side": "e",
+            "len": 9
+          }
+        ]
+      },
+      {
+        "id": "street-4-1-s",
+        "kind": "floor",
+        "x": 32,
+        "z": -106,
+        "w": 20,
+        "d": 14,
+        "h": 7,
+        "stairs": [
+          {
+            "side": "w",
+            "len": 8
+          }
+        ]
+      },
+      {
+        "id": "block-0-2-a",
+        "kind": "roof",
+        "x": -179,
+        "z": -84,
+        "w": 18,
+        "d": 16,
+        "h": 7,
+        "stairs": [
+          {
+            "side": "s",
+            "at": -5,
+            "len": 8
+          }
+        ]
+      },
+      {
+        "id": "block-0-2-b",
+        "kind": "roof",
+        "x": -157,
+        "z": -60,
+        "w": 18,
+        "d": 16,
+        "h": 7,
+        "stairs": [
+          {
+            "side": "n",
+            "at": 5,
+            "len": 8
+          }
+        ]
+      },
+      {
+        "id": "avenue-1-2-w",
+        "kind": "roof",
+        "x": -134,
+        "z": -80,
+        "w": 14,
+        "d": 20,
+        "h": 5,
+        "stairs": [
+          {
+            "side": "s",
+            "len": 6
+          }
+        ]
+      },
+      {
+        "id": "avenue-1-2-e",
+        "kind": "floor",
+        "x": -106,
+        "z": -64,
+        "w": 14,
+        "d": 20,
+        "h": 6,
+        "stairs": [
+          {
+            "side": "n",
+            "len": 7
+          }
+        ]
+      },
+      {
+        "id": "block-2-2-a",
+        "kind": "roof",
+        "x": -83,
+        "z": -84,
+        "w": 18,
+        "d": 16,
+        "h": 8,
+        "stairs": [
+          {
+            "side": "s",
+            "at": -5,
+            "len": 9
+          }
+        ]
+      },
+      {
+        "id": "block-2-2-b",
+        "kind": "floor",
+        "x": -61,
+        "z": -60,
+        "w": 18,
+        "d": 16,
+        "h": 7,
+        "stairs": [
+          {
+            "side": "n",
+            "at": 5,
+            "len": 8
+          }
+        ]
+      },
+      {
+        "id": "avenue-3-2-w",
+        "kind": "roof",
+        "x": -38,
+        "z": -80,
+        "w": 14,
+        "d": 20,
+        "h": 5,
+        "stairs": [
+          {
+            "side": "s",
+            "len": 6
+          }
+        ]
+      },
+      {
+        "id": "avenue-3-2-e",
+        "kind": "floor",
+        "x": -10,
+        "z": -64,
+        "w": 14,
+        "d": 20,
+        "h": 7,
+        "stairs": [
+          {
+            "side": "n",
+            "len": 8
+          }
+        ]
+      },
+      {
+        "id": "avenue-5-2-w",
+        "kind": "roof",
+        "x": 58,
+        "z": -80,
+        "w": 14,
+        "d": 20,
+        "h": 5,
+        "stairs": [
+          {
+            "side": "s",
+            "len": 6
+          }
+        ]
+      },
+      {
+        "id": "avenue-5-2-e",
+        "kind": "floor",
+        "x": 86,
+        "z": -64,
+        "w": 14,
+        "d": 20,
+        "h": 8,
+        "stairs": [
+          {
+            "side": "n",
+            "len": 9
+          }
+        ]
+      },
+      {
+        "id": "warehouse-6-2",
+        "kind": "floor",
+        "x": 110,
+        "z": -72,
+        "w": 18,
+        "d": 28,
+        "h": 7,
+        "stairs": [
+          {
+            "side": "s",
+            "at": -5,
+            "len": 8
+          }
+        ]
+      },
+      {
+        "id": "street-0-3-n",
+        "kind": "roof",
+        "x": -176,
+        "z": -38,
+        "w": 20,
+        "d": 14,
+        "h": 6,
+        "stairs": [
+          {
+            "side": "e",
+            "len": 7
+          }
+        ]
+      },
+      {
+        "id": "street-0-3-s",
+        "kind": "floor",
+        "x": -160,
+        "z": -10,
+        "w": 20,
+        "d": 14,
+        "h": 6,
+        "stairs": [
+          {
+            "side": "w",
+            "len": 7
+          }
+        ]
+      },
+      {
+        "id": "street-2-3-n",
+        "kind": "roof",
+        "x": -80,
+        "z": -38,
+        "w": 20,
+        "d": 14,
+        "h": 8,
+        "stairs": [
+          {
+            "side": "e",
+            "len": 9
+          }
+        ]
+      },
+      {
+        "id": "street-2-3-s",
+        "kind": "floor",
+        "x": -64,
+        "z": -10,
+        "w": 20,
+        "d": 14,
+        "h": 5,
+        "stairs": [
+          {
+            "side": "w",
+            "len": 6
+          }
+        ]
+      },
+      {
+        "id": "street-4-3-n",
+        "kind": "roof",
+        "x": 16,
+        "z": -38,
+        "w": 20,
+        "d": 14,
+        "h": 6,
+        "stairs": [
+          {
+            "side": "e",
+            "len": 7
+          }
+        ]
+      },
+      {
+        "id": "street-4-3-s",
+        "kind": "floor",
+        "x": 32,
+        "z": -10,
+        "w": 20,
+        "d": 14,
+        "h": 8,
+        "stairs": [
+          {
+            "side": "w",
+            "len": 9
+          }
+        ]
+      },
+      {
+        "id": "block-0-4-a",
+        "kind": "roof",
+        "x": -179,
+        "z": 12,
+        "w": 18,
+        "d": 16,
+        "h": 10,
+        "stairs": [
+          {
+            "side": "s",
+            "at": -5,
+            "len": 11
+          }
+        ]
+      },
+      {
+        "id": "block-0-4-b",
+        "kind": "floor",
+        "x": -157,
+        "z": 36,
+        "w": 18,
+        "d": 16,
+        "h": 5,
+        "stairs": [
+          {
+            "side": "n",
+            "at": 5,
+            "len": 6
+          }
+        ]
+      },
+      {
+        "id": "avenue-1-4-w",
+        "kind": "roof",
+        "x": -134,
+        "z": 16,
+        "w": 14,
+        "d": 20,
+        "h": 6,
+        "stairs": [
+          {
+            "side": "s",
+            "len": 7
+          }
+        ]
+      },
+      {
+        "id": "avenue-1-4-e",
+        "kind": "floor",
+        "x": -106,
+        "z": 32,
+        "w": 14,
+        "d": 20,
+        "h": 7,
+        "stairs": [
+          {
+            "side": "n",
+            "len": 8
+          }
+        ]
+      },
+      {
+        "id": "block-2-4-a",
+        "kind": "roof",
+        "x": -83,
+        "z": 12,
+        "w": 18,
+        "d": 16,
+        "h": 7,
+        "stairs": [
+          {
+            "side": "s",
+            "at": -5,
+            "len": 8
+          }
+        ]
+      },
+      {
+        "id": "block-2-4-b",
+        "kind": "roof",
+        "x": -61,
+        "z": 36,
+        "w": 18,
+        "d": 16,
+        "h": 7,
+        "stairs": [
+          {
+            "side": "n",
+            "at": 5,
+            "len": 8
+          }
+        ]
+      },
+      {
+        "id": "avenue-3-4-w",
+        "kind": "roof",
+        "x": -38,
+        "z": 16,
+        "w": 14,
+        "d": 20,
+        "h": 5,
+        "stairs": [
+          {
+            "side": "s",
+            "len": 6
+          }
+        ]
+      },
+      {
+        "id": "avenue-3-4-e",
+        "kind": "floor",
+        "x": -10,
+        "z": 32,
+        "w": 14,
+        "d": 20,
+        "h": 5,
+        "stairs": [
+          {
+            "side": "n",
+            "len": 6
+          }
+        ]
+      },
+      {
+        "id": "avenue-5-4-w",
+        "kind": "roof",
+        "x": 58,
+        "z": 16,
+        "w": 14,
+        "d": 20,
+        "h": 6,
+        "stairs": [
+          {
+            "side": "s",
+            "len": 7
+          }
+        ]
+      },
+      {
+        "id": "avenue-5-4-e",
+        "kind": "floor",
+        "x": 86,
+        "z": 32,
+        "w": 14,
+        "d": 20,
+        "h": 5,
+        "stairs": [
+          {
+            "side": "n",
+            "len": 6
+          }
+        ]
+      },
+      {
+        "id": "warehouse-6-4",
+        "kind": "floor",
+        "x": 110,
+        "z": 24,
+        "w": 18,
+        "d": 28,
+        "h": 7,
+        "stairs": [
+          {
+            "side": "s",
+            "at": -5,
+            "len": 8
+          }
+        ]
+      },
+      {
+        "id": "street-0-5-n",
+        "kind": "roof",
+        "x": -176,
+        "z": 58,
+        "w": 20,
+        "d": 14,
+        "h": 8,
+        "stairs": [
+          {
+            "side": "e",
+            "len": 9
+          }
+        ]
+      },
+      {
+        "id": "street-0-5-s",
+        "kind": "floor",
+        "x": -160,
+        "z": 86,
+        "w": 20,
+        "d": 14,
+        "h": 5,
+        "stairs": [
+          {
+            "side": "w",
+            "len": 6
+          }
+        ]
+      },
+      {
+        "id": "street-2-5-n",
+        "kind": "roof",
+        "x": -80,
+        "z": 58,
+        "w": 20,
+        "d": 14,
+        "h": 7,
+        "stairs": [
+          {
+            "side": "e",
+            "len": 8
+          }
+        ]
+      },
+      {
+        "id": "street-2-5-s",
+        "kind": "floor",
+        "x": -64,
+        "z": 86,
+        "w": 20,
+        "d": 14,
+        "h": 7,
+        "stairs": [
+          {
+            "side": "w",
+            "len": 8
+          }
+        ]
+      },
+      {
+        "id": "street-4-5-n",
+        "kind": "roof",
+        "x": 16,
+        "z": 58,
+        "w": 20,
+        "d": 14,
+        "h": 7,
+        "stairs": [
+          {
+            "side": "e",
+            "len": 8
+          }
+        ]
+      },
+      {
+        "id": "street-4-5-s",
+        "kind": "floor",
+        "x": 32,
+        "z": 86,
+        "w": 20,
+        "d": 14,
+        "h": 6,
+        "stairs": [
+          {
+            "side": "w",
+            "len": 7
+          }
+        ]
+      },
+      {
+        "id": "mast-3-0-6-a",
+        "kind": "roof",
+        "x": -179,
+        "z": 108,
+        "w": 18,
+        "d": 16,
+        "h": 9,
+        "stairs": [
+          {
+            "side": "s",
+            "at": -5,
+            "len": 10
+          }
+        ]
+      },
+      {
+        "id": "mast-3-0-6-b",
+        "kind": "roof",
+        "x": -157,
+        "z": 132,
+        "w": 18,
+        "d": 16,
+        "h": 7,
+        "stairs": [
+          {
+            "side": "n",
+            "at": 5,
+            "len": 8
+          }
+        ]
+      },
+      {
+        "id": "avenue-1-6-w",
+        "kind": "roof",
+        "x": -134,
+        "z": 112,
+        "w": 14,
+        "d": 20,
+        "h": 7,
+        "stairs": [
+          {
+            "side": "s",
+            "len": 8
+          }
+        ]
+      },
+      {
+        "id": "avenue-1-6-e",
+        "kind": "floor",
+        "x": -106,
+        "z": 128,
+        "w": 14,
+        "d": 20,
+        "h": 7,
+        "stairs": [
+          {
+            "side": "n",
+            "len": 8
+          }
+        ]
+      },
+      {
+        "id": "avenue-3-6-w",
+        "kind": "roof",
+        "x": -38,
+        "z": 112,
+        "w": 14,
+        "d": 20,
+        "h": 7,
+        "stairs": [
+          {
+            "side": "s",
+            "len": 8
+          }
+        ]
+      },
+      {
+        "id": "avenue-3-6-e",
+        "kind": "floor",
+        "x": -10,
+        "z": 128,
+        "w": 14,
+        "d": 20,
+        "h": 4,
+        "stairs": [
+          {
+            "side": "n",
+            "len": 5
+          }
+        ]
+      },
+      {
+        "id": "block-4-6-a",
+        "kind": "roof",
+        "x": 13,
+        "z": 108,
+        "w": 18,
+        "d": 16,
+        "h": 7,
+        "stairs": [
+          {
+            "side": "s",
+            "at": -5,
+            "len": 8
+          }
+        ]
+      },
+      {
+        "id": "block-4-6-b",
+        "kind": "roof",
+        "x": 35,
+        "z": 132,
+        "w": 18,
+        "d": 16,
+        "h": 7,
+        "stairs": [
+          {
+            "side": "n",
+            "at": 5,
+            "len": 8
+          }
+        ]
+      },
+      {
+        "id": "avenue-5-6-w",
+        "kind": "roof",
+        "x": 58,
+        "z": 112,
+        "w": 14,
+        "d": 20,
+        "h": 7,
+        "stairs": [
+          {
+            "side": "s",
+            "len": 8
+          }
+        ]
+      },
+      {
+        "id": "avenue-5-6-e",
+        "kind": "floor",
+        "x": 86,
+        "z": 128,
+        "w": 14,
+        "d": 20,
+        "h": 4,
+        "stairs": [
+          {
+            "side": "n",
+            "len": 5
+          }
+        ]
+      },
+      {
+        "id": "mast-4-6-6",
+        "kind": "roof",
+        "x": 110,
+        "z": 120,
+        "w": 18,
+        "d": 28,
+        "h": 8,
+        "stairs": [
+          {
+            "side": "s",
+            "at": -5,
+            "len": 9
+          }
+        ]
+      },
+      {
+        "id": "block-0-7-a",
+        "kind": "roof",
+        "x": -179,
+        "z": 156,
+        "w": 18,
+        "d": 16,
+        "h": 8,
+        "stairs": [
+          {
+            "side": "s",
+            "at": -5,
+            "len": 9
+          }
+        ]
+      },
+      {
+        "id": "block-0-7-b",
+        "kind": "roof",
+        "x": -157,
+        "z": 180,
+        "w": 18,
+        "d": 16,
+        "h": 8,
+        "stairs": [
+          {
+            "side": "n",
+            "at": 5,
+            "len": 9
+          }
+        ]
+      },
+      {
+        "id": "avenue-1-7-w",
+        "kind": "roof",
+        "x": -134,
+        "z": 160,
+        "w": 14,
+        "d": 20,
+        "h": 5,
+        "stairs": [
+          {
+            "side": "s",
+            "len": 6
+          }
+        ]
+      },
+      {
+        "id": "avenue-1-7-e",
+        "kind": "roof",
+        "x": -106,
+        "z": 176,
+        "w": 14,
+        "d": 20,
+        "h": 6,
+        "stairs": [
+          {
+            "side": "n",
+            "len": 7
+          }
+        ]
+      },
+      {
+        "id": "block-2-7-a",
+        "kind": "roof",
+        "x": -83,
+        "z": 156,
+        "w": 18,
+        "d": 16,
+        "h": 10,
+        "stairs": [
+          {
+            "side": "s",
+            "at": -5,
+            "len": 11
+          }
+        ]
+      },
+      {
+        "id": "block-2-7-b",
+        "kind": "roof",
+        "x": -61,
+        "z": 180,
+        "w": 18,
+        "d": 16,
+        "h": 8,
+        "stairs": [
+          {
+            "side": "n",
+            "at": 5,
+            "len": 9
+          }
+        ]
+      },
+      {
+        "id": "avenue-3-7-w",
+        "kind": "roof",
+        "x": -38,
+        "z": 160,
+        "w": 14,
+        "d": 20,
+        "h": 8,
+        "stairs": [
+          {
+            "side": "s",
+            "len": 9
+          }
+        ]
+      },
+      {
+        "id": "avenue-3-7-e",
+        "kind": "roof",
+        "x": -10,
+        "z": 176,
+        "w": 14,
+        "d": 20,
+        "h": 5,
+        "stairs": [
+          {
+            "side": "n",
+            "len": 6
+          }
+        ]
+      },
+      {
+        "id": "block-4-7-a",
+        "kind": "roof",
+        "x": 13,
+        "z": 156,
+        "w": 18,
+        "d": 16,
+        "h": 8,
+        "stairs": [
+          {
+            "side": "s",
+            "at": -5,
+            "len": 9
+          }
+        ]
+      },
+      {
+        "id": "block-4-7-b",
+        "kind": "roof",
+        "x": 35,
+        "z": 180,
+        "w": 18,
+        "d": 16,
+        "h": 8,
+        "stairs": [
+          {
+            "side": "n",
+            "at": 5,
+            "len": 9
+          }
+        ]
+      },
+      {
+        "id": "avenue-5-7-w",
+        "kind": "roof",
+        "x": 58,
+        "z": 160,
+        "w": 14,
+        "d": 20,
+        "h": 7,
+        "stairs": [
+          {
+            "side": "s",
+            "len": 8
+          }
+        ]
+      },
+      {
+        "id": "avenue-5-7-e",
+        "kind": "roof",
+        "x": 86,
+        "z": 176,
+        "w": 14,
+        "d": 20,
+        "h": 7,
+        "stairs": [
+          {
+            "side": "n",
+            "len": 8
+          }
+        ]
+      },
+      {
+        "id": "warehouse-6-7",
+        "kind": "floor",
+        "x": 110,
+        "z": 168,
+        "w": 18,
+        "d": 28,
+        "h": 6,
+        "stairs": [
+          {
+            "side": "s",
+            "at": -5,
+            "len": 7
+          }
+        ]
+      },
+      {
+        "id": "ferry-garage",
+        "kind": "garage",
+        "x": 24,
+        "z": 26,
+        "w": 24,
+        "d": 20,
+        "h": 4.5,
+        "stairs": [
+          {
+            "side": "s",
+            "at": -6,
+            "len": 6
+          },
+          {
+            "side": "n",
+            "at": 6,
+            "len": 6
+          }
+        ]
+      }
+    ],
+    "ziplines": [
+      {
+        "id": "ferry-drop",
+        "from": {
+          "x": 34.5,
+          "z": 34.5
+        },
+        "to": {
+          "x": 70,
+          "z": 82
+        }
+      },
+      {
+        "id": "mast-1-line",
+        "from": {
+          "x": -186.5,
+          "z": -173.5
+        },
+        "to": {
+          "x": -188,
+          "z": -118
+        }
+      },
+      {
+        "id": "mast-2-line",
+        "from": {
+          "x": 117.5,
+          "z": -155.5
+        },
+        "to": {
+          "x": 136,
+          "z": -118
+        }
+      },
+      {
+        "id": "mast-3-line",
+        "from": {
+          "x": -171.5,
+          "z": 101.5
+        },
+        "to": {
+          "x": -118,
+          "z": 84
+        }
+      },
+      {
+        "id": "mast-4-line",
+        "from": {
+          "x": 102.5,
+          "z": 132.5
+        },
+        "to": {
+          "x": 70,
+          "z": 174
+        }
+      },
+      {
+        "id": "market-line",
+        "from": {
+          "x": -75.5,
+          "z": 149.5
+        },
+        "to": {
+          "x": -22,
+          "z": 140
+        }
+      }
+    ]
+  }
+]

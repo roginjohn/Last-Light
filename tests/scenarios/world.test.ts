@@ -18,7 +18,9 @@ const base = CONTENT.bases.get('pinewood-home');
 const points: WorldPoints = {
   home: base.home,
   targets: [
-    ...CONTENT.sites.all.flatMap((s) => s.lootables.map((l, i) => ({ x: l.x, z: l.z, r: 0, label: `${s.id} site ${i} (${l.kind})` }))),
+    ...[CONTENT.sites.get(CONTENT.balance.scavenge.site)].flatMap((s) =>
+      s.lootables.map((l, i) => ({ x: l.x, z: l.z, r: 0, label: `${s.id} site ${i} (${l.kind})` })),
+    ),
     ...base.spawnPoints.map((p) => ({ x: p.x, z: p.z, r: p.radius, label: `spawn point ${p.id}` })),
     ...CONTENT.balance.radio.drop.sites.map((d) => ({ x: d.x, z: d.z, r: 1, label: `supply drop at ${d.name}` })),
   ],

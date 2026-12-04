@@ -1,0 +1,171 @@
+[
+  {
+    "id": "harbor-street",
+    "lootables": [
+      {
+        "kind": "car-trunk",
+        "x": 3.4,
+        "z": 7.5,
+        "fixed": [
+          {
+            "item": "wrench",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "kind": "car-engine",
+        "x": 8.5,
+        "z": 8.5
+      },
+      {
+        "kind": "car-trunk",
+        "x": 42.5,
+        "z": 43
+      },
+      {
+        "kind": "car-engine",
+        "x": 37.5,
+        "z": 41
+      },
+      {
+        "kind": "car-trunk",
+        "x": 42.4,
+        "z": 10.6
+      },
+      {
+        "kind": "crate",
+        "x": 30.5,
+        "z": 33.5,
+        "fixed": [
+          {
+            "item": "fire-axe",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "kind": "barrel",
+        "x": 4.5,
+        "z": 41.5
+      },
+      {
+        "kind": "trash",
+        "x": 44,
+        "z": 25.6
+      },
+      {
+        "kind": "shop",
+        "x": 10.6,
+        "z": 26,
+        "fixed": [
+          {
+            "item": "pickaxe",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "kind": "crate",
+        "x": 18,
+        "z": 22
+      },
+      {
+        "kind": "tree",
+        "x": 4,
+        "z": 46,
+        "model": "broadleaf",
+        "scale": 1.2
+      },
+      {
+        "kind": "tree",
+        "x": 10,
+        "z": 46.5,
+        "model": "broadleaf",
+        "scale": 1.3
+      },
+      {
+        "kind": "tree",
+        "x": 44,
+        "z": 4,
+        "model": "pine",
+        "scale": 1.2
+      },
+      {
+        "kind": "tree",
+        "x": 46,
+        "z": 16,
+        "model": "broadleaf",
+        "scale": 1.4
+      },
+      {
+        "kind": "tree",
+        "x": 2,
+        "z": 16,
+        "model": "pine",
+        "scale": 1.3
+      },
+      {
+        "kind": "tree",
+        "x": 38,
+        "z": 47,
+        "model": "broadleaf",
+        "scale": 1.1
+      },
+      {
+        "kind": "bush",
+        "x": 2.5,
+        "z": 34,
+        "model": "bush",
+        "scale": 1.1
+      },
+      {
+        "kind": "bush",
+        "x": 46,
+        "z": 36,
+        "model": "bush",
+        "scale": 1.1
+      },
+      {
+        "kind": "bush",
+        "x": 28,
+        "z": 46.5,
+        "model": "bush",
+        "scale": 1.1
+      },
+      {
+        "kind": "rock",
+        "x": 16,
+        "z": 46,
+        "model": "rock",
+        "scale": 1.2
+      },
+      {
+        "kind": "rock",
+        "x": 46.5,
+        "z": 46,
+        "model": "rock",
+        "scale": 0.9
+      },
+      {
+        "kind": "dead-tree",
+        "x": 2,
+        "z": 2,
+        "model": "dead-tree",
+        "scale": 1.1
+      },
+      {
+        "kind": "wet-ground",
+        "x": 140,
+        "z": 44,
+        "model": "mud"
+      },
+      {
+        "kind": "wet-ground",
+        "x": 140,
+        "z": -52,
+        "model": "mud"
+      }
+    ]
+  }
+]

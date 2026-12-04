@@ -12,7 +12,13 @@ export interface TerrainOptions {
   height?: HeightFn;
   /** World position of the patch's centre (a map tile's, B22); the origin by default. */
   center?: { x: number; z: number };
+  /** Paved city ground (B52): concrete tones with oil-dark patches instead of grass and dirt. */
+  paved?: boolean;
 }
+
+/** Ground tones: base, light and patch (grass and dirt; concrete and oil stains, B52). */
+const GRASS = ['#7A9553', '#93AA63', '#8D7552'];
+const PAVED = ['#8A877F', '#A09B90', '#6B665E'];
 
 /** Low-poly terrain with per-face vertex colours: grass tones blended by noise, with dirt patches. */
 export function terrain(k: BuildKit, o: TerrainOptions = {}): THREE.Mesh {
@@ -27,9 +33,7 @@ export function terrain(k: BuildKit, o: TerrainOptions = {}): THREE.Mesh {
   const p = geo.attributes.position as THREE.BufferAttribute;
   const cols = new Float32Array(p.count * 3);
   const c = new THREE.Color(),
-    base = new THREE.Color('#7A9553'),
-    light = new THREE.Color('#93AA63'),
-    dirt = new THREE.Color('#8D7552');
+    [base, light, dirt] = (o.paved ? PAVED : GRASS).map((h) => new THREE.Color(h)) as [THREE.Color, THREE.Color, THREE.Color];
   for (let i = 0; i < p.count; i += 3) {
     const x = (p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3,
       z = (p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2)) / 3;

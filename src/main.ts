@@ -6,7 +6,8 @@ import { Game, type GameOptions } from './app/game';
 import { loadSettings, saveSettings } from './core/settings';
 import { buildInfo, formatBuildLabel } from './core/buildInfo';
 import { CURRENT_BATCH } from './core/batch';
-import { CONTENT, loadMaps } from './content';
+import { applyMap, CONTENT, loadMaps, playableMaps } from './content';
+import { chooseMap, slotOf } from './app/mapChoice';
 import { FEATURES } from './features';
 import { evaluateCapabilities, probeBrowser } from './platform/capabilities';
 import { probeDevice } from './platform/device';
@@ -20,6 +21,7 @@ import { resolveTier, type QualityTier } from './render/quality';
  *   ?light=day|golden|dusk|night|overcast   lighting preset (default: golden)
  *   ?seed=123                   fixed world seed
  *   ?flags=-zombies             turn feature flags on/off
+ *   ?map=harbor                 play this map (B52; default: the one New game last chose)
  *   ?spawns=crowd-300           content spawn groups to place (default: street-demo)
  *   ?night=first-night          jump to 15 s before nightfall at the base (B10)
  *   ?time=day|dusk|night|dawn   start the day/night clock in a phase (B12)
@@ -43,6 +45,10 @@ async function boot(): Promise<void> {
     import('./render/world/tileBuilder'),
     import('./platform/touch'),
   ]);
+  // The map (B52): its own balance goes in before anything is built.
+  const maps = playableMaps();
+  const map = chooseMap(params, safeStorage(), maps);
+  applyMap(map);
   const canvas = document.getElementById('game');
   if (!(canvas instanceof HTMLCanvasElement)) throw new Error('Missing #game canvas');
   const device = probeDevice();
@@ -70,7 +76,12 @@ async function boot(): Promise<void> {
   const persistent = game.night !== null && !['night', 'time', 'day', 'spawns', 'bench'].some((k) => params.has(k));
   if (persistent && game.night) {
     const { GameSaves } = await import('./app/saves');
-    const saves = await GameSaves.open(game.sim, CONTENT, game.night, game.sim.seed, game.ui.hud);
+    const saves = await GameSaves.open(game.sim, CONTENT, game.night, game.sim.seed, game.ui.hud, {
+      id: map,
+      all: maps.map((id) => ({ id, name: CONTENT.maps.get(id).name ?? id, blurb: CONTENT.maps.get(id).blurb ?? '' })),
+      slot: (m) => slotOf(m, maps[0] ?? m),
+      storage: safeStorage(),
+    });
     await saves.load();
     saves.start();
   }

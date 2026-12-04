@@ -1,5 +1,6 @@
 import { mapTiles } from './assemble';
 import type { MapDef } from './schemas';
+import { checkDecks } from './validateDecks';
 
 interface Entry<T> {
   file: string;
@@ -45,6 +46,7 @@ export function checkMaps(maps: readonly Entry<MapDef>[], world: unknown, issues
     });
     if (cells.size < m.cols * m.rows) at('.tiles', `the grid has ${m.cols * m.rows} cells but only ${cells.size} tiles`);
     checkLayout(m, kits, at);
+    checkDecks(m, at);
     if (!ids.has(m.home)) at('.home', `unknown tile "${m.home}"`);
     const [x0, z0, x1, z1] = [m.origin.x, m.origin.z, m.origin.x + m.cols * m.tileSize, m.origin.z + m.rows * m.tileSize];
     m.roads.forEach((r, ri) => {

@@ -28,6 +28,7 @@ import { tides } from './tides';
 import { sites } from './sites';
 import { shipyard } from './shipyard';
 import { levels } from './levels';
+import { ziplines } from './ziplines';
 import { arsenal } from './arsenal';
 import { scout } from './scout';
 import { crafting } from './crafting';
@@ -69,6 +70,7 @@ export const FEATURES: readonly FeatureModule[] = [
   sites,
   shipyard,
   levels,
+  ziplines,
   arsenal,
   crafting,
   progression,

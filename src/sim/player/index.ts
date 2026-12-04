@@ -46,6 +46,9 @@ declare module '../../core/commands' {
 export const PLAYER_VISUAL = 'player/rook';
 
 /** What Rook is doing; the renderer and (later) noise, animation and the HUD read it. */
+/** `Player.seated` while hanging from a zipline (B52); 1 is a boat or open seat, 2 a cab. */
+export const ZIPLINE_SEAT = 3;
+
 export const PlayerState = {
   Idle: 0,
   Walk: 1,

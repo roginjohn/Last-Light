@@ -9,9 +9,37 @@ const S = EN_MENUS.saves;
 type SavesView = NonNullable<HudStore['saves']['value']>;
 type SaveActions = HudStore['actions']['saves'];
 
+/** Your maps (B52): each keeps its own save; Continue switches to another (this game is saved first). */
+function Maps({ v, a }: { v: SavesView; a: SaveActions }): JSX.Element | null {
+  if (v.maps.length < 2) return null;
+  return (
+    <div class="ll-save-maps" data-testid="save-maps">
+      <p class="ll-note">
+        <strong>{S.maps}</strong> · {S.carry}
+      </p>
+      {v.maps.map((m) => (
+        <div key={m.id} class="ll-save-row ll-save-map">
+          <span>
+            <b>{m.name}</b> · {S.mapDay(m.current ? v.day : m.day)}
+          </span>
+          {m.current ? (
+            <span class="ll-note">{S.playing}</span>
+          ) : (
+            m.day !== null && (
+              <button type="button" class="ll-btn" onClick={() => a.switchMap(m.id)} data-switch={m.id}>
+                {S.play}
+              </button>
+            )
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /**
  * The pause menu's Save page (B21): when the game last saved, Save now (only at quiet moments),
- * Export and Import a save file, and New game (asks first).
+ * Export and Import a save file, your maps (B52), and New game (asks first).
  */
 export function SavePage({ v, a }: { v: SavesView; a: SaveActions }): JSX.Element {
   const [confirm, setConfirm] = useState(false);
@@ -46,8 +74,9 @@ export function SavePage({ v, a }: { v: SavesView; a: SaveActions }): JSX.Elemen
         </label>
       </div>
       <p class="ll-note">{S.exportHelp}</p>
+      <Maps v={v} a={a} />
       {confirm ? (
-        <NewGameSetup start={(run) => a.newGame(run)} cancel={() => setConfirm(false)} />
+        <NewGameSetup start={(run, map) => a.newGame(run, map)} cancel={() => setConfirm(false)} maps={v.maps} />
       ) : (
         <button type="button" class="ll-btn" onClick={() => setConfirm(true)}>
           {S.newGame}

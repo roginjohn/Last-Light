@@ -459,6 +459,8 @@ export { type Part, type Vehicle, type VehicleStat } from './vehicles';
 export { type Throw } from './arsenal';
 export {
   MapSchema,
+  OverlaySchema,
+  type Overlay,
   type MapDef,
   type TileDef,
   type Prop,
@@ -468,4 +470,6 @@ export {
   type PierDef,
   type KitProp,
   type RegionDef,
+  type DeckDef,
+  type ZiplineDef,
 } from './world';

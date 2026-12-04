@@ -1,0 +1,509 @@
+{
+  "map": "harbor",
+  "balance": {
+    "world": {
+      "map": "harbor",
+      "night": "harbor-night"
+    },
+    "scavenge": {
+      "site": "harbor-street"
+    },
+    "levels": {
+      "safehouse": {
+        "x": 20,
+        "z": 21,
+        "w": 4,
+        "d": 2.6,
+        "rot": 0,
+        "door": {
+          "x": 20,
+          "z": 22.75
+        }
+      }
+    },
+    "scout": {
+      "foundAt": {
+        "x": 6,
+        "z": 42
+      }
+    },
+    "outposts": {
+      "spots": [
+        {
+          "id": "old-town",
+          "name": "Old Town outpost",
+          "x": -134,
+          "z": -134
+        },
+        {
+          "id": "west-end",
+          "name": "West End outpost",
+          "x": -134,
+          "z": 58
+        },
+        {
+          "id": "market",
+          "name": "Market outpost",
+          "x": -38,
+          "z": -134
+        },
+        {
+          "id": "ferry-street",
+          "name": "Ferry Street outpost",
+          "x": 58,
+          "z": 58
+        }
+      ]
+    },
+    "grid": {
+      "substations": [
+        {
+          "id": "market-substation",
+          "name": "Market substation",
+          "x": -38,
+          "z": -38,
+          "source": true
+        },
+        {
+          "id": "dock-substation",
+          "name": "Dock substation",
+          "x": 58,
+          "z": -134
+        }
+      ],
+      "zones": [
+        {
+          "id": "ferry-street",
+          "name": "Ferry Street",
+          "area": [0, 0, 48, 48],
+          "home": true
+        },
+        {
+          "id": "downtown",
+          "name": "Downtown",
+          "area": [-96, -96, 0, 0]
+        },
+        {
+          "id": "docks",
+          "name": "The docks",
+          "area": [96, -96, 144, 96]
+        }
+      ],
+      "lines": [
+        {
+          "id": "market-ferry",
+          "from": "market-substation",
+          "to": "ferry-street",
+          "fault": {
+            "x": -24,
+            "z": 40
+          }
+        },
+        {
+          "id": "market-downtown",
+          "from": "market-substation",
+          "to": "downtown",
+          "fault": {
+            "x": -60,
+            "z": -24
+          }
+        },
+        {
+          "id": "market-dock",
+          "from": "market-substation",
+          "to": "dock-substation",
+          "fault": {
+            "x": 10,
+            "z": -120
+          }
+        },
+        {
+          "id": "dock-quay",
+          "from": "dock-substation",
+          "to": "docks",
+          "fault": {
+            "x": 100,
+            "z": -120
+          }
+        }
+      ],
+      "services": [
+        {
+          "id": "docks-freezer",
+          "kind": "freezer",
+          "zone": "docks",
+          "x": 128,
+          "z": -24,
+          "item": "frozen-dinner",
+          "per": 1,
+          "stock": 3,
+          "hold": 1.2
+        },
+        {
+          "id": "ferry-charger",
+          "kind": "charger",
+          "zone": "ferry-street",
+          "x": 30,
+          "z": 24,
+          "item": "battery",
+          "per": 1,
+          "stock": 1,
+          "hold": 2
+        }
+      ]
+    },
+    "hazards": {
+      "fire": {
+        "burns": ["wood-wall", "wood-gate", "sawhorse", "bunk", "compost-bin", "scarecrow", "garden-bed", "field", "seed-store"],
+        "burn": 45,
+        "dps": 2,
+        "spread": 0.08,
+        "reach": 2.2,
+        "max": 6,
+        "near": 1.6,
+        "hurt": 3,
+        "water": ["water-bottle", "watering-can-full"],
+        "empty": {
+          "watering-can-full": "watering-can"
+        },
+        "spark": {
+          "structure": "generator",
+          "perMinute": 0.05
+        },
+        "blazes": [
+          {
+            "id": "avenue-blaze",
+            "x": -24,
+            "z": -64,
+            "r": 2.6
+          },
+          {
+            "id": "market-blaze",
+            "x": -120,
+            "z": 30,
+            "r": 2.6
+          },
+          {
+            "id": "quay-blaze",
+            "x": 72,
+            "z": -78,
+            "r": 2.6
+          },
+          {
+            "id": "north-blaze",
+            "x": 40,
+            "z": -120,
+            "r": 2.6
+          },
+          {
+            "id": "west-blaze",
+            "x": -160,
+            "z": -24,
+            "r": 2.6
+          }
+        ]
+      },
+      "toxic": {
+        "mask": "gas-mask",
+        "filter": "mask-filter",
+        "filterSeconds": 90,
+        "rate": 0.08,
+        "recover": 0.05,
+        "dps": 1.5,
+        "zones": [
+          {
+            "id": "chem-yard",
+            "name": "the chemical yard",
+            "x": 124,
+            "z": -72,
+            "r": 14
+          }
+        ]
+      }
+    },
+    "radio": {
+      "drop": {
+        "hours": [9, 14],
+        "hold": 2,
+        "reach": 1.8,
+        "noise": 34,
+        "zombies": [2, 4],
+        "ring": [14, 22],
+        "sites": [
+          {
+            "id": "ferry-street",
+            "name": "Ferry Street",
+            "x": 48,
+            "z": 72
+          },
+          {
+            "id": "market-road",
+            "name": "Market Road",
+            "x": -24,
+            "z": 10
+          },
+          {
+            "id": "quay-road",
+            "name": "Quay Road",
+            "x": 72,
+            "z": 40
+          },
+          {
+            "id": "north-avenue",
+            "name": "North Avenue",
+            "x": 10,
+            "z": -24
+          },
+          {
+            "id": "west-end",
+            "name": "the West End",
+            "x": -60,
+            "z": 72
+          }
+        ]
+      },
+      "weather": {
+        "forecast": 5,
+        "kinds": [
+          {
+            "id": "clear",
+            "name": "Clear",
+            "weight": 5,
+            "sight": 1,
+            "water": 1,
+            "haze": 0,
+            "noise": 1
+          },
+          {
+            "id": "fog",
+            "name": "Fog",
+            "weight": 2,
+            "sight": 0.65,
+            "water": 1,
+            "haze": 1,
+            "noise": 1
+          },
+          {
+            "id": "heat",
+            "name": "Heat",
+            "weight": 2,
+            "sight": 1,
+            "water": 1.5,
+            "haze": 0,
+            "noise": 1
+          },
+          {
+            "id": "rain",
+            "name": "Rain",
+            "weight": 2,
+            "sight": 0.75,
+            "water": 1,
+            "haze": 0.4,
+            "rain": true,
+            "noise": 0.7,
+            "wet": true
+          },
+          {
+            "id": "storm",
+            "name": "Storm",
+            "weight": 1,
+            "sight": 0.75,
+            "water": 1,
+            "haze": 0.5,
+            "rain": true,
+            "waves": 2.4,
+            "storm": true,
+            "noise": 0.6,
+            "wet": true
+          },
+          {
+            "id": "smoke",
+            "name": "Smoke",
+            "weight": 2,
+            "sight": 0.6,
+            "water": 1,
+            "haze": 0.9,
+            "noise": 1,
+            "smoke": true
+          }
+        ]
+      }
+    },
+    "director": {
+      "roster": [
+        {
+          "zombie": "walker",
+          "from": 1,
+          "share": 0.55,
+          "cost": 1
+        },
+        {
+          "zombie": "runner",
+          "from": 2,
+          "share": 0.25,
+          "cost": 2
+        },
+        {
+          "zombie": "brute",
+          "from": 3,
+          "share": 0.15,
+          "cost": 8
+        },
+        {
+          "zombie": "crawler",
+          "from": 4,
+          "share": 0.06,
+          "cost": 2
+        },
+        {
+          "zombie": "screamer",
+          "from": 3,
+          "share": 0.12,
+          "cost": 3
+        },
+        {
+          "zombie": "bloater",
+          "from": 8,
+          "share": 0.07,
+          "cost": 3
+        }
+      ]
+    },
+    "vehicles": {
+      "donors": [
+        {
+          "id": "rusty",
+          "vehicle": "pickup",
+          "name": "Rusty",
+          "place": "Market Road",
+          "x": -120,
+          "z": 40,
+          "rot": 0.1,
+          "parts": [
+            {
+              "slot": "seat",
+              "item": "bench-seat",
+              "wear": 0.45
+            },
+            {
+              "slot": "bed",
+              "item": "cargo-bed",
+              "wear": 0.6
+            }
+          ]
+        },
+        {
+          "id": "dusty",
+          "vehicle": "motorbike",
+          "name": "Dusty",
+          "place": "Quay Road",
+          "x": 72,
+          "z": 8,
+          "rot": 1.2,
+          "parts": [
+            {
+              "slot": "seat",
+              "item": "moto-seat",
+              "wear": 0.5
+            },
+            {
+              "slot": "tank",
+              "item": "moto-tank",
+              "wear": 0.7
+            }
+          ]
+        },
+        {
+          "id": "gull",
+          "vehicle": "motorboat",
+          "name": "Gull",
+          "place": "the marina",
+          "x": 156,
+          "z": -46,
+          "rot": 1.5708,
+          "parts": [
+            {
+              "slot": "hull",
+              "item": "motorboat-hull",
+              "wear": 0.4
+            },
+            {
+              "slot": "seat",
+              "item": "thwart",
+              "wear": 0.5
+            }
+          ]
+        },
+        {
+          "id": "moby",
+          "vehicle": "van",
+          "name": "Moby",
+          "place": "North Avenue",
+          "x": -24,
+          "z": -150,
+          "rot": 0,
+          "parts": [
+            {
+              "slot": "seat",
+              "item": "bench-seat",
+              "wear": 0.5
+            },
+            {
+              "slot": "hold",
+              "item": "cargo-bed",
+              "wear": 0.4
+            },
+            {
+              "slot": "wheels",
+              "item": "car-wheels",
+              "wear": 0.3
+            }
+          ]
+        }
+      ],
+      "water": {
+        "launches": [
+          {
+            "id": "gull-bay-jetty",
+            "name": "the marina jetty",
+            "x": 163,
+            "z": -37.8,
+            "rot": 1.5708,
+            "sea": true
+          },
+          {
+            "id": "shipyard-slip",
+            "name": "the ferry pier",
+            "x": 163,
+            "z": 62.2,
+            "rot": 1.5708,
+            "sea": true
+          }
+        ],
+        "moorings": [
+          {
+            "id": "gull-bay-jetty",
+            "name": "the marina jetty",
+            "x": 160,
+            "z": -42
+          },
+          {
+            "id": "shipyard-slip",
+            "name": "the ferry pier",
+            "x": 160,
+            "z": 58
+          }
+        ],
+        "moor": 4,
+        "drift": 0.03,
+        "wind": 0.8,
+        "roll": 0.08,
+        "settle": 2.5,
+        "calm": 1.2
+      }
+    },
+    "tides": null,
+    "sites": null,
+    "shipyard": null
+  }
+}

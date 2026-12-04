@@ -11,10 +11,14 @@ declare module 'virtual:content-text' {
   export default text;
 }
 
-/** The maps (B31), served apart from the rest: `loadMaps()` in `index.ts` adds them to the content. */
+/** The maps (B31) and each map's balance (B52), served apart from the rest: `loadMaps()` in `index.ts` adds them to the content. */
 declare module 'virtual:content-maps' {
-  // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- an ambient module can't import by relative path
-  const maps: import('./schemas').MapDef[];
+  const maps: {
+    // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- an ambient module can't import by relative path
+    maps: import('./schemas').MapDef[];
+    // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- an ambient module can't import by relative path
+    overlays: Record<string, import('./assemble').MapBalance>;
+  };
   export default maps;
 }
 

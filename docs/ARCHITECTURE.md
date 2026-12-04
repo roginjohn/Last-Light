@@ -6,11 +6,13 @@
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
-├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, power, scout, radio, garage, driving, water, fishing, farming, crafting, progression, audio; outposts, campaign, survivors, trader, hazards, roster, grid, tides, sites, shipyard, levels, arsenal with their …Live.ts chunks); index.ts = FEATURES; audioRoutes.ts (lazy) bridges game events to the audio layer;
+├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, power, scout, radio, garage, driving, water, fishing, farming, crafting, progression, audio; outposts, campaign, survivors, trader, hazards, roster, grid, tides, sites, shipyard, levels, arsenal, ziplines with their …Live.ts chunks); index.ts = FEATURES; audioRoutes.ts (lazy) bridges game events to the audio layer;
 │                        views/ (craftingView, buildView, progressView: lazy view builders; shared.ts: leaf helpers only, ADR 0023)
 ├─ app/
 │  ├─ game.ts            composes sim + renderer + input + screens + features; runs the loop; layout watcher,
 │  │                     dynamic resolution, battery saver; the world: colliders of every tile at boot, models streamed (B22)
+│  ├─ mapChoice.ts       chooseMap (remembered choice, `?map=` overrides), slotOf (a save slot per map; Pinewood keeps slot-1),
+│  │                     mapIndex/noteMap (each map's last saved day for the menus) (ADR 0057)
 │  ├─ saves.ts           GameSaves: load on boot, autosave at quiet moments, Save now / export / import / new game (B21, lazy)
 │  ├─ framePacer.ts      FramePacer: the battery saver's 30 fps cap without slowing the game (B17 fix)
 │  ├─ controls.ts        GameControls: keyboard, mouse and touch → one FrameInput per frame; camera turn and snap;
@@ -41,13 +43,18 @@ src/
 │  ├─ validate.ts        parseContent(): schemas, unique ids, cross-references → plain data + issues; buildContent() adds the registries (tests, tools)
 │  ├─ validateCrafting.ts  crafting references and techCycle(): the tech tree must be acyclic (B18)
 │  ├─ validateWorld.ts   map checks without models: complete grid, kits, prop anchors in their tile, roads on the map (B22)
+│  ├─ validateDecks.ts   decks and ziplines: unique ids, on the map, stairs that fit, no steeper than 45°, no overlaps; a line
+│  │                     starts on a deck, drops ≥ 2 m, 8–120 m long (ADR 0057)
+│  ├─ validateOverlay.ts  each map's overlay merged over the base balance and checked as a whole (its map, night, site; only
+│  │                     optional sections turned off) (ADR 0057)
 │  ├─ registry.ts        Registry<T>: get(id) / has / all (sorted)
 │  ├─ assemble.ts        Content type + assembleContent(): registries from validated data (all that runs at startup)
 │  ├─ slots.ts           EQUIP_SLOTS (its own module, so the game doesn't load the schemas)
 │  ├─ virtual.d.ts       types for `virtual:content` and `virtual:content-text`
 │  ├─ text.ts            textOf(kind, id): item, structure and tech descriptions, served apart for the menus (ADR 0028, B27)
 │  └─ index.ts           CONTENT: `virtual:content` (validated when bundled, tools/build/contentPlugin.ts; ADR 0028) → registries;
-│                        loadMaps() adds the maps and the late balance sections (`virtual:content-late`, ADR 0048) at boot
+│                        loadMaps() adds the maps and the late balance sections (`virtual:content-late`, ADR 0048) at boot;
+│                        overlays/<map>.json: a map's rule module; overlaid(content, id) (pure) and applyMap(id) at boot (ADR 0057)
 ├─ platform/
 │  ├─ capabilities.ts    WebGL 2 + IndexedDB check
 │  ├─ device.ts          device hints (cores, memory, mobile, GPU string); size classes, safe areas, watchLayout (M1)
@@ -80,9 +87,12 @@ src/
 │                        siteSlots for tile deltas; dangerAt, B31),
 │                        validate.ts (overhang, road lanes, home, crossings, reach; run on built footprints in tests),
 │                        water.ts (Water: lakes and rivers carved into the height function; depthAt, bodyAt; piers, pierAt; ADR 0031–0032;
-│                        regions (sea, marsh, flood) with islands, B33)
+│                        regions (sea, marsh, flood) with islands, B33),
+│                        decks.ts (Decks: raised plateaus with edge walls and stairs; deckAt, at, walls, near; map.standAt and
+│                        propAt lift bodies and props onto them; ADR 0057)
 ├─ save/                 saves (ADR 0024): format.ts (envelope, SAVE_VERSION = 2), migrations.ts (1→2: scavenge tile deltas), codec.ts (gzip JSON),
-│                        storage.ts (IndexedDB slot + backup, atomic; memory), index.ts (capture, check, restore, SaveStore)
+│                        storage.ts (IndexedDB slot + backup, atomic; memory), index.ts (capture, check, restore, SaveStore),
+│                        account.ts (account-wide carry-over: perks, blueprints, cosmetics; a union that never shrinks; ADR 0057)
 ├─ sim/                  (never imports three/ui/audio/render)
 │  ├─ persist.ts         save parts: each module registers its slice (key, schema, save, load); a slice for a part that
 │  │                     registers later (a chunk after startup, B37) waits for it and is kept in saves meanwhile
@@ -147,6 +157,8 @@ src/
 │  │                     that wake near Rook, hints, the riot vest's armor, the plant's dawn water; save.ts
 │  ├─ shipyard/          registerShipyard (ADR 0054; after startup): the trawler hulk's three paid stages (hold E, done at
 │  │                     the next dawn: a due day, saved), the launch into the garage, the hulk's collider
+│  ├─ ziplines/          registerZiplines (ADR 0057; after startup): hold E at a line's top, ride at 11 m/s under the cable
+│  │                     (no harm; E is the ride's), let go at the foot
 │  ├─ levels/            registerLevels (ADR 0056; after startup): base levels 1–5 raised at the safehouse door (hold E by
 │  │                     day: needs, then a cost), the safehouse's collider, watchtower warnings at night, the med
 │  │                     station's healing; it sets base/levelHook.ts (radius, wall cap, piece limits, beds, the roof
@@ -214,6 +226,7 @@ src/
 │  │                     propColliders.ts (B31: each distinct prop built once for its footprint, then moved into place),
 │  │                     packTile.ts (transferable arrays ↔ meshes), tileSource.ts (WorkerTileSource, main-thread fallback),
 │  │                     streaming.ts (TileStreamer: load ring 1, unload at 2, dispose), backdrop.ts, index.ts (WorldModels),
+│  │                     decks.ts (blocks with facade bands, top slabs, parapets, stairs; a floor deck's loft cuts away; ADR 0057),
 │  │                     water.ts (lazy: lit water per body from a baked depth texture, foam, waves, fish shadows; piers; B26–B27)
 │  ├─ bridge.ts          RenderBridge: entity → pooled object or instance slot, interpolated transforms
 │  ├─ visualPool.ts      VisualPool: per-kind factories, acquire/release/prewarm, stats

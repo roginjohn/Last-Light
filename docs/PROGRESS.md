@@ -3,8 +3,8 @@
 > Read this first at the start of every session. Newest batch at the top.
 
 ## Current state
-- **Milestone:** Milestone M5 · Depth (B40–B51) is built; it closes when you pass gate **G5**. Milestone M4 · World and travel (B31–B39) is built. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B51 · Base levels and decor (done). **G5 is with you now: a full campaign with every system** (below). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
+- **Milestone:** Milestone M6 · Polish and launch (B52–) is under way. Milestone M5 · Depth (B40–B51) is built; it closes when you pass gate **G5**. Milestone M4 · World and travel (B31–B39) is built. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
+- **Last completed batch:** B52 · Harbor City (done). **G5 is with you now: a full campaign with every system** (below). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
 - **GitHub CI can't run right now:** GitHub won't start the CI job: "recent account payments have failed or your spending limit needs to be increased" (Settings → Billing & plans). At your request B31–B33 were merged (PR #40) on the local checks alone, and each batch since is merged the same way: the full verify, maintenance and single-core e2e run here first.
 - **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
 - **Waiting on you: the driving feel gate (B35).** Drive the pickup and the motorbike on the live build: on the road, off it, into a crowd, and turn round with the stick pointing behind you. Does it feel good? If not, what's wrong: too slidey, too stiff, too slow, the camera? (If it can't be made to feel right, the plan's fallback is a physics engine for vehicles.) A quick way in: `?debug=1`, then in the console `__lastLight.vehicleReady('pickup')` or `('motorbike')` beside you.
@@ -24,7 +24,7 @@
   - where the campaign dragged or spiked;
   - whether the base felt like home by the end;
   - anything that broke.
-- **Next batch:** **B52 · Harbor City** (Milestone M6 · Polish and launch), when you say go. Budgets (ADR 0056): startup 250.2 of 262 kB, all JS 445.4 of 520 kB.
+- **Next batch:** **B53 · Journal and challenges** (Milestone M6 · Polish and launch), when you say go. Budgets (ADR 0057): startup 252.4 of 262 kB, all JS 455.1 of 520 kB.
 - **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
@@ -34,6 +34,15 @@
   - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
   - Did crafting and building costs, and food and water, feel right?
   I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) alongside the next batches.
+  - New in B52: **Harbor City**, the second map.
+    - **To play it:** Pause → Save → New game, pick **Harbor City**, Start (your Pinewood save keeps its own slot). Or open `?map=harbor`.
+    - **You start on a rooftop:** home is the Ferry Street garage's top deck, walls and all. The dead come up its two stairs.
+    - **Ziplines:** stand at a cable's top on a roof's edge and hold E to ride down to the street. They only go down; the way up is always stairs.
+    - **Four relay masts** stand on rooftops: find their stairs.
+    - **Smoke days** cut your sight; **street fires** never go out (don't stand in them); **Screamers** come earlier and more often.
+    - **What carries over:** perks, known blueprints and cosmetics go with you to a new game on any map. Your base, loot and level stay with their map.
+
+    Does the city feel different from Pinewood? Is holding a roof fun, or do the stairs make it too easy? Do the ziplines earn their place?
   - New in B51: base levels and decor.
     - **The safehouse** is the cabin in the yard's corner. Walk to its door and the card shows the next level, what it asks (✓ or ✗) and what it costs; hold E by day to raise the base.
     - **Five levels:** Cabin, Workshop, Homestead, Stronghold, Haven.
@@ -114,6 +123,62 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B52 · Harbor City (2026-12-04)
+**Done** (ADR 0057). Harbor City is the second map: a city of rooftops, with its own campaign, played to the rescue by a bot in the tests.
+- **A map is content plus an overlay** (`content/overlays/<map>.json`, its rule module):
+  - per balance section, the keys that differ (they replace the base's); `null` turns an optional section off;
+  - each overlay is validated merged over the base, as a whole balance, on every build;
+  - Pinewood is the base and has no overlay; nothing in it changed.
+- **Choosing a map:**
+  - New game and the Save page list each map with its name and blurb;
+  - the choice is remembered; `?map=harbor` overrides it for a page;
+  - each map has its own save slot (Pinewood keeps `slot-1`, so your save carries on).
+- **Account-wide carry-over** (GAME_PLAN §10 layer 5):
+  - perks, known blueprints and cosmetics are added to the account on every save, and a new game on any map starts with them;
+  - the account only grows; unknown ids are dropped;
+  - level, XP, skill points, the base, the backpack and the world stay with their game.
+- **Verticality** (decks):
+  - rooftops, a garage's top deck and upper floors, reached only by their stairs;
+  - edge walls that are the building's wall from below and a parapet from above;
+  - shots and throws from up top pass over the parapet; from the ground the wall stops them;
+  - every body stands on the deck (Rook, Scout, zombies, survivors) and props sit on it;
+  - the camera rises with Rook.
+- **Ziplines:** one way, from a roof to the street.
+  - Hold E at the top: Rook rides at 11 m/s and can't be hurt on the way.
+  - E belongs to the ride, so nothing below is searched in passing.
+  - He lets go at the foot ("Down the line").
+- **Harbor City** (8 × 8 tiles of 48 m; paved ground):
+  - downtown blocks, three avenues and three cross streets, Founders Park, the docks, Quay Road and the harbor;
+  - 78 decks; **home** is the Ferry Street garage's top deck (4.5 m), with two stairs the dead climb;
+  - **four relay masts** on rooftops (two downtown, two on dock warehouses);
+  - **six ziplines** (off home, each mast roof and the tallest downtown roof);
+  - the marina and ferry piers with their boat launches.
+- **Harbor's overlay:**
+  - its night, base (`harbor-home`: six walls on the roof) and street site (wrench, fire axe, pickaxe);
+  - the safehouse on the garage deck, Scout's spot, four outposts, drop sites;
+  - the grid (two substations, three zones), four vehicle donors, a chemical yard on the docks.
+  - **Smoke and fire:** smoke weather (shorter sight, brown haze, its own radio note); five street fires that never go out (standing in one hurts).
+  - **The Screamer as signature:** Screamers from night 3 at 12% (Pinewood: night 6 at 5%), and among the day roamers.
+  - Tides, story sites and the shipyard are off.
+
+**Verified**
+- Unit tests pass: 781. New for B52 (26):
+  - **every Harbor tile validates** (overhang, roads, home, crossings, reach) with deck walls, and every target (street site, spawn points, drops, masts, outposts, substations, zipline tops) is reached on foot;
+  - **carry-over rules:** a new game on any map starts with the earned perks and blueprints and nothing else; unknown ids left out; carrying twice adds nothing; the account only grows, is idempotent and survives a refused write;
+  - **the campaign is finishable:** a bot repairs the four masts, the Final Night is held on the roof, rescued at dawn;
+  - nothing needed under water; a roof is reached only by its stairs; the dead path from every spawn point up the garage stairs;
+  - overlays (only what's named, `null` for optional sections only, a bad overlay fails the build);
+  - map choice and per-map slots; decks (standing, walls, stairs, shots over parapets) and ziplines (the ride, no ride without E or from the foot).
+- A new e2e test: Harbor's rooftop home (walls 6/6), the zipline down to the street, a street fire.
+- Local verify: tsc, lint, format, filesize, depcruise, knip, content, unit tests, build, size, maint.
+- Single-core e2e: 180 passed, 12 failed, 14 skipped (1.1 h). After a rebuild, all 12 pass on normal cores (with the Harbor test: 17 passed; the map soak passes alone):
+  - garage, grid and tides: E holds and map pixels that timed out under load;
+  - three UI tests and two phone screenshots: the reload took over the 5 s ready wait; boot on one core is about 0.25 s slower than B51 (4.1–4.3 s against 3.9–4.0 s), mostly Harbor's map data, which every boot loads (a per-map chunk would trim it);
+  - two phone screenshots, the world walk and the map soak: slow under load, as in B49–B51.
+- Budgets: startup 252.2 of 262 kB; all JS 455.0 of 520 kB.
 
 ---
 

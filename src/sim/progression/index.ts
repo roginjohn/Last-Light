@@ -71,7 +71,19 @@ export interface Progression {
   /** The last dawn report (until the next day starts). */
   report(): DawnReport | null;
   version(): number;
+  /** The perks taken (B52: they carry to new games). */
+  perks(): string[];
+  /**
+   * Gives perks carried over from earlier games (B52), free: no points, no tier order (they were
+   * earned). Unknown and already-held perks are skipped. Returns how many were added. Before the
+   * first tick of a new game.
+   */
+  grant(perks: readonly string[]): number;
 }
+
+const handles = new WeakMap<Simulation, Progression>();
+/** This simulation's progression, once registered. */
+export const progressionOf = (sim: Simulation): Progression | undefined => handles.get(sim);
 
 /**
  * Progression (B20, GAME_PLAN §10, ADR 0023): XP from kills (more in a wave called by the bell),
@@ -238,6 +250,22 @@ export function registerProgression(sim: Simulation, content: Content, player: P
     take,
     report: () => report,
     version: () => version,
+    perks: () => [...perks],
+    grant: (ids) => {
+      let n = 0;
+      for (const id of ids) {
+        if (!content.skills.has(id) || perks.has(id)) continue;
+        perks.add(id);
+        mods.set(`perk:${id}`, content.skills.get(id).modifiers);
+        n++;
+      }
+      if (n) {
+        version++;
+        sim.events.emit('progress/modifiers', {});
+      }
+      return n;
+    },
   };
+  handles.set(sim, handle);
   return handle;
 }

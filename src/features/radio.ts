@@ -69,7 +69,7 @@ export const radio: FeatureModule = {
     onFrame((dt) => {
       fx?.update(dt);
       // Fog days close the fog in (also after a load, which sets the weather without a morning).
-      if (radio.weather().haze !== haze) setHaze((haze = radio.weather().haze));
+      if (radio.weather().haze !== haze) setHaze((haze = radio.weather().haze), radio.weather().smoke);
       cratePrompt();
       // The Radio tab: rebuilt while the inventory is open, when something it shows changed.
       if (hud.menu.peek() !== 'inventory' || !views) return;

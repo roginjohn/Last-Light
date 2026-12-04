@@ -11,7 +11,7 @@ import type { SurvivorsView } from './survivors/types';
 import type { TraderActions, TraderView } from './trader/types';
 import type { GarageActions, GarageView } from './garage/types';
 import type { VehicleHudView } from './vehicle/types';
-import type { EndingView, RunChoice } from './newgame/types';
+import type { EndingView, MapChoice, RunChoice } from './newgame/types';
 import type { MapActions, MapView } from './map/types';
 import type { FishingView, FishLogView } from './fishing/types';
 import type { GardenView } from './farming/types';
@@ -170,7 +170,14 @@ export interface HudStore {
   /** Scout's command menu is open (G, or the HUD's Scout button). */
   scoutMenu: Signal<boolean>;
   /** Saves (B21): when it last saved (ms since 1970), why it can't save now, a problem to show; null without saves (test pages). */
-  saves: Signal<{ savedAt: number | null; day: number; blocked: string | null; problem: string | null } | null>;
+  saves: Signal<{
+    savedAt: number | null;
+    day: number;
+    blocked: string | null;
+    problem: string | null;
+    /** The maps there are (B52): each with its last saved day (null: no save), the one in play marked. */
+    maps: MapChoice[];
+  } | null>;
   /** Where UI actions go: inventory operations (to the sim), opening menus from on-screen buttons (M1), the flashlight (B15), build mode (B17), crafting (B18). */
   actions: {
     inventory: (a: InventoryAction) => void;
@@ -181,7 +188,15 @@ export interface HudStore {
     /** Ring the bell (B19): the next wave now. */
     bell: () => void;
     progress: ProgressActions;
-    saves: { save(): void; exportFile(): void; importFile(file: File): void; newGame(run?: RunChoice): void };
+    saves: {
+      save(): void;
+      exportFile(): void;
+      importFile(file: File): void;
+      /** Starts over on `map` (B52; this map when omitted): only that map's save is deleted. */
+      newGame(run?: RunChoice, map?: string): void;
+      /** Saves this game and continues `map`'s (B52). */
+      switchMap(map: string): void;
+    };
     /** Scout's commands (B24): `toggle` opens or closes the menu; `command` tells him (and closes it). */
     scout: { toggle(): void; command(c: string): void };
     /** Farming (B28): the seed the next empty bed gets. */
@@ -270,7 +285,7 @@ export function createHudStore(): HudStore {
       craft: { hold: () => {}, queue: () => {}, cancel: () => {}, learn: () => {}, track: () => {} },
       bell: () => {},
       progress: { perk: () => {}, startDay: () => {} },
-      saves: { save: () => {}, exportFile: () => {}, importFile: () => {}, newGame: () => {} },
+      saves: { save: () => {}, exportFile: () => {}, importFile: () => {}, newGame: () => {}, switchMap: () => {} },
       scout: { toggle: () => {}, command: () => {} },
       farming: { choose: () => {} },
       map: { waypoint: () => {}, travel: () => {} },

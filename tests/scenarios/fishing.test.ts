@@ -135,7 +135,7 @@ describe('fishing (B27): content', () => {
   it('wet ground gives worms when dug; there is wet ground near the water', () => {
     const wet = CONTENT.lootables.get('wet-ground');
     expect(CONTENT.loot.get(wet.loot).entries.some((e) => e.item === 'worms')).toBe(true);
-    const spots = CONTENT.sites.all.flatMap((s) => s.lootables).filter((l) => l.kind === 'wet-ground');
+    const spots = [CONTENT.sites.get(CONTENT.balance.scavenge.site)].flatMap((s) => s.lootables).filter((l) => l.kind === 'wet-ground');
     expect(spots.length).toBeGreaterThanOrEqual(4);
   });
 });

@@ -7,7 +7,7 @@ export interface SaveBackend {
   read(which: 'main' | 'backup'): Promise<Uint8Array | null>;
   /** The new main save; the old main becomes the backup (atomically), unless `keepBackup` (the old main is bad). */
   write(bytes: Uint8Array, keepBackup?: boolean): Promise<void>;
-  /** Forgets both (New game). */
+  /** Forgets both (New game): this slot only, other maps' saves stay (B52). */
   clear(): Promise<void>;
 }
 
@@ -28,7 +28,6 @@ export function memoryBackend(): SaveBackend & { slots: Map<string, Uint8Array> 
 
 const DB = 'last-light';
 const STORE = 'slots';
-const KEY = (which: 'main' | 'backup') => `slot-1/${which}`;
 
 function request<T>(r: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -43,8 +42,12 @@ function done(tx: IDBTransaction): Promise<void> {
   });
 }
 
-/** IndexedDB (BUILD_PLAN §5.16): database `last-light`, store `slots`. */
-export async function idbBackend(): Promise<SaveBackend> {
+/**
+ * IndexedDB (BUILD_PLAN §5.16): database `last-light`, store `slots`. Each map has its own slot (B52):
+ * Pinewood's is `slot-1` (as before), another map's `<map>-1`.
+ */
+export async function idbBackend(slot = 'slot-1'): Promise<SaveBackend> {
+  const KEY = (which: 'main' | 'backup') => `${slot}/${which}`;
   const open = indexedDB.open(DB, 1);
   open.onupgradeneeded = () => open.result.createObjectStore(STORE);
   const db = await request(open);
@@ -65,7 +68,9 @@ export async function idbBackend(): Promise<SaveBackend> {
     },
     clear: async () => {
       const tx = db.transaction(STORE, 'readwrite');
-      tx.objectStore(STORE).clear();
+      const store = tx.objectStore(STORE);
+      store.delete(KEY('main'));
+      store.delete(KEY('backup'));
       await done(tx);
     },
   };

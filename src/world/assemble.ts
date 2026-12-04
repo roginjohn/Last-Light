@@ -146,6 +146,7 @@ export function assembleTile(map: WorldMap, tile: Tile, clear: readonly Clearing
       // Nothing grows in the water or on its banks (B26), except wet scatter (B33: reeds), which grows only in it.
       if (rule.wet ? !map.water.bodyAt(x, z) || map.water.pierAt(x, z) : map.water.near(x, z, 1.5)) continue;
       if (near.some((c) => Math.hypot(x - c.x, z - c.z) < c.r)) continue;
+      if (map.decks.near(x, z, 1.5)) continue; // not on or against a deck or its stairs (B52)
       if (hand.some((h) => Math.hypot(x - h.x, z - h.z) < h.r)) continue;
       if (placed.some((p) => Math.hypot(x - p.x, z - p.z) < rule.spacing)) continue;
       let pick = rng.next() * total;

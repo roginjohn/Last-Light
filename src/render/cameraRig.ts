@@ -111,12 +111,12 @@ export class CameraRig {
     this.place();
   }
 
-  /** Follows a target moving at (vx, vz) m/s. Call once per frame after the sim updates. */
-  update(targetX: number, targetZ: number, vx: number, vz: number, dt: number): void {
+  /** Follows a target moving at (vx, vz) m/s, standing at height `y` (a roof, B52). Call once per frame after the sim updates. */
+  update(targetX: number, targetZ: number, vx: number, vz: number, dt: number, y = 0): void {
     this.time += dt;
     const lead = lookAhead(vx, vz, 0.35, 2.5);
     const held = applyDeadzone(this.desired.x, this.desired.z, targetX + lead.x, targetZ + lead.z, 0.4);
-    this.desired.set(held.x, 0.6, held.z);
+    this.desired.set(held.x, y + 0.6, held.z);
     if (this.bounds) {
       this.desired.x = clamp(this.desired.x, this.bounds.minX, this.bounds.maxX);
       this.desired.z = clamp(this.desired.z, this.bounds.minZ, this.bounds.maxZ);

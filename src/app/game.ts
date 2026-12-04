@@ -55,9 +55,6 @@ export interface GameOptions {
   run?: RunSettings | undefined;
 }
 
-/** The night defended in the day/night loop until more nights exist (B19). */
-const DEFAULT_NIGHT = 'first-night';
-
 /** Live numbers for the debug overlay and the perf scenes. */
 export interface GameStats {
   fps: number;
@@ -158,6 +155,8 @@ export class Game {
     registerWater(this.sim, CONTENT, waterOf(this.world.map)); // before the nav grid is built (B26)
     this.sim.collision.addBoxes(opts.colliders?.(this.world) ?? []);
     this.sim.collision.addBoxes(boundaryWalls(this.world));
+    // Decks' edges and stair railings (B52): walls to walkers, low to a shot from up on the deck.
+    for (const w of this.world.map.decks.walls()) this.sim.collision.addBox(w, 0, false, w.top);
     this.worldModels = new WorldModels(this.world, this.view.scene, preset.grassDensity, CONTENT.balance.world, opts.tier !== 'low');
     this.debugReaders.set('world.colliders', () => this.sim.collision.size);
     for (const k of ['tile', 'loaded', 'pending', 'loads', 'unloads', 'inline', 'roofsHidden'] as const)
@@ -169,7 +168,7 @@ export class Game {
     this.debugReaders.set('render.textures', () => this.renderer.info.memory.textures);
     this.bridge = new RenderBridge(this.view.scene, this.sim);
 
-    this.night = opts.night ?? (opts.time ? DEFAULT_NIGHT : null);
+    this.night = opts.night ?? (opts.time ? CONTENT.balance.world.night : null); // each map defends its own night setup (B52)
     for (const m of this.features)
       m.install({
         sim: this.sim,
@@ -180,7 +179,7 @@ export class Game {
         night: this.night,
         time: opts.time ?? null,
         setHour: (h) => this.view.lighting.setHour(h),
-        setHaze: (h) => void (this.view.lighting.haze = h),
+        setHaze: (h, smoke = false) => void Object.assign(this.view.lighting, { haze: h, smoke }),
         setCameraFocus: (eid) => (this.focusEntity = eid),
         cameraFocus: () => this.focusPosition(),
         debugValue: (key, read) => this.debugReaders.set(key, read),
@@ -188,7 +187,7 @@ export class Game {
         settings,
         hud: this.ui.hud,
         scene: this.view.scene,
-        groundHeight: this.world.map.heightAt,
+        groundHeight: this.world.map.standAt, // what things stand on: piers and decks (B52) too
         onFrame: (update) => this.frameHooks.push(update),
         feedback: (trauma, hitStop) => {
           this.view.rig.addTrauma(trauma * settings.screenShake);
@@ -244,7 +243,11 @@ export class Game {
     this.ui.start(document.body);
     this.resize();
     const T = this.sim.c.Transform;
-    if (this.focusEntity >= 0) this.view.rig.snapTo(T.x[this.focusEntity] ?? 0, T.z[this.focusEntity] ?? 0);
+    if (this.focusEntity >= 0) {
+      const x = T.x[this.focusEntity] ?? 0,
+        z = T.z[this.focusEntity] ?? 0;
+      this.view.rig.snapTo(x, z, this.world.map.standAt(x, z) + 0.6);
+    }
     this.streamWorld();
     void this.view.initPost();
     this.renderer.setAnimationLoop(() => this.frame());
@@ -268,7 +271,7 @@ export class Game {
     const T = this.sim.c.Transform;
     T.x[e] = T.px[e] = x;
     T.z[e] = T.pz[e] = z;
-    this.view.rig.snapTo(x, z);
+    this.view.rig.snapTo(x, z, this.world.map.standAt(x, z) + 0.6);
     this.streamWorld();
   }
 
@@ -366,7 +369,8 @@ export class Game {
     const a = this.driver.clock.alpha;
     const x = lerp(T.px[e] ?? 0, T.x[e] ?? 0, a),
       z = lerp(T.pz[e] ?? 0, T.z[e] ?? 0, a);
-    this.view.rig.update(x, z, paused ? 0 : (V.x[e] ?? 0), paused ? 0 : (V.z[e] ?? 0), dt);
+    const y = lerp(T.py[e] ?? 0, T.y[e] ?? 0, a);
+    this.view.rig.update(x, z, paused ? 0 : (V.x[e] ?? 0), paused ? 0 : (V.z[e] ?? 0), dt, y);
   }
 
   private updateStats(dt: number, ticks: number, simMs: number, frameMs: number): void {

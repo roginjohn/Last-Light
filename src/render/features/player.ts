@@ -42,7 +42,7 @@ function seat(obj: THREE.Object3D, weapon: THREE.Object3D | null | undefined, se
   obj.visible = seated !== 2;
   if (seated === 1) obj.position.y += 0.45;
   if (weapon) weapon.visible = armed && !seated;
-  return seated === 1;
+  return seated === 1 || seated === 3; // 3: hanging from a zipline's trolley (B52)
 }
 
 /** Builds a ranged weapon's model for Rook's hand (B50): the arsenal chunk sets it when it loads. */

@@ -22,7 +22,7 @@ export function installHazards({ sim, content, scene, hud, onFrame, groundHeight
 
   let fx: ReturnType<typeof HazardsRender.createHazardsFx> | null = null;
   void import('../render/features/hazards').then((m) => {
-    fx = m.createHazardsFx(scene, base, hz, rules.toxic.zones, groundHeight);
+    fx = m.createHazardsFx(scene, base, hz, rules.toxic.zones, groundHeight, rules.fire.blazes);
     sim.events.emit('base/changed', { wall: -1, what: 'loaded' }); // the lightning rod has its model now
   });
 

@@ -1,6 +1,8 @@
 [
   {
     "id": "pinewood",
+    "name": "Pinewood Hollow",
+    "blurb": "A small town in the pines: the lake, the river, Gull Bay and five relay masts. Where it started.",
     "seed": "pinewood-hollow",
     "tileSize": 48,
     "origin": {

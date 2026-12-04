@@ -7,7 +7,7 @@ import { getNoise } from '../ai/senses';
 import { getBase } from '../base';
 import { getCombat } from '../combat';
 import type { Inventory } from '../inventory';
-import { PlayerState, type PlayerHandle } from '../player';
+import { PlayerState, ZIPLINE_SEAT, type PlayerHandle } from '../player';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
 import { rollLoot, type Found } from './loot';
 import { modifiersOf } from '../progression/modifiers';
@@ -203,6 +203,12 @@ export function registerScavenge(sim: Simulation, content: Content, player: Play
     }
   };
 
+  /** Mid-dodge, attack or sprint: hands too busy to search. */
+  const busy = () => {
+    const state = player.Player.state[e];
+    return state === PlayerState.Dodge || state === PlayerState.Attack || state === PlayerState.Sprint;
+  };
+
   // After the base (which repairs walls with the same key), before movement.
   sim.addSystem(
     'scavenge/player',
@@ -210,12 +216,11 @@ export function registerScavenge(sim: Simulation, content: Content, player: Play
       const now = sim.tick * ctx.dt;
       restock(ctx, now);
       const claimed = getBase(sim)?.claimed(T.x[e]!, T.z[e]!) ?? false; // a repair, refuel or rearm comes first
-      target = combat.isDead(e) || claimed ? -1 : nearest();
+      // Nothing to search from a seat or a zipline (B52), and nothing offered on the way past.
+      target = combat.isDead(e) || claimed || player.Player.seated[e] === ZIPLINE_SEAT ? -1 : nearest();
       const s = sites[target];
       blocked = !s ? null : s.kind.tool && !inventory.hasTool(s.kind.tool) ? 'tool' : room(s) ? null : 'full';
-      const state = player.Player.state[e];
-      const busy = state === PlayerState.Dodge || state === PlayerState.Attack || state === PlayerState.Sprint;
-      if (s && !blocked && !busy && player.Player.interact[e]) work(ctx, now);
+      if (s && !blocked && !busy() && player.Player.interact[e]) work(ctx, now);
       else [holding, held] = [-1, 0];
     },
     MOVEMENT_ORDER - 4,

@@ -158,7 +158,9 @@ export function registerHazards(
   };
   const burned = (ctx: SimContext) => {
     const { x, z } = here();
-    if (combat.isDead(e) || fires.near(x, z, rules.fire.near) < 0) return;
+    if (combat.isDead(e)) return;
+    const blaze = rules.fire.blazes.some((b) => (b.x - x) ** 2 + (b.z - z) ** 2 < b.r * b.r);
+    if (!blaze && fires.near(x, z, rules.fire.near) < 0) return;
     combat.hurt(ctx, e, rules.fire.hurt * ctx.dt);
   };
 
