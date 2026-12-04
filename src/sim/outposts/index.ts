@@ -175,11 +175,14 @@ export function registerOutposts(
     const x = p.x + (to === 'home' || mobile(to) ? 0 : 1.5);
     if (player.Player.seated[e]) sim.commands.push('vehicle/board', { uid: null, x, z: p.z });
     const m = mobile(to);
+    // To a mobile outpost, boarding puts him at the wheel (not a tick in the water first).
     if (m) sim.commands.push('vehicle/board', { uid: m.uid });
-    T.x[e] = T.px[e] = x;
-    T.z[e] = T.pz[e] = p.z;
+    else {
+      T.x[e] = T.px[e] = x;
+      T.z[e] = T.pz[e] = p.z;
+    }
     V.x[e] = V.z[e] = 0;
-    ctx.events.emit('outpost/travelled', { to, name: to === 'home' ? 'home' : (byId(to)?.name ?? to), seconds });
+    ctx.events.emit('outpost/travelled', { to, name: to === 'home' ? 'home' : (byId(to)?.name ?? m?.name ?? to), seconds });
   };
 
   sim.addSystem(

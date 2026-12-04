@@ -41,5 +41,6 @@ export const outposts: FeatureModule = {
           .map((x) => x.def.id)
           .join(',') || 'none',
     );
+    debugValue('outposts.mobiles', () => (o?.mobiles() ?? []).map((m) => m.id).join(',') || 'none');
   },
 };

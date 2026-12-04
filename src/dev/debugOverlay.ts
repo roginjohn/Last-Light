@@ -47,6 +47,8 @@ export interface DebugApi {
   vehicleReady(kind: string): void;
   /** B38: claims an outpost outright. */
   claimOutpost(id: string): void;
+  /** B49: fast travel (the map's Travel button) to home, an outpost or a mobile one (`vehicle-<uid>`). */
+  travel(to: string): void;
   /** B39: repairs a relay mast outright. */
   repairMast(id: string): void;
   /** Mack the trader comes today (B41). */

@@ -101,6 +101,7 @@ async function boot(): Promise<void> {
         garageKit: () => game.sim.commands.push('garage/debugKit', {}),
         vehicleReady: (kind) => game.sim.commands.push('vehicle/debugReady', { vehicle: kind }),
         claimOutpost: (id) => game.sim.commands.push('outpost/debugClaim', { id }),
+        travel: (to) => game.sim.commands.push('outpost/travel', { to }),
         repairMast: (id) => game.sim.commands.push('campaign/debugMast', { id }),
         traderVisit: () => game.sim.commands.push('trader/debugVisit', {}),
         ignite: (wall) => game.sim.commands.push('hazards/debugIgnite', { wall }),
