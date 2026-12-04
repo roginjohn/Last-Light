@@ -43,5 +43,14 @@
     "weight": 0.6,
     "description": "Worn, it keeps toxic air out while it has a filter (filters in the backpack are used up inside a toxic zone).",
     "equip": "head"
+  },
+  {
+    "id": "riot-vest",
+    "name": "Riot vest",
+    "category": "clothing",
+    "stack": 1,
+    "weight": 2.2,
+    "description": "Police body armor, scuffed but whole. Worn, it takes a quarter off every blow.",
+    "equip": "body"
   }
 ]

@@ -21,6 +21,7 @@ import { HazardsBalanceSchema } from './hazards';
 import { RosterBalanceSchema } from './roster';
 import { GridBalanceSchema } from './grid';
 import { TidesBalanceSchema } from './tides';
+import { SitesBalanceSchema } from './sites';
 import { PartSchema, VehiclesBalanceSchema } from './vehicles';
 
 /**
@@ -262,6 +263,8 @@ export const BALANCE_SCHEMAS = {
   grid: v.optional(GridBalanceSchema),
   /** Horde Tides: tides on the tile graph, lures, bridges, lookouts (B47). */
   tides: v.optional(TidesBalanceSchema),
+  /** Signature sites: rooms, locks and keys, residents, the safe room (B48). */
+  sites: v.optional(SitesBalanceSchema),
   /** The open world: the map played, tile streaming and the world checks (B22). */
   world: WorldBalanceSchema,
   /** The day/night cycle (B12, GAME_PLAN §2). Phase lengths in real seconds at 1× speed. */

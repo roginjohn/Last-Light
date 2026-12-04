@@ -5,6 +5,7 @@ import { checkMaps } from './validateWorld';
 import { checkFarmingBalance, checkFishingBalance, checkHazardsBalance } from './validateFarm';
 import { checkGridBalance } from './validateGrid';
 import { checkTidesBalance } from './validateTides';
+import { checkSitesBalance } from './validateSites';
 import { checkOutposts, checkSurvivors, checkTrader, checkVehicles, neverSold } from './validateVehicles';
 import {
   BALANCE_SCHEMAS,
@@ -238,6 +239,8 @@ function checkWorldBalance(balance: Record<string, unknown>, collected: Collecte
   checkGridBalance(balance.grid as Balance['grid'] | undefined, itemIds, issues);
   const played = collected.maps.find((m) => m.entry.id === (balance.world as { map?: string } | undefined)?.map)?.entry;
   checkTidesBalance(balance.tides as Balance['tides'] | undefined, entries.items, played, issues);
+  const zombies = collected.zombies.map((x) => x.entry);
+  checkSitesBalance(balance.sites as Balance['sites'] | undefined, entries.items, zombies, played, issues);
 }
 
 /** Radio (B25): the bench is a structure; every drop names a real loot table; the weather has a calm default. */

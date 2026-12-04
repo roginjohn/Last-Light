@@ -95,6 +95,8 @@ export interface FeatureContext {
   feedback(trauma: number, hitStop: number): void;
   /** Adds a live value to the debug overlay and `__lastLight.stats().debug` (read when stats are read). */
   debugValue(key: string, read: () => number | string | boolean): void;
+  /** Whether another feature is on (B48: a site's residents only where zombies are in play). */
+  featureOn(id: string): boolean;
 }
 
 /**

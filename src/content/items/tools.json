@@ -136,5 +136,29 @@
     "use": {
       "tide": "charge"
     }
+  },
+  {
+    "id": "cell-keys",
+    "name": "Cell keys",
+    "category": "tool",
+    "stack": 1,
+    "weight": 0.1,
+    "description": "A ring of keys tagged CELLS. Millbrook police station."
+  },
+  {
+    "id": "armory-key",
+    "name": "Armory key",
+    "category": "tool",
+    "stack": 1,
+    "weight": 0.1,
+    "description": "A heavy key on a red tag: ARMORY. Millbrook police station."
+  },
+  {
+    "id": "fuse",
+    "name": "Cartridge fuse",
+    "category": "tool",
+    "stack": 1,
+    "weight": 0.3,
+    "description": "A spare 200 A fuse from the water plant. Its breaker is in the pump hall."
   }
 ]

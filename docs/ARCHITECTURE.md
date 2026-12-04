@@ -30,6 +30,7 @@ src/
 │  ├─ settings.ts        player settings (blood, HUD theme/opacity, camera, graphics, night pause, parental PIN):
 │  │                     validated per field, localStorage + URL overrides
 │  ├─ noise.ts           hash2, valueNoise2, fbm2 (deterministic, for terrain and builders)
+│  ├─ siteLayout.ts      a signature site's floor plan (B48): planOf, planIssues, roomAt, wallRuns, plan ↔ world
 │  ├─ time.ts            clampDelta
 │  └─ buildInfo.ts       build label
 ├─ content/              DATA ONLY: JSON + valibot schemas (imports nothing but core and valibot)
@@ -64,6 +65,8 @@ src/
 │  ├─ builders/power.ts  generator, solar panel, battery bank, floodlight, spike strip, barbed wire, tripwire (B23)
 │  ├─ builders/coast.ts  reeds, lighthouse, wreck, shipping container (B33)
 │  ├─ builders/vehicles.ts  pickup and bicycle drawn part by part (B34; the Garage lift itself is in structures.ts)
+│  ├─ builders/sites.ts  a signature site's building from its plan: walls, lintels, windows, cut-away roof, wall colliders (B48);
+│  │                     siteFurniture.ts its furniture and door leaves (lazy, with the sites chunk)
 │  ├─ builders/places.ts gas canopy, road sign, clinic, barn, hay bale, tent, picnic table, fire pit, relay mast, transformer, water tower (B31)
 │  └─ clips/             clips as data: clip.ts (format: loop/hold/mask, validator, sampler), rook.ts, zombie.ts
 ├─ world/                the open world (ADR 0025; pure: no three, no render): map.ts (WorldMap: tile grid, rings, the height
@@ -134,6 +137,9 @@ src/
 │  │                     tide.ts (form, steer by lure > glow > home > wander, advance, camp), work.ts (lures from the pack,
 │  │                     car alarms, the bridge charge and fuse, rebuilding, the lookout), bodies.ts (zombies near Rook),
 │  │                     save.ts; hook.ts (tidesOf: the radio's forecast, roamers' sweep, the map)
+│  ├─ sites/             registerSites (ADR 0053): signature sites from their map props (layout.ts: placement, door boxes),
+│  │                     locked/barred doors as tagged colliders, hold E (search, switch, goal, cot, key, bar), residents
+│  │                     that wake near Rook, hints, the riot vest's armor, the plant's dawn water; save.ts
 │  ├─ radio/             registerRadio (ADR 0030, 0049): weather each day (noise scale, wet; 5-day forecast); a bench hears 2–3 seeded messages (roll.ts, pure); supply crate; horde warning → director
 │  │                     (never dies), saves; brain.ts (his behaviour tree), steer.ts (gates and corners), types.ts
 │  ├─ traps/             registerTraps: spike strips, barbed wire (a slow field), tripwire alarms; uses, rearming; saves uses
@@ -213,6 +219,7 @@ src/
 │                        poles, service models; B46; lazy chunk)
 │                        tides.ts (dust over far tides, lure models and their lights, the charge, the blast, broken
 │                        deck stubs; B47; lazy chunk)
+│                        sites.ts (signature sites' furniture, locked doors, the shutter and the bar; B48; lazy chunk)
 │                        garage.ts (donors in the world, B34; lazy chunk), vehicles.ts (vehicles through the render bridge, part by
 │                        part, tilted to the ground, boats rolled by their hull; the headlight spot; B35–B36; lazy chunk)
 │                        fishing.ts draws trap floats and registers the cleaning table's model (B43);

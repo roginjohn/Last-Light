@@ -19,6 +19,7 @@ export {
   waterTower,
 } from './builders/places';
 export { reeds, lighthouse, wreck, container } from './builders/coast';
+export { siteBuilding } from './builders/sites';
 export { attachItem, character, JOINT_NAMES, rigJoints, type CharacterKind, type CharacterRig } from './builders/characters';
 export { crowbar } from './builders/items';
 export {
