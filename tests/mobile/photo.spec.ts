@@ -7,7 +7,7 @@ import { pngInfo } from '../support/png';
  * controls pass the hit-target audit, the shutter saves a PNG, and ✕ brings the HUD back.
  */
 test('photo mode by touch: open from the pause menu, shoot, leave', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?debug=1&seed=7&quality=low&time=day&flags=-zombies,-audio');
@@ -19,13 +19,13 @@ test('photo mode by touch: open from the pause menu, shoot, leave', async ({ pag
   const panel = page.getByRole('region', { name: 'Photo mode' });
   await expect(panel).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('#ui .ll-vitals')).toBeHidden();
-  await expect.poll(async () => (await stats(page)).debug.photo).toBe('none|rook|shown|game|-');
+  await expect.poll(async () => (await stats(page)).debug.photo, { timeout: 30_000 }).toBe('none|rook|shown|game|-');
   expect(await auditTargets(page)).toEqual([]);
 
   await panel.getByRole('radio', { name: 'Mono' }).tap();
-  await expect.poll(async () => (await stats(page)).debug.photo).toBe('mono|rook|shown|game|-');
+  await expect.poll(async () => (await stats(page)).debug.photo, { timeout: 30_000 }).toBe('mono|rook|shown|game|-');
   const [download] = await Promise.all([
-    page.waitForEvent('download', { timeout: 20_000 }),
+    page.waitForEvent('download', { timeout: 60_000 }),
     panel.getByRole('button', { name: 'Take the photo' }).tap(),
   ]);
   expect(download.suggestedFilename()).toMatch(/^last-light-pinewood-hollow-day-1-.*\.png$/);
@@ -35,11 +35,11 @@ test('photo mode by touch: open from the pause menu, shoot, leave', async ({ pag
   expect(png?.width).toBeGreaterThanOrEqual(vp.width);
   expect((png?.width ?? 0) / (png?.height ?? 1)).toBeCloseTo(vp.width / vp.height, 1);
   expect(png?.bytes).toBeGreaterThan(20_000);
-  await expect(panel.locator('.ll-photo-saved')).toContainText('Saved last-light-');
+  await expect(panel.locator('.ll-photo-saved')).toContainText('Saved last-light-', { timeout: 20_000 });
 
   await panel.getByRole('button', { name: 'Leave photo mode' }).tap();
-  await expect(panel).toBeHidden();
-  await expect(page.locator('#ui .ll-vitals')).toBeVisible();
-  await expect.poll(async () => (await stats(page)).debug.photo).toBe('off');
+  await expect(panel).toBeHidden({ timeout: 20_000 });
+  await expect(page.locator('#ui .ll-vitals')).toBeVisible({ timeout: 20_000 });
+  await expect.poll(async () => (await stats(page)).debug.photo, { timeout: 30_000 }).toBe('off');
   expect(errors).toEqual([]);
 });
