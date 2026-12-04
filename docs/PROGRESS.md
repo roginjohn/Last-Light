@@ -105,7 +105,7 @@
   - the safe room's bar (only from inside) and cot; residents waking and sleeping, the dead staying dead through a save; hints once;
   - the plan geometry (doors' sides, issues, wall runs, plan ↔ world) and the building and furniture builders (scale, determinism, triangle budgets, colliders).
 - A new e2e test: the police station in the real game. Records (the hint shows) → the cell keys → the cells door unlocked from the hallway → the armory key → the armory door → the lockers. The site is done.
-- VERIFIED_E2E
+- Verified: single-core e2e: 180 passed, 8 failed, 14 skipped (52 min). Rerun on normal cores after a rebuild: the garage, grid, three-tile walk and mobile visual tests pass. The sites test timed out on its 6 s armory hold under load (game time runs slower than real time), so its hold wait went from 15 s to 45 s; then all four e2e tests passed twice each in parallel.
 
 ---
 

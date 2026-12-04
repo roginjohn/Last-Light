@@ -8,10 +8,10 @@ const debug = async (page: Page, key: string) =>
 const go = (page: Page, site: string, point?: string) =>
   page.evaluate(([s, p]) => (window as unknown as { __lastLight: Api }).__lastLight.siteGo(s ?? '', p), [site, point] as const);
 
-/** Holds E until `key` reads `want` (the hold finishes), then lets go. */
+/** Holds E until `key` reads `want` (the hold finishes), then lets go. Holds are game time, which runs slower than real time under load. */
 async function holdUntil(page: Page, key: string, want: number | boolean) {
   await page.keyboard.down('KeyE');
-  await expect.poll(() => debug(page, key), { timeout: 15_000 }).toBe(want);
+  await expect.poll(() => debug(page, key), { timeout: 45_000 }).toBe(want);
   await page.keyboard.up('KeyE');
 }
 
