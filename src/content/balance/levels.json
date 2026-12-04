@@ -1,6 +1,6 @@
 {
   "safehouse": { "x": 32.6, "z": -2.35, "w": 4, "d": 2.6, "rot": 0, "door": { "x": 32.6, "z": -0.6 } },
-  "reach": 1.6,
+  "reach": 1.0,
   "hold": 2.5,
   "noise": 12,
   "levels": [

@@ -97,6 +97,9 @@ describe('base levels (B51): the unlock rules', () => {
     // The door is reachable from the yard, inside the starting walls.
     expect(Math.abs(L.safehouse.door.x - H.x)).toBeLessThan(5);
     expect(Math.abs(L.safehouse.door.z - H.z)).toBeLessThan(4);
+    // The door claims E only on its step: a generator two metres into the yard keeps its own prompt.
+    expect(h.lv.near(L.safehouse.door.x, L.safehouse.door.z + 0.6)).toBe(true);
+    expect(h.lv.near(32, 0.6)).toBe(false);
   });
 
   it('the levels are in order, each bigger than the last: core, wall cap and build radius grow', () => {

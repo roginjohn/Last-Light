@@ -37,7 +37,7 @@ Until now, home had no building of its own, and building had one fixed radius (1
    - It blocks like any building (a fixed collider).
    - It is placed clear of Rook's spawn and of every spot the tests build on. Survivors now idle in the yard's south half.
    - Levels load only in a game with a clock. The `?spawns=` sandbox (fixed light, no days) has none: its test scenes put zombies about home, where the safehouse would stand.
-3. **Raising the base** (`sim/levels`) means holding E at the safehouse door for 2.5 s, by day, with every need met.
+3. **Raising the base** (`sim/levels`) means holding E on the safehouse door step (1 m) for 2.5 s, by day, with every need met.
    - The cost comes from the backpack, then the stash. Raising is loud (12).
    - One level at a time; the level is saved.
    - Refusals are explained, in this order: top, night, needs, cost.
