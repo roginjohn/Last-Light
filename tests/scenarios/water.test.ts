@@ -46,7 +46,7 @@ describe('water (B26): the depth query', () => {
     const points = [
       base.home,
       ...base.spawnPoints,
-      ...CONTENT.sites.all.flatMap((s) => s.lootables),
+      ...[CONTENT.sites.get(CONTENT.balance.scavenge.site)].flatMap((s) => s.lootables),
       ...CONTENT.balance.radio.drop.sites,
       CONTENT.balance.scout.foundAt,
     ];

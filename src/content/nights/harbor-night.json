@@ -1,0 +1,43 @@
+[
+  {
+    "id": "harbor-night",
+    "base": "harbor-home",
+    "waves": [
+      {
+        "timeout": 90,
+        "spawns": [
+          {
+            "zombie": "walker",
+            "count": 7,
+            "point": "ferry-street"
+          },
+          {
+            "zombie": "walker",
+            "count": 4,
+            "point": "quay-road"
+          }
+        ]
+      },
+      {
+        "timeout": 110,
+        "spawns": [
+          {
+            "zombie": "walker",
+            "count": 5,
+            "point": "market-road"
+          },
+          {
+            "zombie": "walker",
+            "count": 2,
+            "point": "north-avenue"
+          },
+          {
+            "zombie": "runner",
+            "count": 2,
+            "point": "ferry-street"
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -32,6 +32,7 @@ export const EN_RADIO = {
       fog: 'Fog: hordes creep in closer before you see them.',
       rain: 'Rain: it covers your steps and puts out fires, but a wet night away from home is a cold one.',
       heat: 'Heat: you drink more, and a running generator can start a fire.',
+      smoke: 'Smoke: ash from the fires downtown. They see you late, and you see them late.',
     } as Record<string, string>,
     body: (name: string, effect: string) => `${name} today.${effect ? ` ${effect}.` : ''}`,
   },

@@ -83,6 +83,8 @@ export const RadioBalanceSchema = v.strictObject({
           noise: v.optional(Positive, 1),
           /** Wet weather (B44): fire can't spread, and you get wet (warmth drains faster). */
           wet: v.optional(v.boolean(), false),
+          /** Smoke (B52, Harbor City): the haze is brown-grey ash from the fires, not white fog. */
+          smoke: v.optional(v.boolean(), false),
         }),
       ),
       v.minLength(1),

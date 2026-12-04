@@ -22,6 +22,7 @@ export const HazardsBalanceSchema = v.strictObject({
    * one within `reach` (`spread`), never more than `max` at once, never in wet weather. Rook within
    * `near` m is hurt `hurt` a second. Water puts one out (`water` items; `empty` is what a used one becomes).
    * A running `spark.structure` (the generator) may start one on a hot day (`perMinute`).
+   * `blazes` are street fires that never go out (B52, Harbor City): Rook within `r` is hurt `hurt` a second.
    */
   fire: v.strictObject({
     burns: v.array(Id),
@@ -35,6 +36,7 @@ export const HazardsBalanceSchema = v.strictObject({
     water: v.array(Id),
     empty: v.record(Id, Id),
     spark: v.strictObject({ structure: Id, perMinute: Share }),
+    blazes: v.optional(v.array(v.strictObject({ id: Id, x: v.number(), z: v.number(), r: Positive })), []),
   }),
   /**
    * Warmth, −1 (freezing) … 1 (heatstroke), 0 comfortable: nights away from home cool it (`night` a

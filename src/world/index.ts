@@ -86,19 +86,26 @@ export function dangerAt(
   home: { x: number; z: number },
   x: number,
   z: number,
-): { loot: number; roamers: number; runners: number; crawlers: number } {
+): { loot: number; roamers: number; runners: number; crawlers: number; screamers: number } {
   const d = Math.hypot(x - home.x, z - home.z);
   const ring = def.danger.find((r) => d <= r.r) ?? def.danger[def.danger.length - 1];
   return ring
-    ? { loot: ring.loot, roamers: ring.roamers, runners: ring.runners, crawlers: ring.crawlers }
-    : { loot: 1, roamers: 0, runners: 0, crawlers: 0 };
+    ? { loot: ring.loot, roamers: ring.roamers, runners: ring.runners, crawlers: ring.crawlers, screamers: ring.screamers }
+    : { loot: 1, roamers: 0, runners: 0, crawlers: 0, screamers: 0 };
 }
 
-/** Ground scatter must leave free: every site, every base's home and spawn points, and where supply crates land (B25). */
+/**
+ * Ground scatter must leave free: the played map's street sites, its base's home and spawn points, and
+ * where supply crates land (B25). Only the played map's (B52): another map's base is somewhere else.
+ */
 function clearingsOf(content: Content): Clearing[] {
   const out: Clearing[] = [];
-  for (const s of content.sites.all) for (const l of s.lootables) out.push({ x: l.x, z: l.z, r: SITE_ROOM });
+  const site = content.balance.scavenge.site;
+  const night = content.balance.world.night;
+  const base = content.nights.has(night) ? content.nights.get(night).base : null;
+  for (const s of content.sites.all) if (s.id === site) for (const l of s.lootables) out.push({ x: l.x, z: l.z, r: SITE_ROOM });
   for (const b of content.bases.all) {
+    if (base && b.id !== base) continue;
     out.push({ x: b.home.x, z: b.home.z, r: BASE_ROOM });
     for (const p of b.spawnPoints) out.push({ x: p.x, z: p.z, r: p.radius + SITE_ROOM });
   }

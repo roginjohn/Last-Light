@@ -173,6 +173,8 @@ export const snapToTexel = (v: number, worldSize: number, mapSize: number): numb
  * camera focus every frame, so one shadow map covers exactly what is on screen.
  */
 const HAZE_GREY = new THREE.Color('#9aa3a6');
+/** Smoke's haze (B52): ash brown-grey. */
+const HAZE_SMOKE = new THREE.Color('#7A6D60');
 const HAZE_TMP = new THREE.Color();
 
 export class SceneLighting {
@@ -205,6 +207,8 @@ export class SceneLighting {
 
   /** Weather haze (B25), 0..1: fog closes in and greys the sky (fog days). */
   haze = 0;
+  /** Smoke rather than fog (B52): the haze is browner. */
+  smoke = false;
 
   private set(L: MixedLight): void {
     this.hemi.color.copy(L.sky);
@@ -213,7 +217,7 @@ export class SceneLighting {
     this.sun.color.copy(L.sun);
     this.sun.intensity = L.sunIntensity;
     const h = this.haze;
-    if (h > 0) HAZE_TMP.copy(L.fog).lerp(HAZE_GREY, 0.55 * h);
+    if (h > 0) HAZE_TMP.copy(L.fog).lerp(this.smoke ? HAZE_SMOKE : HAZE_GREY, (this.smoke ? 0.7 : 0.55) * h);
     const color = h > 0 ? HAZE_TMP : L.fog;
     const near = L.fogNear * (1 - 0.8 * h),
       far = L.fogFar * (1 - 0.62 * h);

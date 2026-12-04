@@ -1,0 +1,73 @@
+[
+  {
+    "id": "harbor-home",
+    "home": {
+      "x": 24,
+      "z": 26
+    },
+    "walls": [
+      {
+        "x": 14,
+        "z": 33,
+        "rot": 0,
+        "structure": "wood-wall"
+      },
+      {
+        "x": 16,
+        "z": 33,
+        "rot": 0,
+        "structure": "wood-wall"
+      },
+      {
+        "x": 22,
+        "z": 33,
+        "rot": 0,
+        "structure": "wood-wall"
+      },
+      {
+        "x": 26,
+        "z": 19,
+        "rot": 0,
+        "structure": "wood-wall"
+      },
+      {
+        "x": 32,
+        "z": 19,
+        "rot": 0,
+        "structure": "wood-wall"
+      },
+      {
+        "x": 34,
+        "z": 19,
+        "rot": 0,
+        "structure": "wood-wall"
+      }
+    ],
+    "spawnPoints": [
+      {
+        "id": "ferry-street",
+        "x": 24,
+        "z": 72,
+        "radius": 2.5
+      },
+      {
+        "id": "market-road",
+        "x": -24,
+        "z": 26,
+        "radius": 2.5
+      },
+      {
+        "id": "quay-road",
+        "x": 72,
+        "z": 20,
+        "radius": 2.5
+      },
+      {
+        "id": "north-avenue",
+        "x": 24,
+        "z": -24,
+        "radius": 2.5
+      }
+    ]
+  }
+]

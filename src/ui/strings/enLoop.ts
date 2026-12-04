@@ -198,6 +198,7 @@ export const EN_LOOP = {
       fog: 'Zombies see less far',
       heat: 'Water runs low faster',
       rain: 'It waters the garden; zombies see a little less far',
+      smoke: 'Ash from the fires: zombies see much less far',
     } as Record<string, string>,
   },
   /** The Garage and vehicles (B34): the tab's name; the rest loads with them (enGarage, enDrive). */

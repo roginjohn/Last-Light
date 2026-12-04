@@ -1,7 +1,7 @@
 import type { Content } from '../../content';
 import type { ZiplineRun } from '../../world/decks';
 import { getCombat } from '../combat';
-import { PlayerState, type PlayerHandle } from '../player';
+import { PlayerState, ZIPLINE_SEAT, type PlayerHandle } from '../player';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
 
 declare module '../../core/events' {
@@ -13,8 +13,7 @@ declare module '../../core/events' {
   }
 }
 
-/** Rook's seat value while he rides a zipline (vehicles use 1 and 2). */
-export const ZIPLINE_SEAT = 3;
+export { ZIPLINE_SEAT };
 /** Cable height above each end's footing, and how far below it his feet hang. */
 export const CABLE = 2.6;
 const HANG = 2.2;
@@ -73,6 +72,7 @@ export function registerZiplines(sim: Simulation, content: Content, runs: readon
       }
       if (ride) {
         const l = ride.line;
+        player.Player.interact[e] = 0; // E is the ride's: nothing below is searched or repaired on the way past
         ride.t = Math.min(1, ride.t + (rules.speed * ctx.dt) / Math.max(1, l.len));
         T.x[e] = l.ax + (l.bx - l.ax) * ride.t;
         T.z[e] = l.az + (l.bz - l.az) * ride.t;
@@ -93,7 +93,7 @@ export function registerZiplines(sim: Simulation, content: Content, runs: readon
       player.Player.seated[e] = ZIPLINE_SEAT;
       ctx.events.emit('zipline/started', { id: line.id });
     },
-    MOVEMENT_ORDER - 5,
+    MOVEMENT_ORDER - 6, // before every E-hold system (base repair, power, searching, …)
   );
   // After the ground heights (water/heights at +2): he hangs under the cable, not on the ground.
   sim.addSystem(

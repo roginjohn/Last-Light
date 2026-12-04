@@ -75,6 +75,7 @@ export function buildTile(job: TileJob, kit?: BuildKit): THREE.Group {
       segments: job.map.heightmap - 1,
       height: (x, z) => map.height(x, z),
       center: { x: t.minX + size / 2, z: t.minZ + size / 2 },
+      paved: map.kitOf(t).ground === 'paved',
     }),
   );
   map.roadsIn(t).forEach((r, i) => {

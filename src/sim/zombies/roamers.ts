@@ -49,6 +49,7 @@ export function registerRoamers(
   const lurk = content.balance.zombies.drownedPerTile;
   const hasDrowned = content.zombies.has('drowned');
   const hasCrawler = content.zombies.has('crawler');
+  const hasScreamer = content.zombies.has('screamer');
   /** Wading-deep water of the sea, a marsh or a flood (B33): where the Drowned wait. */
   const shallows = (x: number, z: number) => {
     const kind = map.water.bodyAt(x, z)?.kind;
@@ -82,7 +83,7 @@ export function registerRoamers(
         z = rng.range(tile.minZ + 2, tile.maxZ - 2);
       if (Math.hypot(x - rx, z - rz) < MIN_GAP || !open(x, z)) continue;
       const roll = rng.next();
-      const kind = roll < ring.runners ? 'runner' : roll < ring.runners + ring.crawlers && hasCrawler ? 'crawler' : 'walker'; // Crawlers hide in the grass (B45)
+      const kind = kindOf(roll, ring, hasCrawler, hasScreamer);
       roamers.push(zombies.spawn(kind, x, z, LEASH));
       placed++;
     }
@@ -119,4 +120,12 @@ export function registerRoamers(
     }
   });
   return { count: () => roamers.length };
+}
+
+/** A roamer's kind from a roll: runners, then Crawlers (hiding in the grass, B45), then Screamers (B52), else walkers. */
+function kindOf(roll: number, ring: { runners: number; crawlers: number; screamers: number }, crawler: boolean, screamer: boolean): string {
+  if (roll < ring.runners) return 'runner';
+  if (roll < ring.runners + ring.crawlers && crawler) return 'crawler';
+  if (roll >= ring.runners + ring.crawlers && roll < ring.runners + ring.crawlers + ring.screamers && screamer) return 'screamer';
+  return 'walker';
 }

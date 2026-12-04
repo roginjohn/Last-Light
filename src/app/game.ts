@@ -179,7 +179,7 @@ export class Game {
         night: this.night,
         time: opts.time ?? null,
         setHour: (h) => this.view.lighting.setHour(h),
-        setHaze: (h) => void (this.view.lighting.haze = h),
+        setHaze: (h, smoke = false) => void Object.assign(this.view.lighting, { haze: h, smoke }),
         setCameraFocus: (eid) => (this.focusEntity = eid),
         cameraFocus: () => this.focusPosition(),
         debugValue: (key, read) => this.debugReaders.set(key, read),
@@ -243,7 +243,11 @@ export class Game {
     this.ui.start(document.body);
     this.resize();
     const T = this.sim.c.Transform;
-    if (this.focusEntity >= 0) this.view.rig.snapTo(T.x[this.focusEntity] ?? 0, T.z[this.focusEntity] ?? 0);
+    if (this.focusEntity >= 0) {
+      const x = T.x[this.focusEntity] ?? 0,
+        z = T.z[this.focusEntity] ?? 0;
+      this.view.rig.snapTo(x, z, this.world.map.standAt(x, z) + 0.6);
+    }
     this.streamWorld();
     void this.view.initPost();
     this.renderer.setAnimationLoop(() => this.frame());
@@ -267,7 +271,7 @@ export class Game {
     const T = this.sim.c.Transform;
     T.x[e] = T.px[e] = x;
     T.z[e] = T.pz[e] = z;
-    this.view.rig.snapTo(x, z);
+    this.view.rig.snapTo(x, z, this.world.map.standAt(x, z) + 0.6);
     this.streamWorld();
   }
 
@@ -365,7 +369,8 @@ export class Game {
     const a = this.driver.clock.alpha;
     const x = lerp(T.px[e] ?? 0, T.x[e] ?? 0, a),
       z = lerp(T.pz[e] ?? 0, T.z[e] ?? 0, a);
-    this.view.rig.update(x, z, paused ? 0 : (V.x[e] ?? 0), paused ? 0 : (V.z[e] ?? 0), dt);
+    const y = lerp(T.py[e] ?? 0, T.y[e] ?? 0, a);
+    this.view.rig.update(x, z, paused ? 0 : (V.x[e] ?? 0), paused ? 0 : (V.z[e] ?? 0), dt, y);
   }
 
   private updateStats(dt: number, ticks: number, simMs: number, frameMs: number): void {

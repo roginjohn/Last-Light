@@ -110,6 +110,8 @@ const KitSchema = v.strictObject({
   name: v.optional(v.string()),
   /** Grass tufts per 100 m² at full grass density (the quality tier scales it). */
   grass: NonNegative,
+  /** The ground's look: meadow, or paved city blocks and quays (B52, Harbor City). */
+  ground: v.optional(v.picklist(['grass', 'paved']), 'grass'),
   scatter: v.optional(v.array(ScatterSchema), []),
   /** Hand-dressed props in tile-local metres (B31). */
   props: v.optional(v.array(KitPropSchema), []),
@@ -233,6 +235,8 @@ const RingSchema = v.strictObject({
   runners: v.optional(v.pipe(v.number(), v.minValue(0), v.maxValue(1)), 0),
   /** Share of roamers that are Crawlers hiding in the grass (B45). */
   crawlers: v.optional(v.pipe(v.number(), v.minValue(0), v.maxValue(1)), 0),
+  /** Share of roamers that are Screamers (B52: Harbor City's signature). */
+  screamers: v.optional(v.pipe(v.number(), v.minValue(0), v.maxValue(1)), 0),
 });
 
 /** A stair down from a deck's side (B52): it runs straight out from the side, falling to the ground over `len`. */

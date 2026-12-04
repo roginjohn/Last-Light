@@ -72,8 +72,8 @@ export interface FeatureContext {
   time: TimeStart | null;
   /** Sets the world's light for a clock hour (B12). */
   setHour(hour: number): void;
-  /** Weather haze 0..1 (B25): the fog closes in. Applied with the next light change. */
-  setHaze(haze: number): void;
+  /** Weather haze 0..1 (B25): the fog closes in (smoke: browner, B52). Applied with the next light change. */
+  setHaze(haze: number, smoke?: boolean): void;
   /** Makes the camera follow this entity. */
   setCameraFocus(eid: number): void;
   /** World position of the camera's focus entity (the player), or null if none. */

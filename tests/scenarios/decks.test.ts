@@ -97,8 +97,9 @@ describe('ziplines (B52): a ride down off the roof', () => {
     expect(lines.near(63, 38.5)?.id).toBe('down');
     s.hold(true);
     s.step(seconds(0.5));
-    s.hold(false);
     expect(s.p.Player.seated[s.p.eid]).toBe(ZIPLINE_SEAT);
+    expect(s.p.Player.interact[s.p.eid]).toBe(0); // E is the ride's while he rides: nothing below is searched
+    s.hold(false);
     s.step(seconds(1.2));
     const r = lines.riding();
     expect(r?.t).toBeGreaterThan(0.1);
