@@ -3,14 +3,28 @@
 > Read this first at the start of every session. Newest batch at the top.
 
 ## Current state
-- **Milestone:** Milestone M5 · Depth (B40–B51) is under way. Milestone M4 · World and travel (B31–B39) is built. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B50 · Full weapons (done). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
+- **Milestone:** Milestone M5 · Depth (B40–B51) is built; it closes when you pass gate **G5**. Milestone M4 · World and travel (B31–B39) is built. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
+- **Last completed batch:** B51 · Base levels and decor (done). **G5 is with you now: a full campaign with every system** (below). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
 - **GitHub CI can't run right now:** GitHub won't start the CI job: "recent account payments have failed or your spending limit needs to be increased" (Settings → Billing & plans). At your request B31–B33 were merged (PR #40) on the local checks alone, and each batch since is merged the same way: the full verify, maintenance and single-core e2e run here first.
 - **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
 - **Waiting on you: the driving feel gate (B35).** Drive the pickup and the motorbike on the live build: on the road, off it, into a crowd, and turn round with the stick pointing behind you. Does it feel good? If not, what's wrong: too slidey, too stiff, too slow, the camera? (If it can't be made to feel right, the plan's fallback is a physics engine for vehicles.) A quick way in: `?debug=1`, then in the console `__lastLight.vehicleReady('pickup')` or `('motorbike')` beside you.
 - **Waiting on you: the boat feel gate (B36).** Row on Mirror Lake and the Alder River: pull away from the pier, turn, run into the shallows, tie up at the pier and leave one loose to watch it drift. Does rowing feel right (too slow, too twitchy, too tiring)? Does the bob and roll read as water? A quick way in: `?debug=1`, then `__lastLight.vehicleReady('rowboat')` or `('raft')` and walk to the Mirror Lake pier (the boat waits at its end).
 - **Waiting on you: G4, finish a short campaign.** Pause → Save → New game → **Custom**, set *Relay masts to repair* to 1 or 2 (shorter days if you like), Start. Find the masts (map), repair them (2 electronics, 3 wire, 1 battery each; hold E; it's loud), hold out through the Final Night two nights later, and be home at dawn. Was it worth it? Too long, too short, too hard? A quick way in: `?debug=1`, then `__lastLight.repairMast('relay-mast-1')`.
-- **Next batch:** **B51 · Base levels and decor**, when you say go. Budgets (ADR 0054): startup 249.3 of 262 kB, all JS 437.6 of 520 kB.
+- **Waiting on you: G5, a full campaign with every system** (the end of Milestone M5 · Depth). Start a new **Campaign** (Pause → Save → New game → Campaign) and play it to the rescue, or as far as you can, using everything:
+  - raise the base from the Cabin to Haven at the safehouse door;
+  - take in survivors and give them bunks;
+  - farm, fish, trade with Mack;
+  - drive and sail (the shipyard's trawler);
+  - relight the grid; steer a Horde Tide; clear the police station and the water plant;
+  - fight with the full arsenal;
+  - repair the relay masts and hold out through the Final Night.
+
+  Tell me:
+  - which systems you used and which you never needed;
+  - where the campaign dragged or spiked;
+  - whether the base felt like home by the end;
+  - anything that broke.
+- **Next batch:** **B52 · Harbor City** (Milestone M6 · Polish and launch), when you say go. Budgets (ADR 0056): startup 250.2 of 262 kB, all JS 445.4 of 520 kB.
 - **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
@@ -20,6 +34,19 @@
   - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
   - Did crafting and building costs, and food and water, feel right?
   I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) alongside the next batches.
+  - New in B51: base levels and decor.
+    - **The safehouse** is the cabin in the yard's corner. Walk to its door and the card shows the next level, what it asks (✓ or ✗) and what it costs; hold E by day to raise the base.
+    - **Five levels:** Cabin, Workshop, Homestead, Stronghold, Haven.
+      - Each widens the build area (14 → 22 m) and raises the wall cap at home (36 → 60 segments).
+      - The safehouse grows with them: a porch and lean-to, shutters, steel cladding and solar, then a second floor (one more bed) and a roof radio mast (one more message each morning).
+      - Build mode shows the level and your walls against the cap.
+    - **New pieces:**
+      - **The med station** (level 2): stand by it to heal; injured survivors mend faster; it makes first-aid kits.
+      - **The bunkhouse** (level 3): two beds.
+      - **Watchtowers** (level 3; a second at Haven): at night one calls out zombies coming and from which side, and your guard posts up it and sees farther.
+      - **Decor** (the new Decor tab): bench, planter, flagpole, picnic table, string lights, wind chimes. Each piece makes survivors work a little better; three cheer them up.
+
+    Does each level feel earned? Is the bigger wall cap a burden in a good way? A quick way in: `?debug=1`, then `__lastLight.levelUp()` (a free level each call).
   - New in B50: the full weapon roster.
     - **Ranged weapons** go in the Ranged slot (right-click or Wield one) and the swap key (X, or the touch Swap button) raises and lowers them; Attack draws and shoots toward the nearest zombie in front of you. The ammo left is on the weapon card.
     - **Quiet:** the slingshot (craft pebbles by hand), the bow (arrows at the workbench) and the crossbow (the forge; bolts go through armor). Arrows, bolts and pebbles can often be picked up where they stopped.
@@ -87,6 +114,55 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B51 · Base levels and decor (2026-12-04)
+**Done** (ADR 0056). Home progress is visible: the safehouse grows level by level, and every level changes how you build.
+- **Base levels 1–5** (`balance/levels.json`):
+
+  | Level | Name | Core | Walls | Radius | Needs | Cost |
+  |---|---|---|---|---|---|---|
+  | 1 | Cabin | 20×16 | 36 | 14 m | — | — |
+  | 2 | Workshop | 24×18 | 42 | 16 m | a workbench | planks, nails, cloth |
+  | 3 | Homestead | 26×22 | 48 | 18 m | Metalworking and a bunk | planks, nails, scrap |
+  | 4 | Stronghold | 28×24 | 52 | 20 m | Electrics, a radio bench, 8 walls of tier 2+ | scrap, stone, wire, machine parts |
+  | 5 | Haven | 32×28 | 60 | 22 m | a watchtower, 12 walls of tier 3+, two survivors | planks, scrap, stone, electronics, wire, machine parts |
+
+- **The safehouse:**
+  - a cabin in the yard's north-east corner that blocks like a building;
+  - raised at its door (hold E by day; the cost from the backpack, then the stash; loud);
+  - refusals explained in order: top, night, needs, cost; saved.
+- **Building follows the level** (through a level hook, so startup code never imports the lazy module):
+  - the build radius, with the grid and maze safety following it;
+  - the wall cap on walls and gates at home;
+  - per-piece limits (one watchtower, two at level 5);
+  - level-gated pieces, with a new refusal.
+- **New pieces:**
+  - **The med station** (level 2): heals Rook 2 HP/s within 2.5 m; injured survivors mend a dawn faster; makes first-aid kits (a new item, 70 health). The medic works there.
+  - **The bunkhouse** (level 3): two beds.
+  - **Watchtowers** (level 3): at night one calls out zombies within 40 m by the side of home they come from (at most every 30 s); the guard posts up it and reaches 1.5× farther.
+  - **Decor** (a new tab): bench and planter (level 1), flagpole and picnic table (2), string lights (3), wind chimes (4). Each piece adds 5% to survivors' work (up to 5); three or more make them happy.
+- **Level 5's second floor** is one more bed (beds still cap at 4). **Its roof mast** adds a radio channel, so one more message each morning.
+- **On screen:**
+  - the safehouse rebuilt per level: log cabin; porch and lean-to; shutters and a stovepipe; steel cladding, tin roof and solar; a second floor with a ladder, and a lattice mast with a blinking light;
+  - models for every new piece;
+  - the door's card with each need ✓ or ✗ and the cost (or what's short);
+  - the base level and walls against the cap in build mode;
+  - feed lines for a raise (and what it adds), refusals and tower warnings.
+- Survivors idle in the yard's south half (one used to stand where the safehouse is).
+
+**Verified**
+- Unit tests pass. New for B51 (15):
+  - **level unlock rules:** needs then cost (backpack, then stash), one at a time, not at night, not past the top, every level reachable by its needs; save and load;
+  - the radius and the wall cap per level; level-gated pieces; one watchtower until level 5;
+  - beds (bunk, bunkhouse, the second floor);
+  - the roof mast's radio channel;
+  - the med station's healing and mending; decor morale;
+  - the watchtower's warning and the guard's reach.
+- The crafting test now also lets the bunkhouse and the watchtower stand without a recipe, like the bunk.
+- A new e2e test: the door's card at level 1 (✗ Workbench, the cost); raised to Haven (the feed, the top); build mode's level, walls 18 / 60 and the Decor tab.
+- Single-core e2e: see the PR.
 
 ---
 

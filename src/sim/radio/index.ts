@@ -15,6 +15,7 @@ import { PlayerState, type PlayerHandle } from '../player';
 import { modifiersOf } from '../progression/modifiers';
 import { rollLoot, type Found } from '../scavenge/loot';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
+import { levelOf } from '../base/levelHook';
 import { getClock } from '../time';
 import { getZombies } from '../zombies';
 import { rollMorning, weatherOn, type RadioEvent, type WeatherKind } from './roll';
@@ -126,7 +127,9 @@ export function registerRadio(sim: Simulation, content: Content, base: BaseHandl
     const trader = traderOf(sim)?.announce(day) ?? null;
     const outage = gridOf(sim)?.outage(day) ?? null; // B46
     const tide = tidesOf(sim)?.forecast(day) ?? null; // B47
-    return { ...(c ? { channels: c.channels(), rescue: c.rescueAfter() } : {}), trader, outage, tide };
+    const mast = levelOf(sim)?.channels() ?? 0; // B51: the safehouse's roof mast
+    const open = (c?.channels() ?? 0) + mast;
+    return { ...(c ? { rescue: c.rescueAfter() } : {}), ...(open ? { channels: open } : {}), trader, outage, tide };
   };
   const applyWeather = (d: number) => setWeather(weatherOn(rules, sim.seed, d));
   const setWeather = (k: WeatherKind) => {

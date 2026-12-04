@@ -80,6 +80,10 @@ test('debug overlay, pause and movement work', async ({ page }) => {
 
   // Holding D moves Rook toward screen-right: world direction (+x, -z) for the 45° camera.
   // Measured in sim ticks, not wall time: a slow CI GPU runs fewer ticks per second (stalls are capped).
+  // From the open road east of home: the yard's north-east corner holds the safehouse (B51).
+  await page.evaluate(() => (window as unknown as { __lastLight: { teleport(x: number, z: number): void } }).__lastLight.teleport(40, 1));
+  await expect.poll(async () => Math.round((await stats(page)).focus.x)).toBe(40);
+  await page.waitForTimeout(500); // the camera settles
   const s1 = await stats(page);
   await page.keyboard.down('KeyD');
   await expect.poll(async () => (await stats(page)).tick, { timeout: 20_000 }).toBeGreaterThan(s1.tick + 30);

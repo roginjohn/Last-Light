@@ -1,0 +1,94 @@
+{
+  "safehouse": { "x": 32.6, "z": -2.35, "w": 4, "d": 2.6, "rot": 0, "door": { "x": 32.6, "z": -0.6 } },
+  "reach": 1.6,
+  "hold": 2.5,
+  "noise": 12,
+  "levels": [
+    {
+      "level": 1,
+      "name": "Cabin",
+      "core": [20, 16],
+      "walls": 36,
+      "radius": 14,
+      "cost": [],
+      "adds": ["The safehouse: a cabin in the yard", "A bench and a planter to brighten it"]
+    },
+    {
+      "level": 2,
+      "name": "Workshop",
+      "core": [24, 18],
+      "walls": 42,
+      "radius": 16,
+      "cost": [
+        { "item": "planks", "count": 16 },
+        { "item": "nails", "count": 16 },
+        { "item": "cloth", "count": 4 }
+      ],
+      "needs": { "pieces": [{ "structure": "workbench-1", "count": 1 }] },
+      "adds": ["A porch and a workshop lean-to", "The med station", "A flagpole and a picnic table"]
+    },
+    {
+      "level": 3,
+      "name": "Homestead",
+      "core": [26, 22],
+      "walls": 48,
+      "radius": 18,
+      "limits": { "watchtower": 1 },
+      "cost": [
+        { "item": "planks", "count": 24 },
+        { "item": "nails", "count": 24 },
+        { "item": "scrap-metal", "count": 10 }
+      ],
+      "needs": { "tech": ["metalworking"], "pieces": [{ "structure": "bunk", "count": 1 }] },
+      "adds": ["Shutters and a bunk room on the safehouse", "The bunkhouse: two more beds", "A watchtower", "String lights"]
+    },
+    {
+      "level": 4,
+      "name": "Stronghold",
+      "core": [28, 24],
+      "walls": 52,
+      "radius": 20,
+      "limits": { "watchtower": 1 },
+      "cost": [
+        { "item": "scrap-metal", "count": 16 },
+        { "item": "stone", "count": 20 },
+        { "item": "wire", "count": 4 },
+        { "item": "machine-parts", "count": 2 }
+      ],
+      "needs": {
+        "tech": ["electrics"],
+        "pieces": [{ "structure": "radio-bench", "count": 1 }],
+        "walls": { "tier": 2, "count": 8 }
+      },
+      "adds": ["Metal-clad walls and solar panels on the roof", "Wind chimes"]
+    },
+    {
+      "level": 5,
+      "name": "Haven",
+      "core": [32, 28],
+      "walls": 60,
+      "radius": 22,
+      "limits": { "watchtower": 2 },
+      "beds": 1,
+      "channels": 1,
+      "cost": [
+        { "item": "planks", "count": 30 },
+        { "item": "scrap-metal", "count": 20 },
+        { "item": "stone", "count": 20 },
+        { "item": "electronics", "count": 4 },
+        { "item": "wire", "count": 6 },
+        { "item": "machine-parts", "count": 4 }
+      ],
+      "needs": {
+        "pieces": [{ "structure": "watchtower", "count": 1 }],
+        "walls": { "tier": 3, "count": 12 },
+        "survivors": 2
+      },
+      "adds": ["A second floor: one more bed", "A roof radio mast: one more message each morning", "A second watchtower"]
+    }
+  ],
+  "beds": { "bunk": 1, "bunkhouse": 2 },
+  "watch": { "structure": "watchtower", "range": 40, "every": 30, "guard": 1.5 },
+  "med": { "structure": "med-station", "reach": 2.5, "heal": 2, "mend": 1 },
+  "decor": { "per": 0.05, "max": 5, "happy": 3 }
+}

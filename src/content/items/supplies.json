@@ -56,6 +56,17 @@
     }
   },
   {
+    "id": "first-aid-kit",
+    "name": "First-aid kit",
+    "category": "medical",
+    "stack": 5,
+    "weight": 0.3,
+    "description": "Bandages, salve and a splint. Restores a lot of health.",
+    "use": {
+      "health": 70
+    }
+  },
+  {
     "id": "flashlight",
     "name": "Flashlight",
     "category": "tool",

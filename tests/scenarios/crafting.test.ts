@@ -77,10 +77,13 @@ describe('crafting (B18): content', () => {
         { id: 'd', requires: ['c'] },
       ]),
     ).toEqual(['b', 'd', 'c']);
-    // Every recipe's station is a station structure (or "hand"), and every station has a recipe (the survivors' bunk, B40, is somewhere to sleep).
+    // Every recipe's station is a station structure (or "hand"), and every station has a recipe, but for
+    // somewhere to sleep or keep watch: the survivors' bunk (B40), the bunkhouse and the watchtower (B51).
     const stations = CONTENT.structures.all.filter((s) => s.kind === 'station').map((s) => s.id);
+    const L = CONTENT.balance.levels;
+    const noRecipe = new Set([CONTENT.balance.survivors?.bed, ...Object.keys(L?.beds ?? {}), L?.watch.structure]);
     for (const r of CONTENT.recipes.all) expect(['hand', ...stations]).toContain(r.station);
-    for (const s of stations.filter((x) => x !== CONTENT.balance.survivors?.bed))
+    for (const s of stations.filter((x) => !noRecipe.has(x)))
       expect(CONTENT.recipes.all.some((r) => r.station === s)).toBe(true);
   });
 });

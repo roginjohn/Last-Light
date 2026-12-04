@@ -5,6 +5,7 @@ import { checkMaps } from './validateWorld';
 import { checkFarmingBalance, checkFishingBalance, checkHazardsBalance } from './validateFarm';
 import { checkGridBalance } from './validateGrid';
 import { checkTidesBalance } from './validateTides';
+import { checkLevels } from './validateLevels';
 import { checkShipyard } from './validateShipyard';
 import { checkSitesBalance } from './validateSites';
 import { checkOutposts, checkSurvivors, checkTrader, checkVehicles, neverSold } from './validateVehicles';
@@ -251,6 +252,11 @@ function checkWorldBalance(balance: Record<string, unknown>, collected: Collecte
       new Set(collected.tech.map((t) => t.entry.id)),
       issues,
     );
+  checkLevels(
+    balance.levels as Balance['levels'] | undefined,
+    { items: itemIds, tech: new Set(collected.tech.map((t) => t.entry.id)), structures: entries.structures },
+    issues,
+  );
 }
 
 /** Radio (B25): the bench is a structure; every drop names a real loot table; the weather has a calm default. */
