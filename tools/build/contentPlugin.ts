@@ -70,8 +70,9 @@ export function contentPlugin(root = join(process.cwd(), 'src/content')): Plugin
           entry.description = '';
         }
       }
-      const maps = content.entries.maps;
+      const maps = { maps: content.entries.maps, overlays: content.overlays };
       content.entries.maps = [];
+      content.overlays = {};
       const balance = content.balance as Record<string, unknown>;
       const late = Object.fromEntries(LATE_BALANCE.map((k) => [k, balance[k]]));
       content.balance = Object.fromEntries(

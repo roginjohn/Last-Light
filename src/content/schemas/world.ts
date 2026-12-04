@@ -237,6 +237,10 @@ const RingSchema = v.strictObject({
 
 export const MapSchema = v.strictObject({
   id: Id,
+  /** What the map is called (New game's map choice, the map screen; B52). */
+  name: v.optional(v.string()),
+  /** One line about it for New game's map choice (B52). */
+  blurb: v.optional(v.string()),
   /** Seeds every tile's variation (scatter, model details): the same map always looks the same. */
   seed: v.string(),
   /** Tile edge, metres. */
@@ -281,6 +285,8 @@ export type MapDef = v.InferOutput<typeof MapSchema>;
 export const WorldBalanceSchema = v.strictObject({
   /** The map played. */
   map: Id,
+  /** The night setup defended on it (its base and spawn points, B52): each map has its own. */
+  night: v.optional(Id, 'first-night'),
   /** Tiles within this many tiles of the camera's are loaded (Chebyshev distance: 1 = a 3×3 ring). */
   loadRadius: v.pipe(v.number(), v.integer(), v.minValue(1)),
   /** Tiles this far away or more are disposed (more than loadRadius, so a tile on the edge doesn't flicker). */
@@ -296,3 +302,15 @@ export const WorldBalanceSchema = v.strictObject({
     reach: Positive,
   }),
 });
+
+/**
+ * A map's balance (B52, ADR 0057): what differs on it from the base balance (Pinewood's). Each key is
+ * a balance section; its value replaces those top-level keys of the section (the rest stays), and
+ * `null` turns an optional section off on that map (a feature without its section stays out).
+ */
+export const OverlaySchema = v.strictObject({
+  /** The map it's for. */
+  map: Id,
+  balance: v.record(v.string(), v.nullable(v.record(v.string(), v.unknown()))),
+});
+export type Overlay = v.InferOutput<typeof OverlaySchema>;

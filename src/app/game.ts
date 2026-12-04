@@ -55,9 +55,6 @@ export interface GameOptions {
   run?: RunSettings | undefined;
 }
 
-/** The night defended in the day/night loop until more nights exist (B19). */
-const DEFAULT_NIGHT = 'first-night';
-
 /** Live numbers for the debug overlay and the perf scenes. */
 export interface GameStats {
   fps: number;
@@ -169,7 +166,7 @@ export class Game {
     this.debugReaders.set('render.textures', () => this.renderer.info.memory.textures);
     this.bridge = new RenderBridge(this.view.scene, this.sim);
 
-    this.night = opts.night ?? (opts.time ? DEFAULT_NIGHT : null);
+    this.night = opts.night ?? (opts.time ? CONTENT.balance.world.night : null); // each map defends its own night setup (B52)
     for (const m of this.features)
       m.install({
         sim: this.sim,
@@ -188,7 +185,7 @@ export class Game {
         settings,
         hud: this.ui.hud,
         scene: this.view.scene,
-        groundHeight: this.world.map.heightAt,
+        groundHeight: this.world.map.standAt, // what things stand on: piers and decks (B52) too
         onFrame: (update) => this.frameHooks.push(update),
         feedback: (trauma, hitStop) => {
           this.view.rig.addTrauma(trauma * settings.screenShake);

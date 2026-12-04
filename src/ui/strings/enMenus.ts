@@ -155,9 +155,23 @@ export const EN_MENUS = {
     newGame: 'New game',
     newGameConfirm: 'Start over? This game’s save is deleted (export it first to keep it).',
     confirm: 'Delete and start over',
+    /** Maps (B52): each keeps its own save; perks and blueprints carry to every new game. */
+    map: 'Map',
+    otherMapConfirm: (name: string, day: number | null) =>
+      day === null
+        ? `Start on ${name}? This game is saved and kept: come back to it from Save.`
+        : `Start over on ${name}? Its save (day ${day}) is deleted; this game is kept.`,
+    start: 'Start',
+    maps: 'Your maps',
+    mapDay: (day: number | null) => (day === null ? 'No save' : `Day ${day}`),
+    playing: 'Playing',
+    play: 'Continue',
+    carry: 'Perks and blueprints you learn carry to every new game, on any map.',
+    carried: (perks: number, blueprints: number) =>
+      `Carried over: ${[perks ? `${perks} perk${perks === 1 ? '' : 's'}` : '', blueprints ? `${blueprints} blueprint${blueprints === 1 ? '' : 's'}` : ''].filter(Boolean).join(' and ')}`,
     /** The new game's setup (B39, GAME_PLAN §3). */
     modes: {
-      campaign: ['Campaign', 'Repair the five relay masts, survive the Final Night, be rescued.'],
+      campaign: ['Campaign', 'Repair the relay masts, survive the Final Night, be rescued.'],
       endless: ['Endless', 'No rescue. The nights only get worse: how long can you last?'],
       custom: ['Custom', 'The campaign your way: days, hordes, scarcity, masts and permadeath.'],
     } as Record<string, [string, string]>,

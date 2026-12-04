@@ -41,7 +41,12 @@ export interface Content {
 export interface ContentData {
   entries: { [K in Exclude<keyof Content, 'balance'>]: Content[K] extends Registry<infer T> ? T[] : never };
   balance: Balance;
+  /** Each map's own balance (B52): sections merged over `balance` when it's played (null: off there). */
+  overlays: Record<string, MapBalance>;
 }
+
+/** What a map changes in the balance (B52): the top-level keys of each section it names, or null to turn the section off. */
+export type MapBalance = { [K in keyof Balance]?: Partial<NonNullable<Balance[K]>> | null };
 
 /** Builds the registries from validated data. Runs at startup; no schemas or checks are needed here. */
 export function assembleContent(data: ContentData): Content {

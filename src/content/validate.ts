@@ -27,7 +27,10 @@ import {
   ZombieSchema,
   type Balance,
   type Item,
+  OverlaySchema,
+  type Overlay,
 } from './schemas';
+import { checkOverlays } from './validateOverlay';
 
 export interface ContentIssue {
   /** File relative to `src/content/`, e.g. "items/basic.json". */
@@ -81,6 +84,7 @@ export function parseContent(files: Readonly<Record<string, unknown>>): { conten
     maps: [],
   };
   const balance: Partial<Record<string, unknown>> = {};
+  const overlays: { file: string; overlay: Overlay }[] = [];
 
   for (const file of Object.keys(files).sort()) {
     const [folder, name, ...rest] = file.split('/');
@@ -92,6 +96,9 @@ export function parseContent(files: Readonly<Record<string, unknown>>): { conten
       const schema = (BALANCE_SCHEMAS as Record<string, v.GenericSchema>)[section];
       if (!schema) issues.push({ file, where: '', message: `unknown balance section "${section}" (add it to BALANCE_SCHEMAS)` });
       else balance[section] = parseInto(schema, data, file, '', issues);
+    } else if (folder === 'overlays') {
+      const overlay = parseInto(OverlaySchema, data, file, '', issues);
+      if (overlay) overlays.push({ file, overlay });
     } else if (folder && folder in COLLECTIONS) {
       collect(folder as CollectionName, data, file, collected, issues);
     } else {
@@ -115,13 +122,23 @@ export function parseContent(files: Readonly<Record<string, unknown>>): { conten
   checkMaps(collected.maps, balance.world, issues);
   checkVehicles(balance.vehicles as Balance['vehicles'] | undefined, collected, issues);
   checkWorldBalance(balance, collected, issues);
-
+  const maps = checkOverlays(
+    overlays,
+    balance,
+    collected,
+    (merged, found) => {
+      checkBalanceReferences(merged, collected, found);
+      checkWorldBalance(merged, collected, found);
+    },
+    (schema, data, file, where) => parseInto(schema, data, file, where, issues),
+    issues,
+  );
   // Stable sort: grouped by file, in the order each check found them.
   if (issues.length > 0) return { content: null, issues: issues.sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0)) };
   const entries = Object.fromEntries(
     (Object.keys(collected) as CollectionName[]).map((k) => [k, collected[k].map((c) => c.entry)]),
   ) as unknown as ContentData['entries'];
-  return { content: { entries, balance: balance as Balance }, issues };
+  return { content: { entries, balance: balance as Balance, overlays: maps }, issues };
 }
 
 /** Validates and builds the registries (tests and tools; the game gets pre-validated data from the build). */
