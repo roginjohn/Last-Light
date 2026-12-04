@@ -5,6 +5,7 @@ import type { Content } from '../../content';
 import type { BaseLevels } from '../../sim/levels';
 import { disposeObject } from '../dispose';
 import { ditherAll } from '../dither';
+import { bakeStatic } from '../staticBatch';
 import { addPieceModels } from './base';
 
 /**
@@ -44,12 +45,21 @@ export function createLevelsFx(
       root.remove(c);
       disposeObject(c);
     }
-    const g = safehouse(kit, levels.level(), S.w, S.d);
+    const built = safehouse(kit, levels.level(), S.w, S.d);
+    // One draw per surface (a phone's night budget): the mast's light stays apart, to blink.
+    built.updateMatrixWorld(true);
+    light = (built.getObjectByName('mast-light') as THREE.Mesh | undefined) ?? null;
+    if (light) {
+      const world = light.matrixWorld.clone();
+      light.removeFromParent();
+      world.decompose(light.position, light.quaternion, light.scale);
+    }
+    const g = bakeStatic(built);
+    if (light) g.add(light);
     ditherAll(g); // see-through when it stands between Rook and the camera, like the walls
     g.position.set(S.x, groundHeight(S.x, S.z), S.z);
     g.rotation.y = S.rot;
     root.add(g);
-    light = (g.getObjectByName('mast-light') as THREE.Mesh | undefined) ?? null;
   };
 
   return {
