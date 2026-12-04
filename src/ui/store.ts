@@ -271,7 +271,16 @@ export function createHudStore(): HudStore {
       scout: { toggle: () => {}, command: () => {} },
       farming: { choose: () => {} },
       map: { waypoint: () => {}, travel: () => {} },
-      garage: { install: () => {}, remove: () => {}, cancel: () => {}, start: () => {}, repair: () => {}, haul: () => {} },
+      garage: {
+        install: () => {},
+        remove: () => {},
+        cancel: () => {},
+        start: () => {},
+        repair: () => {},
+        haul: () => {},
+        look: () => {},
+        name: () => {},
+      },
       trader: { trade: () => {} },
     },
     layout: signal<Layout>({

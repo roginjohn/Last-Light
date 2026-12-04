@@ -27,6 +27,11 @@ function statsOf(def: Vehicle, s: FullStats, fuel: number): GarageVehicleView['s
   if (def.slots.some((x) => x.kind === 'ram')) out.push({ label: G.stats.ram, value: G.ram[s.ram] ?? G.ram[0] });
   if (def.slots.some((x) => x.kind === 'armor')) out.push({ label: G.stats.armor, value: G.armor(s.armor) });
   if (def.slots.some((x) => x.kind === 'lights')) out.push({ label: G.stats.light, value: G.light(s.light) });
+  // B49: a sail, a net winch, a salvage hook, a bunk.
+  if (def.slots.some((x) => x.kind === 'sail')) out.push({ label: G.stats.sail, value: s.sail > 0 ? G.kmh(s.sail) : G.lkm(0) });
+  if (def.slots.some((x) => x.kind === 'winch')) out.push({ label: G.stats.winch, value: G.nets(s.haul) });
+  if (s.salvage > 0) out.push({ label: G.stats.salvage, value: G.salvage(s.salvage) });
+  if (def.handling?.bed) out.push({ label: G.stats.bed, value: G.bunk });
   return out;
 }
 
@@ -114,6 +119,26 @@ function haulsOf(content: Content, veh: OwnedVehicle, sea: boolean): NonNullable
     });
 }
 
+/** Paint, decal and name (B49): the choices and whether a coat can go on now. */
+function looksOf(content: Content, garage: Garage, veh: OwnedVehicle): NonNullable<GarageVehicleView['looks']> | null {
+  const L = content.balance.vehicles.looks;
+  if (!L) return null;
+  const paint = veh.look?.paint ?? 'factory',
+    decal = veh.look?.decal ?? 'none';
+  // Why not with a change that differs from now (the same look is 'whole', which the panel knows).
+  const other = L.paints.find((p) => p.id !== paint)?.id ?? 'factory';
+  const why = garage.checkLook(veh.uid, other, decal);
+  const name = (id: string) => (content.items.has(id) ? content.items.get(id).name : id).toLowerCase();
+  return {
+    paints: [{ id: 'factory', name: G.factory, color: '' }, ...L.paints.map((p) => ({ id: p.id, name: p.name, color: p.color }))],
+    decals: L.decals.map((d) => ({ id: d.id, name: d.name })),
+    paint,
+    decal,
+    cost: L.cost.map((c) => `${c.count} ${name(c.item)}`).join(', '),
+    why: why && why !== 'whole' ? reason(why) : null,
+  };
+}
+
 function vehicleView(content: Content, garage: Garage, veh: OwnedVehicle): GarageVehicleView | null {
   const def = garage.defOf(veh.vehicle);
   const stats = garage.stats(veh.uid);
@@ -130,6 +155,7 @@ function vehicleView(content: Content, garage: Garage, veh: OwnedVehicle): Garag
     stats: statsOf(def, stats, veh.fuel),
     ready: missing.length === 0,
     ...(def.handling?.draft ? { hauls: haulsOf(content, veh, !!def.handling.sea) } : {}),
+    ...(def.handling ? { looks: looksOf(content, garage, veh) } : {}),
     status:
       missing.length === 0
         ? def.handling?.draft

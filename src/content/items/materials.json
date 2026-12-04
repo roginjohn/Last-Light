@@ -297,5 +297,22 @@
     "stack": 10,
     "weight": 0.1,
     "description": "A charcoal cartridge for the gas mask: about a minute and a half of toxic air each."
+  },
+  {
+    "id": "paint-can",
+    "name": "Paint can",
+    "category": "material",
+    "stack": 10,
+    "weight": 1.0,
+    "description": "Half a can of exterior paint. A Garage uses one to repaint a vehicle or add a decal."
+  },
+  {
+    "id": "blueprint-armored-truck",
+    "name": "Blueprint: armored truck",
+    "category": "blueprint",
+    "stack": 1,
+    "weight": 0.05,
+    "description": "How to plate a truck chassis. Learned when you pick it up.",
+    "blueprint": "armored-truck-frame"
   }
 ]

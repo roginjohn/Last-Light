@@ -128,7 +128,7 @@ function anyPart(veh: OwnedVehicle, def: Vehicle, seed: number): string | null {
 /**
  * Zombies touching a vehicle batter it (B35); at night, each hour wears every part of vehicles
  * parked away from the Garage (GAME_PLAN §13: "a vehicle parked outside the walls can be smashed");
- * a boat tied up at a mooring is out of reach (B36).
+ * a boat tied up at a mooring is out of reach (B36). Armor lets only its share of the wear through (B49).
  */
 export function batter(w: DriveWorld, ctx: SimContext, t: number, night: number | null): void {
   if (t >= w.timers.blow) {
@@ -141,13 +141,16 @@ export function batter(w: DriveWorld, ctx: SimContext, t: number, night: number 
   if (hour >= 0) nightWear(w, ctx);
 }
 
+/** The share of wear its armor lets through (B49: armor plates, hull plating; 1 with none). */
+export const unarmored = (w: DriveWorld, uid: number): number => 1 - (w.statsOf(uid)?.armor ?? 0);
+
 function blows(w: DriveWorld, ctx: SimContext, uid: number, t: number): void {
   const r = rideOf(w, uid);
   if (!r) return;
   const hits = touching(w, r.c, r.h.length / 2, r.h.width / 2, 0.6).filter((z) => !w.combat.isDisabled(z));
   for (const z of hits) {
     const slot = anyPart(r.veh, r.def, z + Math.floor(t));
-    if (slot && wear(r.veh, r.def, slot, w.rules.wearPerBlow)) w.broke(ctx, r.veh, slot);
+    if (slot && wear(r.veh, r.def, slot, w.rules.wearPerBlow * unarmored(w, uid))) w.broke(ctx, r.veh, slot);
   }
   if (hits.length) w.bump();
 }
@@ -157,7 +160,8 @@ function nightWear(w: DriveWorld, ctx: SimContext): void {
   for (const uid of w.cars.keys()) {
     const r = rideOf(w, uid);
     if (!r || uid === w.driving || r.veh.moored || (g && Math.hypot(r.c.x - g.x, r.c.z - g.z) <= w.rules.safe)) continue;
-    for (const s of r.def.slots) if (wear(r.veh, r.def, s.id, w.rules.nightWear)) w.broke(ctx, r.veh, s.id);
+    const k = unarmored(w, uid);
+    for (const s of r.def.slots) if (wear(r.veh, r.def, s.id, w.rules.nightWear * k)) w.broke(ctx, r.veh, s.id);
   }
   w.bump();
 }

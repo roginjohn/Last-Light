@@ -31,6 +31,8 @@ import {
   wreck,
   container,
   siteBuilding,
+  slipway,
+  boatShed,
   rock,
   sandbags,
   shop,
@@ -156,6 +158,8 @@ const BUILDERS: Record<PropKind, Builder> = {
     const plan = planOf(o);
     return plan ? siteBuilding(k, x, z, rot, plan, colors(o, 'wall', 'trim')) : new THREE.Group();
   },
+  slipway: (k, { x, z, rot, o }) => slipway(k, x, z, rot, nums(o, 'pts'), nums(o, 'cradle'), num(o, 'deck', 1), num(o, 'crane', 0)),
+  'boat-shed': (k, { x, z, rot }) => boatShed(k, x, z, rot),
 };
 
 /**

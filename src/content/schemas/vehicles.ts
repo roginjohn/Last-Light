@@ -7,14 +7,32 @@ const NonNegative = v.pipe(v.number(), v.minValue(0));
 const Positive = v.pipe(v.number(), v.gtValue(0));
 const Count = v.pipe(v.number(), v.integer(), v.minValue(1));
 
-/** What a part slot takes (B34, GAME_PLAN §13): the same kinds serve every vehicle (and boats, B36). */
-const PART_KINDS = ['engine', 'drive', 'wheels', 'battery', 'tank', 'seat', 'cargo', 'ram', 'armor', 'lights', 'hull', 'oars'] as const;
+/** What a part slot takes (B34, GAME_PLAN §13): the same kinds serve every vehicle (and boats, B36; B49: sails, winches, hooks, cabins). */
+const PART_KINDS = [
+  'engine',
+  'drive',
+  'wheels',
+  'battery',
+  'tank',
+  'seat',
+  'cargo',
+  'ram',
+  'armor',
+  'lights',
+  'hull',
+  'oars',
+  'sail',
+  'winch',
+  'hook',
+  'cabin',
+] as const;
 
 /**
  * A vehicle's numbers (B34). Parts add to the vehicle's own: top `speed` km/h, `fuel` litres per km,
  * `tank` litres, `cargo` slots, `seats`, engine `noise` heard this far (metres), `ram` (0 none, 1
  * walkers, 2 runners too; Brutes always stop you), `armor` (share of damage kept off, 0..0.9) and
- * headlight reach `light` (metres).
+ * headlight reach `light` (metres). B49 adds a boat's `sail` (km/h under sail with the wind behind it), a
+ * net winch's `haul` (fish per haul) and a salvage hook's `salvage` (share of a search's time saved from the seat).
  */
 const VehicleStatsSchema = v.strictObject({
   speed: v.optional(NonNegative),
@@ -26,6 +44,9 @@ const VehicleStatsSchema = v.strictObject({
   ram: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(2))),
   armor: v.optional(v.pipe(v.number(), v.minValue(0), v.maxValue(0.9))),
   light: v.optional(NonNegative),
+  sail: v.optional(NonNegative),
+  haul: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0))),
+  salvage: v.optional(v.pipe(v.number(), v.minValue(0), v.maxValue(0.9))),
 });
 export type VehicleStat = keyof v.InferOutput<typeof VehicleStatsSchema>;
 
@@ -61,11 +82,13 @@ const VehicleSchema = v.strictObject({
   obtained: v.picklist(['craft', 'restore']),
   /** Crafted vehicles: the frame item that starts one on the lift. */
   frame: v.optional(Id),
-  model: v.picklist(['bicycle', 'pickup', 'motorbike', 'trailer', 'raft', 'rowboat', 'motorboat']),
+  model: v.picklist(['bicycle', 'pickup', 'motorbike', 'trailer', 'raft', 'rowboat', 'motorboat', 'van', 'armored-truck', 'trawler']),
   /** The station whose lift builds it (B36: boats at the Dock); the Garage when left out. */
   station: v.optional(Id),
   /** A boat's launch spot when it's first put in the water (B37: the motorboat at Gull Bay); the first when left out. */
   launch: v.optional(Id),
+  /** A mobile outpost (B49: the trawler): once it goes, fast travel reaches it wherever it lies. */
+  outpost: v.optional(v.boolean(), false),
   base: VehicleStatsSchema,
   /** How it drives (B35): see HandlingSchema. */
   handling: v.optional(
@@ -96,6 +119,10 @@ const VehicleSchema = v.strictObject({
       row: v.optional(NonNegative),
       /** Where on the sea it may go (B37): 'calm' only when the waves are low (a rowboat), 'open' always; left out, never. */
       sea: v.optional(v.picklist(['calm', 'open'])),
+      /** Its top speed whatever the engine (B49: the van and the armored truck are slow), km/h. */
+      top: v.optional(Positive),
+      /** A bed aboard (B49: the van, the trawler): stopped at dusk or night, holding E sleeps through to dawn. */
+      bed: v.optional(v.boolean(), false),
     }),
   ),
   /** Towed, never driven (the trailer, B35): its cargo adds to the vehicle that tows it. */
@@ -129,7 +156,7 @@ export const VehiclesBalanceSchema = v.strictObject({
   /** Noise radius of a finished fitting (wrenches and hammers), metres. */
   noise: NonNegative,
   /** Most vehicles kept at home. */
-  max: v.pipe(Count, v.maxValue(6)),
+  max: v.pipe(Count, v.maxValue(12)),
   /** A part's speed and ram count for this share at no durability left, rising to all of it when whole. */
   wornShare: v.pipe(v.number(), v.minValue(0), v.maxValue(1)),
   /** Repairing a part on the lift (B35): what it costs, the share of its durability it gives back, and the seconds of work. */
@@ -172,6 +199,31 @@ export const VehiclesBalanceSchema = v.strictObject({
     /** The sea is calm (B37: a rowboat may go out) while the weather's waves are at most this. */
     calm: Positive,
   }),
+  /**
+   * Paint, decals and a name (B49, GAME_PLAN §13.4): a colour or a decal costs `cost`; a new name is free.
+   * The first paint is how it comes.
+   */
+  looks: v.optional(
+    v.strictObject({
+      cost: v.array(v.strictObject({ item: Id, count: Count })),
+      paints: v.pipe(
+        v.array(v.strictObject({ id: Id, name: Name, color: v.pipe(v.string(), v.regex(/^#[0-9a-fA-F]{6}$/)) })),
+        v.minLength(1),
+      ),
+      decals: v.pipe(v.array(v.strictObject({ id: Id, name: Name })), v.minLength(1)),
+    }),
+  ),
+  /**
+   * Aboard (B49): holding E in a vehicle with a bed sleeps (`sleep` seconds); a boat with a net winch,
+   * stopped over water at least `depth` deep by day, hauls its net (`hold` seconds, up to `daily` hauls a
+   * day; each wears the winch by `wear`).
+   */
+  aboard: v.optional(
+    v.strictObject({
+      sleep: Positive,
+      winch: v.strictObject({ hold: Positive, depth: Positive, daily: Count, wear: NonNegative }),
+    }),
+  ),
   /** Driving (B35). */
   drive: v.strictObject({
     /** How close Rook must be to get in, refuel or hitch, metres. */

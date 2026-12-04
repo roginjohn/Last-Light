@@ -54,7 +54,7 @@ export interface FrameInput {
    * Driving only (B35): the brake (Dodge, held), the horn (Attack or H, pressed) and the headlights
    * (L, pressed). While driving the other actions are off; `move` steers.
    */
-  drive: { brake: boolean; horn: boolean; lights: boolean } | null;
+  drive: { brake: boolean; horn: boolean; lights: boolean; sail: boolean } | null;
 }
 
 export interface FeatureContext {

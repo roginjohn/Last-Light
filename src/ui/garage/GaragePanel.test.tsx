@@ -59,6 +59,8 @@ function setup(view: GarageView = VIEW, phone = false) {
     start: (f) => calls.push(`start ${f}`),
     repair: (v, s) => calls.push(`repair ${v} ${s}`),
     haul: (v, l) => calls.push(`haul ${v} ${l}`),
+    look: (v, p, d) => calls.push(`look ${v} ${p} ${d}`),
+    name: (v, n) => calls.push(`name ${v} ${n}`),
   };
   const root = document.createElement('div');
   act(() => render(<GaragePanel v={view} a={a} phone={phone} />, root));
@@ -108,5 +110,55 @@ describe('GaragePanel (B34, mockup 25)', () => {
     expect(calls).toEqual(['cancel']);
     click('[data-slot="wheels"]');
     expect(root.querySelector<HTMLButtonElement>('[data-fit="bike-wheels"]')!.disabled).toBe(true);
+  });
+});
+
+describe('GaragePanel (B49): paint, decal and name', () => {
+  const looks = {
+    paints: [
+      { id: 'factory', name: 'As it came', color: '' },
+      { id: 'night', name: 'Night blue', color: '#2c3a52' },
+    ],
+    decals: [
+      { id: 'none', name: 'None' },
+      { id: 'flames', name: 'Flames' },
+    ],
+    paint: 'factory',
+    decal: 'none',
+    cost: '1 paint can',
+    why: null as string | null,
+  };
+  const withLooks = (over: Partial<typeof looks> = {}): GarageView => ({
+    ...VIEW,
+    vehicles: [{ ...VIEW.vehicles[0]!, looks: { ...looks, ...over } }],
+  });
+
+  it('pick a colour and a decal, then repaint; the same look can’t be applied again', () => {
+    const { root, calls, click } = setup(withLooks());
+    expect(root.querySelector('[data-paint]')).toBeNull(); // folded away until asked for
+    click('[data-looks]');
+    const apply = () => root.querySelector<HTMLButtonElement>('[data-look]')!;
+    expect(apply().disabled).toBe(true);
+    expect(apply().textContent).toBe('It already looks like that');
+    click('[data-paint="night"]');
+    click('[data-decal="flames"]');
+    expect(apply().textContent).toBe('Repaint (1 paint can)');
+    click('[data-look]');
+    expect(calls).toEqual(['look 1 night flames']);
+  });
+
+  it('without a paint can it says so; a name is sent trimmed', () => {
+    const { root, calls } = setup(withLooks({ why: 'None on hand' }));
+    act(() => root.querySelector<HTMLElement>('[data-looks]')!.click());
+    act(() => root.querySelector<HTMLElement>('[data-paint="night"]')!.click());
+    expect(root.querySelector<HTMLButtonElement>('[data-look]')!.disabled).toBe(true);
+    expect(root.querySelector('[data-look]')!.textContent).toBe('None on hand');
+    const input = root.querySelector<HTMLInputElement>('[data-name-input]')!;
+    act(() => {
+      input.value = '  Old Moby ';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    act(() => root.querySelector<HTMLElement>('[data-rename]')!.click());
+    expect(calls).toEqual(['name 1 Old Moby']);
   });
 });

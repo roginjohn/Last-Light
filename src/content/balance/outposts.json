@@ -56,6 +56,12 @@
       "z": -30
     },
     {
+      "id": "shipyard",
+      "name": "Gull Bay shipyard",
+      "x": 220,
+      "z": 62
+    },
+    {
       "id": "mirror-isle",
       "name": "Mirror Lake island",
       "x": 48,

@@ -32,6 +32,10 @@ declare module '../../core/commands' {
     'garage/start': { frame: string };
     /** Debug only (`?debug=1`, tests): every part and a frame into the stash, a wrench into the backpack. */
     'garage/debugKit': Record<string, never>;
+    /** Paint and a decal (B49): 'factory' paint is as it came; a change costs the looks' cost. */
+    'garage/look': { vehicle: number; paint: string; decal: string };
+    /** A new name (B49: the nameplate, a boat's name on its bow); free. */
+    'garage/name': { vehicle: number; name: string };
   }
 }
 
@@ -43,6 +47,8 @@ declare module '../../core/events' {
     'garage/refused': { reason: GarageRefusal };
     /** Every required slot is filled: it can drive (B35). */
     'garage/ready': { uid: number; name: string };
+    /** Repainted, a decal on, or renamed (B49). */
+    'garage/looked': { uid: number; name: string };
   }
 }
 
@@ -246,6 +252,49 @@ export function registerGarage(sim: Simulation, content: Content, inventory: Inv
     return true;
   };
 
+  // Paint, decals and a name (B49).
+  const looks = rules.looks;
+  const lookOf = (veh: OwnedVehicle) => veh.look ?? { paint: 'factory', decal: 'none' };
+  const checkLook = (uid: number, paint: string, decal: string): GarageRefusal | null => {
+    const veh = find(uid),
+      def = veh && defs.get(veh.vehicle);
+    if (!veh || !def || !looks) return 'vehicle';
+    if ((paint !== 'factory' && !looks.paints.some((p) => p.id === paint)) || !looks.decals.some((d) => d.id === decal)) return 'kind';
+    if (!hasStation(def.id)) return stationOf(def) === rules.garage ? 'garage' : 'dock';
+    if (!inventory.stashReachable()) return 'home';
+    const now = lookOf(veh);
+    if (now.paint === paint && now.decal === decal) return 'whole';
+    return looks.cost.every((k) => have(k.item).count >= k.count) ? null : 'missing';
+  };
+  const look = (ctx: SimContext, uid: number, paint: string, decal: string) => {
+    const why = checkLook(uid, paint, decal);
+    const veh = find(uid);
+    if (why || !veh || !looks) return refuse(ctx, why ?? 'vehicle');
+    for (const k of looks.cost) {
+      const left = k.count - inventory.backpack.remove(k.item, k.count);
+      if (left > 0) stashHere()?.remove(k.item, left);
+    }
+    inventory.bump();
+    veh.look = { paint, decal };
+    bump();
+    ctx.events.emit('garage/looked', { uid, name: veh.name });
+  };
+  const rename = (ctx: SimContext, uid: number, name: string) => {
+    const veh = find(uid);
+    const clean = name
+      .replace(/[^\p{L}\p{N} '.-]/gu, '')
+      .trim()
+      .slice(0, 20);
+    if (!veh || !clean) return refuse(ctx, 'vehicle');
+    veh.name = clean;
+    bump();
+    ctx.events.emit('garage/looked', { uid, name: clean });
+  };
+  const paintOf = (uid: number) => {
+    const p = find(uid)?.look?.paint;
+    return looks?.paints.find((x) => x.id === p)?.color;
+  };
+
   const debugKit = () => {
     const stash = inventory.stash ?? inventory.backpack;
     const parts = content.items.all.filter((i) => i.part || rules.vehicles.some((x) => x.frame === i.id));
@@ -281,6 +330,8 @@ export function registerGarage(sim: Simulation, content: Content, inventory: Inv
         else if (c.type === 'garage/cancel') cancel();
         else if (c.type === 'garage/start') start(ctx, c.payload.frame);
         else if (c.type === 'garage/debugKit') debugKit();
+        else if (c.type === 'garage/look') look(ctx, c.payload.vehicle, c.payload.paint, c.payload.decal);
+        else if (c.type === 'garage/name') rename(ctx, c.payload.vehicle, c.payload.name);
       }
       work(ctx);
     },
@@ -326,6 +377,8 @@ export function registerGarage(sim: Simulation, content: Content, inventory: Inv
     adopt: (id, name, parts) => (defs.has(id) ? add(null, defs.get(id)!, name, parts) : null),
     have,
     knows: (t) => known.has(t),
+    paintOf,
+    checkLook,
     atHome: () => inventory.stashReachable(),
     donors,
     version: () => version + donors.version(),

@@ -6,7 +6,7 @@ const FittedS = v.object({ item: v.string(), durability: S.num });
 
 /**
  * The garage's save part (B34): the vehicles with their parts, the lift's job and the next id; where
- * each is parked, its fuel and its trailer (B35).
+ * each is parked, its fuel and its trailer (B35); its paint, decal and today's net hauls (B49).
  */
 export const GarageSave = v.object({
   next: S.int,
@@ -21,6 +21,8 @@ export const GarageSave = v.object({
       tow: v.optional(S.int),
       cargo: v.optional(v.array(v.nullable(v.object({ item: v.string(), count: S.int, durability: S.num })))),
       moored: v.optional(v.boolean()),
+      look: v.optional(v.object({ paint: v.string(), decal: v.string() })),
+      hauls: v.optional(v.object({ day: S.int, n: S.int })),
     }),
   ),
   job: v.nullable(
@@ -46,6 +48,8 @@ export function saveGarage(next: number, vehicles: readonly OwnedVehicle[], job:
       parts: Object.fromEntries(Object.entries(x.parts).map(([k, f]) => [k, { ...f }])),
       ...(x.at ? { at: { ...x.at } } : {}),
       ...(x.cargo ? { cargo: x.cargo.map((s) => (s ? { ...s } : null)) } : {}),
+      ...(x.look ? { look: { ...x.look } } : {}),
+      ...(x.hauls ? { hauls: { ...x.hauls } } : {}),
     })),
     job: job ? { ...job } : null,
   };
@@ -58,13 +62,15 @@ export function loadGarage(
 ): { next: number; vehicles: OwnedVehicle[]; job: GarageJob | null } {
   const vehicles = d.vehicles
     .filter((x) => known.vehicle(x.vehicle))
-    .map(({ at, tow, cargo, moored, ...x }) => ({
+    .map(({ at, tow, cargo, moored, look, hauls, ...x }) => ({
       ...x,
       parts: Object.fromEntries(Object.entries(x.parts).filter(([, f]) => known.part(f.item))),
       ...(at ? { at: { ...at } } : {}),
       ...(tow !== undefined ? { tow } : {}),
       ...(cargo ? { cargo: cargo.map((s) => (s && known.item(s.item) ? { ...s } : null)) } : {}),
       ...(moored !== undefined ? { moored } : {}),
+      ...(look ? { look: { ...look } } : {}),
+      ...(hauls ? { hauls: { ...hauls } } : {}),
     }));
   const job = d.job && vehicles.some((x) => x.uid === d.job?.uid) && known.item(d.job.item) ? { ...d.job } : null;
   return { next: d.next, vehicles, job };

@@ -8,8 +8,11 @@ import { World } from '../../src/world';
 const V = CONTENT.balance.vehicles;
 
 describe('garage (B34): content', () => {
-  it('every required slot has a part to fill it that can be crafted or found', () => {
-    const found = new Set(CONTENT.loot.all.flatMap((t) => t.entries.map((e) => e.item)));
+  it('every required slot has a part to fill it that can be crafted or found (B49: or the shipyard restores)', () => {
+    const found = new Set([
+      ...CONTENT.loot.all.flatMap((t) => t.entries.map((e) => e.item)),
+      ...(CONTENT.balance.shipyard?.stages ?? []).flatMap((st) => Object.values(st.parts)),
+    ]);
     const made = new Set(CONTENT.recipes.all.map((r) => r.output.item));
     for (const veh of V.vehicles) {
       if (veh.frame) expect(made.has(veh.frame) || found.has(veh.frame), veh.frame).toBe(true);

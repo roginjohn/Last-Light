@@ -65,6 +65,8 @@ src/
 │  ├─ builders/power.ts  generator, solar panel, battery bank, floodlight, spike strip, barbed wire, tripwire (B23)
 │  ├─ builders/coast.ts  reeds, lighthouse, wreck, shipping container (B33)
 │  ├─ builders/vehicles.ts  pickup and bicycle drawn part by part (B34; the Garage lift itself is in structures.ts)
+│  ├─ builders/bigVehicles.ts  van, armored truck and trawler part by part; boat upgrades (sail, plating, hook); decals (B49)
+│  ├─ builders/yard.ts   the shipyard's slipway (ramp, rails, cradle, gantry crane) and boat shed, with colliders (B49)
 │  ├─ builders/sites.ts  a signature site's building from its plan: walls, lintels, windows, cut-away roof, wall colliders (B48);
 │  │                     siteFurniture.ts its furniture and door leaves (lazy, with the sites chunk)
 │  ├─ builders/places.ts gas canopy, road sign, clinic, barn, hay bale, tent, picnic table, fire pit, relay mast, transformer, water tower (B31)
@@ -140,6 +142,8 @@ src/
 │  ├─ sites/             registerSites (ADR 0053): signature sites from their map props (layout.ts: placement, door boxes),
 │  │                     locked/barred doors as tagged colliders, hold E (search, switch, goal, cot, key, bar), residents
 │  │                     that wake near Rook, hints, the riot vest's armor, the plant's dawn water; save.ts
+│  ├─ shipyard/          registerShipyard (ADR 0054; after startup): the trawler hulk's three paid stages (hold E, done at
+│  │                     the next dawn: a due day, saved), the launch into the garage, the hulk's collider
 │  ├─ radio/             registerRadio (ADR 0030, 0049): weather each day (noise scale, wet; 5-day forecast); a bench hears 2–3 seeded messages (roll.ts, pure); supply crate; horde warning → director
 │  │                     (never dies), saves; brain.ts (his behaviour tree), steer.ts (gates and corners), types.ts
 │  ├─ traps/             registerTraps: spike strips, barbed wire (a slow field), tripwire alarms; uses, rearming; saves uses
@@ -151,7 +155,8 @@ src/
 │  │                     donors.ts (donor chassis in the world: strip with a wrench, hauled onto the lift, solid until then)
 │  │                     save.ts (the save part: positions, fuel and hitches too, B35; cargo and moorings, B36); types.ts;
 │  │                     a vehicle's station (the Garage, or the Dock for boats, B36) is where its lift work happens;
-│  │                     api.ts (the Garage interface) and handle.ts (getGarage): B37 loads the garage after startup
+│  │                     api.ts (the Garage interface) and handle.ts (getGarage): B37 loads the garage after startup;
+│  │                     looks (paint, decal) and names, armor and salvage capped at 0.9 (B49)
 │  ├─ run/               the run (B39, ADR 0044): Campaign, Endless or Custom (day, horde, loot, masts, permadeath), saved;
 │  │                     runOf(sim) for the clock, the director and scavenging
 │  ├─ campaign/          registerCampaign (ADR 0044; after startup): relay masts (repair, signal, channels), the rescue call,
@@ -165,14 +170,16 @@ src/
 │  │                     nights), index.ts (home's walls, landing the blows, hunters near Rook), hook.ts (the director finds it;
 │  │                     it loads after startup)
 │  ├─ outposts/          registerOutposts (ADR 0043; loaded after startup): claimable camps (bed and sleep, stash, a wall budget),
-│  │                     fast travel by day, saves; handle.ts (getOutposts: build mode and the map look outposts up)
+│  │                     fast travel by day, saves; handle.ts (getOutposts: build mode and the map look outposts up);
+│  │                     mobile outposts (B49): a whole vehicle flagged `outpost` is a destination, boarded at its wheel
 │  ├─ vehicles/          registerDriving (ADR 0040; loaded after startup): handling.ts (pure: point-to-go controls, the bicycle
 │  │                     model with grip, fuel math), motion.ts (the driven vehicle's tick: ground, collisions, fuel, wear, the
 │  │                     trailer, noise and horn), contact.ts (ramming by mass, zombie blows, night wear), world.ts (cars for
 │  │                     owned vehicles: parking colliders, nearest, hitching, launch spots), index.ts (getting in and out,
 │  │                     refuelling, headlights); boats (ADR 0041): buoyancy.ts (pure: the hull's damped heave and roll, swell,
 │  │                     afloat, drift, moorings, rowing on stamina), boats.ts (boats on the water: height, aground, drift, landing,
-│  │                     mooring, hauling; who may go on the sea, B37), cargo.ts (each vehicle's cargo container, the inventory's side pane), ready.ts (debug)
+│  │                     mooring, hauling; who may go on the sea, B37), cargo.ts (each vehicle's cargo container, the inventory's side pane), ready.ts (debug);
+│  │                     aboard.ts (B49: the bunk's sleep and the net winch), the sail (motion.ts: windShare), boarding
 │  └─ zombies/           getZombies(sim): stores, AI and spawn(); registerZombies places content spawn groups; roamers.ts: day roamers by danger ring (B31) and the Drowned in the shallows (B33)
 ├─ audio/                sound (ADR 0034; plain Web Audio, never imports sim/render/ui): engine.ts (groups, limiter, effects with voice limits,
 │                        crossfaded loops, first-tap unlock), catalog.ts + files.json (sounds; built by tools/audio/build.py), mix.ts and
@@ -220,6 +227,7 @@ src/
 │                        tides.ts (dust over far tides, lure models and their lights, the charge, the blast, broken
 │                        deck stubs; B47; lazy chunk)
 │                        sites.ts (signature sites' furniture, locked doors, the shutter and the bar; B48; lazy chunk)
+│                        shipyard.ts (the hulk by stage, the work lamp; B49; lazy chunk)
 │                        garage.ts (donors in the world, B34; lazy chunk), vehicles.ts (vehicles through the render bridge, part by
 │                        part, tilted to the ground, boats rolled by their hull; the headlight spot; B35–B36; lazy chunk)
 │                        fishing.ts draws trap floats and registers the cleaning table's model (B43);

@@ -4,13 +4,13 @@
 
 ## Current state
 - **Milestone:** Milestone M5 · Depth (B40–B51) is under way. Milestone M4 · World and travel (B31–B39) is built. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B48 · Signature sites (done). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
+- **Last completed batch:** B49 · Shipyard, trawler, full vehicles (done). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
 - **GitHub CI can't run right now:** GitHub won't start the CI job: "recent account payments have failed or your spending limit needs to be increased" (Settings → Billing & plans). At your request B31–B33 were merged (PR #40) on the local checks alone, and each batch since is merged the same way: the full verify, maintenance and single-core e2e run here first.
 - **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
 - **Waiting on you: the driving feel gate (B35).** Drive the pickup and the motorbike on the live build: on the road, off it, into a crowd, and turn round with the stick pointing behind you. Does it feel good? If not, what's wrong: too slidey, too stiff, too slow, the camera? (If it can't be made to feel right, the plan's fallback is a physics engine for vehicles.) A quick way in: `?debug=1`, then in the console `__lastLight.vehicleReady('pickup')` or `('motorbike')` beside you.
 - **Waiting on you: the boat feel gate (B36).** Row on Mirror Lake and the Alder River: pull away from the pier, turn, run into the shallows, tie up at the pier and leave one loose to watch it drift. Does rowing feel right (too slow, too twitchy, too tiring)? Does the bob and roll read as water? A quick way in: `?debug=1`, then `__lastLight.vehicleReady('rowboat')` or `('raft')` and walk to the Mirror Lake pier (the boat waits at its end).
 - **Waiting on you: G4, finish a short campaign.** Pause → Save → New game → **Custom**, set *Relay masts to repair* to 1 or 2 (shorter days if you like), Start. Find the masts (map), repair them (2 electronics, 3 wire, 1 battery each; hold E; it's loud), hold out through the Final Night two nights later, and be home at dawn. Was it worth it? Too long, too short, too hard? A quick way in: `?debug=1`, then `__lastLight.repairMast('relay-mast-1')`.
-- **Next batch:** **B49 · Shipyard, trawler, full vehicles**, when you say go. All JS is at 418.3 of 420 kB after B48, so B49 opens with a budget review.
+- **Next batch:** **B50 · Full weapons**, when you say go. The budgets were raised in B49 at your go-ahead (ADR 0054): startup 247.4 of 262 kB, all JS 428.1 of 520 kB.
 - **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
@@ -20,6 +20,14 @@
   - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
   - Did crafting and building costs, and food and water, feel right?
   I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) alongside the next batches.
+  - New in B49: the shipyard, the trawler and the full vehicle roster.
+    - **The Gull Bay shipyard** (south of Gull Bay, a new outpost to claim) has a trawler's hulk on its slipway. Hold E at the hulk to start a stage: patch the hull, rebuild the engine, raise the wheelhouse. Each stage needs Metalworking and its materials (from your backpack, then the yard's stash), and each is done at the next dawn. On the third dawn she slides into the sea.
+    - **The trawler** is a mobile outpost: fast travel to her from the map puts you at the wheel, and travelling away leaves her at anchor. She has a bunk (hold E, stopped, at dusk or night, to sleep to dawn) and a fish hold. The net winch (Dock) hauls a net of fish by day over deep water, three times a day.
+    - **The van** "Moby" waits as a donor behind the Millbrook police station; it has a bunk too. **The armored truck** is a Garage blueprint: slow, loud and built armored.
+    - **Boat upgrades** at the Dock: a sail (C raises it: silent, no fuel, at the wind's pace), hull plating, a salvage hook (faster searching from the boat), a spotlight and crates. Roof floodlights fit the road vehicles.
+    - **Paint, a decal and a name** for any vehicle in the Garage tab's Looks (a paint can each time; renaming is free).
+
+    Is the restoration worth three days? Is the trawler slow in a good way? Is the sail useful? A quick way in: `?debug=1`, then `__lastLight.claimOutpost('shipyard')` and `__lastLight.shipyardStage()` three times (free stages), then open the map and travel to her (or `__lastLight.travel(id)` with the id that `__lastLight.stats().debug['outposts.mobiles']` shows). `__lastLight.vehicleReady('van')` or `('armored-truck')` puts one beside you.
   - New in B48: signature sites. Two set pieces, mostly indoors, pinned on the map. **The Millbrook police station** (west of Millbrook): the front desk's log says where the keys are. The cell keys are in the records cabinet, where a lone Screamer teaches you to hit it before it shrieks. The sergeant's desk in the cells (a Screamer with company) has the armory key. The armory lockers hold a riot vest (+25% armor while worn), a machete and bandages. **The Pinewood water treatment plant** (north-east): a spare fuse in the filtration hall (Bloaters and Crawlers, after a lone Bloater in the pump hall) fits the breaker, which raises the control room's shutter. Restart the plant (loud), and 3 bottles of water reach your stash every dawn. Each site has a safe room: bar its door (E, from inside) and sleep on the cot at night. Are the routes readable? Is the payoff worth the fight? A quick way in: `?debug=1`, then `__lastLight.siteGo('police-station')` or `('water-plant')` (outside the front door), or with a point such as `('police-station', 'records-cabinet')` or a door `('police-station', 'door:4')`.
   - New in B47: Horde Tides. From day 3 two tides of 100–300 walk the map, about two tiles a day. The river stops them: they cross only at the Route 9 bridge and the new Mill bridge west of Millbrook. The morning radio says where the nearest one is and how many days it is from you; the Millbrook water tower (hold E at its foot) spots every tide in range, and spotted tides go on the map with their path. A tide that reaches home camps there and that night's horde is far bigger. You can't kill one, only steer it: set off a firework (crafted in pairs), leave a looping radio or a pile of 5 pumpkins, rig a car alarm with a battery (hold E at a car), or sound a vehicle's horn, and a tide in earshot turns toward it (its path on the map goes green). Lit zones (B46) pull them at night. Blow a bridge with a bridge charge (use it on the deck, then run: 8 s), and rebuild it later with planks, nails and logs. Near you a tide is real zombies; far off it's dust on the horizon. Is steering a tide satisfying? Is a camped night too much? A quick way in: `?debug=1`, then `__lastLight.tidePlace(30, 220)` (a tide south of home, walking for it) and `__lastLight.tideKit()` (two fireworks and a charge).
   - New in B46: Rekindle the Grid. Pinewood's power is out. Repair the north substation (2 electronics, 3 wire, 2 scrap metal; hold E; it's loud), then the downed lines (2 wire each, at the snapped poles) to light the zones one by one. A lit zone's streetlights come on at dusk: zombies under them are seen and slowed. The Route 9 pump gives fuel, freezers frozen dinners, chargers batteries (refilled each dawn); your flashlight charges there; a claimed outpost gets an electric fence; with Pinewood Street lit, home's power gets 400 W. But lit zones hum and draw more zombies by day, storms bring lines down and, late on, Brutes wreck substations (the radio says where). At night the map shows what you've lit. Is the grid worth the upkeep? A quick way in: `?debug=1`, then `__lastLight.gridFix('all')` (or a single id such as `'north-substation'`), and skip to dusk.
@@ -70,6 +78,47 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B49 · Shipyard, trawler, full vehicles (2026-12-04)
+**Done** (ADR 0054). The full roster works: the van, the armored truck and the trawler drive, the boats take every upgrade, and mockups 25/26 are complete.
+- **Budgets raised** at your go-ahead: startup 262 kB, all JS 520 kB, lazy chunk 12 kB, tile worker 72 kB.
+- **The shipyard:**
+  - A new map kit at Gull Bay's south shore: a concrete slipway into the sea with its cradle and gantry crane, a boat shed, crates, a container, and a new outpost.
+  - The hulk is restored in three paid stages (hull, engine, wheelhouse), each needing Metalworking and the yard claimed, each done at the next dawn. A stage begun at dawn waits for the next, and the due day is saved.
+  - The last stage launches the trawler at the slipway's foot (3.7 m deep), moored, with a quarter tank.
+  - The content checks prove the stages build a whole trawler.
+- **The trawler, a mobile outpost:**
+  - It is a destination for fast travel (boarded at the wheel), and leaving it anchors it where it lies.
+  - It has no walls or siege. Its hold is its own cargo, saved with it. It stops being an outpost if a required part comes off.
+  - Its bunk sleeps through to dawn. Its net winch (3 hauls a day, at least 2 m of water, by day) fills the hold from the fishing tables.
+- **The van and the armored truck:**
+  - The van is a donor at the police station, with a bunk and a hold; top speed 68 km/h.
+  - The armored truck is a crafted frame: built at 0.35 armor, 30 cargo, a plough; top speed 58 km/h.
+  - Armor (capped at 0.9) cuts the wear from zombie blows and nights outside.
+- **Boat upgrades:**
+  - A sail (C or the touch Sail button; silent, no fuel; from 0.3 of its speed into the wind to all of it with the wind behind).
+  - Hull plating, a salvage hook (a share off search time while aboard), a spotlight and crates. Roof floodlights for road vehicles.
+- **Looks:** 6 paints and 5 decals for a paint can at the Garage or the Dock, and free renames, in the Garage tab (swatches, decal buttons, apply, rename).
+- **On screen:**
+  - the three new models, part by part, and the boat upgrades on every boat;
+  - the hulk by stage (ribs, hull, engine, wheelhouse) with a work lamp while a stage runs;
+  - the slipway and the shed;
+  - the sail on the boat HUD;
+  - prompts for the hulk, sleeping aboard and the net, with their reasons;
+  - feed lines and the trawler's map pin.
+
+**Verified**
+- 721 unit tests pass. New for B49 (17):
+  - **upgrade stat math:** sail, plating, hook and a worn sail; the van's and truck's top-speed caps; armor capped at 0.9; the trawler's haul and cargo; `windShare`; paint, decal and name through the garage commands;
+  - **aboard:** the van's bunk at dusk; the trawler's winch, 3 hauls a day, then 'done' and 'night';
+  - **the 3-day restoration:** claim → tech → cost; paid from the backpack and the stash; one stage a dawn; the launch, moored at the slipway; a stage begun at dawn survives a save loaded at dawn; a cost refusal;
+  - **trawler outpost save/load:** fast travel to its wheel and home again (anchored); save/load keeps the outpost where it lies, its hold and the yard; a missing part means no outpost;
+  - the place: the slipway and the shed on the shipyard tile, the hulk on dry ground, the launch deep enough;
+  - the Garage tab's Looks (apply and rename).
+- A new e2e test (the shipyard): the hulk's prompts (claim the yard, then Metalworking), three stages to the launch, fast travel home and then to the trawler's wheel (the boat HUD, never in the water), and home again.
+- Single-core e2e: 180 passed, 9 failed, 14 skipped (45 min). Six were the mobile Garage tab's touch audit, a real B49 bug: the new paint swatches were 32 px, and the folded `<details>` still laid out its controls under the note. Fixed: 44 px swatches and name field, and Looks opens behind a toggle that renders its controls only when open. The other three were load-related: two phone visual snapshots (pause menu, inventory at 852×393) timed out taking their screenshot, and the full-map streaming soak counted 6 GPU geometries over its slack (138 against 132) after its second lap. After a rebuild, all nine pass on normal cores (the soak three times in all), as do the shipyard test, the phone visual set and the desktop Garage test.
 
 ---
 

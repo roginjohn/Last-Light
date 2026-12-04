@@ -513,5 +513,186 @@
       "item": "motorboat-hull",
       "count": 1
     }
+  },
+  {
+    "id": "roof-floodlights",
+    "name": "Roof floodlights",
+    "group": "vehicle",
+    "station": "garage",
+    "tech": "electrics",
+    "time": 18,
+    "inputs": [
+      {
+        "item": "electronics",
+        "count": 3
+      },
+      {
+        "item": "wire",
+        "count": 4
+      },
+      {
+        "item": "scrap-metal",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "roof-floodlights",
+      "count": 1
+    }
+  },
+  {
+    "id": "armored-truck-frame",
+    "name": "Armored truck frame",
+    "group": "vehicle",
+    "station": "garage",
+    "tech": "vehicles",
+    "blueprint": true,
+    "time": 60,
+    "inputs": [
+      {
+        "item": "scrap-metal",
+        "count": 30
+      },
+      {
+        "item": "machine-parts",
+        "count": 4
+      },
+      {
+        "item": "nails",
+        "count": 20
+      }
+    ],
+    "output": {
+      "item": "armored-truck-frame",
+      "count": 1
+    }
+  },
+  {
+    "id": "boat-sail",
+    "name": "Sail",
+    "group": "vehicle",
+    "station": "dock",
+    "time": 16,
+    "inputs": [
+      {
+        "item": "cloth",
+        "count": 6
+      },
+      {
+        "item": "planks",
+        "count": 2
+      },
+      {
+        "item": "fiber",
+        "count": 4
+      }
+    ],
+    "output": {
+      "item": "boat-sail",
+      "count": 1
+    }
+  },
+  {
+    "id": "hull-plating",
+    "name": "Hull plating",
+    "group": "vehicle",
+    "station": "dock",
+    "tech": "metalworking",
+    "time": 30,
+    "inputs": [
+      {
+        "item": "scrap-metal",
+        "count": 14
+      },
+      {
+        "item": "nails",
+        "count": 12
+      }
+    ],
+    "output": {
+      "item": "hull-plating",
+      "count": 1
+    }
+  },
+  {
+    "id": "salvage-hook",
+    "name": "Salvage hook",
+    "group": "vehicle",
+    "station": "dock",
+    "tech": "metalworking",
+    "time": 16,
+    "inputs": [
+      {
+        "item": "scrap-metal",
+        "count": 6
+      },
+      {
+        "item": "wire",
+        "count": 3
+      },
+      {
+        "item": "fiber",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "salvage-hook",
+      "count": 1
+    }
+  },
+  {
+    "id": "net-winch",
+    "name": "Net winch",
+    "group": "vehicle",
+    "station": "dock",
+    "tech": "metalworking",
+    "time": 40,
+    "inputs": [
+      {
+        "item": "machine-parts",
+        "count": 2
+      },
+      {
+        "item": "scrap-metal",
+        "count": 8
+      },
+      {
+        "item": "wire",
+        "count": 4
+      },
+      {
+        "item": "fiber",
+        "count": 8
+      }
+    ],
+    "output": {
+      "item": "net-winch",
+      "count": 1
+    }
+  },
+  {
+    "id": "trawler-hold",
+    "name": "Fish hold",
+    "group": "vehicle",
+    "station": "dock",
+    "time": 20,
+    "inputs": [
+      {
+        "item": "planks",
+        "count": 8
+      },
+      {
+        "item": "nails",
+        "count": 10
+      },
+      {
+        "item": "cloth",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "trawler-hold",
+      "count": 1
+    }
   }
 ]

@@ -14,6 +14,8 @@ import { seatFishing } from '../fishing/seat';
 import { getScavenge } from '../scavenge';
 import type { Container } from '../inventory/containers';
 import { boatsTick, boatY, haul, landing, moor } from './boats';
+import { aboardOf, type AboardAction, type WinchRefusal } from './aboard';
+import { modifiersOf } from '../progression/modifiers';
 import { debugReady } from './ready';
 import { cargoSide } from './cargo';
 import { batter, ram } from './contact';
@@ -39,11 +41,16 @@ export type { CarState } from './world';
 declare module '../../core/commands' {
   interface GameCommandMap {
     /** The driver's input this frame (B35): where to go, the brake (held), the horn and lights (pressed). */
-    'vehicle/drive': { mx: number; mz: number; brake: boolean; horn: boolean; lights: boolean };
+    'vehicle/drive': { mx: number; mz: number; brake: boolean; horn: boolean; lights: boolean; sail?: boolean };
     /** Hauls a boat, not in use, to a launch spot (B36, from the Garage tab). */
     'vehicle/haul': { uid: number; launch: string };
     /** Debug only (`?debug=1`, tests): a vehicle of that kind with its best parts and a full tank, beside Rook. */
     'vehicle/debugReady': { vehicle: string };
+    /**
+     * Fast travel and a mobile outpost (B49): Rook goes aboard (at the wheel of) that vehicle wherever it
+     * is, or (`uid` null) leaves what he drives where it is, a boat at anchor, and stands at (x, z).
+     */
+    'vehicle/board': { uid: number | null; x?: number; z?: number };
   }
 }
 
@@ -89,6 +96,18 @@ export interface Driving {
   pouring(): number;
   /** Whether Rook could step out of what he's in now: a boat (B36) only beside land. */
   canExit(): boolean;
+  /**
+   * Aboard what he drives (B49): what holding E would do (sleep, haul the net) and how far along it
+   * is; why the net can't be hauled (undefined: no winch), hauls left today, and whether its sail is up
+   * (undefined: no sail).
+   */
+  aboard(): {
+    action: AboardAction | null;
+    progress: number;
+    winch: WinchRefusal | null | undefined;
+    hauls: number;
+    sail: boolean | undefined;
+  } | null;
   version(): number;
 }
 
@@ -156,9 +175,20 @@ export function registerDriving(
       ctx.events.emit('vehicle/broke', { uid: veh.uid, name: veh.name, slot });
     },
   };
-  const input: HeldInput = { mx: 0, mz: 0, brake: false, horn: false, lights: false };
+  const input: HeldInput = { mx: 0, mz: 0, brake: false, horn: false, lights: false, sail: false };
   const hitAt = new Map<number, number>();
   const boxes = new Map<number, Container>();
+  const board = aboardOf(w, inventory, (uid) => boxes.get(uid) ?? null);
+  // A salvage hook (B49) speeds searching from the boat's seat: a modifier while aboard one.
+  const mods = modifiersOf(sim);
+  let hooked = 0;
+  const hook = () => {
+    const k = w.driving !== null ? (garage.stats(w.driving)?.salvage ?? 0) : 0;
+    if (k === hooked) return;
+    hooked = k;
+    mods.set('vehicle:hook', k > 0 ? [{ stat: 'loot.time', op: 'mul', value: 1 - k }] : []);
+    sim.events.emit('progress/modifiers', {});
+  };
   /** How hard the driven boat turns (rad/s), for its lean. */
   let lastHeading = 0;
   const turnOf = () => {
@@ -225,17 +255,25 @@ export function registerDriving(
     }
   };
   const free = (x: number, z: number) => !w.sim.collision.resolve(x, z, 0.35, { x: 0, z: 0 }, true);
-  /** Out of a boat only onto land (or a pier); `force` (he died) drops him where it is. */
-  const exit = (ctx: SimContext, force = false) => {
+  /**
+   * Out of a boat only onto land (or a pier); `force` (he died) drops him where it is; `to` (fast
+   * travel away, B49) leaves it where it is, a boat at anchor, and puts him there.
+   */
+  const exit = (ctx: SimContext, force = false, to?: { x: number; z: number }) => {
     const r = w.driving !== null ? rideOf(w, w.driving) : null;
-    const land = r && isBoat(r.h) ? landing(w, r, free) : null;
-    if (r && isBoat(r.h) && !land && !force) return void ctx.events.emit('vehicle/noLand', { uid: r.c.uid });
+    const land = r && isBoat(r.h) && !to ? landing(w, r, free) : null;
+    if (r && isBoat(r.h) && !land && !force && !to) return void ctx.events.emit('vehicle/noLand', { uid: r.c.uid });
     w.driving = null;
     player.Player.seated[e] = 0;
     if (!r) return;
     r.c.vx = r.c.vz = 0;
     r.c.lights = false;
-    if (land) {
+    r.c.sail = false;
+    if (to) {
+      T.x[e] = T.px[e] = to.x;
+      T.z[e] = T.pz[e] = to.z;
+      if (isBoat(r.h)) r.veh.moored = true;
+    } else if (land) {
       T.x[e] = T.px[e] = land.x;
       T.z[e] = T.pz[e] = land.z;
       moor(w, r);
@@ -283,16 +321,27 @@ export function registerDriving(
     held = on ? held + ctx.dt : held;
     const press = held;
     if (!on) held = 0;
-    if (w.driving !== null) return whileDriving(ctx, pressed);
+    if (w.driving !== null) return whileDriving(ctx, { on, pressed, released, press });
     onFoot(ctx, on, released, press);
   };
-  const whileDriving = (ctx: SimContext, pressed: boolean) => {
-    const dead = w.combat.isDead(e);
+  const whileDriving = (ctx: SimContext, k: { on: boolean; pressed: boolean; released: boolean; press: number }) => {
+    const r = w.driving !== null ? rideOf(w, w.driving) : null;
+    if (!r) return;
+    if (w.combat.isDead(e)) {
+      exit(ctx, true);
+      held = Infinity;
+      return;
+    }
     // Beside something to search from the seat (a wreck, from a boat: B37), E salvages instead.
     // From a boat out on the water, E with a rod casts (B43).
     const busy = (getScavenge(sim)?.target() ?? -1) >= 0 || seatFishing(sim);
-    if (w.driving === null || !(dead || (pressed && !busy && Math.abs(speedOf(w.driving)) < EXIT_BELOW))) return;
-    exit(ctx, dead);
+    // Aboard with a bunk or a net winch (B49), holding E sleeps or hauls; a tap still gets out.
+    const mine = !busy && board.action(r) !== null;
+    if (busy) board.reset();
+    else board.step(ctx, r, k.on, e);
+    const go = mine ? k.released && k.press < TAP : k.pressed;
+    if (!go || busy || w.driving === null || Math.abs(speedOf(w.driving)) >= EXIT_BELOW) return;
+    exit(ctx);
     held = Infinity; // this press got him out: letting go mustn't get him back in
   };
   const onFoot = (ctx: SimContext, on: boolean, released: boolean, press: number) => {
@@ -304,6 +353,16 @@ export function registerDriving(
     if (!r || !a) return;
     if (a.action === 'enter') enter(ctx, r);
     else hitch(ctx, r, a.action === 'hitch');
+  };
+
+  /** Fast travel to or from a mobile outpost (B49): aboard it where it lies, or off what he drives. */
+  const goAboard = (ctx: SimContext, p: { uid: number | null; x?: number; z?: number }) => {
+    if (p.uid === null) return void (w.driving !== null && exit(ctx, false, { x: p.x ?? T.x[e] ?? 0, z: p.z ?? T.z[e] ?? 0 }));
+    const r = w.driving === null ? rideOf(w, p.uid) : null;
+    if (!r) return;
+    T.x[e] = T.px[e] = r.c.x;
+    T.z[e] = T.pz[e] = r.c.z;
+    enter(ctx, r);
   };
 
   // Headlights: a cone ahead of a vehicle with its lights on lights the ground and slows zombies in it.
@@ -325,9 +384,17 @@ export function registerDriving(
     for (const cmd of ctx.commands) {
       if (cmd.type === 'vehicle/debugReady') debugReady(w, cmd.payload.vehicle, T.x[e] ?? 0, T.z[e] ?? 0);
       if (cmd.type === 'vehicle/haul') haul(w, ctx, cmd.payload.uid, cmd.payload.launch);
+      if (cmd.type === 'vehicle/board') goAboard(ctx, cmd.payload);
       if (cmd.type !== 'vehicle/drive') continue;
       const p = cmd.payload;
-      Object.assign(input, { mx: p.mx, mz: p.mz, brake: p.brake, horn: input.horn || p.horn, lights: input.lights || p.lights });
+      Object.assign(input, {
+        mx: p.mx,
+        mz: p.mz,
+        brake: p.brake,
+        horn: input.horn || p.horn,
+        lights: input.lights || p.lights,
+        sail: input.sail || !!p.sail,
+      });
     }
   };
   sim.addSystem(
@@ -336,6 +403,7 @@ export function registerDriving(
       syncCars(w);
       readInput(ctx);
       interact(ctx);
+      hook();
       const t = sim.tick * ctx.dt;
       if (w.driving !== null) {
         if (!driveTick(w, ctx, w.driving, input, t)) exit(ctx);
@@ -384,6 +452,18 @@ export function registerDriving(
     canExit: () => {
       const r = w.driving !== null ? rideOf(w, w.driving) : null;
       return !r || !isBoat(r.h) || !!landing(w, r, free);
+    },
+    aboard: () => {
+      const r = w.driving !== null ? rideOf(w, w.driving) : null;
+      if (!r) return null;
+      const stats = garage.stats(r.c.uid);
+      return {
+        action: board.action(r),
+        progress: board.progress()?.progress ?? 0,
+        winch: board.winchWhy(r),
+        hauls: board.haulsLeft(r),
+        sail: (stats?.sail ?? 0) > 0 ? !!r.c.sail : undefined,
+      };
     },
     version: () => version,
   };

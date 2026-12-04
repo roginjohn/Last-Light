@@ -50,6 +50,8 @@ const PROP_KINDS = [
   'wreck',
   'container',
   'site',
+  'slipway',
+  'boat-shed',
 ] as const;
 export type PropKind = (typeof PROP_KINDS)[number];
 /** Props a kit may scatter (nature only: scattered props never block a road, see the validators). */

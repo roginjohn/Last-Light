@@ -39,12 +39,16 @@ export interface DebugApi {
   tideKit(): void;
   /** B48: Rook beside a signature site's point, or outside its front door. */
   siteGo(site: string, point?: string): void;
+  /** B49: the shipyard's next stage, started and done for nothing (the last launches the trawler). */
+  shipyardStage(): void;
   /** Every vehicle part, a frame and a wrench into the stash, and the slots' tech (B34 tests). */
   garageKit(): void;
   /** A ready vehicle of that kind (best parts, full tank) beside Rook (B35 tests). */
   vehicleReady(kind: string): void;
   /** B38: claims an outpost outright. */
   claimOutpost(id: string): void;
+  /** B49: fast travel (the map's Travel button) to home, an outpost or a mobile one (`vehicle-<uid>`). */
+  travel(to: string): void;
   /** B39: repairs a relay mast outright. */
   repairMast(id: string): void;
   /** Mack the trader comes today (B41). */

@@ -9,13 +9,13 @@ export interface Fitted {
 /** Every stat of a vehicle, summed (B34). */
 export type FullStats = Record<VehicleStat, number>;
 
-/** Stats that wear down with a part (a worn engine pulls less, a bent ram bar hits softer). */
-const WEARS: ReadonlySet<VehicleStat> = new Set(['speed', 'ram']);
+/** Stats that wear down with a part (a worn engine pulls less, a bent ram bar hits softer, a torn sail draws less). */
+const WEARS: ReadonlySet<VehicleStat> = new Set(['speed', 'ram', 'sail']);
 
 /**
  * A vehicle's stats from its parts (B34, GAME_PLAN §13): its own base, plus what each fitted part
  * adds. Speed and ram count in full on a whole part and for `wornShare` of it at no durability left;
- * ram is a level, so it rounds down. Empty slots add nothing.
+ * ram is a level, so it rounds down. Empty slots add nothing. A heavy body's `handling.top` caps the speed (B49).
  */
 export function vehicleStats(
   def: Vehicle,
@@ -23,7 +23,20 @@ export function vehicleStats(
   partOf: (item: string) => Part | undefined,
   wornShare: number,
 ): FullStats {
-  const out: FullStats = { speed: 0, fuel: 0, tank: 0, cargo: 0, seats: 0, noise: 0, ram: 0, armor: 0, light: 0 };
+  const out: FullStats = {
+    speed: 0,
+    fuel: 0,
+    tank: 0,
+    cargo: 0,
+    seats: 0,
+    noise: 0,
+    ram: 0,
+    armor: 0,
+    light: 0,
+    sail: 0,
+    haul: 0,
+    salvage: 0,
+  };
   for (const k of Object.keys(out) as VehicleStat[]) out[k] = def.base[k] ?? 0;
   for (const slot of def.slots) {
     const f = parts[slot.id];
@@ -35,7 +48,9 @@ export function vehicleStats(
       if (value !== undefined) out[k] += WEARS.has(k) ? value * share : value;
   }
   out.ram = Math.floor(out.ram + 1e-9);
+  if (def.handling?.top !== undefined) out.speed = Math.min(out.speed, def.handling.top);
   out.armor = Math.min(0.9, out.armor);
+  out.salvage = Math.min(0.9, out.salvage);
   return out;
 }
 

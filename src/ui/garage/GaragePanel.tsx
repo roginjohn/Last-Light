@@ -96,6 +96,82 @@ function SlotActions({
   );
 }
 
+/** Paint, decal and name (B49): pick a colour and a decal, repaint (a paint can); rename (free). */
+function Looks({ veh, a }: { veh: GarageVehicleView; a: GarageActions }): JSX.Element | null {
+  const L = veh.looks;
+  const [paint, setPaint] = useState<string | null>(null);
+  const [decal, setDecal] = useState<string | null>(null);
+  const [name, setName] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  if (!L) return null;
+  const p = paint ?? L.paint,
+    d = decal ?? L.decal;
+  const same = p === L.paint && d === L.decal;
+  const rename = () => void (name?.trim() && a.name(veh.uid, name.trim()));
+  return (
+    <section class="ll-garage-looks">
+      <button type="button" class="ll-btn ll-garage-looks-toggle" aria-expanded={open} onClick={() => setOpen(!open)} data-looks>
+        {G.looks} {open ? '▾' : '▸'}
+      </button>
+      {open && (
+        <>
+          <p class="ll-eyebrow">{G.paint}</p>
+          <div class="ll-garage-swatches" role="radiogroup" aria-label={G.paint}>
+            {L.paints.map((x) => (
+              <button
+                key={x.id}
+                type="button"
+                role="radio"
+                aria-checked={x.id === p}
+                aria-label={x.name}
+                title={x.name}
+                class={`ll-garage-swatch${x.id === p ? ' on' : ''}${x.color ? '' : ' factory'}`}
+                style={x.color ? { background: x.color } : undefined}
+                onClick={() => setPaint(x.id)}
+                data-paint={x.id}
+              />
+            ))}
+          </div>
+          <p class="ll-eyebrow">{G.decal}</p>
+          <div class="ll-garage-decals" role="radiogroup" aria-label={G.decal}>
+            {L.decals.map((x) => (
+              <button
+                key={x.id}
+                type="button"
+                role="radio"
+                aria-checked={x.id === d}
+                class={`ll-btn${x.id === d ? ' primary' : ''}`}
+                onClick={() => setDecal(x.id)}
+                data-decal={x.id}
+              >
+                {x.name}
+              </button>
+            ))}
+          </div>
+          <button type="button" class="ll-btn primary" disabled={same || !!L.why} onClick={() => a.look(veh.uid, p, d)} data-look>
+            {same ? G.same : (L.why ?? G.apply(L.cost))}
+          </button>
+          <form
+            class="ll-garage-name"
+            onSubmit={(e) => {
+              e.preventDefault();
+              rename();
+            }}
+          >
+            <label>
+              {G.nameLabel}
+              <input type="text" maxLength={20} value={name ?? veh.name} onInput={(e) => setName(e.currentTarget.value)} data-name-input />
+            </label>
+            <button type="button" class="ll-btn" disabled={!name?.trim() || name.trim() === veh.name} onClick={rename} data-rename>
+              {G.rename}
+            </button>
+          </form>
+        </>
+      )}
+    </section>
+  );
+}
+
 /**
  * The Garage tab (B34, mockup 25): the vehicles at home as tabs, the picked one's part slots (quality
  * bars, wear colours, empty slots dashed), its stats and what it still needs; pick a slot to fit a part
@@ -182,6 +258,7 @@ export function GaragePanel({ v, a, phone }: { v: GarageView; a: GarageActions; 
               ))}
             </div>
           )}
+          <Looks key={veh.uid} veh={veh} a={a} />
           <p class="ll-garage-note">{v.note}</p>
         </div>
       )}

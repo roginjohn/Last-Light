@@ -63,6 +63,8 @@ const REACH: Partial<Record<PropKind, number>> = {
   wreck: 6,
   container: 3.3,
   reeds: 0.5,
+  slipway: 6,
+  'boat-shed': 5.5,
 };
 
 /**

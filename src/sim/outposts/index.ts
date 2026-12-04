@@ -14,6 +14,9 @@ import { setOutposts, type OutpostDef, type OutpostRefusal, type Outposts } from
 
 export type { OutpostDef, Outposts } from './handle';
 
+/** How near a mobile outpost (B49) Rook counts as there: aboard, or on the quay beside it (m). */
+const MOBILE_REACH = 9;
+
 declare module '../../core/commands' {
   interface GameCommandMap {
     /** Fast travel (B38, by day): from home or a claimed outpost to another ('home' or its id). */
@@ -69,6 +72,21 @@ export function registerOutposts(
   const near = (x: number, z: number) => rules.spots.find((s) => Math.hypot(x - s.x, z - s.z) <= rules.reach) ?? null;
   const areaAt = (x: number, z: number) =>
     rules.spots.find((s) => claimed.has(s.id) && Math.abs(x - s.x) <= rules.size / 2 && Math.abs(z - s.z) <= rules.size / 2) ?? null;
+  /** Mobile outposts (B49): vehicles made for it that go, where they were last kept. */
+  const mobiles = () => {
+    const g = getGarage(sim);
+    if (!g) return [];
+    return g
+      .vehicles()
+      .flatMap((x) =>
+        g.defOf(x.vehicle)?.outpost && x.at && g.missing(x.uid).length === 0
+          ? [{ id: `vehicle-${x.uid}`, uid: x.uid, name: x.name, x: x.at.x, z: x.at.z }]
+          : [],
+      );
+  };
+  const mobile = (id: string) => mobiles().find((m) => m.id === id);
+  /** The mobile outpost Rook is aboard or beside (its position is kept once a second underway). */
+  const mobileHere = () => mobiles().find((m) => Math.hypot((T.x[e] ?? 0) - m.x, (T.z[e] ?? 0) - m.z) <= MOBILE_REACH);
   const ownsBoat = () => {
     const g = getGarage(sim);
     return !!g?.vehicles().some((x) => !!g.defOf(x.vehicle)?.handling?.draft);
@@ -129,8 +147,8 @@ export function registerOutposts(
 
   // Fast travel.
   const homeNear = () => Math.hypot((T.x[e] ?? 0) - base.home.x, (T.z[e] ?? 0) - base.home.z) <= content.balance.build.radius;
-  const node = () => (homeNear() ? 'home' : (areaAt(T.x[e] ?? 0, T.z[e] ?? 0)?.id ?? null));
-  const where = (id: string) => (id === 'home' ? base.home : byId(id));
+  const node = () => (homeNear() ? 'home' : (areaAt(T.x[e] ?? 0, T.z[e] ?? 0)?.id ?? mobileHere()?.id ?? null));
+  const where = (id: string) => (id === 'home' ? base.home : (byId(id) ?? mobile(id)));
   const travelSeconds = (to: string) => {
     const from = node(),
       a = from ? where(from) : null,
@@ -139,11 +157,12 @@ export function registerOutposts(
   };
   const travelWhy = (to: string): OutpostRefusal | null => {
     const from = node();
-    if (to !== 'home' && !claimed.has(to)) return 'unknown';
+    if (to !== 'home' && !claimed.has(to) && !mobile(to)) return 'unknown';
     if (!from) return 'away';
     if (from === to) return 'here';
     if (getClock(sim)?.phase() !== 'day') return 'night';
-    if (player.Player.seated[e]) return 'seated';
+    // Aboard a mobile outpost he may leave it at anchor; in anything else he gets out first.
+    if (player.Player.seated[e] && !mobile(from)) return 'seated';
     return travelSeconds(to) >= (getClock(sim)?.phaseLeft() ?? 0) ? 'late' : null;
   };
   const travel = (ctx: SimContext, to: string) => {
@@ -152,11 +171,18 @@ export function registerOutposts(
     const seconds = travelSeconds(to);
     const p = where(to)!;
     getClock(sim)?.skip(seconds);
-    // Arrive beside the camp (home: at the door).
-    T.x[e] = T.px[e] = p.x + (to === 'home' ? 0 : 1.5);
-    T.z[e] = T.pz[e] = p.z;
+    // Arrive beside the camp (home: at the door); aboard a mobile outpost, at its wheel (B49).
+    const x = p.x + (to === 'home' || mobile(to) ? 0 : 1.5);
+    if (player.Player.seated[e]) sim.commands.push('vehicle/board', { uid: null, x, z: p.z });
+    const m = mobile(to);
+    // To a mobile outpost, boarding puts him at the wheel (not a tick in the water first).
+    if (m) sim.commands.push('vehicle/board', { uid: m.uid });
+    else {
+      T.x[e] = T.px[e] = x;
+      T.z[e] = T.pz[e] = p.z;
+    }
     V.x[e] = V.z[e] = 0;
-    ctx.events.emit('outpost/travelled', { to, name: to === 'home' ? 'home' : (byId(to)?.name ?? to), seconds });
+    ctx.events.emit('outpost/travelled', { to, name: to === 'home' ? 'home' : (byId(to)?.name ?? m?.name ?? to), seconds });
   };
 
   sim.addSystem(
@@ -202,6 +228,7 @@ export function registerOutposts(
 
   const handle: Outposts = {
     list: () => rules.spots.map((def) => ({ def, claimed: claimed.has(def.id) })),
+    mobiles: () => mobiles().map(({ id, name, x, z }) => ({ id, name, x, z })),
     claimed: (id) => claimed.has(id),
     areaAt,
     near,

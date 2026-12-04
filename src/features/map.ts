@@ -70,6 +70,8 @@ export const map: FeatureModule = {
       ...(getOutposts(sim)?.list() ?? [])
         .filter((o) => o.claimed || seenAt(o.def.x, o.def.z))
         .map((o): MapPin => ({ id: o.def.id, name: o.def.name, kind: 'outpost', x: o.def.x, z: o.def.z })),
+      // Mobile outposts (B49: the trawler) wherever they lie.
+      ...(getOutposts(sim)?.mobiles() ?? []).map((m): MapPin => ({ id: m.id, name: m.name, kind: 'outpost', x: m.x, z: m.z })),
     ];
     /** Fast travel to home and each claimed outpost (B38): the trip in game minutes, or why not now. */
     const travel = () => {
@@ -83,6 +85,7 @@ export const map: FeatureModule = {
           .list()
           .filter((x) => x.claimed)
           .map((x) => x.def.id),
+        ...o.mobiles().map((m) => m.id),
       ]) {
         const s = o.travelSeconds(id);
         out[id] = { minutes: Number.isFinite(s) ? Math.max(1, Math.round(s * perSecond)) : 0, why: o.travelWhy(id) };

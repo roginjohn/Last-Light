@@ -41,6 +41,8 @@ export const garage: FeatureModule = {
       start: (frame) => sim.commands.push('garage/start', { frame }),
       repair: (vehicle, slot) => sim.commands.push('garage/repair', { vehicle, slot }),
       haul: (uid, launch) => sim.commands.push('vehicle/haul', { uid, launch }),
+      look: (vehicle, paint, decal) => sim.commands.push('garage/look', { vehicle, paint, decal }),
+      name: (vehicle, name) => sim.commands.push('garage/name', { vehicle, name }),
     };
 
     /** The tab shows once vehicles are known about: the tech, a garage or a vehicle. */

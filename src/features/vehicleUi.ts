@@ -38,6 +38,7 @@ export function garageUi({ sim, content, hud, rook }: UiDeps, g: Garage, base: B
   sim.events.on('garage/fitted', (e) => feed(G.feed.fitted(itemName(e.item), nameOf(e.uid))));
   sim.events.on('garage/removed', (e) => feed(G.feed.removed(itemName(e.item), e.where)));
   sim.events.on('garage/ready', (e) => feed(G.feed.ready(e.name)));
+  sim.events.on('garage/looked', (e) => feed(G.feed.looked(e.name)));
   const show = ownPrompt(hud);
   return {
     update() {
@@ -103,8 +104,10 @@ function hudView(
   );
   const trailer = veh.tow !== undefined ? g.vehicles().find((x) => x.uid === veh.tow) : undefined;
   const boat = def.handling?.draft ? boatView(veh, def, stats, Math.abs(d.speed(uid)) * 3.6, partOf, itemName) : undefined;
+  const sail = d.aboard()?.sail;
   return {
     ...(boat ? { boat } : {}),
+    ...(sail !== undefined ? { sail } : {}),
     name: veh.name,
     speed: Math.round(Math.abs(d.speed(uid)) * 3.6),
     fuel: stats.fuel > 0 ? { litres: Math.round(veh.fuel * 10) / 10, tank: stats.tank } : null,
@@ -128,6 +131,9 @@ export function drivingUi({ sim, content, hud, rook }: UiDeps, g: Garage, d: Dri
   sim.events.on('vehicle/hitched', (e) => feed(D.feed.hitched(e.on)));
   const nameOf = (uid: number) => g.vehicles().find((x) => x.uid === uid)?.name ?? '';
   sim.events.on('vehicle/noLand', () => feed(D.feed.noLand));
+  sim.events.on('vehicle/slept', (e) => feed(D.feed.slept(nameOf(e.uid))));
+  sim.events.on('vehicle/netted', (e) => feed(D.feed.netted(e.count, e.left)));
+  let sailUp: boolean | undefined;
   sim.events.on('vehicle/moored', (e) => feed(D.feed.moored(nameOf(e.uid), e.moored)));
   sim.events.on('vehicle/hauled', (e) => {
     const place = content.balance.vehicles.water.launches.find((l) => l.id === e.launch)?.name ?? '';
@@ -141,6 +147,12 @@ export function drivingUi({ sim, content, hud, rook }: UiDeps, g: Garage, d: Dri
   /** In the seat: the search's own prompt beside a wreck (B37), else how to get out. */
   const seated = (uid: number): Prompt | null => {
     if ((getScavenge(sim)?.target() ?? -1) >= 0) return null;
+    // B49: aboard a van or the trawler, holding E sleeps (dusk, night) or hauls the net (by day).
+    const ab = d.aboard();
+    if (ab?.action === 'sleep') return { key: 'E', text: D.sleep, detail: 'hold', progress: ab.progress };
+    if (ab?.action === 'winch') return { key: 'E', text: D.haul(ab.hauls), detail: 'hold', progress: ab.progress };
+    if (ab?.winch && ab.winch !== 'moving' && D.winchWhy[ab.winch] && !d.canExit())
+      return { key: '', text: D.winchWhy[ab.winch] ?? '', detail: '' };
     if (!d.canExit()) return { key: '', text: D.row, detail: '' };
     return Math.abs(d.speed(uid)) < 1.5 ? { key: 'E', text: D.exit, detail: '' } : null;
   };
@@ -159,6 +171,9 @@ export function drivingUi({ sim, content, hud, rook }: UiDeps, g: Garage, d: Dri
     update() {
       show(promptFor());
       const uid = d.driving();
+      const sail = d.aboard()?.sail;
+      if (sail !== undefined && sailUp !== undefined && sail !== sailUp) feed(D.feed.sail(sail));
+      sailUp = sail;
       hud.set(
         hud.vehicle,
         uid !== null ? hudView(g, d, uid, partOf, (id) => (content.items.has(id) ? content.items.get(id).name : id)) : null,
