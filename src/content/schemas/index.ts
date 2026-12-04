@@ -470,4 +470,6 @@ export {
   type PierDef,
   type KitProp,
   type RegionDef,
+  type DeckDef,
+  type ZiplineDef,
 } from './world';

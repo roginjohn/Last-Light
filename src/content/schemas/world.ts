@@ -235,6 +235,40 @@ const RingSchema = v.strictObject({
   crawlers: v.optional(v.pipe(v.number(), v.minValue(0), v.maxValue(1)), 0),
 });
 
+/** A stair down from a deck's side (B52): it runs straight out from the side, falling to the ground over `len`. */
+const StairSchema = v.strictObject({
+  /** The deck side it leaves from: n (−z), s (+z), e (+x), w (−x). */
+  side: v.picklist(['n', 's', 'e', 'w']),
+  /** Where along that side its centre is, metres from the side's middle. */
+  at: v.optional(v.number(), 0),
+  /** How far it runs out, metres. */
+  len: Positive,
+  width: v.optional(Positive, 3),
+});
+
+/**
+ * A raised walkable deck (B52, GAME_PLAN §17 Harbor City verticality): a rooftop, a garage's top
+ * level or a building's upper floor, axis-aligned. Its edge walls are the building's walls from below
+ * and a parapet from above, open only where its stairs leave. Bodies on it stand at its height.
+ */
+const DeckSchema = v.strictObject({
+  id: Id,
+  /** roof: a block's flat roof; garage: a parking deck; floor: an upper floor with a roof over it (cut away inside). */
+  kind: v.optional(v.picklist(['roof', 'garage', 'floor']), 'roof'),
+  x: v.number(),
+  z: v.number(),
+  w: Positive,
+  d: Positive,
+  /** Height above the ground at its centre, metres. */
+  h: v.pipe(v.number(), v.minValue(2)),
+  stairs: v.optional(v.array(StairSchema), []),
+});
+export type DeckDef = v.InferOutput<typeof DeckSchema>;
+
+/** A zipline (B52, GAME_PLAN §4.4): one way, from a high point to a lower one (hold E at its top). */
+const ZiplineSchema = v.strictObject({ id: Id, from: Point, to: Point });
+export type ZiplineDef = v.InferOutput<typeof ZiplineSchema>;
+
 export const MapSchema = v.strictObject({
   id: Id,
   /** What the map is called (New game's map choice, the map screen; B52). */
@@ -278,6 +312,9 @@ export const MapSchema = v.strictObject({
   landmarks: v.optional(v.array(LandmarkSchema), []),
   /** Inner ring first; past the last ring, the last ring's numbers hold. */
   danger: v.optional(v.array(RingSchema), []),
+  /** Raised decks: rooftops, parking decks, upper floors (B52). */
+  decks: v.optional(v.array(DeckSchema), []),
+  ziplines: v.optional(v.array(ZiplineSchema), []),
 });
 export type MapDef = v.InferOutput<typeof MapSchema>;
 
@@ -287,6 +324,8 @@ export const WorldBalanceSchema = v.strictObject({
   map: Id,
   /** The night setup defended on it (its base and spawn points, B52): each map has its own. */
   night: v.optional(Id, 'first-night'),
+  /** Riding a zipline (B52): how near its top E reaches, how long to hold, metres a second. */
+  zipline: v.optional(v.strictObject({ reach: Positive, hold: NonNegative, speed: Positive }), { reach: 1.6, hold: 0.3, speed: 11 }),
   /** Tiles within this many tiles of the camera's are loaded (Chebyshev distance: 1 = a 3×3 ring). */
   loadRadius: v.pipe(v.number(), v.integer(), v.minValue(1)),
   /** Tiles this far away or more are disposed (more than loadRadius, so a tile on the edge doesn't flicker). */

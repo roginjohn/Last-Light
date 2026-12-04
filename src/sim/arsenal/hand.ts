@@ -27,6 +27,8 @@ export interface Projectile {
   speed: number;
   /** Metres it may still fly. */
   left: number;
+  /** The shooter's eye height (B52): it flies over a deck's parapet when fired from above it. */
+  eye?: number;
   /** Bodies it may still pass through. */
   pierce: number;
   stats: StrikeStats;
@@ -77,7 +79,9 @@ export function createHand(sim: Simulation, content: Content, inv: Inventory, ro
   const weaponOf = (s: Stack | null): Weapon | null => (s && content.weapons.has(s.item) ? content.weapons.get(s.item) : null);
 
   /** The nearest zombie (by angle) inside `cone` degrees of (bx, bz) and in range with a clear line. */
-  const assist = (x: number, z: number, bx: number, bz: number, cone: number, range: number): [number, number] | null => {
+  /** Eye height of a body (B52): shots from up on a deck pass over its parapet. */
+  const EYE = 1.4;
+  const assist = (x: number, z: number, bx: number, bz: number, cone: number, range: number, eye: number): [number, number] | null => {
     if (cone <= 0) return null;
     const cosCone = Math.cos(cone * rad);
     let best: [number, number] | null = null,
@@ -89,7 +93,7 @@ export function createHand(sim: Simulation, content: Content, inv: Inventory, ro
       const d = Math.hypot(dx, dz);
       if (d < 1e-3 || d > range) continue;
       const dot = (dx * bx + dz * bz) / d;
-      if (dot <= bestDot || !sim.collision.segmentClear(x, z, T.x[t]!, T.z[t]!)) continue;
+      if (dot <= bestDot || !sim.collision.segmentClear(x, z, T.x[t]!, T.z[t]!, eye)) continue;
       bestDot = dot;
       best = [dx / d, dz / d];
     }
@@ -116,7 +120,7 @@ export function createHand(sim: Simulation, content: Content, inv: Inventory, ro
     const len = Math.hypot(input.aimX, input.aimZ);
     let bx = len > 1e-3 ? input.aimX / len : Math.sin(facing),
       bz = len > 1e-3 ? input.aimZ / len : Math.cos(facing);
-    const snap = assist(T.x[e]!, T.z[e]!, bx, bz, len > 1e-3 ? rules.assistCone : rules.autoCone, eff.range);
+    const snap = assist(T.x[e]!, T.z[e]!, bx, bz, len > 1e-3 ? rules.assistCone : rules.autoCone, eff.range, (T.y[e] ?? 0) + EYE);
     if (snap) [bx, bz] = snap;
     A.dirX[e] = bx;
     A.dirZ[e] = bz;
@@ -163,6 +167,7 @@ export function createHand(sim: Simulation, content: Content, inv: Inventory, ro
         dz: Math.cos(a),
         speed: shot.speed,
         left: eff.range,
+        eye: (T.y[e] ?? 0) + EYE,
         pierce: shot.pierce,
         stats,
         recover: shot.recover > 0 && ctx.rng.next() < shot.recover ? shot.ammo : '',
@@ -217,13 +222,14 @@ export function createHand(sim: Simulation, content: Content, inv: Inventory, ro
       let nx = p.x + p.dx * step,
         nz = p.z + p.dz * step;
       let len = step;
-      if (!sim.collision.segmentClear(p.x, p.z, nx, nz)) {
+      const eye = p.eye ?? -Infinity;
+      if (!sim.collision.segmentClear(p.x, p.z, nx, nz, eye)) {
         // Find where the wall is (to a few cm): halve the clear part.
         let lo = 0,
           hi = step;
         for (let k = 0; k < 6; k++) {
           const mid = (lo + hi) / 2;
-          if (sim.collision.segmentClear(p.x, p.z, p.x + p.dx * mid, p.z + p.dz * mid)) lo = mid;
+          if (sim.collision.segmentClear(p.x, p.z, p.x + p.dx * mid, p.z + p.dz * mid, eye)) lo = mid;
           else hi = mid;
         }
         len = lo;

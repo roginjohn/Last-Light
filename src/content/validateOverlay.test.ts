@@ -60,3 +60,32 @@ describe('map overlays (B52)', () => {
     expect(issues(files)).toContain('overlays/tiny2.json .map: unknown map "atlantis"');
   });
 });
+
+describe('decks and ziplines (B52): content checks', () => {
+  const withDecks = (decks: unknown[], ziplines: unknown[] = []) => {
+    const files = base();
+    files['maps/a.json'] = list(files, 'maps/a.json').map((m) => ({ ...m, decks, ziplines }));
+    return files;
+  };
+  const roof = { id: 'r', x: -16, z: 0, w: 8, d: 8, h: 4, stairs: [{ side: 'e', len: 6 }] };
+
+  it('accepts a deck with a stair and a zipline off it', () => {
+    expect(issues(withDecks([roof], [{ id: 'z', from: { x: -16, z: 0 }, to: { x: 20, z: 0 } }]))).toEqual([]);
+  });
+
+  it('a deck needs a way up that fits and isn’t too steep; a zipline must start on a deck and drop', () => {
+    const found = issues(
+      withDecks(
+        [
+          { ...roof, stairs: [] },
+          { id: 'b', x: 16, z: 0, w: 6, d: 6, h: 8, stairs: [{ side: 'n', at: 2.5, len: 4 }] },
+        ],
+        [{ id: 'z', from: { x: 0, z: 0 }, to: { x: 20, z: 0 } }],
+      ),
+    );
+    expect(found).toContain('maps/a.json [0].decks[0].stairs: deck "r" has no way up');
+    expect(found).toContain("maps/a.json [0].decks[1].stairs[0]: the stair doesn't fit on side n");
+    expect(found).toContain('maps/a.json [0].decks[1].stairs[0].len: too steep: 8 m up over 4 m');
+    expect(found).toContain('maps/a.json [0].ziplines[0].from: zipline "z" must start up on a deck');
+  });
+});

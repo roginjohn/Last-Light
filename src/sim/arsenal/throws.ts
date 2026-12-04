@@ -78,8 +78,8 @@ export function createThrows(sim: Simulation, content: Content, inv: Inventory, 
     queue.push(item);
   });
 
-  /** The farthest point toward (tx, tz) with a clear line from (x, z), in half-metre steps. */
-  const clearTo = (x: number, z: number, tx: number, tz: number): [number, number] => {
+  /** The farthest point toward (tx, tz) with a clear line from (x, z) at eye height `eye` (B52), in half-metre steps. */
+  const clearTo = (x: number, z: number, tx: number, tz: number, eye: number): [number, number] => {
     const d = Math.hypot(tx - x, tz - z);
     const n = Math.max(1, Math.ceil(d / 0.5));
     let bx = x,
@@ -87,7 +87,7 @@ export function createThrows(sim: Simulation, content: Content, inv: Inventory, 
     for (let i = 1; i <= n; i++) {
       const px = x + ((tx - x) * i) / n,
         pz = z + ((tz - z) * i) / n;
-      if (!sim.collision.segmentClear(x, z, px, pz)) break;
+      if (!sim.collision.segmentClear(x, z, px, pz, eye)) break;
       [bx, bz] = [px, pz];
     }
     return [bx, bz];
@@ -108,7 +108,7 @@ export function createThrows(sim: Simulation, content: Content, inv: Inventory, 
       dz = len > 1e-3 ? aimZ / len : Math.cos(rot);
     // A unit-length aim (touch) or none throws the default distance; the cursor's distance otherwise.
     const dist = Math.max(rules.throwMin, Math.min(def.range, len > 1.05 ? len : rules.throwDefault));
-    const [tx, tz] = clearTo(x, z, x + dx * dist, z + dz * dist);
+    const [tx, tz] = clearTo(x, z, x + dx * dist, z + dz * dist, (T.y[e] ?? 0) + 1.4); // over a parapet from a roof (B52)
     T.rot[e] = Math.atan2(dx, dz);
     const flight = Math.max(0.2, Math.hypot(tx - x, tz - z) / rules.throwSpeed);
     thrown.push({ id: nextId++, item, kind: def.kind, x0: x, z0: z, x: tx, z: tz, t: 0, flight, fuse: def.fuse });

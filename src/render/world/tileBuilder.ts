@@ -9,6 +9,7 @@ import { bakeStatic } from '../staticBatch';
 import { buildProp } from './kitProps';
 import { PropColliders } from './propColliders';
 import { extractColliders } from '../colliders';
+import { deckModel } from './decks';
 
 /** Everything a tile build needs, as plain data (it crosses to the tile worker). */
 export interface TileJob {
@@ -84,16 +85,19 @@ export function buildTile(job: TileJob, kit?: BuildKit): THREE.Group {
   for (const p of assembleTile(map, t, job.clearings)) {
     const o = buildProp(k, p);
     boxes.push(...extractColliders(o), ...rooms(o));
-    o.position.y += map.heightAt(p.x, p.z);
+    o.position.y += map.propAt(p.x, p.z); // up on a deck if it's on one (B52)
     g.add(o);
   }
+  // Decks (B52) whose middle is in this tile: the block under each, its top, parapets and stairs.
+  for (const d of map.decks.list) if (map.tileAt(d.x, d.z) === t) g.add(deckModel(k, map, d));
   const density = (map.kitOf(t).grass / 100) * size * size * job.grass;
   if (density >= 1) {
     k.reseed(`${job.map.seed}/${t.id}/grass`);
     g.add(
       grassField(k, [t.minX, t.minZ, t.maxX, t.maxZ], Math.round(density), {
         height: map.heightAt,
-        avoid: (x, z) => map.roadDistance(x, z) < 0.4 || map.depthAt(x, z) > 0.05 || boxes.some((b) => inside(b, x, z, 0.25)),
+        avoid: (x, z) =>
+          map.roadDistance(x, z) < 0.4 || map.depthAt(x, z) > 0.05 || map.decks.near(x, z, 0.3) || boxes.some((b) => inside(b, x, z, 0.25)),
       }),
     );
   }

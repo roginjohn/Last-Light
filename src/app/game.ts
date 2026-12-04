@@ -155,6 +155,8 @@ export class Game {
     registerWater(this.sim, CONTENT, waterOf(this.world.map)); // before the nav grid is built (B26)
     this.sim.collision.addBoxes(opts.colliders?.(this.world) ?? []);
     this.sim.collision.addBoxes(boundaryWalls(this.world));
+    // Decks' edges and stair railings (B52): walls to walkers, low to a shot from up on the deck.
+    for (const w of this.world.map.decks.walls()) this.sim.collision.addBox(w, 0, false, w.top);
     this.worldModels = new WorldModels(this.world, this.view.scene, preset.grassDensity, CONTENT.balance.world, opts.tier !== 'low');
     this.debugReaders.set('world.colliders', () => this.sim.collision.size);
     for (const k of ['tile', 'loaded', 'pending', 'loads', 'unloads', 'inline', 'roofsHidden'] as const)

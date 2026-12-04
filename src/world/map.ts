@@ -1,6 +1,7 @@
 import { fbm2 } from '../core/noise';
 import { mapTiles } from '../content/assemble';
 import type { MapDef, Road, TileDef } from '../content/schemas';
+import { Decks } from './decks';
 import { Water } from './water';
 
 /** A tile placed on the map: its definition and world bounds (min inclusive, max exclusive). */
@@ -33,6 +34,8 @@ export class WorldMap {
   private readonly heights = new Map<string, Float32Array>();
   /** Lakes and rivers (B26): the ground is carved below them. */
   readonly water: Water;
+  /** Rooftops, parking decks and upper floors, and their stairs (B52). */
+  readonly decks: Decks;
 
   constructor(readonly def: MapDef) {
     const s = def.tileSize;
@@ -45,6 +48,7 @@ export class WorldMap {
     for (const t of this.tiles) this.grid[t.row * def.cols + t.col] = t;
     this.bounds = { minX: def.origin.x, minZ: def.origin.z, maxX: def.origin.x + def.cols * s, maxZ: def.origin.z + def.rows * s };
     this.water = new Water(def.water);
+    this.decks = new Decks(def.decks, (x, z) => this.height(x, z));
     this.ids = new Map(this.tiles.map((t) => [t.id, t]));
     this.kits = new Map(def.kits.map((k) => [k.id, k]));
   }
@@ -114,11 +118,15 @@ export class WorldMap {
     return this.water.carve(x, z, ground, smooth((edge - 1) / 12));
   }
 
-  /** Water depth at a point over the drawn ground (B26): 0 on land and on a pier's deck (B27). */
-  readonly depthAt = (x: number, z: number): number => (this.water.pierAt(x, z) ? 0 : this.water.depthAt(x, z, this.heightAt));
+  /** Water depth at a point over the drawn ground (B26): 0 on land, on a pier's deck (B27) and up on a deck or stair (B52). */
+  readonly depthAt = (x: number, z: number): number =>
+    this.water.pierAt(x, z) || this.decks.at(x, z) !== null ? 0 : this.water.depthAt(x, z, this.heightAt);
 
-  /** What a body stands on at a point: a pier's deck (B27), else the drawn ground. */
-  readonly standAt = (x: number, z: number): number => this.water.pierAt(x, z)?.deck ?? this.heightAt(x, z);
+  /** What a body stands on at a point: a pier's deck (B27), a raised deck or its stair (B52), else the drawn ground. */
+  readonly standAt = (x: number, z: number): number => this.water.pierAt(x, z)?.deck ?? this.decks.at(x, z) ?? this.heightAt(x, z);
+
+  /** What a prop stands on (B52): a raised deck or stair, else the drawn ground (piers carry no props). */
+  readonly propAt = (x: number, z: number): number => this.decks.at(x, z) ?? this.heightAt(x, z);
 
   /** A tile's heightmap: `n × n` samples, row-major from its north-west corner (n = `def.heightmap`). */
   heightmap(t: Tile): Float32Array {
