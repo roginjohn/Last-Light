@@ -126,6 +126,7 @@ async function boot(): Promise<void> {
         shipyardStage: () => game.sim.commands.push('shipyard/debugStage', {}),
         levelUp: () => game.sim.commands.push('levels/debugRaise', {}),
         survivorJoin: (role) => game.sim.commands.push('survivors/debugJoin', { role: role as never }),
+        journalFind: (set) => game.sim.commands.push('journal/debugFind', { set }),
       }),
     );
   }

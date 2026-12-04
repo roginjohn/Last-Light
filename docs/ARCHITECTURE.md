@@ -6,7 +6,7 @@
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
-├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, power, scout, radio, garage, driving, water, fishing, farming, crafting, progression, audio; outposts, campaign, survivors, trader, hazards, roster, grid, tides, sites, shipyard, levels, arsenal, ziplines with their …Live.ts chunks); index.ts = FEATURES; audioRoutes.ts (lazy) bridges game events to the audio layer;
+├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, power, scout, radio, garage, driving, water, fishing, farming, crafting, progression, audio; outposts, campaign, survivors, trader, hazards, roster, grid, tides, sites, shipyard, levels, arsenal, ziplines, journal with their …Live.ts chunks); index.ts = FEATURES; audioRoutes.ts (lazy) bridges game events to the audio layer;
 │                        views/ (craftingView, buildView, progressView: lazy view builders; shared.ts: leaf helpers only, ADR 0023)
 ├─ app/
 │  ├─ game.ts            composes sim + renderer + input + screens + features; runs the loop; layout watcher,
@@ -45,16 +45,19 @@ src/
 │  ├─ validateWorld.ts   map checks without models: complete grid, kits, prop anchors in their tile, roads on the map (B22)
 │  ├─ validateDecks.ts   decks and ziplines: unique ids, on the map, stairs that fit, no steeper than 45°, no overlaps; a line
 │  │                     starts on a deck, drops ≥ 2 m, 8–120 m long (ADR 0057)
+│  ├─ validateJournal.ts  the journal: kits and clues on their map, stashes reachable, decor named by its set, rewards are
+│  │                     cosmetics, paint cosmetics are vehicle paints, pools bigger than the picks (ADR 0058)
 │  ├─ validateOverlay.ts  each map's overlay merged over the base balance and checked as a whole (its map, night, site; only
 │  │                     optional sections turned off) (ADR 0057)
 │  ├─ registry.ts        Registry<T>: get(id) / has / all (sorted)
 │  ├─ assemble.ts        Content type + assembleContent(): registries from validated data (all that runs at startup)
 │  ├─ slots.ts           EQUIP_SLOTS (its own module, so the game doesn't load the schemas)
-│  ├─ virtual.d.ts       types for `virtual:content` and `virtual:content-text`
+│  ├─ virtual.d.ts       types for `virtual:content`, `virtual:content-text` and the lazy chunks
 │  ├─ text.ts            textOf(kind, id): item, structure and tech descriptions, served apart for the menus (ADR 0028, B27)
 │  └─ index.ts           CONTENT: `virtual:content` (validated when bundled, tools/build/contentPlugin.ts; ADR 0028) → registries;
 │                        loadMaps() adds the maps and the late balance sections (`virtual:content-late`, ADR 0048) at boot;
-│                        overlays/<map>.json: a map's rule module; overlaid(content, id) (pure) and applyMap(id) at boot (ADR 0057)
+│                        overlays/<map>.json: a map's rule module; overlaid(content, id) (pure) and applyMap(id) at boot (ADR 0057);
+│                        loadJournal() adds the journal (`virtual:content-journal`, its own chunk) with each map's sets (ADR 0058)
 ├─ platform/
 │  ├─ capabilities.ts    WebGL 2 + IndexedDB check
 │  ├─ device.ts          device hints (cores, memory, mobile, GPU string); size classes, safe areas, watchLayout (M1)
@@ -92,7 +95,9 @@ src/
 │                        propAt lift bodies and props onto them; ADR 0057)
 ├─ save/                 saves (ADR 0024): format.ts (envelope, SAVE_VERSION = 2), migrations.ts (1→2: scavenge tile deltas), codec.ts (gzip JSON),
 │                        storage.ts (IndexedDB slot + backup, atomic; memory), index.ts (capture, check, restore, SaveStore),
-│                        account.ts (account-wide carry-over: perks, blueprints, cosmetics; a union that never shrinks; ADR 0057)
+│                        account.ts (account-wide carry-over: perks, blueprints, cosmetics; a union that never shrinks; ADR 0057),
+│                        challenges.ts (the day's and week's challenges, their progress and claims, `last-light:challenges`),
+│                        look.ts (what Rook and Scout wear, `last-light:look`; owned cosmetics) (ADR 0058)
 ├─ sim/                  (never imports three/ui/audio/render)
 │  ├─ persist.ts         save parts: each module registers its slice (key, schema, save, load); a slice for a part that
 │  │                     registers later (a chunk after startup, B37) waits for it and is kept in saves meanwhile
@@ -157,6 +162,10 @@ src/
 │  │                     that wake near Rook, hints, the riot vest's armor, the plant's dawn water; save.ts
 │  ├─ shipyard/          registerShipyard (ADR 0054; after startup): the trawler hulk's three paid stages (hold E, done at
 │  │                     the next dawn: a due day, saved), the launch into the garage, the hulk's collider
+│  ├─ journal/           registerJournal (ADR 0058; after startup): entries found by searching their kit's containers, sets
+│  │                     (XP and decor), stash clues dug with a held E, the logbook and survivor stories, track counts
+│  │                     (`journal/track`); hook.ts (a set complete? stash pins) for build and the map; challenges.ts
+│  │                     (dayKey, weekKey, pickChallenges: date-seeded, offline)
 │  ├─ ziplines/          registerZiplines (ADR 0057; after startup): hold E at a line's top, ride at 11 m/s under the cable
 │  │                     (no harm; E is the ride's), let go at the foot
 │  ├─ levels/            registerLevels (ADR 0056; after startup): base levels 1–5 raised at the safehouse door (hold E by
@@ -253,6 +262,7 @@ src/
 │                        shipyard.ts (the hulk by stage, the work lamp; B49; lazy chunk)
 │                        levels.ts (the safehouse rebuilt per level, the mast's blinking light; the new pieces' models;
 │                        B51; lazy chunk)
+│                        looks.ts (cosmetics on Rook's and Scout's rigs: badge, bandana, cap; B53; lazy chunk)
 │                        arsenal.ts (shot streaks, tracers, muzzle flash, throw arcs, flames, sparks, blasts; the forge
 │                        and the ranged weapons in Rook's hand; B50; lazy chunk)
 │                        garage.ts (donors in the world, B34; lazy chunk), vehicles.ts (vehicles through the render bridge, part by
@@ -278,6 +288,8 @@ src/
 │  ├─ build/             BuildMode.tsx (mockups 07 and 40: keys, defense, piece or wall card, carousel), types.ts, build.css
 │  ├─ radio/             RadioPanel.tsx (the Radio tab, mockup 19), types.ts, radio.css (B25)
 │  ├─ trader/            TraderPanel.tsx (the Trader tab, mockup 19; lazy; only at the cart), types.ts, trader.css (B41)
+│  ├─ journal/           JournalPanel.tsx (the Journal tab, mockup 22: sets, logbook, stories, the challenges with Daily,
+│  │                     Weekly and Rewards; lazy), types.ts, journal.css (B53)
 │  ├─ survivors/         SurvivorsPanel.tsx (the Survivors tab, mockup 18; lazy), types.ts, survivors.css (B40)
 │  ├─ progress/          SkillsPanel.tsx (the Skills tab, LevelBox), DawnReport.tsx (lazy; mockup 11), types.ts, progress.css
 │  ├─ crafting/          CraftingPanel.tsx (the inventory's Crafting tab, mockups 08 and 39: chips, recipes, hold to craft,

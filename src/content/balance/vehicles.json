@@ -923,6 +923,24 @@
         "id": "hazard",
         "name": "Hazard orange",
         "color": "#e8761c"
+      },
+      {
+        "id": "lineman-yellow",
+        "name": "Lineman yellow",
+        "color": "#E3B23C",
+        "cosmetic": "lineman-yellow"
+      },
+      {
+        "id": "harbor-teal",
+        "name": "Harbor teal",
+        "color": "#2F7F7A",
+        "cosmetic": "harbor-teal"
+      },
+      {
+        "id": "ember",
+        "name": "Ember",
+        "color": "#B5452B",
+        "cosmetic": "ember-paint"
       }
     ],
     "decals": [

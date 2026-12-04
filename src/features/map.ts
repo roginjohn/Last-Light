@@ -8,6 +8,7 @@ import { getOutposts } from '../sim/outposts/handle';
 import { rosterOf } from '../sim/roster/hook';
 import { gridOf } from '../sim/grid/hook';
 import { tidesOf } from '../sim/tides/hook';
+import { journalOf } from '../sim/journal/hook';
 import { getScout } from '../sim/scout';
 import { getClock } from '../sim/time';
 import type { MapBase, MapPin } from '../ui/map/types';
@@ -51,7 +52,7 @@ export const map: FeatureModule = {
     /** Whether the tile under (x, z) has been seen. */
     const seenAt = (x: number, z: number) =>
       !!base && explore.seen(Math.floor((x - base.origin.x) / base.size), Math.floor((z - base.origin.z) / base.size));
-    /** Scout, a supply drop not yet opened, roaming hordes spotted (B45), and donor vehicles seen but not yet stripped (B34). */
+    /** Scout, a supply drop not yet opened, roaming hordes spotted (B45), stashes a clue pinned (B53), and donor vehicles seen but not yet stripped (B34). */
     const livePins = (): MapPin[] => {
       const out: MapPin[] = [];
       const s = getScout(sim)?.eid() ?? -1;
@@ -60,6 +61,7 @@ export const map: FeatureModule = {
       if (drop && !drop.opened) out.push({ id: 'drop', name: drop.name, kind: 'drop', x: drop.x, z: drop.z });
       for (const h of rosterOf(sim)?.spottedHordes() ?? [])
         out.push({ id: `horde-${h.id}`, name: `Horde · ~${h.size}`, kind: 'horde', x: h.x, z: h.z }); // B45
+      for (const p of journalOf(sim)?.pins() ?? []) out.push({ ...p, kind: 'stash' }); // B53: clues
       return [...out, ...placePins()];
     };
     /** Donors seen and not yet stripped (B34); outposts seen, and every claimed one (B38). */

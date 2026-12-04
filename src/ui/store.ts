@@ -9,6 +9,7 @@ import type { DawnView, LevelView, ProgressActions, SkillsView } from './progres
 import type { RadioView } from './radio/types';
 import type { SurvivorsView } from './survivors/types';
 import type { TraderActions, TraderView } from './trader/types';
+import type { JournalActions, JournalView } from './journal/types';
 import type { GarageActions, GarageView } from './garage/types';
 import type { VehicleHudView } from './vehicle/types';
 import type { EndingView, MapChoice, RunChoice } from './newgame/types';
@@ -105,6 +106,8 @@ export interface HudStore {
   radio: Signal<RadioView | null>;
   /** The Trader tab (B41): non-null only while Rook is at Mack's cart. */
   trader: Signal<TraderView | null>;
+  /** The Journal tab (B53), or null before the journal loads. Rebuilt only while the inventory is open. */
+  journal: Signal<JournalView | null>;
   /** The Survivors tab (B40), or null before survivors are known about. Rebuilt only while the inventory is open. */
   survivors: Signal<SurvivorsView | null>;
   /** The Garage tab (B34), or null before vehicles are known about. Rebuilt only while the inventory is open. */
@@ -207,6 +210,8 @@ export interface HudStore {
     garage: GarageActions;
     /** The trader (B41): take an offer. */
     trader: TraderActions;
+    /** The journal (B53): wear a cosmetic. */
+    journal: JournalActions;
   };
   /** Screen size class, orientation and safe areas (M1). */
   layout: Signal<Layout>;
@@ -259,6 +264,7 @@ export function createHudStore(): HudStore {
     garage: signal<GarageView | null>(null),
     survivors: signal<SurvivorsView | null>(null),
     trader: signal<TraderView | null>(null),
+    journal: signal<JournalView | null>(null),
     vehicle: signal<VehicleHudView | null>(null),
     map: signal<MapView | null>(null),
     hasMap: signal(false),
@@ -300,6 +306,7 @@ export function createHudStore(): HudStore {
         name: () => {},
       },
       trader: { trade: () => {} },
+      journal: { wear: () => {} },
     },
     layout: signal<Layout>({
       sizeClass: 'desktop',

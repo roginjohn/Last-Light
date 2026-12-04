@@ -207,7 +207,15 @@ export const VehiclesBalanceSchema = v.strictObject({
     v.strictObject({
       cost: v.array(v.strictObject({ item: Id, count: Count })),
       paints: v.pipe(
-        v.array(v.strictObject({ id: Id, name: Name, color: v.pipe(v.string(), v.regex(/^#[0-9a-fA-F]{6}$/)) })),
+        v.array(
+          v.strictObject({
+            id: Id,
+            name: Name,
+            color: v.pipe(v.string(), v.regex(/^#[0-9a-fA-F]{6}$/)),
+            /** A cosmetic that must be earned before this paint is offered (B53: a challenge reward). */
+            cosmetic: v.optional(Id),
+          }),
+        ),
         v.minLength(1),
       ),
       decals: v.pipe(v.array(v.strictObject({ id: Id, name: Name })), v.minLength(1)),

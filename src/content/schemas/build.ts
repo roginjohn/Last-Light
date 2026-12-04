@@ -71,6 +71,13 @@ export const StructureSchema = v.strictObject({
       'string-lights',
       'picnic-table',
       'chimes',
+      // B53: journal set rewards.
+      'frame',
+      'stone',
+      'sign',
+      'board',
+      'shelf',
+      'bell',
     ]),
   ),
   depth: v.optional(v.pipe(v.number(), v.gtValue(0), v.maxValue(2))),
@@ -80,6 +87,8 @@ export const StructureSchema = v.strictObject({
   level: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(5))),
   /** A tech node that must be known to build it (B18). */
   tech: v.optional(Id),
+  /** A journal set that must be complete before it can be built (B53: a set's decor reward). */
+  set: v.optional(Id),
   /**
    * Power pieces (B23): a generator makes `watts` while it has fuel; solar makes `watts` in daylight;
    * a battery stores `capacity` joules and gives or takes up to `watts`; a light draws `watts`.

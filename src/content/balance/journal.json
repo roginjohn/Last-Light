@@ -1,0 +1,829 @@
+{
+  "kinds": [
+    "house",
+    "shop",
+    "car-trunk",
+    "crate",
+    "barrel",
+    "trash",
+    "medicine-cabinet",
+    "tool-locker",
+    "campsite",
+    "shipping-container",
+    "wreck"
+  ],
+  "sets": [
+    {
+      "id": "hale-family",
+      "name": "Hale family",
+      "kind": "notes",
+      "reward": {
+        "xp": 150,
+        "decor": "hale-photo-frame"
+      },
+      "entries": [
+        {
+          "id": "hale-1",
+          "title": "Hale Farm, the mudroom · note 1 of 5",
+          "kit": "farm",
+          "text": "Ben, the radio says stay put and keep the doors shut. I've put the kids in the back bedroom. Dee keeps asking when you'll be home. I tell her soon.",
+          "by": "Ruth Hale"
+        },
+        {
+          "id": "hale-2",
+          "title": "Hale Farm, the pickup's glovebox · note 2 of 5",
+          "kit": "farm",
+          "text": "Rusty won't start again. Took the battery for the radio. If you're reading this, Ben, the truck's yours to fix. I'm sorry about the scratches.",
+          "by": "Ruth Hale"
+        },
+        {
+          "id": "hale-3",
+          "title": "Hale Farm, kitchen table · note 3 of 5",
+          "kit": "farm",
+          "text": "Ben took the truck to Millbrook for insulin. Three days now. I buried the good tools and the seed tin under the old well, the way Dad taught us. If you find this and you aren't sick, take what you need. Leave the porch light on for him.",
+          "by": "Ruth Hale",
+          "clue": "hale-well"
+        },
+        {
+          "id": "hale-4",
+          "title": "Hale Farm, the barn door · note 4 of 5",
+          "kit": "farm",
+          "text": "They came across the field last night. Twelve, maybe more. The dog held them at the barn until I got the kids up the ladder. Good dog. He ran off after.",
+          "by": "Ruth Hale"
+        },
+        {
+          "id": "hale-5",
+          "title": "Hale Farm, the feed bin · note 5 of 5",
+          "kit": "farm",
+          "text": "We're going to the water plant. A man on the CB says they have clean water and a fence. Ben, if you come back: we went east. We'll find you.",
+          "by": "Ruth Hale"
+        }
+      ]
+    },
+    {
+      "id": "clinic-tapes",
+      "name": "Clinic tapes",
+      "kind": "tapes",
+      "reward": {
+        "xp": 150,
+        "decor": "clinic-memorial"
+      },
+      "entries": [
+        {
+          "id": "clinic-1",
+          "title": "St. Agnes, intake desk · tape 1 of 5",
+          "kit": "clinic",
+          "text": "Dr. Okafor, patient log. Nine admissions with the fever since Monday. All from Millbrook. Bite wounds, mostly. The county says it's rabies. It is not rabies.",
+          "by": "Dr. Okafor"
+        },
+        {
+          "id": "clinic-2",
+          "title": "St. Agnes, ward B · tape 2 of 5",
+          "kit": "clinic",
+          "text": "They stop breathing, and then they don't stay down. I've asked for the National Guard. I've asked for anyone. We have sedatives for six more days.",
+          "by": "Dr. Okafor"
+        },
+        {
+          "id": "clinic-3",
+          "title": "St. Agnes, the pharmacy · tape 3 of 5",
+          "kit": "clinic",
+          "text": "The county sent a quarantine order and a padlock. No staff, no supplies. Just the order. We're to keep everyone inside. I've moved the antibiotics to the medicine cabinets upstairs.",
+          "by": "Dr. Okafor"
+        },
+        {
+          "id": "clinic-4",
+          "title": "St. Agnes, the chapel · tape 4 of 5",
+          "kit": "clinic",
+          "text": "Sister Mary sang for ward B tonight. It quieted them. I don't know if it was the song or the dark. I've stopped writing names on the board. There isn't room.",
+          "by": "Dr. Okafor"
+        },
+        {
+          "id": "clinic-5",
+          "title": "St. Agnes, the loading bay · tape 5 of 5",
+          "kit": "clinic",
+          "text": "Last log. The ones who can walk are leaving with Sister Mary for the water plant. I'm staying with ward B. Somebody has to. If this tape survives, the fever comes from the bite. Never let them close.",
+          "by": "Dr. Okafor"
+        }
+      ]
+    },
+    {
+      "id": "millbrook-letters",
+      "name": "Millbrook letters",
+      "kind": "notes",
+      "reward": {
+        "xp": 200,
+        "decor": "millbrook-sign"
+      },
+      "entries": [
+        {
+          "id": "mill-1",
+          "title": "Millbrook, a mailbox · letter 1 of 7",
+          "kit": "town",
+          "text": "Dear Aunt Jo, school's closed and Mom says we can't go out. The siren went twice today. I'm drawing the street from the window. Love, Tess",
+          "by": "Tess"
+        },
+        {
+          "id": "mill-2",
+          "title": "Millbrook, the hardware store · letter 2 of 7",
+          "kit": "town",
+          "text": "To my customers: I've given away the generators. Didn't seem right to sell them. The rest of the stock is in the cellar under the shop. Knock twice. — Walt",
+          "by": "Walt Pruitt"
+        },
+        {
+          "id": "mill-3",
+          "title": "Millbrook, a bus shelter · letter 3 of 7",
+          "kit": "town-centre",
+          "text": "NOTICE. Evacuation buses leave the square at 0800 and 1400. One bag each. Pets are not permitted. Millbrook Town Council.",
+          "by": "Millbrook Town Council"
+        },
+        {
+          "id": "mill-4",
+          "title": "Millbrook, the church steps · letter 4 of 7",
+          "kit": "town-centre",
+          "text": "The 1400 bus never came. Two hundred of us waited in the square. Then they came instead. Whoever reads this: don't wait for buses.",
+          "by": "unsigned"
+        },
+        {
+          "id": "mill-5",
+          "title": "Millbrook, a kitchen drawer · letter 5 of 7",
+          "kit": "town",
+          "text": "Jo, it's Tess again. Mr. Pruitt from the shop let us hide in his cellar. It's dark but there's soup and he tells jokes. Mom is sick. Please come.",
+          "by": "Tess"
+        },
+        {
+          "id": "mill-6",
+          "title": "Millbrook, the cellar door · letter 6 of 7",
+          "kit": "town",
+          "text": "Cellar's stocked for anyone who needs it. Batteries, water, tins. I took the girl and her mother to the clinic. I'll be back for the rest. Same knock. — Walt",
+          "by": "Walt Pruitt",
+          "clue": "millbrook-cellar"
+        },
+        {
+          "id": "mill-7",
+          "title": "Millbrook, the water tower · letter 7 of 7",
+          "kit": "town",
+          "text": "From up here you can see the whole valley. The masts on the ridges are dark. If someone gets them talking again, they'll hear us. I'm going to try. — W.P.",
+          "by": "Walt Pruitt"
+        }
+      ]
+    },
+    {
+      "id": "pinewood-photos",
+      "name": "Photos",
+      "kind": "photos",
+      "reward": {
+        "xp": 150,
+        "decor": "photo-board"
+      },
+      "entries": [
+        {
+          "id": "photo-1",
+          "title": "A photo in a Millbrook kitchen",
+          "kit": "town",
+          "text": "A family on a porch, squinting into the sun. On the back: \"Fourth of July. Grandpa's last burgers.\"",
+          "by": "the Pruitts"
+        },
+        {
+          "id": "photo-2",
+          "title": "A photo pinned in a tent",
+          "kit": "campground",
+          "text": "Six kids on a jetty, mid-jump into Mirror Lake. On the back: \"Camp Pinewood, cabin 3. Best summer.\""
+        },
+        {
+          "id": "photo-3",
+          "title": "A photo in a beach bag",
+          "kit": "beach",
+          "text": "The Gull Bay lighthouse at dusk, its lamp just lit. On the back: \"Dad's last night on duty before he retired.\""
+        },
+        {
+          "id": "photo-4",
+          "title": "A photo in a flooded house",
+          "kit": "lowtown",
+          "text": "A wedding in a church hall, paper lanterns, a band of three. The bottom half is water-stained to grey."
+        },
+        {
+          "id": "photo-5",
+          "title": "A photo in a wrecked car",
+          "kit": "wrecks",
+          "text": "A man in a hi-vis jacket on a pole, waving at the camera. On the back: \"Crew 7, Route 9 storm repair.\" One of the faces looks like yours.",
+          "by": "Crew 7"
+        },
+        {
+          "id": "photo-6",
+          "title": "A photo in the quarry office",
+          "kit": "quarry",
+          "text": "Men in hard hats beside a dump truck as big as a house. Someone has circled one face in pen and written \"Dad\"."
+        },
+        {
+          "id": "photo-7",
+          "title": "A photo on a dashboard",
+          "kit": "highway",
+          "text": "A dog with a red bandana in the passenger seat, tongue out, ears up. On the back: \"Road trip. Scout says hi.\"",
+          "by": "Scout"
+        },
+        {
+          "id": "photo-8",
+          "title": "A photo in a Millbrook shop",
+          "kit": "town",
+          "text": "The Millbrook water tower freshly painted, a crowd below with balloons. The year is torn off."
+        }
+      ]
+    },
+    {
+      "id": "route-9",
+      "name": "Route 9 notes",
+      "kind": "notes",
+      "reward": {
+        "xp": 150,
+        "decor": "route-9-marker"
+      },
+      "entries": [
+        {
+          "id": "r9-1",
+          "title": "Route 9 gas stop, the counter · note 1 of 5",
+          "kit": "gas-stop",
+          "text": "PUMPS CASH ONLY. Card machine's down with the phone lines. Sorry folks. — Deb",
+          "by": "Deb"
+        },
+        {
+          "id": "r9-2",
+          "title": "Route 9 gas stop, the back office · note 2 of 5",
+          "kit": "gas-stop",
+          "text": "Convoy came through at 3 AM, army trucks, didn't stop. One of them dropped a crate in the culvert by the bridge. Nobody's gone for it. — Deb",
+          "by": "Deb",
+          "clue": "route-9-culvert"
+        },
+        {
+          "id": "r9-3",
+          "title": "Route 9, a car on the shoulder · note 3 of 5",
+          "kit": "highway",
+          "text": "Out of gas. Walking north to the gas stop. Kids are with me. If you see a red Corolla with the lights on, we're fine, we're just walking."
+        },
+        {
+          "id": "r9-4",
+          "title": "Route 9, a trucker's cab · note 4 of 5",
+          "kit": "highway",
+          "text": "Day 9. Highway's a parking lot from mile 40 down. Saw a tide of them cross at the bridge. Hundreds. They follow the noise of the road."
+        },
+        {
+          "id": "r9-5",
+          "title": "Route 9, the overpass · note 5 of 5",
+          "kit": "highway",
+          "text": "Painted on the concrete in big letters: \"MASTS = RADIO = RESCUE. FIX THE MASTS.\" Underneath, smaller: \"we tried\"."
+        }
+      ]
+    },
+    {
+      "id": "campground-tapes",
+      "name": "Campground tapes",
+      "kind": "tapes",
+      "reward": {
+        "xp": 150,
+        "decor": "tape-shelf"
+      },
+      "entries": [
+        {
+          "id": "camp-1",
+          "title": "Mirror Lake, the office · tape 1 of 5",
+          "kit": "campground",
+          "text": "Ranger Kowalski, recording for the log. Campground's at capacity: families from Millbrook. The lake's calm, the radio isn't. We're boiling all the water.",
+          "by": "Ranger Kowalski"
+        },
+        {
+          "id": "camp-2",
+          "title": "Mirror Lake, site 12 · tape 2 of 5",
+          "kit": "campground",
+          "text": "Kids, this is your mom. If you're hearing this you found the recorder. Stay in the tent if you hear anything at night. I'm just getting water.",
+          "by": "a mother"
+        },
+        {
+          "id": "camp-3",
+          "title": "Mirror Lake, the boat rack · tape 3 of 5",
+          "kit": "campground",
+          "text": "Kowalski. They can't swim. They walk into the lake and they don't come out the other side. We've moved everyone to the island in canoes.",
+          "by": "Ranger Kowalski"
+        },
+        {
+          "id": "camp-4",
+          "title": "Mirror Lake, the fire ring · tape 4 of 5",
+          "kit": "campground",
+          "text": "Kowalski. I've cached supplies by the fire ring at the east loop, under the picnic table stones, for anyone left on shore. Bring a light.",
+          "by": "Ranger Kowalski",
+          "clue": "campground-cache"
+        },
+        {
+          "id": "camp-5",
+          "title": "Mirror Lake, the ranger's truck · tape 5 of 5",
+          "kit": "campground",
+          "text": "Kowalski. Last tape. The island's holding. I'm going back for the ones who stayed in the cars. Tell my wife I kept the radio on.",
+          "by": "Ranger Kowalski"
+        }
+      ]
+    },
+    {
+      "id": "quarantine-order",
+      "name": "Quarantine order",
+      "kind": "notes",
+      "locked": true,
+      "reward": {
+        "xp": 250,
+        "decor": "quarantine-bell"
+      },
+      "entries": [
+        {
+          "id": "q-1",
+          "title": "Police station, the front desk · page 1 of 5",
+          "kit": "police",
+          "text": "COUNTY ORDER 14-C. Effective immediately, Millbrook and St. Agnes Clinic are under quarantine. No person shall enter or leave. By order of the County Health Officer.",
+          "by": "the County Health Officer"
+        },
+        {
+          "id": "q-2",
+          "title": "Police station, Sgt. Ames's desk · page 2 of 5",
+          "kit": "police",
+          "text": "Sgt. Ames: we're to hold the roadblocks on Route 9 and the mill bridge. Orders say \"by any means\". Half the shift didn't come in. I don't blame them.",
+          "by": "Sgt. Ames"
+        },
+        {
+          "id": "q-3",
+          "title": "Police station, the evidence room · page 3 of 5",
+          "kit": "police",
+          "text": "Sgt. Ames: armory key's on my belt. If I don't come back from the bridge, cut it off me. Don't hesitate. That's an order.",
+          "by": "Sgt. Ames"
+        },
+        {
+          "id": "q-4",
+          "title": "Water plant, the control room · page 4 of 5",
+          "kit": "water-plant",
+          "text": "Plant log: survivors from Hale Farm and the clinic arrived today. 31 of us. The pumps run on the backup generator. We'll keep the water clean as long as there's diesel.",
+          "by": "the plant log"
+        },
+        {
+          "id": "q-5",
+          "title": "Water plant, the roof hatch · page 5 of 5",
+          "kit": "water-plant",
+          "text": "The quarantine was never lifted. Nobody came to lift it. We made our own order: help each other, keep the water clean, fix the masts. Sign below if you're with us. (Forty names follow.)",
+          "by": "the plant log"
+        }
+      ]
+    }
+  ],
+  "stashes": [
+    {
+      "id": "hale-well",
+      "name": "Hale family's tin",
+      "x": -47,
+      "z": 142,
+      "hint": "under the old well at Hale Farm",
+      "items": [
+        {
+          "item": "corn-seeds",
+          "count": 4
+        },
+        {
+          "item": "pumpkin-seeds",
+          "count": 3
+        },
+        {
+          "item": "fire-axe",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "millbrook-cellar",
+      "name": "Walt's cellar",
+      "x": -190,
+      "z": 0,
+      "hint": "the hardware store's cellar in Millbrook",
+      "items": [
+        {
+          "item": "battery",
+          "count": 3
+        },
+        {
+          "item": "water-bottle",
+          "count": 3
+        },
+        {
+          "item": "canned-food",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "route-9-culvert",
+      "name": "The army crate",
+      "x": 190,
+      "z": 22,
+      "hint": "the culvert by the Route 9 gas stop",
+      "items": [
+        {
+          "item": "machine-parts",
+          "count": 2
+        },
+        {
+          "item": "fuel",
+          "count": 2
+        },
+        {
+          "item": "first-aid-kit",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "campground-cache",
+      "name": "Ranger's cache",
+      "x": 96,
+      "z": 50,
+      "hint": "under the stones by the campground fire ring",
+      "items": [
+        {
+          "item": "smoked-fish",
+          "count": 3
+        },
+        {
+          "item": "spinner",
+          "count": 1
+        },
+        {
+          "item": "flashlight",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "dig": {
+    "reach": 1.8,
+    "hold": 2
+  },
+  "logbook": [
+    {
+      "id": "log-start",
+      "on": "start",
+      "n": 1,
+      "title": "Day 1",
+      "text": "Crew 7's van is where I left it, which is more than I can say for crew 7. Whatever this is, the masts went dark with the grid. A lineman can fix a mast. So that's the job now."
+    },
+    {
+      "id": "log-night-1",
+      "on": "night",
+      "n": 1,
+      "title": "First night",
+      "text": "They came at dark, like the radio said. Walls held, mostly. Note to self: more nails. Fewer opinions about how many nails."
+    },
+    {
+      "id": "log-night-7",
+      "on": "night",
+      "n": 7,
+      "title": "A week",
+      "text": "Seven nights. The big one came on the seventh, like they're keeping a calendar. I'm keeping one too."
+    },
+    {
+      "id": "log-night-15",
+      "on": "night",
+      "n": 15,
+      "title": "Two weeks",
+      "text": "Fifteen nights. I've stopped counting the dead and started counting the planks. That's either progress or something worse."
+    },
+    {
+      "id": "log-night-30",
+      "on": "night",
+      "n": 30,
+      "title": "A month",
+      "text": "Thirty nights. Home looks like home now. If anyone's listening on 104.7: we're still here."
+    },
+    {
+      "id": "log-mast-1",
+      "on": "mast",
+      "n": 1,
+      "title": "First mast",
+      "text": "Climbed the first mast today. Corroded feed line, blown fuse, a bird's nest in the cabinet. Same as any Tuesday. The radio hissed, then a voice for half a second. Somebody's out there."
+    },
+    {
+      "id": "log-mast-3",
+      "on": "mast",
+      "n": 3,
+      "title": "Three masts",
+      "text": "Three masts talking. The signal's strong enough to hear them answer now. They want all of them. They'll get all of them."
+    },
+    {
+      "id": "log-level-2",
+      "on": "level",
+      "n": 2,
+      "title": "A workshop",
+      "text": "Built a proper bench into the cabin. A place for tools is a place for a plan."
+    },
+    {
+      "id": "log-level-5",
+      "on": "level",
+      "n": 5,
+      "title": "A haven",
+      "text": "Second floor's up and the mast on the roof is lit. From up there the valley looks almost normal. Almost."
+    },
+    {
+      "id": "log-grid-1",
+      "on": "grid",
+      "n": 1,
+      "title": "Lights on",
+      "text": "Got a substation humming. Streetlights came on down the road and the dead stood under them like moths. Light means something again."
+    },
+    {
+      "id": "log-recruit-1",
+      "on": "recruit",
+      "n": 1,
+      "title": "Company",
+      "text": "Somebody answered the distress call. Another pair of hands, another mouth to feed. Worth it. It was getting quiet."
+    },
+    {
+      "id": "log-outpost-1",
+      "on": "outpost",
+      "n": 1,
+      "title": "A second roof",
+      "text": "Claimed a camp out past home. A bed and a box of supplies a day's walk from the walls. The map's getting smaller."
+    },
+    {
+      "id": "log-fish-1",
+      "on": "fish",
+      "n": 1,
+      "title": "Supper",
+      "text": "Caught a fish. First fresh food in days. Scout watched the whole thing like it was a war."
+    },
+    {
+      "id": "log-stash-1",
+      "on": "stash",
+      "n": 1,
+      "title": "Somebody's gift",
+      "text": "Dug up a stash someone left for strangers. I'll leave something for the next one. That's the deal now."
+    },
+    {
+      "id": "log-set-1",
+      "on": "set",
+      "n": 1,
+      "title": "Their story",
+      "text": "Read every page of somebody's last days. Put up something at home to remember them by. Felt right."
+    },
+    {
+      "id": "log-rescued",
+      "on": "rescued",
+      "n": 1,
+      "title": "The last entry",
+      "text": "The helicopter came at dawn. I left this logbook on the bench for whoever moves in. Keep the masts talking."
+    }
+  ],
+  "stories": {
+    "mechanic": "{name} kept the county's school buses running for twenty years. Says engines are honest: they tell you what's wrong if you listen.",
+    "medic": "{name} was a night nurse at St. Agnes until the quarantine. Doesn't talk about the last week there. Keeps the bandages folded just so.",
+    "cook": "{name} ran the diner on Route 9. Can make a meal out of three tins and a complaint, and frequently does.",
+    "guard": "{name} held the mill bridge roadblock for nine days. Sleeps sitting up, facing the door.",
+    "scavenger": "{name} walked here from the coast, alone, with a shopping cart. Knows every back door in Millbrook.",
+    "farmer": "{name} grew pumpkins for the county fair. Lost the farm; kept the seeds in a sock.",
+    "fisher": "{name} worked the Gull Bay boats for thirty years. Reads the weather in the water. Is usually right."
+  },
+  "challenges": {
+    "daily": 3,
+    "weekly": 2,
+    "pool": [
+      {
+        "id": "trunks-10",
+        "kind": "daily",
+        "text": "Pry open 10 car trunks",
+        "track": "trunk",
+        "target": 10,
+        "reward": "rust-bandana"
+      },
+      {
+        "id": "search-20",
+        "kind": "daily",
+        "text": "Search 20 containers",
+        "track": "search",
+        "target": 20,
+        "reward": "lineman-yellow"
+      },
+      {
+        "id": "takedown-5",
+        "kind": "daily",
+        "text": "Take down 5 zombies with stealth",
+        "track": "takedown",
+        "target": 5,
+        "reward": "scout-bandana"
+      },
+      {
+        "id": "kill-40",
+        "kind": "daily",
+        "text": "Kill 40 zombies",
+        "track": "kill",
+        "target": 40,
+        "reward": "ember-paint"
+      },
+      {
+        "id": "quiet-night",
+        "kind": "daily",
+        "text": "Survive a night with no guns",
+        "track": "quiet-night",
+        "target": 1,
+        "reward": "lineman-badge"
+      },
+      {
+        "id": "clean-night",
+        "kind": "daily",
+        "text": "Hold a night with no breach",
+        "track": "clean-night",
+        "target": 1,
+        "reward": "hi-vis-cap"
+      },
+      {
+        "id": "fish-5",
+        "kind": "daily",
+        "text": "Catch 5 fish",
+        "track": "fish",
+        "target": 5,
+        "reward": "harbor-teal"
+      },
+      {
+        "id": "harvest-4",
+        "kind": "daily",
+        "text": "Harvest 4 crops",
+        "track": "harvest",
+        "target": 4,
+        "reward": "green-bandana"
+      },
+      {
+        "id": "craft-8",
+        "kind": "daily",
+        "text": "Craft 8 things",
+        "track": "craft",
+        "target": 8,
+        "reward": "lineman-yellow"
+      },
+      {
+        "id": "trade-1",
+        "kind": "daily",
+        "text": "Trade with Mack",
+        "track": "trade",
+        "target": 1,
+        "reward": "rust-bandana"
+      },
+      {
+        "id": "entries-3",
+        "kind": "daily",
+        "text": "Find 3 journal entries",
+        "track": "entry",
+        "target": 3,
+        "reward": "scout-bandana"
+      },
+      {
+        "id": "takedown-3",
+        "kind": "daily",
+        "text": "Take down 3 zombies with stealth",
+        "track": "takedown",
+        "target": 3,
+        "reward": "night-bandana"
+      },
+      {
+        "id": "masts-2",
+        "kind": "weekly",
+        "text": "Repair 2 relay masts",
+        "track": "mast",
+        "target": 2,
+        "reward": "mast-badge"
+      },
+      {
+        "id": "big-clean",
+        "kind": "weekly",
+        "text": "Hold a Big Night with no breach",
+        "track": "clean-big-night",
+        "target": 1,
+        "reward": "gold-badge"
+      },
+      {
+        "id": "nights-5",
+        "kind": "weekly",
+        "text": "Survive 5 nights",
+        "track": "night",
+        "target": 5,
+        "reward": "hi-vis-cap"
+      },
+      {
+        "id": "recruit-1",
+        "kind": "weekly",
+        "text": "Take in a survivor",
+        "track": "recruit",
+        "target": 1,
+        "reward": "night-bandana"
+      },
+      {
+        "id": "grid-1",
+        "kind": "weekly",
+        "text": "Repair a substation or a line",
+        "track": "grid",
+        "target": 1,
+        "reward": "ember-paint"
+      },
+      {
+        "id": "entries-10",
+        "kind": "weekly",
+        "text": "Find 10 journal entries",
+        "track": "entry",
+        "target": 10,
+        "reward": "gold-badge"
+      },
+      {
+        "id": "stash-1",
+        "kind": "weekly",
+        "text": "Dig up a hidden stash",
+        "track": "stash",
+        "target": 1,
+        "reward": "harbor-teal"
+      },
+      {
+        "id": "kill-300",
+        "kind": "weekly",
+        "text": "Kill 300 zombies",
+        "track": "kill",
+        "target": 300,
+        "reward": "mast-badge"
+      }
+    ]
+  },
+  "cosmetics": [
+    {
+      "id": "lineman-badge",
+      "name": "Lineman badge",
+      "slot": "rook",
+      "shape": "badge",
+      "color": "#C9A227"
+    },
+    {
+      "id": "mast-badge",
+      "name": "Mast badge",
+      "slot": "rook",
+      "shape": "badge",
+      "color": "#4F7FB0"
+    },
+    {
+      "id": "gold-badge",
+      "name": "Gold star",
+      "slot": "rook",
+      "shape": "badge",
+      "color": "#E8C547"
+    },
+    {
+      "id": "rust-bandana",
+      "name": "Rust bandana",
+      "slot": "rook",
+      "shape": "bandana",
+      "color": "#9C4126"
+    },
+    {
+      "id": "hi-vis-cap",
+      "name": "Hi-vis cap",
+      "slot": "rook",
+      "shape": "cap",
+      "color": "#E8D23C"
+    },
+    {
+      "id": "scout-bandana",
+      "name": "Scout bandana",
+      "slot": "scout",
+      "shape": "bandana",
+      "color": "#D8452B"
+    },
+    {
+      "id": "green-bandana",
+      "name": "Field bandana",
+      "slot": "scout",
+      "shape": "bandana",
+      "color": "#4E7A3A"
+    },
+    {
+      "id": "night-bandana",
+      "name": "Night bandana",
+      "slot": "scout",
+      "shape": "bandana",
+      "color": "#2E3E63"
+    },
+    {
+      "id": "lineman-yellow",
+      "name": "Lineman yellow paint",
+      "slot": "paint",
+      "shape": "paint",
+      "color": "#E3B23C"
+    },
+    {
+      "id": "harbor-teal",
+      "name": "Harbor teal paint",
+      "slot": "paint",
+      "shape": "paint",
+      "color": "#2F7F7A"
+    },
+    {
+      "id": "ember-paint",
+      "name": "Ember paint",
+      "slot": "paint",
+      "shape": "paint",
+      "color": "#B5452B"
+    }
+  ]
+}

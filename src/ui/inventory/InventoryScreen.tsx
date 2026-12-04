@@ -18,11 +18,14 @@ import './phone.css';
 const I = EN.inventory;
 const SURVIVORS_TAB = 'Survivors';
 const TRADER_TAB = 'Trader';
+const JOURNAL_TAB = 'Journal';
 /** The Map tab (B32) loads with its drawing code the first time it's shown. */
 const MapPanel = lazyComponent(() => import('../map/MapPanel').then((m) => m.MapPanel));
 /** The Survivors tab (B40) loads the first time it's shown. */
 /** The Trader tab (B41) loads the first time it's shown. */
 const TraderPanel = lazyComponent(() => import('../trader/TraderPanel').then((m) => m.TraderPanel));
+/** The Journal tab (B53) loads the first time it's shown. */
+const JournalPanel = lazyComponent(() => import('../journal/JournalPanel').then((m) => m.JournalPanel));
 const SurvivorsPanel = lazyComponent(() => import('../survivors/SurvivorsPanel').then((m) => m.SurvivorsPanel));
 const used = (list: readonly (SlotView | null)[]) => list.filter(Boolean).length;
 
@@ -44,6 +47,8 @@ interface Shared {
   survivors: JSX.Element | null;
   /** The Trader tab, while at Mack's cart (B41). */
   trader: JSX.Element | null;
+  /** The Journal tab (B53). */
+  journal: JSX.Element | null;
   send(a: InventoryAction): void;
   selected: Ref | null;
   held: Ref | null;
@@ -52,12 +57,12 @@ interface Shared {
   onClose(): void;
 }
 
-type Tab = 'backpack' | 'crafting' | 'map' | 'skills' | 'radio' | 'garage' | 'survivors' | 'trader';
+type Tab = 'backpack' | 'crafting' | 'map' | 'skills' | 'radio' | 'garage' | 'survivors' | 'trader' | 'journal';
 
 /** The panel for a tab other than the backpack, if that tab exists. */
 const panelOf = (p: Shared): JSX.Element | null => (p.tab === 'backpack' ? null : p[p.tab]);
 
-/** Backpack, Crafting (B18), Map (B32), Skills (B20), Radio (B25) and Garage (B34) switch the screen; Journal comes in a later batch. */
+/** Backpack, Crafting (B18), Map (B32), Skills (B20), Radio (B25), Garage (B34) … and Journal (B53) switch the screen. */
 function Tabs({ p }: { p: Shared }): JSX.Element {
   const { tab, setTab } = p;
   const tabs: [Tab, string][] = [['backpack', I.backpack]];
@@ -68,6 +73,7 @@ function Tabs({ p }: { p: Shared }): JSX.Element {
   if (p.garage) tabs.push(['garage', EN.garage.tab]);
   if (p.survivors) tabs.push(['survivors', SURVIVORS_TAB]);
   if (p.trader) tabs.push(['trader', TRADER_TAB]);
+  if (p.journal) tabs.push(['journal', JOURNAL_TAB]);
   return (
     <nav class="ll-tabs" role="tablist" aria-label={I.tabs}>
       {tabs.map(([t, label]) => (
@@ -249,13 +255,17 @@ function PhoneLayout({
 }
 
 /** The other tabs' panels, each only when its feature is on. */
-function panels(hud: HudStore, phone: boolean): Pick<Shared, 'crafting' | 'skills' | 'radio' | 'map' | 'garage' | 'survivors' | 'trader'> {
+function panels(
+  hud: HudStore,
+  phone: boolean,
+): Pick<Shared, 'crafting' | 'skills' | 'radio' | 'map' | 'garage' | 'survivors' | 'trader' | 'journal'> {
   const craft = hud.craft.value,
     skills = hud.skills.value,
     radio = hud.radio.value,
     garage = hud.garage.value,
     survivors = hud.survivors.value,
-    trader = hud.trader.value;
+    trader = hud.trader.value,
+    journal = hud.journal.value;
   return {
     crafting: craft ? <CraftingPanel v={craft} a={hud.actions.craft} phone={phone} /> : null,
     skills: skills ? <SkillsPanel v={skills} take={hud.actions.progress.perk} phone={phone} /> : null,
@@ -264,6 +274,7 @@ function panels(hud: HudStore, phone: boolean): Pick<Shared, 'crafting' | 'skill
     map: hud.hasMap.value ? <MapPanel.Lazy hud={hud} phone={phone} /> : null,
     survivors: survivors ? <SurvivorsPanel.Lazy v={survivors} phone={phone} /> : null,
     trader: trader ? <TraderPanel.Lazy v={trader} a={hud.actions.trader} phone={phone} /> : null,
+    journal: journal ? <JournalPanel.Lazy v={journal} a={hud.actions.journal} phone={phone} /> : null,
   };
 }
 

@@ -59,6 +59,8 @@ export interface DebugApi {
   traderVisit(): void;
   /** A survivor of that role joins (B40). */
   survivorJoin(role: string): void;
+  /** B53: the next entry of that journal set, found where Rook stands. */
+  journalFind(set: string): void;
 }
 
 /**

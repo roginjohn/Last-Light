@@ -9,6 +9,7 @@ import { knowsTech } from '../crafting/tech';
 import { modifiersOf } from '../progression/modifiers';
 import { getOutposts } from '../outposts/handle';
 import { MAX_WALLS, wallBox, type BaseHandle } from './index';
+import { journalOf } from '../journal/hook';
 import { levelOf } from './levelHook';
 
 /** Where a piece goes: its structure and grid cell (centre in whole metres; rot 0 along x, 1 along z). */
@@ -25,11 +26,24 @@ export interface Piece {
  * there), blocked (a building, car, tree or rock), occupied (someone stands there), maze (it would
  * seal home off from the outside, GAME_PLAN §8.1), cost (missing materials), top (no higher tier),
  * breached (repair it first), limit (the base has as many segments as it can), tech (a station whose
- * tech isn't learned yet, B18), level (a piece the base level doesn't allow yet, B51), unknown (no
- * such structure or wall).
+ * tech isn't learned yet, B18), level (a piece the base level doesn't allow yet, B51), set (a journal
+ * set's decor before the set is complete, B53), unknown (no such structure or wall).
  */
 export type Refusal =
-  'night' | 'area' | 'overlap' | 'blocked' | 'occupied' | 'maze' | 'cost' | 'top' | 'breached' | 'limit' | 'tech' | 'level' | 'unknown';
+  | 'night'
+  | 'area'
+  | 'overlap'
+  | 'blocked'
+  | 'occupied'
+  | 'maze'
+  | 'cost'
+  | 'top'
+  | 'breached'
+  | 'limit'
+  | 'tech'
+  | 'level'
+  | 'set'
+  | 'unknown';
 
 declare module '../../core/commands' {
   interface GameCommandMap {
@@ -241,6 +255,7 @@ export function registerBuilding(sim: Simulation, content: Content, base: BaseHa
     if (s.tech && !knowsTech(sim, content, s.tech)) return 'tech';
     const lv = levelOf(sim);
     if (s.level && (lv?.level() ?? 1) < s.level) return 'level';
+    if (s.set && !journalOf(sim)?.complete(s.set)) return 'set';
     if (night()) return 'night';
     if (W.box.length >= MAX_WALLS) return 'limit';
     const home = Math.hypot(p.x - base.home.x, p.z - base.home.z) <= (lv?.radius() ?? rules.radius);
