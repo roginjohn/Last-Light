@@ -31,7 +31,9 @@ export type Action =
   | 'upgrade'
   | 'bell'
   | 'scout'
-  | 'map';
+  | 'map'
+  | 'photo'
+  | 'capture';
 
 /** Which kind of input the player used last (button hints and the touch controls follow it). */
 export type InputMode = 'keyboard' | 'touch';
@@ -54,7 +56,7 @@ const DEFAULT_BINDINGS: Bindings = {
   quick3: ['Digit3'],
   quick4: ['Digit4'],
   quick5: ['Digit5'],
-  pause: ['Escape', 'KeyP'],
+  pause: ['Escape'],
   zoomIn: ['Equal', 'NumpadAdd'],
   zoomOut: ['Minus', 'NumpadSubtract'],
   toggleCamera: ['KeyV'],
@@ -71,6 +73,9 @@ const DEFAULT_BINDINGS: Bindings = {
   scout: ['KeyG'],
   /** The map (B32). */
   map: ['KeyM'],
+  /** Photo mode (B54, mockup 21): P opens it and P leaves it; inside it G shows the grid, Enter takes the shot. */
+  photo: ['KeyP'],
+  capture: ['Enter', 'NumpadEnter'],
 };
 
 export class InputState {

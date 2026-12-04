@@ -1,0 +1,202 @@
+/* Photo mode (B54, mockup 21): always dark, over the picture, which stays clickable for dragging. */
+/* The build pill sits under the top bar; the saved PNG never has it, the screen should not either. */
+body:has(#ui[data-menu='photo']) #build {
+  display: none;
+}
+#ui .ll-photo {
+  --ll-text: #f2efe6;
+  --ll-muted: #b9bdb4;
+  --ll-track: rgba(255, 255, 255, 0.18);
+  --ll-raised: rgba(255, 255, 255, 0.08);
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  color: var(--ll-text);
+  z-index: 5;
+}
+#ui .ll-photo > * {
+  pointer-events: auto;
+}
+#ui .ll-photo .ll-photo-grid {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, transparent calc(33.33% - 0.5px), rgba(255, 255, 255, 0.45) 0 calc(33.33% + 0.5px), transparent 0),
+    linear-gradient(to right, transparent calc(66.67% - 0.5px), rgba(255, 255, 255, 0.45) 0 calc(66.67% + 0.5px), transparent 0),
+    linear-gradient(to bottom, transparent calc(33.33% - 0.5px), rgba(255, 255, 255, 0.45) 0 calc(33.33% + 0.5px), transparent 0),
+    linear-gradient(to bottom, transparent calc(66.67% - 0.5px), rgba(255, 255, 255, 0.45) 0 calc(66.67% + 0.5px), transparent 0);
+}
+#ui .ll-photo-top,
+#ui .ll-photo-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 calc(var(--ll-edge) + var(--safe-l, 0px));
+  background: rgba(0, 0, 0, 0.82);
+}
+#ui .ll-photo-top {
+  top: 0;
+  height: calc(52px + var(--safe-t, 0px));
+  padding-top: var(--safe-t, 0px);
+  font-size: 15px;
+}
+#ui .ll-photo-top strong {
+  font-size: 20px;
+}
+#ui .ll-photo-top span {
+  color: var(--ll-muted);
+}
+#ui .ll-photo kbd {
+  display: inline-block;
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--ll-text);
+  font: 700 13px/1.5 var(--ll-font);
+  text-align: center;
+}
+#ui .ll-photo-close {
+  margin-left: auto;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 18px;
+}
+#ui .ll-photo-panel {
+  position: absolute;
+  top: calc(64px + var(--safe-t, 0px));
+  left: calc(var(--ll-edge) + var(--safe-l, 0px));
+  width: 300px;
+  max-height: calc(100% - 64px - 88px - var(--safe-t, 0px) - var(--safe-b, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 18px 12px;
+  border-radius: var(--ll-radius);
+  background: rgba(30, 34, 32, 0.9);
+}
+#ui .ll-photo-panel h3 {
+  margin: 8px 0 2px;
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ll-muted);
+}
+#ui .ll-photo-panel .ll-row {
+  grid-template-columns: 1fr 140px;
+  min-height: 40px;
+}
+#ui .ll-photo-panel .ll-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0;
+}
+#ui .ll-photo-panel .ll-choice button {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--ll-raised);
+}
+#ui .ll-photo-panel .ll-choice button[aria-checked='true'] {
+  background: var(--ll-accent);
+  color: #fff;
+}
+#ui .ll-photo-hour output {
+  color: var(--ll-muted);
+  font-variant-numeric: tabular-nums;
+}
+#ui .ll-photo-panel select {
+  justify-self: end;
+  min-height: 36px;
+  max-width: 140px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  border: 0;
+  background: var(--ll-raised);
+  color: var(--ll-text);
+  font: inherit;
+}
+#ui .ll-photo-panel select option {
+  color: #262a27;
+}
+#ui .ll-photo-hint {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--ll-muted);
+}
+#ui .ll-photo-bar {
+  bottom: 0;
+  height: calc(84px + var(--safe-b, 0px));
+  padding-bottom: var(--safe-b, 0px);
+  justify-content: center;
+}
+#ui .ll-photo-grid-btn {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.1);
+}
+#ui .ll-photo-grid-btn[aria-pressed='true'] {
+  background: var(--ll-accent-soft);
+  box-shadow: inset 0 0 0 2px var(--ll-accent);
+}
+#ui .ll-photo-shutter {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  background: var(--ll-accent);
+  box-shadow: inset 0 0 0 3px #000;
+}
+#ui .ll-photo-shutter:active {
+  transform: scale(0.94);
+}
+#ui .ll-photo-cap {
+  color: var(--ll-muted);
+}
+#ui .ll-photo-saved {
+  position: absolute;
+  right: calc(var(--ll-edge) + var(--safe-r, 0px));
+  max-width: 34%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--ll-good);
+}
+/* Phones: a narrower panel and a lower top bar; the shutter stays in reach of a thumb. */
+#ui[data-size^='phone'] .ll-photo-top {
+  height: calc(44px + var(--safe-t, 0px));
+}
+#ui[data-size^='phone'] .ll-photo-top strong {
+  font-size: 16px;
+}
+#ui[data-size^='phone'] .ll-photo-panel {
+  top: calc(50px + var(--safe-t, 0px));
+  width: 260px;
+  max-height: calc(100% - 50px - 76px - var(--safe-t, 0px) - var(--safe-b, 0px));
+  padding: 6px 14px 10px;
+}
+#ui[data-size^='phone'] .ll-photo-panel .ll-row {
+  grid-template-columns: 1fr 110px;
+}
+#ui[data-size^='phone'] .ll-photo-bar {
+  height: calc(72px + var(--safe-b, 0px));
+}
+#ui[data-size^='phone'] .ll-photo-cap {
+  display: none;
+}
+#ui[data-size^='phone'] .ll-photo-panel .ll-choice button {
+  min-width: 44px;
+  min-height: 44px;
+}

@@ -3,6 +3,7 @@ import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { useFocusTrap } from '../controls';
 import { EN_MENUS } from '../strings/enMenus';
+import { EN_PHOTO } from '../strings/enPhoto';
 import type { SettingsStore } from '../store';
 import { Help, HomeScreenTip } from './Help';
 import { QuickSettings } from './QuickSettings';
@@ -27,6 +28,8 @@ export interface PauseMenuProps {
   /** Show the one-time Add to Home Screen tip (iPhone Safari, not opened from the home screen). */
   homeTip: boolean;
   onClose(): void;
+  /** Photo mode (B54): closes the menu and opens it. */
+  onPhoto(): void;
   onReload(): void;
   /** Rook's level and skills (B20), for the Character page; null without progression. */
   skills?: SkillsView | null;
@@ -84,6 +87,9 @@ export function PauseMenu(props: PauseMenuProps): JSX.Element {
         <nav class="ll-rail" aria-label={P.rail}>
           <button type="button" class="ll-rail-btn primary" onClick={props.onClose}>
             <span aria-hidden="true">▶</span> {P.resume}
+          </button>
+          <button type="button" class="ll-rail-btn" onClick={props.onPhoto}>
+            {EN_PHOTO.pauseButton}
           </button>
           {pages.map((p) => (
             <button key={p} type="button" class="ll-rail-btn" aria-current={p === shown ? 'page' : undefined} onClick={() => setPage(p)}>

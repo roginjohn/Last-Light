@@ -4,7 +4,7 @@
 
 ## Current state
 - **Milestone:** Milestone M6 · Polish and launch (B52–) is under way. Milestone M5 · Depth (B40–B51) is built; it closes when you pass gate **G5**. Milestone M4 · World and travel (B31–B39) is built. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B53 · Journal and challenges (done). **G5 is with you now: a full campaign with every system** (below). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
+- **Last completed batch:** B54 · Photo mode (done). **G5 is with you now: a full campaign with every system** (below). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
 - **GitHub CI can't run right now:** GitHub won't start the CI job: "recent account payments have failed or your spending limit needs to be increased" (Settings → Billing & plans). At your request B31–B33 were merged (PR #40) on the local checks alone, and each batch since is merged the same way: the full verify, maintenance and single-core e2e run here first.
 - **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
 - **Waiting on you: the driving feel gate (B35).** Drive the pickup and the motorbike on the live build: on the road, off it, into a crowd, and turn round with the stick pointing behind you. Does it feel good? If not, what's wrong: too slidey, too stiff, too slow, the camera? (If it can't be made to feel right, the plan's fallback is a physics engine for vehicles.) A quick way in: `?debug=1`, then in the console `__lastLight.vehicleReady('pickup')` or `('motorbike')` beside you.
@@ -24,7 +24,7 @@
   - where the campaign dragged or spiked;
   - whether the base felt like home by the end;
   - anything that broke.
-- **Next batch:** **B54 · Photo mode** (Milestone M6 · Polish and launch), when you say go. Budgets (ADR 0058): startup 253.0 of 262 kB, all JS 472.9 of 520 kB.
+- **Next batch:** **B55 · Mobile polish** (Milestone M6 · Polish and launch), when you say go. Budgets (ADR 0059): startup 253.9 of 262 kB, all JS 479.4 of 520 kB.
 - **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
@@ -34,6 +34,13 @@
   - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
   - Did crafting and building costs, and food and water, feel right?
   I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) alongside the next batches.
+  - New in B54: **photo mode.** Press **P** (on a phone: Pause menu → Photo mode). The world stops and the panel opens.
+    - **Camera:** drag to orbit Rook, or switch on Free camera and move with WASD or a drag (up to 40 m away). Zoom, tilt and Q/R turn.
+    - **Look:** none, film, mono, warm, cold or night vision; the time of day (the light only); depth of field (a tilt-shift blur around Rook).
+    - **Rook pose** (stand, run, crouch, swing, pry, hammer, roll), **Hide HUD and characters**, **Frame and logo**, and G for a grid.
+    - **Enter** or the shutter saves a PNG to your downloads; P, Esc or ✕ goes back to the game.
+
+    Do the looks and poses give you shots worth keeping? Is the frame right for sharing? Does it save where you expect on your phone?
   - New in B53: **the Journal** (Tab → Journal).
     - **Finds:** searching houses, cars, crates and lockers now and then turns up a note, a tape or a photo (about 40 a map, in sets by place). The feed says what you found.
     - **Sets:** finish one for XP and a decor piece for home (Build → Decor; it appears once the set is done). One set per map starts locked: find its first page somewhere further out.
@@ -131,6 +138,26 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B54 · Photo mode (2026-12-04)
+**Done** (ADR 0059). Photo mode: a camera for shareable shots, saved as PNG (mockup 21).
+- **Opening:** P, or the pause menu's Photo mode button (how phones get in). P no longer pauses; Esc does. The world pauses under the pause menu's rule; the engine and panel load on first use.
+- **Camera:** orbit Rook (drag, Q/R, wheel, ±, pinch), or a free camera (WASD or drag) up to 40 m from him; zoom 60–5 m, tilt 15–85°; the world streams around the photo focus. Leaving restores the camera.
+- **The picture:** its own pipeline with 4× MSAA, a tilt-shift depth of field (9-tap, in x and y, sharp at Rook), and six looks as colour grades (none, film, mono, warm, cold, night vision); at least 2× pixel ratio.
+- **Time of day** holds the light's hour without moving the clock.
+- **Poses:** stand, run, crouch, swing, pry, hammer, roll (a moment of Rook's clips). **Hide HUD and characters** hides Rook, Scout, the dead, survivors and Mack for the render only.
+- **Frame and logo:** a border and LAST LIGHT with the day and the place, the same on screen and in the PNG.
+- **Capture:** Enter or the shutter → `last-light-<map>-day-<n>-<date>-<time>.png`, a download; the status line names it.
+- **The panel** (mockup 21): top bar, Camera and Look panel, grid (G), shutter; P, G and Enter work while a slider has focus. On phones: a narrower panel, 44 px chips, no key hints. The HUD, touch controls and build pill hide while it's open. The Help page lists P.
+
+**Verified**
+- Unit tests pass: 808. New for B54 (15): photo math (zoom and tilt ranges, panning by yaw, the roam clamp, file names, every pose a real clip), looks and the frame layout, P/Esc/Enter bindings, removing a screen from under others, the panel (shutter, close, grid, switches, looks, pose menu, status, touch hints, keys kept by a focused slider).
+- New e2e tests: desktop (P opens over a paused world, look and pose change, G grid, Enter saves a PNG checked for signature, size and content, hide and free camera, P restores the HUD) and phone (pause menu → Photo mode, the hit-target audit, the shutter's PNG, ✕), passing in Chromium, mobile Chromium and mobile WebKit; the desktop test also passed once in desktop WebKit (Safari). Firefox isn't installed here and CI can't run, so Firefox capture is unchecked.
+- Local verify: tsc, lint, format, filesize, depcruise, knip, content, unit tests, build, size, maint.
+- E2E_RESULTS
+- Budgets: startup 253.9 of 262 kB; all JS 479.4 of 520 kB; the largest lazy chunk 8.7 of 12 kB (photo mode's engine 4.0).
 
 ---
 

@@ -27,6 +27,7 @@ import { DEFAULT_SETTINGS, type Settings } from '../core/settings';
 import { GameUi } from './gameUi';
 import { SimDriver } from './simDriver';
 import { ScreenStack } from './screens';
+import { PhotoGate } from './photoGate';
 
 export interface GameOptions {
   seed: number | string;
@@ -114,6 +115,8 @@ export class Game {
   /** The open world (B22): the map's tiles, streamed around the camera. */
   readonly world: World;
   private readonly worldModels: WorldModels;
+  /** Photo mode (B54): P or the pause menu's button; its code loads the first time. */
+  private readonly photo: PhotoGate;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -162,6 +165,24 @@ export class Game {
     for (const k of ['tile', 'loaded', 'pending', 'loads', 'unloads', 'inline', 'roofsHidden'] as const)
       this.debugReaders.set(`world.${k}`, () => this.worldModels.stats[k]);
     this.debugReaders.set('render.scale', () => this.governor?.scale ?? 1);
+    this.photo = new PhotoGate(
+      this.screens,
+      this.ui,
+      () => ({
+        view: this.view,
+        canvas,
+        input: this.controls.input,
+        ao: preset.ambientOcclusion,
+        rook: () => this.rookAt(),
+        standAt: (x, z) => this.world.map.standAt(x, z),
+        paused: () => this.screens.simPaused,
+        day: () => this.ui.hud.clock.peek()?.day ?? null,
+        place: this.world.map.def.name ?? this.world.map.def.id,
+        restoreLight: () => (opts.time ? this.view.lighting.setHour(this.view.lighting.hour) : this.view.lighting.apply(opts.light)),
+      }),
+      () => this.resize(),
+    );
+    this.debugReaders.set('photo', () => this.photo.debug());
     this.debugReaders.set('render.cap', () => Math.round(this.governor?.cap ?? 0));
     // GPU memory (B31's full-map soak test watches these stay flat as tiles come and go).
     this.debugReaders.set('render.geometries', () => this.renderer.info.memory.geometries);
@@ -260,7 +281,7 @@ export class Game {
 
   /** Streams tiles around the camera's focus (Rook, or the map's middle with no one to follow). */
   private streamWorld(): void {
-    const f = this.focusPosition();
+    const f = this.photo.focus ?? this.focusPosition();
     this.worldModels.update(f?.x ?? 0, f?.z ?? 0, this.world.map.standAt(f?.x ?? 0, f?.z ?? 0));
   }
 
@@ -305,7 +326,8 @@ export class Game {
       simMs = performance.now() - s0;
     }
 
-    this.followFocus(dt);
+    if (this.photo.active) this.photo.frame(dt);
+    else this.followFocus(dt);
     this.streamWorld();
     const camera = this.view.rig.camera;
     camera.updateMatrixWorld();
@@ -327,6 +349,7 @@ export class Game {
   /** Menu keys, camera mode, zoom and turning; returns whether a menu is open (game input held back). */
   private uiInput(): boolean {
     const input = this.controls.input;
+    if (this.photo.input(input, this.controls.touch)) return true;
     const build = this.ui.hud.actions.build;
     const building = this.ui.hud.build.peek() !== null;
     // Esc leaves build mode before it opens the pause menu (B17).
@@ -348,6 +371,15 @@ export class Game {
     if (zoom && !menu) this.ui.zoom(zoom);
     this.controls.updateCamera(menu, this.ui.hud.build.peek() !== null);
     return menu;
+  }
+
+  /** Rook where he's drawn this frame (interpolated), or null. */
+  private rookAt(): { x: number; y: number; z: number } | null {
+    const e = this.focusEntity;
+    if (e < 0) return null;
+    const T = this.sim.c.Transform,
+      a = this.driver.clock.alpha;
+    return { x: lerp(T.px[e] ?? 0, T.x[e] ?? 0, a), y: lerp(T.py[e] ?? 0, T.y[e] ?? 0, a), z: lerp(T.pz[e] ?? 0, T.z[e] ?? 0, a) };
   }
 
   private readonly focusPos = { x: 0, z: 0 };
@@ -405,12 +437,16 @@ export class Game {
 
   private resize(): void {
     // Pixel ratio = the tier's cap × dynamic-resolution scale (phones, M1).
-    const scale = this.governor?.scale ?? 1;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.pixelRatioCap) * scale);
+    // Photo mode (B54) draws at full size, up to 2×: the shot is the canvas.
+    const photo = this.photo.active;
+    const scale = photo ? 1 : (this.governor?.scale ?? 1);
+    const cap = photo ? Math.max(this.pixelRatioCap, 2) : this.pixelRatioCap;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, cap) * scale);
     this.view.resize(this.canvas.clientWidth, this.canvas.clientHeight);
   }
 
   dispose(): void {
+    this.photo.close();
     this.ui.dispose();
     this.renderer.setAnimationLoop(null);
     for (const d of this.detach.splice(0)) d();

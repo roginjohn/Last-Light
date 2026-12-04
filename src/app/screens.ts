@@ -35,6 +35,15 @@ export class ScreenStack {
     this.pop();
   }
 
+  /** Takes a screen out wherever it is, leaving the ones above it (B54: photo mode under a dawn report). */
+  remove(id: string): void {
+    const i = this.stack.findIndex((s) => s.id === id);
+    if (i < 0) return;
+    const [s] = this.stack.splice(i, 1);
+    s?.onExit?.();
+    this.onChange(this.top);
+  }
+
   has(id: string): boolean {
     return this.stack.some((s) => s.id === id);
   }

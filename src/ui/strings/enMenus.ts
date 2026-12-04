@@ -43,6 +43,7 @@ export const EN_MENUS = {
       ['Tab / I', 'inventory (Crafting is the second tab)'],
       ['B', 'build mode (click places, R rotates, U upgrades, X demolishes)'],
       ['H', 'ring the bell between waves (the next wave now, more XP)'],
+      ['P', 'photo mode (Enter takes the photo, G grid, P leaves)'],
       ['Esc', 'this menu'],
     ],
     gestures: [
@@ -56,6 +57,7 @@ export const EN_MENUS = {
       ['Inventory', 'tap an item, then an action; hold to drag'],
       ['Crafting tab', 'hold the button to craft; stations are built in build mode'],
       ['Wave card', 'between waves, tap the bell to call the next one early'],
+      ['Photo mode', 'in this menu: drag to orbit, pinch to zoom, the shutter saves a PNG'],
     ],
     homeTitle: 'Play full screen',
     homeBody: 'In Safari, tap Share, then Add to Home Screen. Last Light then opens full screen, without the address bar.',

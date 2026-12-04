@@ -24,8 +24,13 @@ const Inventory = lazyComponent(() => import('./inventory/InventoryScreen').then
 const Build = lazyComponent(() => import('./build/BuildMode').then((m) => m.BuildMode));
 const Dawn = lazyComponent(() => import('./progress/DawnReport').then((m) => m.DawnReport));
 const Ending = lazyComponent(() => import('./newgame/Ending').then((m) => m.Ending));
+// Photo mode's panel (B54) loads with photo mode itself.
+const Photo = lazyComponent(() => import('./photo/PhotoPanel').then((m) => m.PhotoPanel));
 // The touch overlay (B36) loads the first time touch is the input in use (phones: at once).
 const Touch = lazyComponent(() => import('./touch/TouchOverlay').then((m) => m.TouchOverlay));
+
+/** Menus that take the whole screen: the HUD steps aside for them. */
+const FULL = new Set(['warning', 'inventory', 'dawn', 'ending', 'photo']);
 
 function App(o: UiOptions): JSX.Element {
   const menu = o.hud.menu.value;
@@ -35,9 +40,9 @@ function App(o: UiOptions): JSX.Element {
   const homeTip = layout.canAddToHome && layout.sizeClass.startsWith('phone') && !o.settings.settings.value.homeScreenTipSeen;
   return (
     <>
-      {menu !== 'warning' && menu !== 'inventory' && menu !== 'dawn' && menu !== 'ending' && !building && <Hud hud={o.hud} />}
+      {!FULL.has(menu) && !building && <Hud hud={o.hud} />}
       {building && menu === 'none' && <Build.Lazy hud={o.hud} phone={layout.sizeClass.startsWith('phone')} />}
-      {o.hud.inputMode.value === 'touch' && <Touch.Lazy hud={o.hud} settings={o.settings} />}
+      {o.hud.inputMode.value === 'touch' && menu !== 'photo' && <Touch.Lazy hud={o.hud} settings={o.settings} />}
       <RotateCard hud={o.hud} />
       {menu === 'settings' && (
         <Pause.Lazy
@@ -48,6 +53,7 @@ function App(o: UiOptions): JSX.Element {
           homeTip={homeTip}
           onClose={o.closeMenu}
           onReload={o.reload}
+          onPhoto={() => o.hud.actions.photo.open()}
           skills={o.hud.skills.value}
           fishLog={o.hud.fishLog.value}
           guide={o.hud.roster.value}
@@ -58,6 +64,7 @@ function App(o: UiOptions): JSX.Element {
       {menu === 'inventory' && <Inventory.Lazy hud={o.hud} onClose={o.closeMenu} phone={layout.sizeClass.startsWith('phone')} />}
       {menu === 'dawn' && <Dawn.Lazy hud={o.hud} phone={layout.sizeClass.startsWith('phone')} />}
       {menu === 'ending' && <Ending.Lazy hud={o.hud} onClose={o.closeMenu} />}
+      {menu === 'photo' && o.hud.photo.value && <Photo.Lazy v={o.hud.photo.value} a={o.hud.actions.photo} touch={touch} />}
     </>
   );
 }

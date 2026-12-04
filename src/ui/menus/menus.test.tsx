@@ -34,6 +34,7 @@ const open = (store = settingsStore(), onClose = () => {}, opts: { touch?: boole
       homeTip={opts.homeTip ?? false}
       onClose={onClose}
       onReload={() => {}}
+      onPhoto={() => {}}
     />,
   );
 const button = (root: Element, text: string) => [...root.querySelectorAll('button')].find((b) => b.textContent?.trim() === text)!;

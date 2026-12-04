@@ -202,9 +202,14 @@ export class SceneLighting {
 
   /** Light for a clock hour (B12): blends between presets through the day, without allocating. */
   setHour(hour: number): void {
-    this.set(lightAtHour(hour, this.light));
+    this.hour = hour;
+    this.set(lightAtHour(this.hold ?? hour, this.light));
   }
 
+  /** The clock hour last set (B54: photo mode starts its time of day here); noon without a clock. */
+  hour = 12;
+  /** An hour that wins over the clock's while set (B54: photo mode's time of day). */
+  hold: number | null = null;
   /** Weather haze (B25), 0..1: fog closes in and greys the sky (fog days). */
   haze = 0;
   /** Smoke rather than fog (B52): the haze is browner. */

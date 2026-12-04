@@ -37,6 +37,7 @@ export function createSurvivorFx(scene: THREE.Scene, overlay: HTMLElement, groun
   const make = (key: string): Live => {
     const rig = character(kit, 'survivor', { shirt: SHIRTS[n++ % SHIRTS.length] ?? '#7C6A55', phase: 0, stride: 0 });
     rig.root.name = `survivor:${key}`;
+    rig.root.userData.character = 'survivor';
     scene.add(rig.root);
     const el = overlay.appendChild(document.createElement('div'));
     el.className = 'll-survivor-tag';

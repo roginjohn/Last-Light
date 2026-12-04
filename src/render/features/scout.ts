@@ -24,6 +24,7 @@ export function scoutVisual(build: () => DogRig): () => THREE.Object3D {
     const rig = build();
     skinRig(rig.root);
     rig.root.userData.anim = { rig, poser: new DogPoser(rig), time: -1 } satisfies ScoutAnim;
+    rig.root.userData.character = 'scout';
     return rig.root;
   };
 }

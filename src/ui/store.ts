@@ -10,6 +10,7 @@ import type { RadioView } from './radio/types';
 import type { SurvivorsView } from './survivors/types';
 import type { TraderActions, TraderView } from './trader/types';
 import type { JournalActions, JournalView } from './journal/types';
+import type { PhotoActions, PhotoView } from './photo/types';
 import type { GarageActions, GarageView } from './garage/types';
 import type { VehicleHudView } from './vehicle/types';
 import type { EndingView, MapChoice, RunChoice } from './newgame/types';
@@ -56,7 +57,7 @@ interface FeedItem {
 }
 
 /** Which menu is open over the game, if any. */
-type Menu = 'none' | 'settings' | 'warning' | 'inventory' | 'dawn' | 'ending';
+type Menu = 'none' | 'settings' | 'warning' | 'inventory' | 'dawn' | 'ending' | 'photo';
 
 /** Build mode's buttons and keys (B17). `available` is false without a base (the sandbox). */
 interface BuildActions {
@@ -108,6 +109,8 @@ export interface HudStore {
   trader: Signal<TraderView | null>;
   /** The Journal tab (B53), or null before the journal loads. Rebuilt only while the inventory is open. */
   journal: Signal<JournalView | null>;
+  /** Photo mode's panel (B54), or null while it's closed. */
+  photo: Signal<PhotoView | null>;
   /** The Survivors tab (B40), or null before survivors are known about. Rebuilt only while the inventory is open. */
   survivors: Signal<SurvivorsView | null>;
   /** The Garage tab (B34), or null before vehicles are known about. Rebuilt only while the inventory is open. */
@@ -212,6 +215,8 @@ export interface HudStore {
     trader: TraderActions;
     /** The journal (B53): wear a cosmetic. */
     journal: JournalActions;
+    /** Photo mode (B54): open, change, shoot, leave. */
+    photo: PhotoActions;
   };
   /** Screen size class, orientation and safe areas (M1). */
   layout: Signal<Layout>;
@@ -265,6 +270,7 @@ export function createHudStore(): HudStore {
     survivors: signal<SurvivorsView | null>(null),
     trader: signal<TraderView | null>(null),
     journal: signal<JournalView | null>(null),
+    photo: signal<PhotoView | null>(null),
     vehicle: signal<VehicleHudView | null>(null),
     map: signal<MapView | null>(null),
     hasMap: signal(false),
@@ -307,6 +313,7 @@ export function createHudStore(): HudStore {
       },
       trader: { trade: () => {} },
       journal: { wear: () => {} },
+      photo: { open: () => {}, set: () => {}, capture: () => {}, close: () => {} },
     },
     layout: signal<Layout>({
       sizeClass: 'desktop',

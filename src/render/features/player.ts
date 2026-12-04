@@ -86,6 +86,7 @@ export function createRookVisual(): THREE.Object3D {
     rangedId: '',
   };
   rig.root.userData.anim = anim;
+  rig.root.userData.character = 'rook'; // photo mode poses and hides him (B54)
   return rig.root;
 }
 
