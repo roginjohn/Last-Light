@@ -9,8 +9,10 @@ type Api = {
 };
 const call = (page: Page, fn: string, ...args: (string | number)[]) =>
   page.evaluate(
-    ([f, a]) =>
-      (window as unknown as { __lastLight: Record<string, (...x: unknown[]) => void> }).__lastLight[f as string]!(...(a as unknown[])),
+    ([f, a]) => {
+      const api = (window as unknown as { __lastLight: Record<string, ((...x: unknown[]) => void) | undefined> }).__lastLight;
+      api[f]?.(...a);
+    },
     [fn, args] as const,
   );
 const debug = async (page: Page, key: string) =>

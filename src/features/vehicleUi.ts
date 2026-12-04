@@ -38,6 +38,7 @@ export function garageUi({ sim, content, hud, rook }: UiDeps, g: Garage, base: B
   sim.events.on('garage/fitted', (e) => feed(G.feed.fitted(itemName(e.item), nameOf(e.uid))));
   sim.events.on('garage/removed', (e) => feed(G.feed.removed(itemName(e.item), e.where)));
   sim.events.on('garage/ready', (e) => feed(G.feed.ready(e.name)));
+  sim.events.on('garage/looked', (e) => feed(G.feed.looked(e.name)));
   const show = ownPrompt(hud);
   return {
     update() {

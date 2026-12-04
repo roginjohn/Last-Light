@@ -14,6 +14,7 @@ export const EN_DRIVE = {
       fitted: (part: string, name: string) => `Fitted: ${part} on ${name}`,
       removed: (part: string, where: string) => `Took off the ${part.toLowerCase()} (in your ${where})`,
       ready: (name: string) => `${name} has every part it needs to drive`,
+      looked: (name: string) => `${name}: a fresh look`,
     },
   },
   drive: {

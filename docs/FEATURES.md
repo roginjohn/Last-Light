@@ -51,7 +51,7 @@
 | F44 | **Rekindle the Grid** | 1.0 | B46 | Done |
 | F45 | **Horde Tides** | 1.0 | B47 | Done |
 | F46 | Signature sites, lock-and-key, safe rooms | 1.0 | B48 | Done |
-| F47 | Shipyard, trawler, full boat upgrades; van, armored truck, vehicle customization | 1.0 | B49 | Planned |
+| F47 | Shipyard, trawler, full boat upgrades; van, armored truck, vehicle customization | 1.0 | B49 | Done |
 | F48 | Full weapon roster, throwables, mods, forge | 1.0 | B50 | Planned |
 | F49 | Base levels 1–5 visible upgrades, bunkhouse, second floor, decor, med station | 1.0 | B51 | Planned |
 | F50 | Harbor City (verticality, ziplines, smoke/fire), account-wide carry-over | 1.0 | B52 | Planned |
