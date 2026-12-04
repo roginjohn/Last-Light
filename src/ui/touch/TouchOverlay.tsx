@@ -100,6 +100,11 @@ function Arc({ hud, k, right, held }: { hud: HudStore; k: number; right: boolean
       >
         {driving ? <b>{D.lights}</b> : Glyph.crouch}
       </ArcButton>
+      {driving && hud.vehicle.value?.sail !== undefined && (
+        <ArcButton action="swapWeapon" send="crouch" k={k} right={right} held={held.has('crouch')} label={D.sail}>
+          <b>{D.sail}</b>
+        </ArcButton>
+      )}
       {!driving && (
         <ArcButton action="swapWeapon" k={k} right={right} held={held.has('swapWeapon')} label={T.swap}>
           {weapon ? <ItemIcon item={weapon.item} category="weapon" size={24} /> : null}

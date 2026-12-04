@@ -216,7 +216,8 @@ describe('aboard (B49): the bunk and the net', () => {
     }
     expect(nets.length).toBe(A.winch.daily);
     expect(nets.every((n) => n > 0)).toBe(true);
-    const caught = (s.veh.cargo ?? []).reduce((n, x) => n + (x?.count ?? 0), 0) + s.inv.backpack.slots.reduce((n, x) => n + (x?.count ?? 0), 0);
+    const caught =
+      (s.veh.cargo ?? []).reduce((n, x) => n + (x?.count ?? 0), 0) + s.inv.backpack.slots.reduce((n, x) => n + (x?.count ?? 0), 0);
     expect(caught).toBe(nets.reduce((a, b) => a + b, 0));
     expect(s.d.aboard()?.winch).toBe('done');
     // The winch wore with each haul.

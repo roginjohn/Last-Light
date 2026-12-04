@@ -55,6 +55,18 @@ export const EN_GARAGE = {
   seats: (n: number) => (n <= 1 ? 'Rook' : n === 2 ? 'Rook + Scout' : `Rook + Scout + ${n - 2}`),
   armor: (a: number) => (a > 0 ? `${Math.round(a * 100)}%` : 'none'),
   light: (m: number) => (m > 0 ? `${Math.round(m)} m` : 'none'),
+  nets: (n: number) => (n > 0 ? `~${Math.round(n)} fish a haul` : 'none'),
+  salvage: (n: number) => `${Math.round(n * 100)}% faster`,
+  bunk: 'Sleep aboard at night',
+  // B49: the looks.
+  looks: 'Paint and name',
+  factory: 'As it came',
+  paint: 'Paint',
+  decal: 'Decal',
+  apply: (cost: string) => `Repaint (${cost})`,
+  same: 'It already looks like that',
+  nameLabel: 'Name',
+  rename: 'Rename',
   partStats: {
     speed: (n: number) => `+${n} km/h`,
     fuel: (n: number) => `${n} L/km`,

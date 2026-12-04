@@ -12,7 +12,16 @@ import { PALETTE } from '../palette';
  * (it follows the shore's fall); `cradle` [x0, x1] is where the hulk's blocks stand, their tops at
  * `deck`; the crane straddles the ramp at `crane` (local x). Only the crane's legs block.
  */
-export function slipway(k: BuildKit, x: number, z: number, ry: number, pts: readonly number[], cradle: readonly number[], deck: number, crane: number): THREE.Group {
+export function slipway(
+  k: BuildKit,
+  x: number,
+  z: number,
+  ry: number,
+  pts: readonly number[],
+  cradle: readonly number[],
+  deck: number,
+  crane: number,
+): THREE.Group {
   const g = new THREE.Group();
   const W = 6;
   const yAt = (lx: number) => {

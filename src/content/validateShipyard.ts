@@ -21,8 +21,10 @@ export function checkShipyard(
   if (!y) return;
   const file = 'balance/shipyard.json';
   const byId = new Map(items.map((i) => [i.id, i]));
-  if (!b.outposts?.spots.some((s) => s.id === y.outpost)) issues.push({ file, where: '.outpost', message: `unknown outpost "${y.outpost}"` });
-  if (!b.vehicles.water.launches.some((l) => l.id === y.launch)) issues.push({ file, where: '.launch', message: `unknown launch "${y.launch}"` });
+  if (!b.outposts?.spots.some((s) => s.id === y.outpost))
+    issues.push({ file, where: '.outpost', message: `unknown outpost "${y.outpost}"` });
+  if (!b.vehicles.water.launches.some((l) => l.id === y.launch))
+    issues.push({ file, where: '.launch', message: `unknown launch "${y.launch}"` });
   if (!tech.has(y.tech)) issues.push({ file, where: '.tech', message: `unknown tech "${y.tech}"` });
   const def = b.vehicles.vehicles.find((x) => x.id === y.vehicle);
   if (!def) return void issues.push({ file, where: '.vehicle', message: `unknown vehicle "${y.vehicle}"` });
@@ -43,5 +45,6 @@ export function checkShipyard(
     }
   });
   for (const s of def.slots)
-    if (s.required && !filled.has(s.id)) issues.push({ file, where: '.stages', message: `no stage fills ${def.id}'s required slot "${s.id}"` });
+    if (s.required && !filled.has(s.id))
+      issues.push({ file, where: '.stages', message: `no stage fills ${def.id}'s required slot "${s.id}"` });
 }

@@ -23,7 +23,20 @@ export function vehicleStats(
   partOf: (item: string) => Part | undefined,
   wornShare: number,
 ): FullStats {
-  const out: FullStats = { speed: 0, fuel: 0, tank: 0, cargo: 0, seats: 0, noise: 0, ram: 0, armor: 0, light: 0, sail: 0, haul: 0, salvage: 0 };
+  const out: FullStats = {
+    speed: 0,
+    fuel: 0,
+    tank: 0,
+    cargo: 0,
+    seats: 0,
+    noise: 0,
+    ram: 0,
+    armor: 0,
+    light: 0,
+    sail: 0,
+    haul: 0,
+    salvage: 0,
+  };
   for (const k of Object.keys(out) as VehicleStat[]) out[k] = def.base[k] ?? 0;
   for (const slot of def.slots) {
     const f = parts[slot.id];

@@ -78,6 +78,7 @@ function BoatHud({ v, boat, touch }: { v: VehicleHudView; boat: NonNullable<Vehi
       <header>
         <strong>{v.name}</strong>
         <small>{boat.sub}</small>
+        {v.sail !== undefined && <span class={`ll-veh-lights${v.sail ? ' on' : ''}`}>{v.sail ? D.sailUp : D.sail}</span>}
       </header>
       <div class="ll-veh-speed">
         <b>{boat.knots}</b>
@@ -100,7 +101,7 @@ function BoatHud({ v, boat, touch }: { v: VehicleHudView; boat: NonNullable<Vehi
           />
         )}
       </div>
-      {!touch && <p class="ll-veh-hints">{D.boatHints}</p>}
+      {!touch && <p class="ll-veh-hints">{v.sail !== undefined ? `${D.boatHints} · ${D.sailHint}` : D.boatHints}</p>}
     </section>
   );
 }

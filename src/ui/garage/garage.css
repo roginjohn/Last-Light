@@ -244,3 +244,51 @@
   gap: 6px;
   margin: 0 0 10px;
 }
+/* B49: paint, decal and name. */
+.ll-garage-looks {
+  margin: 0 0 10px;
+}
+.ll-garage-looks summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 6px 0;
+}
+.ll-garage-swatches,
+.ll-garage-decals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.ll-garage-swatch {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid #c9c4b6;
+  cursor: pointer;
+}
+.ll-garage-swatch.factory {
+  background: repeating-linear-gradient(45deg, #d8d3c5 0 4px, #b9b3a3 4px 8px);
+}
+.ll-garage-swatch.on {
+  border-color: #e8782a;
+  box-shadow: 0 0 0 2px #e8782a;
+}
+.ll-garage-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 6px;
+  margin-top: 10px;
+}
+.ll-garage-name label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}
+.ll-garage-name input {
+  min-height: 36px;
+  padding: 4px 8px;
+  font: inherit;
+}

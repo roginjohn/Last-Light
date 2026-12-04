@@ -55,6 +55,19 @@ export interface GarageVehicleView {
   status: string;
   /** A boat's launch spots to haul it to (B36); `here` where it is now. */
   hauls?: { launch: string; label: string; here: boolean }[];
+  /**
+   * Paint, decal and name (B49): the choices, what it wears now ('factory': as it came), what a coat
+   * costs and whether that's on hand; null when it can't be repainted here (no station, away).
+   */
+  looks?: {
+    paints: { id: string; name: string; color: string }[];
+    decals: { id: string; name: string }[];
+    paint: string;
+    decal: string;
+    cost: string;
+    /** Why a new coat can't go on now (no paint can, no station, away), or null. */
+    why: string | null;
+  } | null;
 }
 
 /** The Garage tab (B34, mockup 25). */
@@ -84,4 +97,7 @@ export interface GarageActions {
   repair(vehicle: number, slot: string): void;
   /** Hauls a boat to a launch spot (B36). */
   haul(uid: number, launch: string): void;
+  /** A coat of paint and a decal (B49), and a new name (free). */
+  look(uid: number, paint: string, decal: string): void;
+  name(uid: number, name: string): void;
 }

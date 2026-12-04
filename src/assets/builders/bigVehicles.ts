@@ -122,7 +122,13 @@ export function trawler(k: BuildKit, filled: FilledSlots, paint = '#a3372c'): TH
     g.add(at(k.mesh(CYL(0.4, 1.4, 12), '#5b5f63', { metalness: 0.5 }), -3.2, 1.25, 0, 0, Math.PI / 2));
     g.add(at(k.mesh(box(1.4, 0.3, 1.8), '#556b4a'), -3.2, 0.95, 0));
   }
-  if (filled.has('crates')) for (const [x, z] of [[2.4, -0.7], [2.4, 0.7], [3.2, 0]] as const) g.add(at(k.mesh(rbox(0.75, 0.55, 0.75, 0.03, 1), PALETTE.orange), x, 1.1, z));
+  if (filled.has('crates'))
+    for (const [x, z] of [
+      [2.4, -0.7],
+      [2.4, 0.7],
+      [3.2, 0],
+    ] as const)
+      g.add(at(k.mesh(rbox(0.75, 0.55, 0.75, 0.03, 1), PALETTE.orange), x, 1.1, z));
   if (filled.has('spotlight')) g.add(at(k.mesh(CYL(0.18, 0.24, 10), '#d8d4c0', { emissive: '#4a4630' }), 0.9, 2.95, 0, 0, 0, Math.PI / 2));
   boatUpgrades(k, g, filled, L, W, 1.0);
   g.name = 'trawler';
@@ -138,12 +144,16 @@ export function boatUpgrades(k: BuildKit, g: THREE.Group, filled: FilledSlots, L
     g.add(at(k.mesh(CYL(0.05, L * 0.75, 6), PALETTE.wood), L * 0.1, deck + L * 0.37, 0));
     const sail = new THREE.BufferGeometry();
     const h = L * 0.65;
-    sail.setAttribute('position', new THREE.Float32BufferAttribute([L * 0.12, deck + 0.3, 0, L * 0.12, deck + 0.3 + h, 0, -L * 0.3, deck + 0.35, 0], 3));
+    sail.setAttribute(
+      'position',
+      new THREE.Float32BufferAttribute([L * 0.12, deck + 0.3, 0, L * 0.12, deck + 0.3 + h, 0, -L * 0.3, deck + 0.35, 0], 3),
+    );
     sail.computeVertexNormals();
     g.add(k.mesh(sail, '#e9e2cc', { doubleSide: true }));
   }
   if (filled.has('plating'))
-    for (const z of [-1, 1]) g.add(at(k.mesh(box(L * 0.7, 0.3, 0.05), '#5a6066', { metalness: 0.5 }), -L * 0.05, deck * 0.25, z * (W / 2 + 0.03)));
+    for (const z of [-1, 1])
+      g.add(at(k.mesh(box(L * 0.7, 0.3, 0.05), '#5a6066', { metalness: 0.5 }), -L * 0.05, deck * 0.25, z * (W / 2 + 0.03)));
   if (filled.has('hook')) {
     g.add(at(k.mesh(box(0.1, deck + 1.2, 0.1), PALETTE.steel), -L * 0.42, (deck + 1.2) / 2, W * 0.3));
     g.add(at(k.mesh(box(1.0, 0.08, 0.08), PALETTE.steel), -L * 0.42 - 0.4, deck + 1.2, W * 0.3));
@@ -159,7 +169,9 @@ export function decal(k: BuildKit, g: THREE.Group, id: string, L: number, W: num
     if (id === 'stripe') g.add(at(k.mesh(box(L * 0.85, 0.14, 0.02), '#f1ede0'), 0, y, side));
     else if (id === 'flames')
       for (let i = 0; i < 4; i++)
-        g.add(at(k.mesh(new THREE.ConeGeometry(0.16, 0.7, 3), i % 2 ? '#e8761c' : '#f4c430'), L * 0.3 - i * 0.32, y, side, 0, 0, Math.PI / 2));
+        g.add(
+          at(k.mesh(new THREE.ConeGeometry(0.16, 0.7, 3), i % 2 ? '#e8761c' : '#f4c430'), L * 0.3 - i * 0.32, y, side, 0, 0, Math.PI / 2),
+        );
     else if (id === 'number') g.add(at(k.mesh(CYL(0.32, 0.02, 16), '#f1ede0'), 0, y, side, 0, Math.PI / 2));
     else if (id === 'skull') {
       g.add(at(k.mesh(CYL(0.26, 0.02, 12), '#f1ede0'), 0, y + 0.06, side, 0, Math.PI / 2));

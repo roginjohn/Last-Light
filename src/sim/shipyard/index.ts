@@ -55,7 +55,6 @@ export interface Shipyard {
   version(): number;
 }
 
-
 /**
  * The shipyard (B49, GAME_PLAN §13–14): a claimed place at Gull Bay (its outpost) with a trawler's
  * hulk on the slipway. Each stage is paid for (the backpack, then the yard's stash), needs

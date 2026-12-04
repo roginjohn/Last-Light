@@ -76,11 +76,13 @@ export function registerOutposts(
   const mobiles = () => {
     const g = getGarage(sim);
     if (!g) return [];
-    return g.vehicles().flatMap((x) =>
-      g.defOf(x.vehicle)?.outpost && x.at && g.missing(x.uid).length === 0
-        ? [{ id: `vehicle-${x.uid}`, uid: x.uid, name: x.name, x: x.at.x, z: x.at.z }]
-        : [],
-    );
+    return g
+      .vehicles()
+      .flatMap((x) =>
+        g.defOf(x.vehicle)?.outpost && x.at && g.missing(x.uid).length === 0
+          ? [{ id: `vehicle-${x.uid}`, uid: x.uid, name: x.name, x: x.at.x, z: x.at.z }]
+          : [],
+      );
   };
   const mobile = (id: string) => mobiles().find((m) => m.id === id);
   /** The mobile outpost Rook is aboard or beside (its position is kept once a second underway). */

@@ -12,6 +12,8 @@ export interface VehicleHudView {
   lights: boolean | null;
   /** The trailer behind, if any. */
   towing: string | null;
+  /** A boat with a sail (B49): whether it's up; left out without one. */
+  sail?: boolean;
   /**
    * On the water (B37, mockup 24): speed in knots instead, the outboard's line ('"Gull" · Mk II
    * outboard'), how loud it is, fuel as a share with minutes left, the hull and the cargo.

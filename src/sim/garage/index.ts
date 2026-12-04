@@ -281,7 +281,10 @@ export function registerGarage(sim: Simulation, content: Content, inventory: Inv
   };
   const rename = (ctx: SimContext, uid: number, name: string) => {
     const veh = find(uid);
-    const clean = name.replace(/[^\p{L}\p{N} '.-]/gu, '').trim().slice(0, 20);
+    const clean = name
+      .replace(/[^\p{L}\p{N} '.-]/gu, '')
+      .trim()
+      .slice(0, 20);
     if (!veh || !clean) return refuse(ctx, 'vehicle');
     veh.name = clean;
     bump();

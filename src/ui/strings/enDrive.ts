@@ -40,6 +40,18 @@ export const EN_DRIVE = {
     slots: (used: number, size: number) => `${used} / ${size} slots`,
     outboard: (name: string, engine: string) => (engine ? `"${name}" · ${engine}` : `"${name}"`),
     boatHints: 'Space slow down · E get out beside a jetty or the shore',
+    // B49: the sail, the bunk, the net.
+    sail: 'Sail',
+    sailUp: 'Under sail · silent',
+    sailHint: 'C sail',
+    sleep: 'Sleep aboard until dawn',
+    haul: (left: number) => `Haul the net (${left} left today)`,
+    winchWhy: {
+      night: 'No netting after dark',
+      shallow: 'Too shallow for the net here',
+      done: 'The net has been hauled enough for today',
+      worn: 'The net winch is worn out. Mend it at the Dock',
+    } as Record<string, string>,
     condition: 'Condition',
     towing: (name: string) => `Towing ${name}`,
     feed: {
@@ -50,6 +62,10 @@ export const EN_DRIVE = {
       noLand: 'Nowhere to step out here: row to the shore or a pier',
       moored: (name: string, on: boolean) => (on ? `${name} is tied up at the mooring` : `${name} isn't tied up: it will drift`),
       hauled: (name: string, place: string) => `${name} hauled to ${place}`,
+      slept: (name: string) => `You sleep aboard ${name}. Dawn`,
+      netted: (count: number, left: number) =>
+        count > 0 ? `The net comes up with ${count} fish${left > 0 ? ` (${left} more hauls today)` : ''}` : 'The net comes up empty',
+      sail: (up: boolean) => (up ? 'Sail up: silent, at the wind’s pace' : 'Sail down'),
     },
   },
 };

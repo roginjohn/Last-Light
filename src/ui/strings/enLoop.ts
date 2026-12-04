@@ -203,7 +203,7 @@ export const EN_LOOP = {
   /** The Garage and vehicles (B34): the tab's name; the rest loads with them (enGarage, enDrive). */
   garage: { tab: 'Garage' },
   /** Driving (B35): the touch buttons' names; the rest loads with driving (enDrive). */
-  drive: { horn: 'Horn', brake: 'Brake', lights: 'Lights' },
+  drive: { horn: 'Horn', brake: 'Brake', lights: 'Lights', sail: 'Sail' },
   /** Water (B26). */
   water: {
     swim: 'Swimming: no weapons, and it wears you out',
