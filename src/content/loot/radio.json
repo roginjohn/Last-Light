@@ -122,6 +122,24 @@
         "weight": 1,
         "min": 1,
         "max": 1
+      },
+      {
+        "item": "pistol-ammo",
+        "weight": 2,
+        "min": 6,
+        "max": 12
+      },
+      {
+        "item": "shells",
+        "weight": 1,
+        "min": 4,
+        "max": 8
+      },
+      {
+        "item": "scope",
+        "weight": 1,
+        "min": 1,
+        "max": 1
       }
     ]
   },
@@ -185,6 +203,18 @@
       },
       {
         "item": "blueprint-armored-truck",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "silencer",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "pistol",
         "weight": 1,
         "min": 1,
         "max": 1

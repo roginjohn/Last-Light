@@ -146,6 +146,14 @@
             {
               "item": "blueprint-armored-truck",
               "count": 1
+            },
+            {
+              "item": "shotgun",
+              "count": 1
+            },
+            {
+              "item": "shells",
+              "count": 8
             }
           ]
         }

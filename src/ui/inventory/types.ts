@@ -20,7 +20,7 @@ export interface SlotView {
   /** 0..1 durability left, or −1 for items that don't wear. */
   wear: number;
   /** Eat, drink or use (B16), or null when it can't be used. */
-  use: 'eat' | 'drink' | 'use' | null;
+  use: 'eat' | 'drink' | 'use' | 'throw' | 'fit' | null;
   /** Extra lines for the details panel (weapon stats). */
   stats: readonly { label: string; value: string }[];
 }

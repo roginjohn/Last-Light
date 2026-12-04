@@ -1,5 +1,6 @@
 import type { FeatureModule } from '../app/featureModule';
 import { createRookVisual, rookAnimation } from '../render/features/player';
+import { arsenalOf } from '../sim/arsenal/hook';
 import { getCombat } from '../sim/combat';
 import { PLAYER_VISUAL, registerPlayer } from '../sim/player';
 
@@ -23,16 +24,26 @@ export const player: FeatureModule = {
         down: combat.isDead(e),
       });
       const id = player.attack.weaponId(e);
+      const ranged = arsenalOf(sim)?.ranged(); // B50: the raised ranged weapon and its ammo
       hud.set(
         hud.weapon,
-        id
+        ranged
           ? {
-              item: id,
-              name: content.items.has(id) ? content.items.get(id).name : id,
-              durability: Math.ceil(player.Attack.durability[e] ?? 0),
-              durabilityMax: content.weapons.get(id).durability,
+              item: ranged.weapon,
+              name: content.items.get(ranged.weapon).name,
+              durability: Math.ceil(ranged.durability),
+              durabilityMax: content.weapons.get(ranged.weapon).durability,
+              ammo: ranged.count,
+              ammoName: content.items.get(ranged.ammo).name,
             }
-          : null,
+          : id
+            ? {
+                item: id,
+                name: content.items.has(id) ? content.items.get(id).name : id,
+                durability: Math.ceil(player.Attack.durability[e] ?? 0),
+                durabilityMax: content.weapons.get(id).durability,
+              }
+            : null,
       );
     });
     setCameraFocus(player.eid);
@@ -45,7 +56,7 @@ export const player: FeatureModule = {
     debugValue('player.state', () => names[player.Player.state[player.eid] ?? 0] ?? '?');
     debugValue('player.stamina', () => Math.round(player.Player.stamina[player.eid] ?? 0));
     debugValue('player.invulnerable', () => player.isInvulnerable(player.eid));
-    debugValue('player.weapon', () => player.attack.weaponId(player.eid) ?? 'fists');
+    debugValue('player.weapon', () => arsenalOf(sim)?.ranged()?.weapon ?? player.attack.weaponId(player.eid) ?? 'fists');
     debugValue('player.durability', () => Math.round(player.Attack.durability[player.eid] ?? 0));
   },
   onInput(input, sim) {

@@ -93,5 +93,25 @@
       }
     ],
     "description": "A garage lift and part slots: craft a bicycle, restore a pickup from a found chassis."
+  },
+  {
+    "id": "forging",
+    "name": "Forging",
+    "requires": ["metalworking"],
+    "cost": [
+      {
+        "item": "scrap-metal",
+        "count": 12
+      },
+      {
+        "item": "machine-parts",
+        "count": 2
+      },
+      {
+        "item": "fuel",
+        "count": 2
+      }
+    ],
+    "description": "A coal forge and an anvil: crossbows, bolts, gunpowder and rounds, pipe bombs, scopes and silencers."
   }
 ]

@@ -68,6 +68,12 @@ export const S = {
   int: v.pipe(v.number(), v.integer()),
   /** A stack in a container slot (or null). */
   slot: v.nullable(
-    v.object({ item: v.string(), count: v.pipe(v.number(), v.integer(), v.minValue(1)), durability: v.pipe(v.number(), v.finite()) }),
+    v.object({
+      item: v.string(),
+      count: v.pipe(v.number(), v.integer(), v.minValue(1)),
+      durability: v.pipe(v.number(), v.finite()),
+      /** A weapon's mods (B50). */
+      mods: v.optional(v.array(v.object({ id: v.string(), left: v.optional(v.pipe(v.number(), v.finite())) }))),
+    }),
   ),
 };

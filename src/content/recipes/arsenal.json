@@ -1,0 +1,412 @@
+[
+  {
+    "id": "pebbles",
+    "name": "Pebbles",
+    "station": "hand",
+    "time": 2,
+    "inputs": [
+      {
+        "item": "stone",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "pebble",
+      "count": 8
+    },
+    "group": "weapon"
+  },
+  {
+    "id": "slingshot",
+    "name": "Slingshot",
+    "station": "workbench-1",
+    "time": 8,
+    "inputs": [
+      {
+        "item": "planks",
+        "count": 1
+      },
+      {
+        "item": "cloth",
+        "count": 1
+      },
+      {
+        "item": "tape",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "slingshot",
+      "count": 1
+    },
+    "group": "weapon"
+  },
+  {
+    "id": "bow",
+    "name": "Hunting bow",
+    "station": "workbench-1",
+    "time": 14,
+    "inputs": [
+      {
+        "item": "planks",
+        "count": 3
+      },
+      {
+        "item": "fiber",
+        "count": 6
+      },
+      {
+        "item": "tape",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "bow",
+      "count": 1
+    },
+    "group": "weapon"
+  },
+  {
+    "id": "arrows",
+    "name": "Arrows",
+    "station": "workbench-1",
+    "time": 6,
+    "inputs": [
+      {
+        "item": "planks",
+        "count": 1
+      },
+      {
+        "item": "nails",
+        "count": 2
+      },
+      {
+        "item": "fiber",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "arrow",
+      "count": 6
+    },
+    "group": "weapon"
+  },
+  {
+    "id": "grip-tape",
+    "name": "Grip tape",
+    "station": "workbench-1",
+    "time": 4,
+    "inputs": [
+      {
+        "item": "tape",
+        "count": 1
+      },
+      {
+        "item": "cloth",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "grip-tape",
+      "count": 1
+    },
+    "group": "weapon"
+  },
+  {
+    "id": "nail-wrap",
+    "name": "Nail wrap",
+    "station": "workbench-1",
+    "time": 6,
+    "inputs": [
+      {
+        "item": "nails",
+        "count": 10
+      },
+      {
+        "item": "wire",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "nail-wrap",
+      "count": 1
+    },
+    "group": "weapon"
+  },
+  {
+    "id": "firecracker",
+    "name": "Firecrackers",
+    "station": "workbench-1",
+    "time": 5,
+    "inputs": [
+      {
+        "item": "gunpowder",
+        "count": 1
+      },
+      {
+        "item": "fiber",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "firecracker",
+      "count": 3
+    },
+    "group": "weapon"
+  },
+  {
+    "id": "molotov",
+    "name": "Molotov",
+    "station": "hand",
+    "time": 4,
+    "inputs": [
+      {
+        "item": "bottle",
+        "count": 1
+      },
+      {
+        "item": "fuel",
+        "count": 1
+      },
+      {
+        "item": "cloth",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "molotov",
+      "count": 1
+    },
+    "group": "weapon"
+  },
+  {
+    "id": "bottle",
+    "name": "Empty bottle",
+    "station": "forge",
+    "time": 6,
+    "inputs": [
+      {
+        "item": "glass",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "bottle",
+      "count": 1
+    },
+    "group": "material"
+  },
+  {
+    "id": "gunpowder",
+    "name": "Gunpowder",
+    "station": "forge",
+    "time": 10,
+    "inputs": [
+      {
+        "item": "compost",
+        "count": 2
+      },
+      {
+        "item": "logs",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "gunpowder",
+      "count": 2
+    },
+    "group": "material"
+  },
+  {
+    "id": "crossbow",
+    "name": "Crossbow",
+    "station": "forge",
+    "time": 24,
+    "inputs": [
+      {
+        "item": "planks",
+        "count": 3
+      },
+      {
+        "item": "scrap-metal",
+        "count": 6
+      },
+      {
+        "item": "wire",
+        "count": 2
+      },
+      {
+        "item": "machine-parts",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "crossbow",
+      "count": 1
+    },
+    "group": "weapon"
+  },
+  {
+    "id": "bolts",
+    "name": "Crossbow bolts",
+    "station": "forge",
+    "time": 8,
+    "inputs": [
+      {
+        "item": "scrap-metal",
+        "count": 2
+      },
+      {
+        "item": "planks",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "bolt",
+      "count": 6
+    },
+    "group": "weapon"
+  },
+  {
+    "id": "pistol-ammo",
+    "name": "Pistol rounds",
+    "station": "forge",
+    "time": 12,
+    "inputs": [
+      {
+        "item": "scrap-metal",
+        "count": 1
+      },
+      {
+        "item": "gunpowder",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "pistol-ammo",
+      "count": 8
+    },
+    "group": "weapon"
+  },
+  {
+    "id": "shells",
+    "name": "Shotgun shells",
+    "station": "forge",
+    "time": 12,
+    "inputs": [
+      {
+        "item": "scrap-metal",
+        "count": 1
+      },
+      {
+        "item": "gunpowder",
+        "count": 1
+      },
+      {
+        "item": "cloth",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "shells",
+      "count": 4
+    },
+    "group": "weapon"
+  },
+  {
+    "id": "rifle-ammo",
+    "name": "Rifle rounds",
+    "station": "forge",
+    "time": 14,
+    "inputs": [
+      {
+        "item": "scrap-metal",
+        "count": 2
+      },
+      {
+        "item": "gunpowder",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "rifle-ammo",
+      "count": 6
+    },
+    "group": "weapon"
+  },
+  {
+    "id": "pipe-bomb",
+    "name": "Pipe bomb",
+    "station": "forge",
+    "time": 16,
+    "inputs": [
+      {
+        "item": "scrap-metal",
+        "count": 2
+      },
+      {
+        "item": "gunpowder",
+        "count": 3
+      },
+      {
+        "item": "tape",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "pipe-bomb",
+      "count": 1
+    },
+    "group": "weapon"
+  },
+  {
+    "id": "scope",
+    "name": "Scope",
+    "station": "forge",
+    "time": 18,
+    "inputs": [
+      {
+        "item": "glass",
+        "count": 2
+      },
+      {
+        "item": "scrap-metal",
+        "count": 2
+      },
+      {
+        "item": "electronics",
+        "count": 1
+      }
+    ],
+    "output": {
+      "item": "scope",
+      "count": 1
+    },
+    "group": "weapon"
+  },
+  {
+    "id": "silencer",
+    "name": "Silencer",
+    "station": "forge",
+    "time": 18,
+    "inputs": [
+      {
+        "item": "scrap-metal",
+        "count": 3
+      },
+      {
+        "item": "machine-parts",
+        "count": 1
+      },
+      {
+        "item": "cloth",
+        "count": 2
+      }
+    ],
+    "output": {
+      "item": "silencer",
+      "count": 1
+    },
+    "group": "weapon"
+  }
+]

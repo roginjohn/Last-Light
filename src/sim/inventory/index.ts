@@ -87,6 +87,8 @@ export interface Inventory {
   bump(): void;
   /** A fresh item's wear: a weapon's durability, a flashlight's charge, a part's durability, else 0 (crafted items, B18). */
   wearOf(item: string): number;
+  /** Whether the ranged weapon (B50) is in Rook's hands instead of the melee one. */
+  raised(): boolean;
   rules: ItemRules;
 }
 
@@ -119,6 +121,9 @@ export function registerInventory(
     return item.equip ?? null;
   };
   const PRIMARY = EQUIP_SLOTS.indexOf('primary');
+  const RANGED = EQUIP_SLOTS.indexOf('ranged');
+  let raised = false; // the ranged weapon in hand (B50)
+  const isRaised = () => raised && !!equipment.slots[RANGED];
   const backpack = new Container('backpack', cfg.backpackSlots);
   const stash = opts.stash ? new Container('stash', cfg.stashSlots) : null;
   const equipment = new Container('equipment', EQUIP_SLOTS.length, (id, slot) => slotOf(id) === EQUIP_SLOTS[slot]);
@@ -169,14 +174,33 @@ export function registerInventory(
     player.attack.cancel(e);
     player.attack.restore(e, index, p?.durability ?? 0);
   };
+  /** A melee weapon's mods (B50: grip tape, nails) change the swing's stamina and damage while it's in hand. */
+  let modsKey = '';
+  const applyMods = () => {
+    const p = equipment.slots[PRIMARY];
+    const key = p?.mods?.map((m) => m.id).join() ?? '';
+    if (key === modsKey) return;
+    modsKey = key;
+    const list = (p?.mods ?? []).flatMap((m) => {
+      const mod = items.has(m.id) ? items.get(m.id).mod : undefined;
+      return [
+        ...(mod?.damage ? [{ stat: 'swing.damage' as const, op: 'mul' as const, value: mod.damage }] : []),
+        ...(mod?.stamina ? [{ stat: 'swing.stamina' as const, op: 'mul' as const, value: mod.stamina }] : []),
+      ];
+    });
+    if (list.length) mods.set('weapon:mods', list);
+    else mods.remove('weapon:mods');
+  };
 
   const run = (op: InventoryOp): boolean => {
     syncWear();
     const changed = dispatch(op);
     if (changed) {
       wield();
+      applyMods();
       version++;
     }
+    if (!equipment.slots[RANGED]) raised = false;
     return changed;
   };
 
@@ -216,11 +240,24 @@ export function registerInventory(
       sim.events.emit('inventory/use', { item: s.item, from: from === stash ? 'stash' : 'backpack', slot });
       return false;
     }
-    return moveStack(from, slot, equipment, EQUIP_SLOTS.indexOf(target), rules) > 0;
+    const moved = moveStack(from, slot, equipment, EQUIP_SLOTS.indexOf(target), rules) > 0;
+    // Wielding a weapon puts it in hand (B50): a ranged one is raised, a melee one lowers it.
+    if (moved && target === 'ranged') raised = true;
+    else if (moved && target === 'primary') raised = false;
+    return moved;
   };
 
-  /** The next weapon after the one in hand: bound ones first (in key order), then the backpack's. */
+  /**
+   * Swap (B50): with a ranged weapon worn, it toggles between it and the melee weapon in the belt
+   * (quickbar keys pick another melee weapon); without one, the next melee weapon.
+   */
   const cycle = (): boolean => {
+    if (!equipment.slots[RANGED]) return cycleMelee();
+    raised = !raised;
+    return true;
+  };
+  /** The next weapon after the one in hand: bound ones first (in key order), then the backpack's. */
+  const cycleMelee = (): boolean => {
     const isWeapon = (id: string) => slotOf(id) === 'primary';
     const order = [
       ...quickbar.filter((id) => id && isWeapon(id)),
@@ -241,7 +278,10 @@ export function registerInventory(
   const select = (key: number): boolean => {
     const id = quickbar[key - 1];
     if (!id) return false;
-    if (equipment.slots.some((s) => s?.item === id)) return false; // already in hand / worn
+    // The worn ranged weapon is raised (B50); the melee one in the belt lowers it.
+    if (equipment.slots[RANGED]?.item === id) return !raised && (raised = true);
+    if (equipment.slots[PRIMARY]?.item === id) return raised && !(raised = false);
+    if (equipment.slots.some((s) => s?.item === id)) return false; // already worn
     const slot = backpack.slots.findIndex((s) => s?.item === id);
     if (slot < 0) return false;
     return use(backpack, slot);
@@ -266,7 +306,9 @@ export function registerInventory(
     const weapon = equipment.slots[PRIMARY];
     if (weapon) bag.slots[backpack.size] = weapon;
     equipment.slots[PRIMARY] = null;
+    raised = false;
     wield();
+    applyMods();
     version++;
     if (bag.used === 0) return;
     bags.push({ x: d.x, z: d.z, items: bag });
@@ -286,6 +328,7 @@ export function registerInventory(
     });
     if (moved === 0) return false;
     wield();
+    applyMods();
     version++;
     const complete = bag.items.used === 0;
     sim.events.emit('inventory/bagRecovered', { x: bag.x, z: bag.z, complete });
@@ -363,8 +406,13 @@ export function registerInventory(
       if (left < count) version++;
       return left;
     },
-    bump: () => void version++,
+    bump: () => {
+      applyMods();
+      if (!equipment.slots[RANGED]) raised = false;
+      version++;
+    },
     wearOf: durabilityOf,
+    raised: isRaised,
     hasTool: (tool) => [backpack, equipment].some((c) => c.slots.some((s) => !!s && items.has(s.item) && items.get(s.item).tool === tool)),
     rules,
   };
@@ -381,16 +429,19 @@ export function registerInventory(
         quickbar: [...quickbar],
         bags: bags.map((b) => ({ x: b.x, z: b.z, items: slots(b.items) })),
         drops: drops.map((d) => ({ x: d.x, z: d.z, age: d.age, items: slots(d.items) })),
+        raised: isRaised(),
       };
     },
     load: (d) => {
       fill(backpack, d.backpack);
       if (stash && d.stash) fill(stash, d.stash);
-      equipment.slots.forEach((_, i) => (equipment.slots[i] = d.equipment[i] ? { ...d.equipment[i] } : null));
+      fill(equipment, d.equipment.slice(0, equipment.size));
       d.quickbar.slice(0, 5).forEach((id, i) => (quickbar[i] = id));
       bags.splice(0, bags.length, ...d.bags.map((b) => bagOf(b.x, b.z, b.items)));
       drops.splice(0, drops.length, ...d.drops.map((b) => ({ ...bagOf(b.x, b.z, b.items), age: b.age })));
+      raised = d.raised ?? false;
       wield();
+      applyMods();
       version++;
     },
   });

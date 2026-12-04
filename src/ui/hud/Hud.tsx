@@ -184,6 +184,11 @@ function WeaponAndQuickbar({ hud }: { hud: HudStore }): JSX.Element {
         {w ? <ItemIcon item={w.item} category="weapon" /> : <span aria-hidden="true" />}
         <div>{w?.name ?? EN.fists}</div>
         {w ? <Bar label="Durability" value={w.durability} max={w.durabilityMax} color="var(--ll-good)" /> : <div />}
+        {w?.ammo !== undefined && (
+          <small class={`ll-weapon-ammo${w.ammo === 0 ? ' out' : ''}`} data-ammo={w.ammo}>
+            {EN.ammo(w.ammo, w.ammoName ?? '')}
+          </small>
+        )}
       </section>
       <ol class="ll-quickbar" aria-label="Quickbar">
         {quick.map((q) => (

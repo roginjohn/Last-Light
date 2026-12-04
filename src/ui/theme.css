@@ -428,6 +428,14 @@
 .ll-weapon svg {
   grid-row: span 2;
 }
+.ll-weapon-ammo {
+  grid-column: 2;
+  color: var(--ll-muted);
+  font-variant-numeric: tabular-nums;
+}
+.ll-weapon-ammo.out {
+  color: var(--ll-bad, #e06c5a);
+}
 .ll-quickbar {
   display: flex;
   gap: 8px;

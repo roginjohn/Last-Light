@@ -40,5 +40,53 @@
     "weight": 2.6,
     "description": "Heavy and slow. Also chops trees.",
     "tool": "axe"
+  },
+  {
+    "id": "slingshot",
+    "name": "Slingshot",
+    "category": "weapon",
+    "stack": 1,
+    "weight": 0.3,
+    "description": "Forked stick and rubber. Pebbles cost nothing and make no sound. Staggers more than it kills."
+  },
+  {
+    "id": "bow",
+    "name": "Hunting bow",
+    "category": "weapon",
+    "stack": 1,
+    "weight": 1.2,
+    "description": "A recurve and a quiver. Silent, strong at range; you can find most arrows again."
+  },
+  {
+    "id": "crossbow",
+    "name": "Crossbow",
+    "category": "weapon",
+    "stack": 1,
+    "weight": 3.0,
+    "description": "Forged steel limbs. Slow to load, quiet, and a bolt goes through armor and the one behind."
+  },
+  {
+    "id": "pistol",
+    "name": "Pistol",
+    "category": "weapon",
+    "stack": 1,
+    "weight": 0.9,
+    "description": "A police sidearm. Quick shots, but every one is heard across the block."
+  },
+  {
+    "id": "shotgun",
+    "name": "Shotgun",
+    "category": "weapon",
+    "stack": 1,
+    "weight": 3.2,
+    "description": "Pump action. Stops a crowd at the door. Everyone in a mile hears it."
+  },
+  {
+    "id": "rifle",
+    "name": "Hunting rifle",
+    "category": "weapon",
+    "stack": 1,
+    "weight": 3.8,
+    "description": "Bolt action. Reaches farthest and punches through armor. Loudest thing you own."
   }
 ]

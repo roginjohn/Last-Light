@@ -4,13 +4,13 @@
 
 ## Current state
 - **Milestone:** Milestone M5 · Depth (B40–B51) is under way. Milestone M4 · World and travel (B31–B39) is built. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B49 · Shipyard, trawler, full vehicles (done). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
+- **Last completed batch:** B50 · Full weapons (done). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
 - **GitHub CI can't run right now:** GitHub won't start the CI job: "recent account payments have failed or your spending limit needs to be increased" (Settings → Billing & plans). At your request B31–B33 were merged (PR #40) on the local checks alone, and each batch since is merged the same way: the full verify, maintenance and single-core e2e run here first.
 - **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
 - **Waiting on you: the driving feel gate (B35).** Drive the pickup and the motorbike on the live build: on the road, off it, into a crowd, and turn round with the stick pointing behind you. Does it feel good? If not, what's wrong: too slidey, too stiff, too slow, the camera? (If it can't be made to feel right, the plan's fallback is a physics engine for vehicles.) A quick way in: `?debug=1`, then in the console `__lastLight.vehicleReady('pickup')` or `('motorbike')` beside you.
 - **Waiting on you: the boat feel gate (B36).** Row on Mirror Lake and the Alder River: pull away from the pier, turn, run into the shallows, tie up at the pier and leave one loose to watch it drift. Does rowing feel right (too slow, too twitchy, too tiring)? Does the bob and roll read as water? A quick way in: `?debug=1`, then `__lastLight.vehicleReady('rowboat')` or `('raft')` and walk to the Mirror Lake pier (the boat waits at its end).
 - **Waiting on you: G4, finish a short campaign.** Pause → Save → New game → **Custom**, set *Relay masts to repair* to 1 or 2 (shorter days if you like), Start. Find the masts (map), repair them (2 electronics, 3 wire, 1 battery each; hold E; it's loud), hold out through the Final Night two nights later, and be home at dawn. Was it worth it? Too long, too short, too hard? A quick way in: `?debug=1`, then `__lastLight.repairMast('relay-mast-1')`.
-- **Next batch:** **B50 · Full weapons**, when you say go. The budgets were raised in B49 at your go-ahead (ADR 0054): startup 247.4 of 262 kB, all JS 428.1 of 520 kB.
+- **Next batch:** **B51 · Base levels and decor**, when you say go. Budgets (ADR 0054): startup 249.3 of 262 kB, all JS 437.6 of 520 kB.
 - **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
@@ -20,6 +20,15 @@
   - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
   - Did crafting and building costs, and food and water, feel right?
   I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) alongside the next batches.
+  - New in B50: the full weapon roster.
+    - **Ranged weapons** go in the Ranged slot (right-click or Wield one) and the swap key (X, or the touch Swap button) raises and lowers them; Attack draws and shoots toward the nearest zombie in front of you. The ammo left is on the weapon card.
+    - **Quiet:** the slingshot (craft pebbles by hand), the bow (arrows at the workbench) and the crossbow (the forge; bolts go through armor). Arrows, bolts and pebbles can often be picked up where they stopped.
+    - **Loud:** the pistol, the shotgun and the rifle. Every shot is heard far beyond any zombie and pulls the roaming hordes toward you, and it makes the night bigger. Ammo is rare: police lockers and the armory, camps, supply drops, or the forge.
+    - **Throwables** (use them from the backpack; they fly toward your aim): a bottle to lure, a firecracker that keeps crackling, a molotov's patch of fire, a pipe bomb (2 s fuse; stand back).
+    - **Mods** (use them with the weapon in hand): grip tape (less stamina), a nail wrap (bat or crowbar), a scope (range), a silencer (12 quiet shots).
+    - **The forge** (Crafting → Tech → Forging, after Metalworking): gunpowder from compost and logs, every round, the crossbow, the pipe bomb, the scope and the silencer.
+
+    Does each weapon earn its place? Are guns worth their noise? A quick way in: `?debug=1`, then `__lastLight.arsenalKit('rifle', 20)` (or `'bow'`, `'shotgun'`…) raises one with ammo and gives you a throwable of each kind; `__lastLight.spawnZombie('walker', 8, 0)` puts a target in front of you.
   - New in B49: the shipyard, the trawler and the full vehicle roster.
     - **The Gull Bay shipyard** (south of Gull Bay, a new outpost to claim) has a trawler's hulk on its slipway. Hold E at the hulk to start a stage: patch the hull, rebuild the engine, raise the wheelhouse. Each stage needs Metalworking and its materials (from your backpack, then the yard's stash), and each is done at the next dawn. On the third dawn she slides into the sea.
     - **The trawler** is a mobile outpost: fast travel to her from the map puts you at the wheel, and travelling away leaves her at anchor. She has a bunk (hold E, stopped, at dusk or night, to sleep to dawn) and a fish hold. The net winch (Dock) hauls a net of fish by day over deep water, three times a day.
@@ -78,6 +87,41 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B50 · Full weapons (2026-12-04)
+**Done** (ADR 0055). Every weapon has a niche, tested as a table.
+- **Six ranged weapons** in the Ranged slot, raised and lowered by the swap key (lowering returns to the same melee weapon; the raised hand is saved):
+  - the slingshot (cheapest, quietest, 60% of pebbles back);
+  - the bow (quiet, arrows crafted and recovered);
+  - the crossbow (hardest quiet hit, half the target's armor ignored, through one body);
+  - the pistol (fastest);
+  - the shotgun (8 pellets over 24°: the most bodies a shot);
+  - the rifle (48 m, through two bodies, 80% armor ignored).
+- **Shots:**
+  - a draw then a shot, Rook slowed while raised, aim assist (7° of the aim, 40° without);
+  - projectiles swept each tick, stopped by walls, hit through the usual combat (crit, knockback, stagger, rewards);
+  - a dry click without ammo; wear per shot, and a broken weapon drops the hand to melee.
+- **Noise:** a gun's shot (55–95) is Rook's noise, beyond every zombie's hearing and in the roaming hordes' (160 m); the bow and slingshot stay under half a walker's hearing; a silencer quarters it for 12 shots.
+- **Throwables:** the bottle (lure), the firecracker (6 s of crackling), the molotov (a burning patch; kills count as traps) and the pipe bomb (2 s fuse, 150 at the centre, walls shield, Rook takes half).
+- **Mods** on the weapon's stack (saved): grip tape, a nail wrap, a scope and the silencer; fitted from the backpack to the weapon in hand; a mod that fits nothing isn't used up.
+- **The forge** (tech Forging, after Metalworking): gunpowder, rounds, shells, the crossbow and bolts, the pipe bomb, scope, silencer and bottles. The workbench makes the slingshot, bow, arrows, grip tape, nail wrap and firecrackers; pebbles and the molotov are by hand.
+- **Loot:** the pistol, rounds and gunpowder in police lockers; the shotgun and shells in the armory; the rifle and bow at camps; shells and the scope in supply drops; the silencer in sealed cases; bottles in trash and houses; firecrackers in trunks and shops.
+- **On screen:** the weapon in Rook's hand, streaks and tracers, a muzzle flash, throw arcs, a blinking pipe bomb, flames, sparks, a blast's flash and smoke, the forge; ammo on the weapon card and the touch Attack button; Throw and Fit verbs and shot stats in the inventory; feed lines; sounds from the existing takes.
+- Touch aim's reach now counts only melee weapons (the rifle's 48 m would have swamped it).
+
+**Verified**
+- 740 unit tests pass. New for B50 (19):
+  - swap and fire; a dry click; walls stop shots and an arrow is dropped; the rifle's pierce and the shotgun's spread; the crossbow's armor pierce; a weapon breaks;
+  - **guns emit noise that pulls hordes:** a rifle shot turns a roaming horde, a bow shot at the same spot doesn't; every gun is heard beyond every zombie's hearing, quiet weapons under half a walker's; the silencer wears out;
+  - throwables: the bottle lands where aimed, the firecracker draws a walker, the molotov burns, the pipe bomb hits a crowd;
+  - mods: grip tape and nails, a scope's range; mods, wear and the raised hand in the save;
+  - **every weapon has a niche** (the table) and every throwable kind is distinct;
+  - **ammo crafting:** workbench → Metalworking → Forging, the forge placed, gunpowder then pistol rounds;
+  - the debug kit.
+- A new e2e test (the arsenal): a pistol raised with 12 rounds on the HUD, a shot spends one and warns in the feed, the swap key lowers it.
+- E2E_RESULTS_PLACEHOLDER
 
 ---
 

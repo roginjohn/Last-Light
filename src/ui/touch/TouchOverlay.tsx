@@ -84,7 +84,15 @@ function Arc({ hud, k, right, held }: { hud: HudStore; k: number; right: boolean
   const D = EN.drive;
   return (
     <>
-      <ArcButton action="attack" k={k} right={right} held={held.has('attack')} label={driving ? D.horn : T.attack} primary>
+      <ArcButton
+        action="attack"
+        k={k}
+        right={right}
+        held={held.has('attack')}
+        label={driving ? D.horn : weapon?.ammo !== undefined ? `${T.attack} · ${weapon.ammo}` : T.attack}
+        name={driving ? D.horn : T.attack}
+        primary
+      >
         <b>{driving ? D.horn : T.attack}</b>
       </ArcButton>
       <ArcButton action="dodge" k={k} right={right} held={held.has('dodge')} label={driving ? D.brake : T.dodge}>

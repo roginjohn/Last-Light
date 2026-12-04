@@ -2,13 +2,16 @@ import * as v from 'valibot';
 import { S } from '../persist';
 import { Container, type Stack } from './containers';
 
+/** A stack copied, its mods too (B50). */
+const copy = (x: Stack): Stack => (x.mods ? { ...x, mods: x.mods.map((m) => ({ ...m })) } : { ...x });
+
 /** A container's slots as plain data (B21). */
-export const slots = (c: Container): (Stack | null)[] => c.slots.map((x) => (x ? { ...x } : null));
+export const slots = (c: Container): (Stack | null)[] => c.slots.map((x) => (x ? copy(x) : null));
 
 /** Puts saved slots back into a container (it grows to fit). */
 export function fill(c: Container, list: readonly (Stack | null)[]): void {
   c.grow(list.length);
-  c.slots.forEach((_, i) => (c.slots[i] = list[i] ? { ...list[i] } : null));
+  c.slots.forEach((_, i) => (c.slots[i] = list[i] ? copy(list[i]) : null));
 }
 
 /** A bag or drop on the ground, back from a save. */
@@ -27,4 +30,6 @@ export const InventorySave = v.object({
   quickbar: v.array(v.string()),
   bags: v.array(Bag),
   drops: v.array(v.object({ ...Bag.entries, age: S.num })),
+  /** The ranged weapon is in Rook's hands (B50). */
+  raised: v.optional(v.boolean()),
 });

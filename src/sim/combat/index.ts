@@ -50,6 +50,8 @@ export interface StrikeStats {
   stagger: number;
   critChance: number;
   feedback: FeedbackTier;
+  /** Share of the target's armor ignored (B50: bolts, rifle rounds, blasts). */
+  armorPierce?: number;
 }
 
 export interface Combat {
@@ -83,6 +85,11 @@ export interface Combat {
    * any other (the player goes down and gets up at home).
    */
   hurt(ctx: SimContext, target: number, amount: number, cause?: 'trap' | 'internal'): void;
+  /**
+   * Lands a blow on `target` from `attacker` pushed along (nx, nz), with no reach or wall check (B50:
+   * a projectile that got there, a blast). Returns whether it landed (alive and not immune).
+   */
+  land(ctx: SimContext, attacker: number, target: number, nx: number, nz: number, w: StrikeStats): boolean;
 }
 
 const combats = new WeakMap<Simulation, Combat>();
@@ -142,6 +149,11 @@ export function getCombat(sim: Simulation, content: Content): Combat {
       Health.hp[t] = Health.hp[t]! - amount;
       if (Health.hp[t]! <= 0) die(ctx, t, cause);
     },
+    land(ctx, attacker, t, nx, nz, w) {
+      if (!hasComponent(ctx.world, t, Health) || isDead(t) || Defense.immune[t]) return false;
+      applyHit(ctx, attacker, t, nx, nz, w);
+      return true;
+    },
     hitOne(ctx, attacker, t, w) {
       if (!hasComponent(ctx.world, t, Health) || isDead(t) || Defense.immune[t]) return false;
       const dx = Transform.x[t]! - Transform.x[attacker]!,
@@ -189,7 +201,7 @@ export function getCombat(sim: Simulation, content: Content): Combat {
 
   function applyHit(ctx: SimContext, attacker: number, t: number, nx: number, nz: number, w: StrikeStats): void {
     // Damage pipeline (BUILD_PLAN.md §5.7): armor → damage type → crit → stagger → death.
-    const armor = Defense.armor[t]! * (w.damageType === 'blunt' ? 1 - rules.bluntArmorPierce : 1);
+    const armor = Defense.armor[t]! * (w.damageType === 'blunt' ? 1 - rules.bluntArmorPierce : 1) * (1 - (w.armorPierce ?? 0));
     const crit = ctx.rng.next() < w.critChance;
     const damage = w.damage * (crit ? rules.critMultiplier : 1) * (1 - armor);
     Health.hp[t] = Health.hp[t]! - damage;

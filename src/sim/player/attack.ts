@@ -31,6 +31,27 @@ export interface AttackInput {
   aimZ: number;
 }
 
+/**
+ * A ranged hand (B50): while `active`, the attack input draws and fires it instead of swinging.
+ * The lazily loaded arsenal sets it. `busy` is true while drawing or between shots (Rook faces
+ * `A.dirX/dirZ` and moves slower); a dodge cancels it.
+ */
+export interface RangedHand {
+  active(e: number): boolean;
+  step(
+    ctx: SimContext,
+    e: number,
+    input: AttackInput,
+    P: StaminaStores,
+    tuning: Content['balance']['player'],
+    facing: number,
+    dodging: boolean,
+  ): void;
+  busy(e: number): boolean;
+  cancel(e: number): void;
+  moveScale: number;
+}
+
 interface WeaponTiming {
   stats: StrikeStats;
   windup: number;
@@ -52,6 +73,8 @@ export class PlayerAttack {
   private readonly unarmed: WeaponTiming;
 
   private readonly mods: Modifiers;
+  /** The ranged hand, once the arsenal (B50) has loaded. */
+  ranged: RangedHand | null = null;
 
   constructor(
     sim: Simulation,
@@ -101,16 +124,22 @@ export class PlayerAttack {
   }
 
   swinging(e: number): boolean {
-    return this.A.time[e]! >= 0;
+    return this.A.time[e]! >= 0 || !!this.ranged?.busy(e);
+  }
+
+  /** Movement speed scale now: slower while swinging, drawing or firing. */
+  moveScaleOf(e: number): number {
+    return this.A.time[e]! >= 0 ? this.moveScale : this.ranged?.busy(e) ? this.ranged.moveScale : 1;
   }
 
   /** A dodge may cancel a swing's recovery, but not its wind-up. */
   canDodge(e: number): boolean {
-    return !this.swinging(e) || this.A.struck[e] === 1;
+    return this.A.time[e]! < 0 || this.A.struck[e] === 1;
   }
 
   cancel(e: number): void {
     this.A.time[e] = -1;
+    this.ranged?.cancel(e);
   }
 
   /** Advances the swing; starts a buffered one if Rook is free. `facing` is his yaw. */
@@ -124,6 +153,12 @@ export class PlayerAttack {
     dodging: boolean,
   ): void {
     const A = this.A;
+    if (this.ranged?.active(e)) {
+      A.time[e] = -1; // the melee weapon is on the belt
+      A.buffer[e] = 0;
+      this.ranged.step(ctx, e, input, P, tuning, facing, dodging);
+      return;
+    }
     if (input.attack) A.buffer[e] = tuning.inputBuffer + ctx.dt;
     if (A.time[e]! >= 0) this.advance(ctx, e);
     if (A.time[e]! < 0 && !dodging && A.buffer[e]! > 0) this.start(e, input, P, tuning, facing);

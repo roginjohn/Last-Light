@@ -4,11 +4,19 @@
  * that the total of every item is the same before and after any sequence of operations.
  */
 
+/** A mod fitted to a weapon (B50): its item id, and shots left for one that wears out (a silencer). */
+interface StackMod {
+  id: string;
+  left?: number | undefined;
+}
+
 /** One slot's contents. `durability` is for single items that wear (weapons, tools); 0 otherwise. */
 export interface Stack {
   item: string;
   count: number;
   durability: number;
+  /** Mods fitted to a weapon (B50). */
+  mods?: StackMod[] | undefined;
 }
 
 /** What containers need to know about an item. */

@@ -40,6 +40,9 @@ interface WeaponInfo {
   name: string;
   durability: number;
   durabilityMax: number;
+  /** A raised ranged weapon (B50): its ammo left in the backpack, and the ammo's name. */
+  ammo?: number;
+  ammoName?: string;
 }
 
 interface FeedItem {

@@ -24,6 +24,7 @@ import { TidesBalanceSchema } from './tides';
 import { ShipyardBalanceSchema } from './shipyard';
 import { SitesBalanceSchema } from './sites';
 import { PartSchema, VehiclesBalanceSchema } from './vehicles';
+import { ArsenalBalanceSchema, ModSchema, ShotSchema, ThrowSchema } from './arsenal';
 
 /**
  * Content schemas (BUILD_PLAN.md §3, "content is data"). Every JSON file under `src/content/` is
@@ -64,6 +65,10 @@ export const ItemSchema = v.strictObject({
   blueprint: v.optional(Id),
   /** A vehicle part (B34): its slot kind, the vehicles it fits, quality and durability, and what it adds. */
   part: v.optional(PartSchema),
+  /** A throwable (B50): bottle, firecracker, molotov, pipe bomb. */
+  throw: v.optional(ThrowSchema),
+  /** A weapon mod (B50): grip tape, nails, a scope, a silencer. */
+  mod: v.optional(ModSchema),
 });
 
 /** Combat stats for an item. `id` is the item's id, and that item must have category "weapon". */
@@ -93,8 +98,11 @@ export const WeaponSchema = v.pipe(
     /** Push distance on hit, metres. */
     knockback: NonNegative,
     critChance: Chance,
+    /** Ranged weapons (B50): what a shot is. */
+    shot: v.optional(ShotSchema),
   }),
   v.check((w) => w.windup < w.cooldown, 'windup must be shorter than cooldown'),
+  v.check((w) => (w.class === 'ranged') === !!w.shot, 'ranged weapons (and only they) have a shot'),
 );
 
 const ZOMBIE_VISUALS = ['walker', 'runner', 'brute', 'drowned', 'crawler', 'screamer', 'bloater', 'armored'] as const;
@@ -268,6 +276,8 @@ export const BALANCE_SCHEMAS = {
   sites: v.optional(SitesBalanceSchema),
   /** The shipyard: the trawler's restoration, a stage a day (B49). */
   shipyard: v.optional(ShipyardBalanceSchema),
+  /** Ranged weapons, throwables and mods (B50). */
+  arsenal: v.optional(ArsenalBalanceSchema),
   /** The open world: the map played, tile streaming and the world checks (B22). */
   world: WorldBalanceSchema,
   /** The day/night cycle (B12, GAME_PLAN §2). Phase lengths in real seconds at 1× speed. */
@@ -443,6 +453,7 @@ export { StructureSchema, type Structure } from './build';
 export { RecipeSchema, TechSchema, type Recipe, type Tech } from './crafting';
 export { PerkSchema, type Perk, type Stat } from './progression';
 export { type Part, type Vehicle, type VehicleStat } from './vehicles';
+export { type Throw } from './arsenal';
 export {
   MapSchema,
   type MapDef,
