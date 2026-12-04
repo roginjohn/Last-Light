@@ -50,6 +50,10 @@ export interface Garage {
   /** How many of a part Rook can hand the lift now (the backpack, and the stash at home), and the best one's durability. */
   have(item: string): { count: number; best: number };
   knows(tech: string): boolean;
+  /** Its paint's colour (B49), or undefined: as it came. */
+  paintOf(uid: number): string | undefined;
+  /** Why it can't be repainted (or given that decal) now: no such vehicle, paint or decal, or the cost isn't on hand. */
+  checkLook(uid: number, paint: string, decal: string): GarageRefusal | null;
   /** Rook is at home: the stash's parts can be handed over and lift work started. */
   atHome(): boolean;
   donors: Donors;

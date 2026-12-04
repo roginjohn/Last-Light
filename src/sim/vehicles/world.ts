@@ -22,6 +22,8 @@ export interface CarState extends Car {
   box: number;
   /** A boat's hull on the water (B36). */
   float?: Float;
+  /** Its sail is up (B49): it sails, silent, instead of using its engine or oars. */
+  sail?: boolean;
 }
 
 /** One vehicle's car, its owned record and its definition (the three things most rules need). */

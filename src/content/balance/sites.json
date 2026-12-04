@@ -142,6 +142,10 @@
             {
               "item": "bandage",
               "count": 3
+            },
+            {
+              "item": "blueprint-armored-truck",
+              "count": 1
             }
           ]
         }

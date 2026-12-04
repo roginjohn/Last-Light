@@ -3,8 +3,22 @@
   "install": 20,
   "remove": 10,
   "noise": 10,
-  "max": 4,
+  "max": 8,
   "wornShare": 0.6,
+  "repair": {
+    "cost": [
+      {
+        "item": "scrap-metal",
+        "count": 2
+      },
+      {
+        "item": "tape",
+        "count": 1
+      }
+    ],
+    "share": 0.25,
+    "time": 10
+  },
   "strip": {
     "tool": "wrench",
     "hold": 12,
@@ -338,6 +352,18 @@
           "name": "Crates",
           "kind": "cargo",
           "required": false
+        },
+        {
+          "id": "sail",
+          "name": "Sail",
+          "kind": "sail",
+          "required": false
+        },
+        {
+          "id": "plating",
+          "name": "Hull plating",
+          "kind": "armor",
+          "required": false
         }
       ],
       "description": "A quiet wooden boat for the lake, the calm coast and Flooded Lowtown."
@@ -405,9 +431,274 @@
           "name": "Spotlight",
           "kind": "lights",
           "required": false
+        },
+        {
+          "id": "sail",
+          "name": "Sail",
+          "kind": "sail",
+          "required": false
+        },
+        {
+          "id": "plating",
+          "name": "Hull plating",
+          "kind": "armor",
+          "required": false
+        },
+        {
+          "id": "hook",
+          "name": "Salvage hook",
+          "kind": "hook",
+          "required": false
         }
       ],
       "description": "A fibreglass boat with an outboard: the open sea, the wrecks and the lighthouse isle. Fast, thirsty and loud."
+    },
+    {
+      "id": "van",
+      "name": "Van",
+      "obtained": "restore",
+      "model": "van",
+      "base": {
+        "cargo": 12,
+        "noise": 2,
+        "light": 14
+      },
+      "handling": {
+        "mass": 2400,
+        "length": 5.2,
+        "width": 2.1,
+        "wheelbase": 3.2,
+        "accel": 4.5,
+        "brake": 11,
+        "steer": 0.5,
+        "grip": 5,
+        "reverse": 0.35,
+        "offroad": 0.45,
+        "bed": true,
+        "top": 68
+      },
+      "slots": [
+        {
+          "id": "engine",
+          "name": "Engine",
+          "kind": "engine",
+          "required": true
+        },
+        {
+          "id": "wheels",
+          "name": "Wheels ×4",
+          "kind": "wheels",
+          "required": true
+        },
+        {
+          "id": "battery",
+          "name": "Battery",
+          "kind": "battery",
+          "required": true
+        },
+        {
+          "id": "tank",
+          "name": "Fuel tank",
+          "kind": "tank",
+          "required": true
+        },
+        {
+          "id": "seat",
+          "name": "Seats",
+          "kind": "seat",
+          "required": true
+        },
+        {
+          "id": "hold",
+          "name": "Cargo hold",
+          "kind": "cargo",
+          "required": false
+        },
+        {
+          "id": "ram",
+          "name": "Ram bar",
+          "kind": "ram",
+          "required": false
+        },
+        {
+          "id": "armor",
+          "name": "Armor plates",
+          "kind": "armor",
+          "required": false
+        },
+        {
+          "id": "lights",
+          "name": "Floodlights",
+          "kind": "lights",
+          "required": false,
+          "tech": "electrics"
+        }
+      ],
+      "description": "Slow and road-bound, but it hauls 36 slots and has a bunk: sleep in it, parked, at night."
+    },
+    {
+      "id": "armored-truck",
+      "name": "Armored truck",
+      "obtained": "craft",
+      "frame": "armored-truck-frame",
+      "model": "armored-truck",
+      "base": {
+        "fuel": 1.5,
+        "cargo": 30,
+        "noise": 12,
+        "ram": 1,
+        "armor": 0.35,
+        "light": 14
+      },
+      "handling": {
+        "mass": 6500,
+        "length": 6.2,
+        "width": 2.4,
+        "wheelbase": 3.8,
+        "accel": 3.6,
+        "brake": 9,
+        "steer": 0.45,
+        "grip": 6,
+        "reverse": 0.3,
+        "offroad": 0.55,
+        "top": 58
+      },
+      "slots": [
+        {
+          "id": "engine",
+          "name": "Engine",
+          "kind": "engine",
+          "required": true
+        },
+        {
+          "id": "wheels",
+          "name": "Wheels ×4",
+          "kind": "wheels",
+          "required": true
+        },
+        {
+          "id": "battery",
+          "name": "Battery",
+          "kind": "battery",
+          "required": true
+        },
+        {
+          "id": "tank",
+          "name": "Fuel tank",
+          "kind": "tank",
+          "required": true
+        },
+        {
+          "id": "seat",
+          "name": "Seats",
+          "kind": "seat",
+          "required": true
+        },
+        {
+          "id": "ram",
+          "name": "Plough",
+          "kind": "ram",
+          "required": false
+        },
+        {
+          "id": "armor",
+          "name": "Extra plating",
+          "kind": "armor",
+          "required": false
+        },
+        {
+          "id": "lights",
+          "name": "Floodlights",
+          "kind": "lights",
+          "required": false,
+          "tech": "electrics"
+        }
+      ],
+      "description": "Plated, heavy and slow: it plows through a crowd. Very loud and very thirsty."
+    },
+    {
+      "id": "trawler",
+      "name": "Trawler",
+      "obtained": "restore",
+      "model": "trawler",
+      "station": "dock",
+      "launch": "shipyard-slip",
+      "base": {
+        "cargo": 24,
+        "light": 0
+      },
+      "handling": {
+        "mass": 9000,
+        "length": 11,
+        "width": 3.6,
+        "wheelbase": 6,
+        "accel": 1.4,
+        "brake": 1.2,
+        "steer": 0.45,
+        "grip": 1.6,
+        "reverse": 0.3,
+        "offroad": 1,
+        "draft": 1.2,
+        "sea": "open",
+        "bed": true
+      },
+      "slots": [
+        {
+          "id": "hull",
+          "name": "Hull",
+          "kind": "hull",
+          "required": true
+        },
+        {
+          "id": "engine",
+          "name": "Engine",
+          "kind": "engine",
+          "required": true
+        },
+        {
+          "id": "tank",
+          "name": "Fuel tank",
+          "kind": "tank",
+          "required": true
+        },
+        {
+          "id": "cabin",
+          "name": "Wheelhouse",
+          "kind": "cabin",
+          "required": true
+        },
+        {
+          "id": "crates",
+          "name": "Fish hold",
+          "kind": "cargo",
+          "required": false
+        },
+        {
+          "id": "winch",
+          "name": "Net winch",
+          "kind": "winch",
+          "required": false
+        },
+        {
+          "id": "hook",
+          "name": "Salvage hook",
+          "kind": "hook",
+          "required": false
+        },
+        {
+          "id": "spotlight",
+          "name": "Spotlight",
+          "kind": "lights",
+          "required": false
+        },
+        {
+          "id": "plating",
+          "name": "Hull plating",
+          "kind": "armor",
+          "required": false
+        }
+      ],
+      "description": "Restored at the shipyard over three days. A mobile outpost: a bunk, a 40-slot hold, a net winch, the deep sea."
     }
   ],
   "donors": [
@@ -494,47 +785,34 @@
           "wear": 0.5
         }
       ]
+    },
+    {
+      "id": "moby",
+      "vehicle": "van",
+      "name": "Moby",
+      "place": "Millbrook police station",
+      "x": -176,
+      "z": 64,
+      "rot": 1.5708,
+      "parts": [
+        {
+          "slot": "seat",
+          "item": "bench-seat",
+          "wear": 0.5
+        },
+        {
+          "slot": "hold",
+          "item": "cargo-bed",
+          "wear": 0.4
+        },
+        {
+          "slot": "wheels",
+          "item": "car-wheels",
+          "wear": 0.3
+        }
+      ]
     }
   ],
-  "repair": {
-    "cost": [
-      {
-        "item": "scrap-metal",
-        "count": 2
-      },
-      {
-        "item": "tape",
-        "count": 1
-      }
-    ],
-    "share": 0.25,
-    "time": 10
-  },
-  "drive": {
-    "reach": 2.6,
-    "fuel": "fuel",
-    "litres": 1,
-    "pour": 0.5,
-    "idle": 0.4,
-    "noiseEvery": 0.5,
-    "idleNoise": 0.4,
-    "horn": 60,
-    "hornEvery": 1.5,
-    "ramMin": 3,
-    "ramDamage": 7,
-    "ramBonus": 0.5,
-    "wearPerKm": 0.5,
-    "wearPerHit": 1.2,
-    "wearPerBlow": 1.5,
-    "crashMin": 5,
-    "lightAngle": 0.45,
-    "lightSlow": 0.6,
-    "towAccel": 0.75,
-    "towFuel": 1.3,
-    "safe": 10,
-    "nightWear": 1,
-    "also": ["biodiesel"]
-  },
   "water": {
     "launches": [
       {
@@ -556,6 +834,14 @@
         "name": "Gull Bay jetty",
         "x": 264,
         "z": -81.8,
+        "rot": 1.5708,
+        "sea": true
+      },
+      {
+        "id": "shipyard-slip",
+        "name": "Shipyard slipway",
+        "x": 246,
+        "z": 48,
         "rot": 1.5708,
         "sea": true
       }
@@ -584,6 +870,12 @@
         "name": "Lighthouse isle jetty",
         "x": 279,
         "z": -97
+      },
+      {
+        "id": "shipyard-slip",
+        "name": "Shipyard slipway",
+        "x": 244,
+        "z": 48
       }
     ],
     "moor": 4,
@@ -592,5 +884,101 @@
     "roll": 0.08,
     "settle": 2.5,
     "calm": 1.2
+  },
+  "looks": {
+    "cost": [
+      {
+        "item": "paint-can",
+        "count": 1
+      }
+    ],
+    "paints": [
+      {
+        "id": "rust-red",
+        "name": "Rust red",
+        "color": "#8f3b2c"
+      },
+      {
+        "id": "forest",
+        "name": "Forest green",
+        "color": "#3f5b45"
+      },
+      {
+        "id": "sand",
+        "name": "Sand",
+        "color": "#c9b88f"
+      },
+      {
+        "id": "night",
+        "name": "Night blue",
+        "color": "#2c3a52"
+      },
+      {
+        "id": "bone",
+        "name": "Bone white",
+        "color": "#e6e0cf"
+      },
+      {
+        "id": "hazard",
+        "name": "Hazard orange",
+        "color": "#e8761c"
+      }
+    ],
+    "decals": [
+      {
+        "id": "none",
+        "name": "None"
+      },
+      {
+        "id": "stripe",
+        "name": "Stripe"
+      },
+      {
+        "id": "flames",
+        "name": "Flames"
+      },
+      {
+        "id": "number",
+        "name": "Number"
+      },
+      {
+        "id": "skull",
+        "name": "Skull"
+      }
+    ]
+  },
+  "aboard": {
+    "sleep": 2,
+    "winch": {
+      "hold": 6,
+      "depth": 2,
+      "daily": 3,
+      "wear": 4
+    }
+  },
+  "drive": {
+    "reach": 2.6,
+    "fuel": "fuel",
+    "litres": 1,
+    "pour": 0.5,
+    "idle": 0.4,
+    "noiseEvery": 0.5,
+    "idleNoise": 0.4,
+    "horn": 60,
+    "hornEvery": 1.5,
+    "ramMin": 3,
+    "ramDamage": 7,
+    "ramBonus": 0.5,
+    "wearPerKm": 0.5,
+    "wearPerHit": 1.2,
+    "wearPerBlow": 1.5,
+    "crashMin": 5,
+    "lightAngle": 0.45,
+    "lightSlow": 0.6,
+    "towAccel": 0.75,
+    "towFuel": 1.3,
+    "safe": 10,
+    "nightWear": 1,
+    "also": ["biodiesel"]
   }
 }

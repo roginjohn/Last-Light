@@ -107,7 +107,7 @@ export class GameControls {
     };
   }
 
-  /** Driving (B35): the stick steers; Dodge brakes (held), Attack or H sounds the horn, L the headlights; E gets out. */
+  /** Driving (B35): the stick steers; Dodge brakes (held), Attack or H sounds the horn, L the headlights, C the sail (B49); E gets out. */
   private driveInput(move: { x: number; z: number }, menu: boolean): FrameInput {
     const i = this.input;
     const off = { crouch: false, dodge: false, attack: false, quick: 0, swap: false, light: false, bell: false };
@@ -120,8 +120,14 @@ export class GameControls {
       aim: { x: 0, z: 0 },
       build: null,
       drive: menu
-        ? { brake: true, horn: false, lights: false }
-        : { brake: i.isHeld('dodge'), horn: i.wasPressed('attack') || i.wasPressed('bell'), lights: i.wasPressed('flashlight') },
+        ? { brake: true, horn: false, lights: false, sail: false }
+        : {
+            brake: i.isHeld('dodge'),
+            horn: i.wasPressed('attack') || i.wasPressed('bell'),
+            lights: i.wasPressed('flashlight'),
+            // B49: in a boat with a sail, crouch (C) raises or lowers it.
+            sail: i.wasPressed('crouch'),
+          },
     };
   }
 

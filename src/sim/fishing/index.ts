@@ -12,8 +12,8 @@ import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation'
 import { getClock } from '../time';
 import { peekZombies } from '../zombies';
 import { fishingGear } from './gear';
-import { catchCount, rollBite, startFight, stepFight, type Fight, type Species, type Water } from './line';
-import { setSeatFishing } from './seat';
+import { catchCount, gearCatch, rollBite, startFight, stepFight, type Fight, type Species, type Water } from './line';
+import { setNetHaul, setSeatFishing } from './seat';
 
 declare module '../../core/commands' {
   interface GameCommandMap {
@@ -176,14 +176,16 @@ export function registerFishing(sim: Simulation, content: Content, player: Playe
     log.set(id, { count: prev.count + 1, best: Math.max(prev.best, kg) });
     bump();
   };
-  /** A fish banked (the rod's, or the gear's): raw fish by weight into the pack, the log, the event. */
-  const bank = (ctx: SimContext | null, s: Species, q = false) => {
+  /** A fish landed: its weight, the log, the event; the raw fish it gives (by weight). */
+  const landFish = (ctx: SimContext | null, s: Species, q = false) => {
     const kg = Math.round(rng.range(s.kg[0], s.kg[1]) * 10) / 10;
     const items = [{ item: s.item, count: catchCount(rules, s, kg, q) }];
-    give(items);
     record(s.id, kg);
     (ctx?.events ?? sim.events).emit('fishing/caught', { id: s.id, name: s.name, kg, items, junk: false });
+    return items;
   };
+  /** A fish banked (the rod's, or the gear's): landed, its raw fish into the pack. */
+  const bank = (ctx: SimContext | null, s: Species, q = false) => give(landFish(ctx, s, q));
 
   /** A live zombie within `cancelNear` of Rook. */
   const zombieNear = (): boolean => {
@@ -319,6 +321,16 @@ export function registerFishing(sim: Simulation, content: Content, player: Playe
   };
   const gear = fishingGear({ sim, rules, rng, inventory, player, bank, waterNear });
   for (const it of content.items.all) if (it.use?.fish) gear.know(it.id, it.use.fish);
+  // A trawler's net winch (B49): the net's species of this water, landed; the boat stows them.
+  setNetHaul(sim, (ctx, n, x, z) => {
+    const water = sim.water?.body(x, z) ?? 'sea';
+    const out: { item: string; count: number }[] = [];
+    for (let i = 0; i < n; i++) {
+      const s = gearCatch(rules, rng, water, 'net', getClock(sim)?.phase() === 'night');
+      if (s) out.push(...landFish(ctx, s));
+    }
+    return out;
+  });
   // From a boat's seat, with a rod and water to cast into, E is the rod's (the driving module asks).
   setSeatFishing(sim, () => seated() && (state !== 'idle' || spotFrom(T.x[e] ?? 0, T.z[e] ?? 0) !== null));
 

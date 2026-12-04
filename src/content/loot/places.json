@@ -98,6 +98,12 @@
         "weight": 1,
         "min": 1,
         "max": 1
+      },
+      {
+        "item": "paint-can",
+        "weight": 1,
+        "min": 1,
+        "max": 1
       }
     ]
   },
@@ -239,6 +245,18 @@
       },
       {
         "item": "outboard-mk3",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "paint-can",
+        "weight": 1,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "item": "blueprint-armored-truck",
         "weight": 1,
         "min": 1,
         "max": 1

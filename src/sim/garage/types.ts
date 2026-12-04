@@ -17,6 +17,10 @@ export interface OwnedVehicle {
   cargo?: (Stack | null)[];
   /** A boat tied up at a mooring (B36): it doesn't drift. */
   moored?: boolean;
+  /** Its paint and decal (B49; left out, it's as it came). */
+  look?: { paint: string; decal: string };
+  /** Net hauls taken today, and the day they were counted (B49: a trawler's winch). */
+  hauls?: { day: number; n: number };
 }
 
 /** The lift's work: fitting a part (taken from Rook's things already), taking one off, or repairing one (B35). */

@@ -84,7 +84,7 @@
     "description": "A tired four-cylinder. It runs, mostly.",
     "part": {
       "kind": "engine",
-      "fits": ["pickup"],
+      "fits": ["pickup", "van", "armored-truck"],
       "quality": 1,
       "durability": 60,
       "stats": {
@@ -103,7 +103,7 @@
     "description": "A salvaged V6 with life left in it.",
     "part": {
       "kind": "engine",
-      "fits": ["pickup"],
+      "fits": ["pickup", "van", "armored-truck"],
       "quality": 2,
       "durability": 90,
       "stats": {
@@ -122,7 +122,7 @@
     "description": "A rebuilt V8. Fast, thirsty and loud.",
     "part": {
       "kind": "engine",
-      "fits": ["pickup"],
+      "fits": ["pickup", "van", "armored-truck"],
       "quality": 3,
       "durability": 120,
       "stats": {
@@ -141,7 +141,7 @@
     "description": "Four road tyres with some tread left.",
     "part": {
       "kind": "wheels",
-      "fits": ["pickup", "trailer"],
+      "fits": ["pickup", "trailer", "van", "armored-truck"],
       "quality": 1,
       "durability": 60,
       "stats": {
@@ -158,7 +158,7 @@
     "description": "Four chunky all-terrain tyres.",
     "part": {
       "kind": "wheels",
-      "fits": ["pickup", "trailer"],
+      "fits": ["pickup", "trailer", "van", "armored-truck"],
       "quality": 3,
       "durability": 120,
       "stats": {
@@ -175,7 +175,7 @@
     "description": "A 12 V car battery that still holds a charge.",
     "part": {
       "kind": "battery",
-      "fits": ["pickup", "motorbike"],
+      "fits": ["pickup", "motorbike", "van", "armored-truck"],
       "quality": 2,
       "durability": 90,
       "stats": {}
@@ -190,7 +190,7 @@
     "description": "A riveted 60-litre tank.",
     "part": {
       "kind": "tank",
-      "fits": ["pickup"],
+      "fits": ["pickup", "van", "armored-truck"],
       "quality": 2,
       "durability": 90,
       "stats": {
@@ -207,7 +207,7 @@
     "description": "A split vinyl bench. Room for Rook, Scout and one more.",
     "part": {
       "kind": "seat",
-      "fits": ["pickup"],
+      "fits": ["pickup", "van", "armored-truck"],
       "quality": 2,
       "durability": 90,
       "stats": {
@@ -224,7 +224,7 @@
     "description": "A bed liner and a roof rack.",
     "part": {
       "kind": "cargo",
-      "fits": ["pickup", "trailer"],
+      "fits": ["pickup", "trailer", "van"],
       "quality": 2,
       "durability": 90,
       "stats": {
@@ -241,7 +241,7 @@
     "description": "Welded pipe over the grille. Walkers go under; Brutes don't.",
     "part": {
       "kind": "ram",
-      "fits": ["pickup"],
+      "fits": ["pickup", "van", "armored-truck"],
       "quality": 2,
       "durability": 90,
       "stats": {
@@ -258,7 +258,7 @@
     "description": "Scrap plate bolted over the doors and glass.",
     "part": {
       "kind": "armor",
-      "fits": ["pickup"],
+      "fits": ["pickup", "van", "armored-truck"],
       "quality": 2,
       "durability": 90,
       "stats": {
@@ -275,7 +275,7 @@
     "description": "A light bar wired to the battery.",
     "part": {
       "kind": "lights",
-      "fits": ["pickup"],
+      "fits": ["pickup", "van", "armored-truck"],
       "quality": 2,
       "durability": 90,
       "stats": {
@@ -412,7 +412,7 @@
     "description": "Lashed crates that keep cargo dry.",
     "part": {
       "kind": "cargo",
-      "fits": ["raft", "rowboat", "motorboat"],
+      "fits": ["raft", "rowboat", "motorboat", "trawler"],
       "quality": 1,
       "durability": 60,
       "stats": {
@@ -550,12 +550,190 @@
     "description": "A searchlight on a swivel, wired to the outboard.",
     "part": {
       "kind": "lights",
-      "fits": ["motorboat"],
+      "fits": ["motorboat", "trawler"],
       "quality": 2,
       "durability": 80,
       "stats": {
         "light": 18
       }
     }
+  },
+  {
+    "id": "roof-floodlights",
+    "name": "Roof floodlights",
+    "category": "part",
+    "stack": 1,
+    "weight": 4,
+    "description": "A bar of floodlights on the roof: the road ahead lit like day, and zombies in it slowed.",
+    "part": {
+      "kind": "lights",
+      "fits": ["pickup", "van", "armored-truck"],
+      "quality": 3,
+      "durability": 90,
+      "stats": {
+        "light": 40
+      }
+    }
+  },
+  {
+    "id": "boat-sail",
+    "name": "Sail",
+    "category": "part",
+    "stack": 1,
+    "weight": 5,
+    "description": "A canvas sail on a short mast. Silent and free, but slow, and only as quick as the wind lets it.",
+    "part": {
+      "kind": "sail",
+      "fits": ["rowboat", "motorboat"],
+      "quality": 2,
+      "durability": 100,
+      "stats": {
+        "sail": 14
+      }
+    }
+  },
+  {
+    "id": "hull-plating",
+    "name": "Hull plating",
+    "category": "part",
+    "stack": 1,
+    "weight": 18,
+    "description": "Steel strips bolted along the waterline: rocks and the Drowned get half as far.",
+    "part": {
+      "kind": "armor",
+      "fits": ["rowboat", "motorboat", "trawler"],
+      "quality": 2,
+      "durability": 160,
+      "stats": {
+        "armor": 0.33
+      }
+    }
+  },
+  {
+    "id": "salvage-hook",
+    "name": "Salvage hook",
+    "category": "part",
+    "stack": 1,
+    "weight": 6,
+    "description": "A davit and a grapnel: wrecks give up their loot from the boat twice as fast.",
+    "part": {
+      "kind": "hook",
+      "fits": ["motorboat", "trawler"],
+      "quality": 2,
+      "durability": 100,
+      "stats": {
+        "salvage": 0.5
+      }
+    }
+  },
+  {
+    "id": "net-winch",
+    "name": "Net winch",
+    "category": "part",
+    "stack": 1,
+    "weight": 30,
+    "description": "A powered drum and a trawl net. Stopped over deep water by day, hold E to haul it.",
+    "part": {
+      "kind": "winch",
+      "fits": ["trawler"],
+      "quality": 2,
+      "durability": 120,
+      "stats": {
+        "haul": 5
+      }
+    }
+  },
+  {
+    "id": "trawler-hold",
+    "name": "Fish hold",
+    "category": "part",
+    "stack": 1,
+    "weight": 12,
+    "description": "Insulated crates below deck for a big catch.",
+    "part": {
+      "kind": "cargo",
+      "fits": ["trawler"],
+      "quality": 2,
+      "durability": 150,
+      "stats": {
+        "cargo": 16
+      }
+    }
+  },
+  {
+    "id": "trawler-hull",
+    "name": "Trawler hull",
+    "category": "part",
+    "stack": 1,
+    "weight": 200,
+    "description": "A steel hull, patched and painted at the shipyard.",
+    "part": {
+      "kind": "hull",
+      "fits": ["trawler"],
+      "quality": 2,
+      "durability": 600,
+      "stats": {}
+    }
+  },
+  {
+    "id": "marine-diesel",
+    "name": "Marine diesel",
+    "category": "part",
+    "stack": 1,
+    "weight": 90,
+    "description": "A slow, steady diesel that runs all day on a tank.",
+    "part": {
+      "kind": "engine",
+      "fits": ["trawler"],
+      "quality": 2,
+      "durability": 300,
+      "stats": {
+        "speed": 26,
+        "fuel": 1.6,
+        "noise": 32
+      }
+    }
+  },
+  {
+    "id": "trawler-tank",
+    "name": "Trawler fuel tank",
+    "category": "part",
+    "stack": 1,
+    "weight": 25,
+    "description": "Eighty litres below deck.",
+    "part": {
+      "kind": "tank",
+      "fits": ["trawler"],
+      "quality": 2,
+      "durability": 200,
+      "stats": {
+        "tank": 80
+      }
+    }
+  },
+  {
+    "id": "wheelhouse",
+    "name": "Wheelhouse",
+    "category": "part",
+    "stack": 1,
+    "weight": 60,
+    "description": "The trawler’s cabin: a wheel, a chart table and a bunk.",
+    "part": {
+      "kind": "cabin",
+      "fits": ["trawler"],
+      "quality": 2,
+      "durability": 300,
+      "stats": {
+        "seats": 2
+      }
+    }
+  },
+  {
+    "id": "armored-truck-frame",
+    "name": "Armored truck frame",
+    "category": "part",
+    "stack": 1,
+    "weight": 40,
+    "description": "A plated chassis welded from the blueprint. Start an armored truck on the Garage lift."
   }
 ]

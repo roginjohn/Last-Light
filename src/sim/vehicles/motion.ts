@@ -1,13 +1,23 @@
 import type { SimContext } from '../simulation';
 import { floats, row, waterAt } from './boats';
-import { frontSlot, wear } from './contact';
+import { frontSlot, unarmored, wear } from './contact';
 import { controlsFor, forwardSpeed, fuelUsed, stepCar, type DriveInput, type Surface } from './handling';
 import { isBoat, rideOf, type DriveWorld, type Ride } from './world';
 
-/** The driver's input, held between commands: the horn and lights are presses, used once. */
+/** The driver's input, held between commands: the horn, lights and sail are presses, used once. */
 export interface HeldInput extends DriveInput {
   horn: boolean;
   lights: boolean;
+  /** Raise or lower the sail (B49). */
+  sail: boolean;
+}
+
+/**
+ * Under sail (B49): the share of the sail's speed the wind gives on this heading, from a third
+ * into the wind to all of it with the wind behind. `wind` is where it blows toward (0 = +z).
+ */
+export function windShare(heading: number, wind: number): number {
+  return 0.3 + 0.35 * (1 + Math.cos(heading - wind));
 }
 
 /** The ground under it: off the road it tops out lower (all-terrain wheels help), shallow water slows it. */
@@ -33,20 +43,27 @@ export function driveTick(w: DriveWorld, ctx: SimContext, uid: number, input: He
   const stats = w.statsOf(uid);
   if (!r || !stats) return false;
   const { c, veh, h } = r;
-  const needsFuel = stats.fuel > 0;
-  const top = stats.speed / 3.6;
+  if (input.sail && isBoat(h) && stats.sail > 0) {
+    c.sail = !c.sail;
+    w.bump();
+  }
+  input.sail = false;
+  // Under sail (B49) it's silent and burns nothing, at the wind's pace; otherwise the engine (or oars).
+  const sailing = !!c.sail && stats.sail > 0;
+  const needsFuel = stats.fuel > 0 && !sailing;
+  const top = (sailing ? stats.sail * windShare(c.heading, w.content.balance.vehicles.water.wind) : stats.speed) / 3.6;
   const towing = veh.tow !== undefined && w.cars.has(veh.tow);
   const ctl = controlsFor(c, input, h);
   if (needsFuel && veh.fuel <= 0) ctl.throttle = 0;
   const px = c.x,
     pz = c.z;
   // A boat (B36) is rowed: the oars pull on Rook's stamina, and tired it crawls.
-  const surface = isBoat(h) ? { top: row(w, r, ctl.throttle !== 0, ctx.dt), grip: 1 } : surfaceAt(w, r);
+  const surface = isBoat(h) ? { top: sailing ? 1 : row(w, r, ctl.throttle !== 0, ctx.dt), grip: 1 } : surfaceAt(w, r);
   stepCar(c, ctl, h, top, h.accel * (towing ? w.rules.towAccel : 1), surface, ctx.dt);
   collide(w, ctx, r, px, pz);
-  spend(w, ctx, r, stats.fuel, Math.hypot(c.x - px, c.z - pz), towing);
+  spend(w, ctx, r, needsFuel ? stats.fuel : 0, Math.hypot(c.x - px, c.z - pz), towing);
   if (towing) follow(w, r);
-  sounds(w, ctx, r, top, stats.noise, needsFuel && veh.fuel > 0, input, time);
+  sounds(w, ctx, r, top, sailing ? 0 : stats.noise, needsFuel && veh.fuel > 0, input, time);
   if (input.lights && stats.light > 0) {
     c.lights = !c.lights;
     w.bump();
@@ -98,7 +115,7 @@ function collide(w: DriveWorld, ctx: SimContext, r: Ride, px: number, pz: number
   if (deep) c.vx = c.vz = 0;
   if (-into < w.rules.crashMin) return;
   const slot = frontSlot(veh, def);
-  if (slot && wear(veh, def, slot, (-into - w.rules.crashMin) * w.rules.wearPerHit)) w.broke(ctx, veh, slot);
+  if (slot && wear(veh, def, slot, (-into - w.rules.crashMin) * w.rules.wearPerHit * unarmored(w, c.uid))) w.broke(ctx, veh, slot);
   ctx.events.emit('vehicle/crashed', { uid: c.uid, impact: -into });
 }
 

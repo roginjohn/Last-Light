@@ -35,21 +35,23 @@ export default [
   {
     name: 'Startup JS (index.html entry + its modulepreloads, brotli)',
     path: startupFiles(),
-    limit: '250 kB',
+    // B49 (ADR 0054): 250 → 262 kB, approved; vehicles still load after startup.
+    limit: '262 kB',
   },
   {
     name: 'All JS players can load (incl. lazy chunks: menus, High-tier post; brotli)',
     path: ['dist/assets/*.js', '!dist/assets/tile.worker-*.js', ...DEV.map((d) => `!dist/assets/${d}-*.js`)],
     // B38 (ADR 0043): 340 → 360 kB; B40 (ADR 0045): 420 kB, with each lazy chunk capped below instead.
     // Everything past startup loads after play begins, a chunk at a time, when it's first needed;
-    // startup (above) is what a player waits for, and it keeps its 250 kB.
-    limit: '420 kB',
+    // startup (above) is what a player waits for. B49 (ADR 0054): 420 → 520 kB, approved, for M5's last batches.
+    limit: '520 kB',
   },
   {
     // B40 (ADR 0045): no single lazy chunk may grow past this: a feature loads in a beat, not a stall.
     name: 'Largest lazy chunk (the High-tier post pass excepted; brotli)',
     path: largestLazy(),
-    limit: '10 kB',
+    // B49 (ADR 0054): 10 → 12 kB.
+    limit: '12 kB',
   },
   {
     // B35 (ADR 0040): tools that only load behind ?editor=1, ?lookdev=, ?anim=, ?debug=1.
@@ -60,7 +62,8 @@ export default [
   {
     name: 'Tile worker (its own copy of three.js, loaded beside the game; brotli)',
     path: 'dist/assets/tile.worker-*.js',
-    limit: '60 kB',
+    // B49 (ADR 0054): 60 → 72 kB (the shipyard's props build here).
+    limit: '72 kB',
   },
   {
     name: 'Audio (B29: sounds, ambience and music; AAC, loaded after startup)',

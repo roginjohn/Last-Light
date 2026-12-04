@@ -1,13 +1,12 @@
 import * as THREE from 'three';
-import { bicycle, motorbike, motorboat, pickupTruck, raft, rowboat, trailer } from '../../assets/builders/vehicles';
 import { BuildKit } from '../../assets/kit';
 import type { Garage } from '../../sim/garage';
 import type { Driving } from '../../sim/vehicles';
 import type { RenderBridge } from '../bridge';
 import { disposeObject } from '../dispose';
 import { bakeStatic } from '../staticBatch';
+import { vehicleModel } from './vehicleModel';
 
-const MODELS = { bicycle, motorbike, pickup: pickupTruck, trailer, raft, rowboat, motorboat } as const;
 /** Headlight strength (the spot light the driven vehicle carries). */
 const BEAM = 26;
 
@@ -58,7 +57,8 @@ export function createVehicleRender(
       const def = veh && garage.defOf(veh.vehicle);
       if (!veh || !def?.handling) return;
       const filled = Object.entries(veh.parts).filter(([, f]) => f.durability > 0);
-      const sig = `${veh.vehicle}|${filled
+      const paint = garage.paintOf(veh.uid);
+      const sig = `${veh.vehicle}|${paint ?? ''}|${veh.look?.decal ?? ''}|${filled
         .map(([s]) => s)
         .sort()
         .join(',')}`;
@@ -67,7 +67,8 @@ export function createVehicleRender(
           obj.remove(c);
           disposeObject(c);
         }
-        const model = bakeStatic(MODELS[def.model](kit, new Set(filled.map(([s]) => s)))); // a mesh per material
+        const parts = new Set(filled.map(([s]) => s));
+        const model = bakeStatic(vehicleModel(kit, def.model, parts, paint, veh.look?.decal)); // a mesh per material
         model.rotation.y = -Math.PI / 2; // built along +x; the vehicle's heading is +z
         obj.add(model);
         obj.userData.sig = sig;
