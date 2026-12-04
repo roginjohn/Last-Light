@@ -27,7 +27,12 @@ for (const [w, h] of SIZES) {
 
     test('phone HUD', async ({ page }) => {
       await open(page, w, h);
-      await expect(page).toHaveScreenshot(`mobile-hud-${w}x${h}.png`, { mask: masks(page) });
+      // The HUD once its lazy parts are in (the build button, level badge and minimap), so the shot
+      // doesn't race them; the minimap's map turns with Rook, so only its frame is compared.
+      await expect(page.locator('.ll-minimap')).toBeVisible({ timeout: 30_000 });
+      await expect(page.getByRole('button', { name: 'Build', exact: true })).toBeVisible({ timeout: 30_000 });
+      await expect(page.locator('[aria-label^="Vitals · "]')).toBeVisible({ timeout: 30_000 });
+      await expect(page).toHaveScreenshot(`mobile-hud-${w}x${h}.png`, { mask: [...masks(page), page.locator('.ll-minimap canvas')] });
     });
 
     test('pause menu', async ({ page }) => {

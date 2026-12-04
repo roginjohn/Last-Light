@@ -166,7 +166,10 @@ export function installJournal({ sim, content, scene, hud, onFrame, debugValue }
   });
   sim.events.on('journal/set', (e) => feed(S.feed.set(e.name, e.xp)));
   sim.events.on('journal/dug', (e) => feed(S.feed.dug(e.name, e.items.map((i) => `${i.count} ${itemName(i.item)}`).join(', '))));
-  sim.events.on('journal/logged', (e) => feed(S.feed.logged(e.title)));
+  // Rook's logbook lines echo what the feed has just said (a level, a night), so they wait for a quiet feed
+  // rather than push those lines out of its four.
+  const logged: string[] = [];
+  sim.events.on('journal/logged', (e) => logged.push(S.feed.logged(e.title)));
   // The account's challenges count what happens in any game (outside the sim: they read the date).
   sim.events.on('journal/track', (e) => {
     for (const c of recordChallenge(storage, j.rules.challenges, e.track, e.add, new Date())) {
@@ -195,6 +198,8 @@ export function installJournal({ sim, content, scene, hud, onFrame, debugValue }
     const s = j.diggable();
     const p = j.digging();
     show(s ? { key: 'E', text: S.prompt.dig(s.name), detail: 'hold', progress: p ?? 0 } : null);
+    const line = hud.feed.peek().length === 0 ? logged.shift() : undefined;
+    if (line) feed(line);
     // Looks: checked about once a second (a rig rebuilt after a respawn gets them back).
     if ((every -= dt) <= 0 && looks) {
       every = 1;

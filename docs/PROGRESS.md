@@ -24,7 +24,7 @@
   - where the campaign dragged or spiked;
   - whether the base felt like home by the end;
   - anything that broke.
-- **Next batch:** **B54 · Photo mode** (Milestone M6 · Polish and launch), when you say go. Budgets (ADR 0058): startup 253.0 of 262 kB, all JS 472.6 of 520 kB.
+- **Next batch:** **B54 · Photo mode** (Milestone M6 · Polish and launch), when you say go. Budgets (ADR 0058): startup 253.0 of 262 kB, all JS 472.9 of 520 kB.
 - **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
@@ -131,6 +131,30 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B53 · Journal and challenges (2026-12-04)
+**Done** (ADR 0058). The journal: lore, stash clues, Rook's logbook, and the account's daily and weekly challenges with cosmetics (mockup 22).
+- **About 40 entries per map** (`balance/journal.json`), in sets of notes, tapes and photos; Harbor's overlay has its own sets. A locked set stays hidden until its first find.
+- **Found by searching:** a finished search of a house, car, crate, locker and so on reveals the next entry for that place, in order, until none are left.
+- **Set rewards:** XP (a new `journal` source) and a decor piece for home; the build refuses the piece (`set`) until its set is complete (13 new pieces).
+- **Stash clues:** seven entries point to hidden stashes (four on Pinewood, three in the city). A clue puts a gold pin on the map; hold E for 2 s within 1.8 m to dig.
+- **Rook's lineman logbook** writes itself from milestones, and each survivor who joins adds a story. Its feed lines wait for a quiet feed, so they never push out the line they echo (a level, a night).
+- **Challenges:** 3 daily and 2 weekly, seeded by the local date (the same for everyone, offline), counted across games and maps (`last-light:challenges`), claimed at once.
+- **Cosmetics** (11): badges, bandanas and a cap for Rook, bandanas for Scout, three vehicle paints (in the Garage tab once owned). They change a look, never a number.
+- **The Journal tab** (mockup 22): sets by kind, Rook's own pages, the locked sets; the page with finds, gaps, clue lines and the reward; Daily, Weekly and Rewards tabs with the time to each reset.
+- **Bundle:** the journal's text is its own chunk (`virtual:content-journal`).
+
+**Verified**
+- Unit tests pass: 793. New for B53 (12): challenges reproducible by date, Monday week keys, progress, claiming and the daily reset; about 40 entries per map with enough containers; stashes reachable, dry and off decks; farm searches find the Hale entries in order and complete the set; decor refused then allowed; the clue → pin → dig flow; the logbook, stories and save round-trip; the Journal panel.
+- A new e2e test: five finds complete the Hale set; the Journal tab shows the pages, the logbook, five challenges and the rewards.
+- Local verify: tsc, lint, format, filesize, depcruise, knip, content, unit tests, build, size, maint.
+- Single-core e2e: 180 passed, 13 failed, 14 skipped (1.1 h). After a rebuild on normal cores:
+  - **levels failed again: a real B53 bug.** The logbook's "A haven" line came in the same moment as the level's lines and pushed "The base is now Haven" out of the feed's four. Fixed: logbook lines wait for an empty feed. Levels, journal, garage and farming then pass.
+  - **the phone HUD golden** (852×393) failed on normal cores too: the golden had been taken before the lazy HUD parts arrived (build button, level badge, minimap), and B53's timing let them in before the shot. The test now waits for them and masks the minimap's turning map; both HUD goldens were retaken, and the phone visual set passes 24 of 24 (three repeats).
+  - the rest passed on normal cores: farming (compost), garage, grid, UI parental lock, the world walk and the other phone screenshots were slow under load, as in B49–B52.
+- Budgets: startup 253.0 of 262 kB; all JS 472.9 of 520 kB; the largest lazy chunk 8.7 of 12 kB.
 
 ---
 

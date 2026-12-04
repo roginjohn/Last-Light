@@ -43,7 +43,7 @@ B52 already had pieces of this:
    - **A complete set** gives its XP (`progression.earn`, a new `journal` source) and unlocks its decor. A decor piece with a `set` can't be built until the set is complete (a new build refusal, `set`; the Decor tab hides it until then).
    - **Digging a stash:** within 1.8 m of a known stash, hold E for 2 s. The items go to the backpack (the rest to the ground), and the pin goes. The dig claims E only near a known stash, so searching works as before.
 3. **Rook's own pages.**
-   - **The logbook** is written by the journal's tracks.
+   - **The logbook** is written by the journal's tracks. Its feed line ("Logbook: …") echoes something the feed has just said (a level, a night), so it waits for an empty feed instead of pushing that line out of the feed's four.
    - **Survivor stories:** when a survivor joins, their role's story is added with their name.
    - Both persist with the journal's save slice (`journal`: what's found, sets done, stashes dug, track counts, logbook, stories).
 4. **Challenges** (`sim/journal/challenges.ts`, `save/challenges.ts`).
@@ -76,5 +76,5 @@ B52 already had pieces of this:
 - **Adding to the journal** is a JSON edit; the build checks it.
 - **Budgets after B53:**
   - startup 253.0 of 262 kB;
-  - all JS 472.6 of 520 kB;
+  - all JS 472.9 of 520 kB;
   - the largest lazy chunk 8.7 of 12 kB.
