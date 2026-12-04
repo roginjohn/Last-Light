@@ -5,6 +5,7 @@ import { checkMaps } from './validateWorld';
 import { checkFarmingBalance, checkFishingBalance, checkHazardsBalance } from './validateFarm';
 import { checkGridBalance } from './validateGrid';
 import { checkTidesBalance } from './validateTides';
+import { checkJournal } from './validateJournal';
 import { checkLevels } from './validateLevels';
 import { checkShipyard } from './validateShipyard';
 import { checkSitesBalance } from './validateSites';
@@ -121,14 +122,16 @@ export function parseContent(files: Readonly<Record<string, unknown>>): { conten
   checkProgression(collected, issues);
   checkMaps(collected.maps, balance.world, issues);
   checkVehicles(balance.vehicles as Balance['vehicles'] | undefined, collected, issues);
-  checkWorldBalance(balance, collected, issues);
+  const setIds = (j: unknown) => ((j as { sets?: { id: string }[] } | null | undefined)?.sets ?? []).map((x) => x.id);
+  const allSets = new Set([...setIds(balance.journal), ...overlays.flatMap((o) => setIds(o.overlay.balance.journal))]);
+  checkWorldBalance(balance, collected, issues, allSets);
   const maps = checkOverlays(
     overlays,
     balance,
     collected,
     (merged, found) => {
       checkBalanceReferences(merged, collected, found);
-      checkWorldBalance(merged, collected, found);
+      checkWorldBalance(merged, collected, found, allSets);
     },
     (schema, data, file, where) => parseInto(schema, data, file, where, issues),
     issues,
@@ -235,8 +238,13 @@ function checkBalanceReferences(balance: Partial<Record<string, unknown>>, c: Co
     issues.push({ file: 'balance/scavenge.json', where: '.site', message: `unknown site "${site}"` });
 }
 
-/** Outposts (B38), survivors (B40) and the trader (B41): their references, and what the trader may never sell. */
-function checkWorldBalance(balance: Record<string, unknown>, collected: Collected, issues: ContentIssue[]): void {
+/** Outposts (B38), survivors (B40), the trader (B41) … the journal (B53): their references, and what the trader may never sell. */
+function checkWorldBalance(
+  balance: Record<string, unknown>,
+  collected: Collected,
+  issues: ContentIssue[],
+  allSets: ReadonlySet<string>,
+): void {
   const itemIds = new Set(collected.items.map((i) => i.entry.id));
   checkOutposts(balance.outposts as Balance['outposts'] | undefined, itemIds, issues);
   const known = {
@@ -272,6 +280,18 @@ function checkWorldBalance(balance: Record<string, unknown>, collected: Collecte
   checkLevels(
     balance.levels as Balance['levels'] | undefined,
     { items: itemIds, tech: new Set(collected.tech.map((t) => t.entry.id)), structures: entries.structures },
+    issues,
+  );
+  checkJournal(
+    balance.journal as Balance['journal'] | undefined,
+    {
+      items: itemIds,
+      lootables: new Set(collected.lootables.map((x) => x.entry.id)),
+      structures: entries.structures,
+      allSets,
+      played,
+      paints: (balance.vehicles as Balance['vehicles'] | undefined)?.looks?.paints ?? [],
+    },
     issues,
   );
 }

@@ -6,7 +6,7 @@
 export interface Account {
   perks: string[];
   blueprints: string[];
-  /** Cosmetic unlocks (none are earned yet: B53's journal sets and challenges add them). */
+  /** Cosmetic unlocks: B53's challenges give them (Rook's and Scout's looks, vehicle paints). */
   cosmetics: string[];
 }
 

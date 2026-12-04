@@ -45,7 +45,7 @@ declare module '../../core/commands' {
 
 declare module '../../core/events' {
   interface GameEventMap {
-    'progress/xp': { amount: number; source: 'kill' | 'craft' | 'blueprint' | 'dawn' };
+    'progress/xp': { amount: number; source: XpSource };
     'progress/level': { level: number; points: number };
     'progress/perk': { perk: string };
     'progress/refused': { perk: string; reason: PerkRefusal };
@@ -54,6 +54,9 @@ declare module '../../core/events' {
     'progress/dawn': DawnReport;
   }
 }
+
+/** Where XP came from (B53 adds the journal's completed sets). */
+type XpSource = 'kill' | 'craft' | 'blueprint' | 'dawn' | 'journal';
 
 export interface Progression {
   level(): number;
@@ -79,6 +82,8 @@ export interface Progression {
    * first tick of a new game.
    */
   grant(perks: readonly string[]): number;
+  /** XP earned elsewhere (B53: a completed journal set), inside a tick. */
+  earn(amount: number, source: XpSource): void;
 }
 
 const handles = new WeakMap<Simulation, Progression>();
@@ -108,7 +113,7 @@ export function registerProgression(sim: Simulation, content: Content, player: P
   let learned: string[] = [];
 
   const need = () => Math.round(rules.levels.first * rules.levels.growth ** (level - 1));
-  const gain = (amount: number, source: 'kill' | 'craft' | 'blueprint' | 'dawn') => {
+  const gain = (amount: number, source: XpSource) => {
     if (amount <= 0) return;
     xp += amount;
     version++;
@@ -265,6 +270,7 @@ export function registerProgression(sim: Simulation, content: Content, player: P
       }
       return n;
     },
+    earn: gain,
   };
   handles.set(sim, handle);
   return handle;

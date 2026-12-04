@@ -1,0 +1,225 @@
+/* The Journal tab (B53, mockup 22): a paper note between the list and the challenges. */
+.ll-jr {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 16px;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  text-align: left;
+  color: #2b2620;
+  box-sizing: border-box;
+}
+.ll-jr.phone {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ll-jr-book,
+.ll-jr-ch {
+  background: #f6f3ec;
+  border-radius: 22px;
+  padding: 16px 18px;
+  box-sizing: border-box;
+  min-height: 0;
+  overflow: auto;
+  max-height: calc(100vh - 140px);
+}
+.ll-jr-book {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 16px;
+}
+.ll-jr.phone .ll-jr-book {
+  grid-template-columns: minmax(0, 1fr);
+  max-height: none;
+}
+.ll-jr.phone .ll-jr-ch {
+  max-height: none;
+}
+.ll-jr h2,
+.ll-jr-list h3,
+.ll-ch-week {
+  margin: 4px 0 8px;
+  font-size: 13px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #4a4038;
+}
+.ll-jr-list h3 {
+  margin-top: 14px;
+  font-size: 12px;
+}
+#ui .ll-jr-list button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font:
+    600 15px/1.2 Outfit,
+    system-ui,
+    sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+#ui .ll-jr-list button.active {
+  border-color: #e8761c;
+  background: #fbe9d8;
+}
+#ui .ll-jr-list button.locked {
+  color: #a39a8c;
+}
+#ui .ll-jr-list button.done small::after {
+  content: ' ✓';
+  color: #5f8a3c;
+}
+.ll-jr-page {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.ll-jr-note {
+  background: #efe4cc;
+  border-radius: 6px;
+  padding: 14px 18px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.08);
+}
+.ll-jr-note h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+.ll-jr-text {
+  margin: 0;
+  font-style: italic;
+  line-height: 1.5;
+}
+.ll-jr-by {
+  margin: 8px 0 0;
+  color: #7a5c3c;
+}
+.ll-jr-by small {
+  color: #8d8478;
+  margin-left: 6px;
+}
+.ll-jr-clue {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #262a26;
+  color: #ece7dc;
+}
+.ll-jr-gap {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1.5px dashed #cfc6b6;
+  border-radius: 10px;
+  color: #8d8478;
+}
+.ll-jr-note-line {
+  margin: 4px 0 0;
+  color: #4a4038;
+}
+.ll-jr-ch header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ll-jr-ch [role='tablist'] {
+  display: flex;
+  gap: 6px;
+}
+#ui .ll-jr-ch [role='tab'] {
+  min-height: 40px;
+  padding: 6px 16px;
+  border: none;
+  border-radius: 20px;
+  background: #ebe6dc;
+  color: #2b2620;
+  font:
+    600 15px/1 Outfit,
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+#ui .ll-jr-ch [role='tab'].active {
+  background: #262a26;
+  color: #fff;
+}
+.ll-ch-reset {
+  margin: 6px 0 10px;
+  color: #5d554b;
+}
+.ll-chs,
+.ll-looks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.ll-ch,
+.ll-look {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: #ebe6dc;
+}
+.ll-ch h4,
+.ll-look h4 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+.ll-ch.done {
+  opacity: 0.7;
+}
+.ll-ch-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: #ddd6c8;
+  overflow: hidden;
+  max-width: 340px;
+}
+.ll-ch-bar span {
+  display: block;
+  height: 100%;
+  background: #e8761c;
+}
+.ll-ch.done .ll-ch-bar span {
+  background: #a8c690;
+}
+.ll-ch-reward {
+  margin: 0;
+  text-align: right;
+}
+.ll-ch-reward small {
+  display: block;
+  color: #6b635a;
+}
+.ll-ch-reward b {
+  color: #e8761c;
+}
+.ll-look {
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+}
+.ll-look.locked {
+  opacity: 0.55;
+}
+.ll-look-swatch {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, 0.15);
+}
+#ui .ll-look button {
+  min-height: 40px;
+  padding: 6px 14px;
+}

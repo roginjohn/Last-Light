@@ -678,5 +678,309 @@
     "depth": 1,
     "level": 4,
     "description": "Scrap that rings in the breeze. Decor cheers up the survivors."
+  },
+  {
+    "id": "hale-photo-frame",
+    "name": "Hale family photo",
+    "kind": "yard",
+    "tab": "decor",
+    "tier": 1,
+    "hp": 30,
+    "cost": [
+      {
+        "item": "planks",
+        "count": 2
+      },
+      {
+        "item": "nails",
+        "count": 2
+      }
+    ],
+    "tint": "#8b6a45",
+    "model": "frame",
+    "depth": 1,
+    "level": 1,
+    "set": "hale-family",
+    "description": "The Hales on their porch, framed by the door. Decor cheers up the survivors."
+  },
+  {
+    "id": "clinic-memorial",
+    "name": "St. Agnes memorial",
+    "kind": "yard",
+    "tab": "decor",
+    "tier": 1,
+    "hp": 30,
+    "cost": [
+      {
+        "item": "stone",
+        "count": 4
+      }
+    ],
+    "tint": "#9a9a92",
+    "model": "stone",
+    "depth": 1,
+    "level": 1,
+    "set": "clinic-tapes",
+    "description": "A stone for Dr. Okafor and ward B. Decor cheers up the survivors."
+  },
+  {
+    "id": "millbrook-sign",
+    "name": "Millbrook sign",
+    "kind": "yard",
+    "tab": "decor",
+    "tier": 1,
+    "hp": 30,
+    "cost": [
+      {
+        "item": "planks",
+        "count": 3
+      },
+      {
+        "item": "nails",
+        "count": 3
+      }
+    ],
+    "tint": "#4f7fb0",
+    "model": "sign",
+    "depth": 1,
+    "level": 1,
+    "set": "millbrook-letters",
+    "description": "WELCOME TO MILLBROOK, rescued from the square. Decor cheers up the survivors."
+  },
+  {
+    "id": "photo-board",
+    "name": "Photo board",
+    "kind": "yard",
+    "tab": "decor",
+    "tier": 1,
+    "hp": 30,
+    "cost": [
+      {
+        "item": "planks",
+        "count": 3
+      },
+      {
+        "item": "nails",
+        "count": 4
+      }
+    ],
+    "tint": "#c9b48a",
+    "model": "board",
+    "depth": 1,
+    "level": 1,
+    "set": "pinewood-photos",
+    "description": "Every photo found, pinned up where everyone can see. Decor cheers up the survivors."
+  },
+  {
+    "id": "route-9-marker",
+    "name": "Route 9 marker",
+    "kind": "yard",
+    "tab": "decor",
+    "tier": 1,
+    "hp": 30,
+    "cost": [
+      {
+        "item": "scrap-metal",
+        "count": 2
+      },
+      {
+        "item": "planks",
+        "count": 1
+      }
+    ],
+    "tint": "#3c7a46",
+    "model": "sign",
+    "depth": 1,
+    "level": 1,
+    "set": "route-9",
+    "description": "A green highway sign: ROUTE 9 NORTH. Decor cheers up the survivors."
+  },
+  {
+    "id": "tape-shelf",
+    "name": "Tape shelf",
+    "kind": "yard",
+    "tab": "decor",
+    "tier": 1,
+    "hp": 30,
+    "cost": [
+      {
+        "item": "planks",
+        "count": 4
+      },
+      {
+        "item": "nails",
+        "count": 4
+      }
+    ],
+    "tint": "#6b5a45",
+    "model": "shelf",
+    "depth": 1,
+    "level": 1,
+    "set": "campground-tapes",
+    "description": "Ranger Kowalski's tapes, labelled and kept. Decor cheers up the survivors."
+  },
+  {
+    "id": "quarantine-bell",
+    "name": "Quarantine bell",
+    "kind": "yard",
+    "tab": "decor",
+    "tier": 1,
+    "hp": 30,
+    "cost": [
+      {
+        "item": "scrap-metal",
+        "count": 3
+      },
+      {
+        "item": "planks",
+        "count": 2
+      }
+    ],
+    "tint": "#b08d3c",
+    "model": "bell",
+    "depth": 1,
+    "level": 1,
+    "set": "quarantine-order",
+    "description": "Rung once at dawn, for the forty names. Decor cheers up the survivors."
+  },
+  {
+    "id": "ferry-bell",
+    "name": "Ferry bell",
+    "kind": "yard",
+    "tab": "decor",
+    "tier": 1,
+    "hp": 30,
+    "cost": [
+      {
+        "item": "scrap-metal",
+        "count": 3
+      },
+      {
+        "item": "planks",
+        "count": 2
+      }
+    ],
+    "tint": "#c0883a",
+    "model": "bell",
+    "depth": 1,
+    "level": 1,
+    "set": "ferry-log",
+    "description": "The old ferry's brass bell on a post. Decor cheers up the survivors."
+  },
+  {
+    "id": "dock-board",
+    "name": "Dock board",
+    "kind": "yard",
+    "tab": "decor",
+    "tier": 1,
+    "hp": 30,
+    "cost": [
+      {
+        "item": "planks",
+        "count": 3
+      },
+      {
+        "item": "nails",
+        "count": 4
+      }
+    ],
+    "tint": "#7a8a96",
+    "model": "board",
+    "depth": 1,
+    "level": 1,
+    "set": "dock-tapes",
+    "description": "The dock shifts' rota, with every name ticked off. Decor cheers up the survivors."
+  },
+  {
+    "id": "city-sign",
+    "name": "Harbor City sign",
+    "kind": "yard",
+    "tab": "decor",
+    "tier": 1,
+    "hp": 30,
+    "cost": [
+      {
+        "item": "scrap-metal",
+        "count": 2
+      },
+      {
+        "item": "planks",
+        "count": 2
+      }
+    ],
+    "tint": "#2f7f7a",
+    "model": "sign",
+    "depth": 1,
+    "level": 1,
+    "set": "downtown-letters",
+    "description": "HARBOR CITY, unbolted from the avenue. Decor cheers up the survivors."
+  },
+  {
+    "id": "harbor-frame",
+    "name": "Harbor photo",
+    "kind": "yard",
+    "tab": "decor",
+    "tier": 1,
+    "hp": 30,
+    "cost": [
+      {
+        "item": "planks",
+        "count": 2
+      },
+      {
+        "item": "nails",
+        "count": 2
+      }
+    ],
+    "tint": "#5e6f80",
+    "model": "frame",
+    "depth": 1,
+    "level": 1,
+    "set": "harbor-photos",
+    "description": "The waterfront on a summer evening, framed. Decor cheers up the survivors."
+  },
+  {
+    "id": "park-stone",
+    "name": "Founders' stone",
+    "kind": "yard",
+    "tab": "decor",
+    "tier": 1,
+    "hp": 30,
+    "cost": [
+      {
+        "item": "stone",
+        "count": 4
+      }
+    ],
+    "tint": "#8d8a80",
+    "model": "stone",
+    "depth": 1,
+    "level": 1,
+    "set": "crossing-notes",
+    "description": "A stone from Founders Park, with new names on it. Decor cheers up the survivors."
+  },
+  {
+    "id": "evac-shelf",
+    "name": "Evacuation shelf",
+    "kind": "yard",
+    "tab": "decor",
+    "tier": 1,
+    "hp": 30,
+    "cost": [
+      {
+        "item": "planks",
+        "count": 4
+      },
+      {
+        "item": "nails",
+        "count": 4
+      }
+    ],
+    "tint": "#6b5a45",
+    "model": "shelf",
+    "depth": 1,
+    "level": 1,
+    "set": "evacuation-orders",
+    "description": "The orders that never came true, kept anyway. Decor cheers up the survivors."
   }
 ]

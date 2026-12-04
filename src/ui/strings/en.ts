@@ -129,6 +129,7 @@ export const EN = {
       limit: 'The base can’t get any bigger',
       tech: 'Learn it first (Crafting → Tech)',
       level: 'Needs a higher base level (raise it at the safehouse)',
+      set: 'Complete its journal set first',
       unknown: 'Can’t build that',
     } as Record<string, string>,
     feed: {
@@ -157,7 +158,7 @@ export const EN = {
     crafting: 'Crafting',
     skills: 'Skills',
     map: 'Map',
-    later: ['Journal'],
+    later: [] as readonly string[],
     soon: 'Coming in a later batch',
     close: 'close · game keeps running',
     done: 'Done',

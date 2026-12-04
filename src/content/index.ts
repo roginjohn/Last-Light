@@ -24,6 +24,22 @@ export async function loadMaps(): Promise<void> {
 }
 
 let overlays: Record<string, MapBalance> = {};
+/** The map `applyMap` put in place (B53: the journal, loaded later, follows it). */
+let played = '';
+
+/**
+ * Adds the journal (B53, ADR 0058) to the content: its base section, and each map's sets and stashes
+ * into that map's overlay; the played map's go into `CONTENT`. Only the journal feature (and the
+ * tests) load it: its ~80 entries of text stay out of everything else.
+ */
+export async function loadJournal(): Promise<void> {
+  if (CONTENT.balance.journal) return;
+  const { default: j } = await import('virtual:content-journal');
+  if (!j.journal) return;
+  for (const [m, part] of Object.entries(j.overlays)) if (overlays[m]) overlays[m] = { ...overlays[m], journal: part } as MapBalance;
+  const mine = played ? (overlays[played] as Record<string, unknown> | undefined)?.journal : undefined;
+  CONTENT.balance.journal = mine ? { ...j.journal, ...(mine as object) } : j.journal;
+}
 /** The base balance's map (Pinewood): the one without an overlay. */
 let baseMap = '';
 
@@ -56,6 +72,7 @@ export function overlaid(content: Content, id: string, from: Record<string, MapB
 /** Plays map `id` (B52): its balance goes into `CONTENT` before the game is built (boot, once). Needs `loadMaps()`. */
 export function applyMap(id: string): void {
   baseMap ||= CONTENT.balance.world.map;
+  played = id;
   const b = overlaid(CONTENT, id).balance as Record<string, unknown>;
   const into = CONTENT.balance as Record<string, unknown>;
   for (const k of Object.keys(into)) if (!(k in b)) Reflect.deleteProperty(into, k);

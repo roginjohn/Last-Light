@@ -35,6 +35,7 @@ export const EN_MAP = {
     vehicle: 'Donor vehicle',
     outpost: 'Outpost',
     horde: 'Roaming horde',
+    stash: 'Hidden stash (a clue)',
   },
   travel: (minutes: number) => `Fast travel · ~${minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`}`,
   travelWhy: {

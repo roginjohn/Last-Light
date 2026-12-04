@@ -2,6 +2,7 @@ import type { Content } from '../../content';
 import type { BaseHandle } from '../../sim/base';
 import type { Building, Piece, Refusal } from '../../sim/base/build';
 import { levelOf } from '../../sim/base/levelHook';
+import { journalOf } from '../../sim/journal/hook';
 import { getNight } from '../../sim/director';
 import type { Simulation } from '../../sim/simulation';
 import type { BuildView, CostView } from '../../ui/build/types';
@@ -86,17 +87,20 @@ export function view(sim: Simulation, content: Content, base: BaseHandle, b: Bui
   const check = c.piece ? b.check(c.piece) : null;
   return {
     tonight: tonight(sim),
-    pieces: byTier(content).map((s) => ({
-      id: s.id,
-      name: s.name,
-      kind: s.kind,
-      ...(s.tab ? { tab: s.tab } : {}),
-      tier: s.tier,
-      hp: s.hp,
-      description: textOf('structures', s.id),
-      cost: costView(content, b, s.cost),
-      affordable: s.cost.every((k) => b.have(k.item) >= k.count),
-    })),
+    // A journal set's decor (B53) shows once its set is complete.
+    pieces: byTier(content)
+      .filter((s) => !s.set || journalOf(sim)?.complete(s.set))
+      .map((s) => ({
+        id: s.id,
+        name: s.name,
+        kind: s.kind,
+        ...(s.tab ? { tab: s.tab } : {}),
+        tier: s.tier,
+        hp: s.hp,
+        description: textOf('structures', s.id),
+        cost: costView(content, b, s.cost),
+        affordable: s.cost.every((k) => b.have(k.item) >= k.count),
+      })),
     selected: c.selected,
     rot: c.rot,
     ghost: c.piece ? { ok: check === null, reason: why(check) } : null,

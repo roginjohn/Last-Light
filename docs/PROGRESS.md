@@ -4,7 +4,7 @@
 
 ## Current state
 - **Milestone:** Milestone M6 · Polish and launch (B52–) is under way. Milestone M5 · Depth (B40–B51) is built; it closes when you pass gate **G5**. Milestone M4 · World and travel (B31–B39) is built. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B52 · Harbor City (done). **G5 is with you now: a full campaign with every system** (below). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
+- **Last completed batch:** B53 · Journal and challenges (done). **G5 is with you now: a full campaign with every system** (below). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
 - **GitHub CI can't run right now:** GitHub won't start the CI job: "recent account payments have failed or your spending limit needs to be increased" (Settings → Billing & plans). At your request B31–B33 were merged (PR #40) on the local checks alone, and each batch since is merged the same way: the full verify, maintenance and single-core e2e run here first.
 - **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
 - **Waiting on you: the driving feel gate (B35).** Drive the pickup and the motorbike on the live build: on the road, off it, into a crowd, and turn round with the stick pointing behind you. Does it feel good? If not, what's wrong: too slidey, too stiff, too slow, the camera? (If it can't be made to feel right, the plan's fallback is a physics engine for vehicles.) A quick way in: `?debug=1`, then in the console `__lastLight.vehicleReady('pickup')` or `('motorbike')` beside you.
@@ -24,7 +24,7 @@
   - where the campaign dragged or spiked;
   - whether the base felt like home by the end;
   - anything that broke.
-- **Next batch:** **B53 · Journal and challenges** (Milestone M6 · Polish and launch), when you say go. Budgets (ADR 0057): startup 252.4 of 262 kB, all JS 455.1 of 520 kB.
+- **Next batch:** **B54 · Photo mode** (Milestone M6 · Polish and launch), when you say go. Budgets (ADR 0058): startup 253.0 of 262 kB, all JS 472.6 of 520 kB.
 - **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
@@ -34,6 +34,14 @@
   - Is XP too slow or too fast? Which perks did you want first, and which never mattered?
   - Did crafting and building costs, and food and water, feel right?
   I'll tune the curves from your answers (`balance/director.json`, `balance/progression.json` and friends) alongside the next batches.
+  - New in B53: **the Journal** (Tab → Journal).
+    - **Finds:** searching houses, cars, crates and lockers now and then turns up a note, a tape or a photo (about 40 a map, in sets by place). The feed says what you found.
+    - **Sets:** finish one for XP and a decor piece for home (Build → Decor; it appears once the set is done). One set per map starts locked: find its first page somewhere further out.
+    - **Stash clues:** some pages point to a hidden stash. It goes on the map as a gold pin; stand on it and hold E to dig it up.
+    - **Rook's own pages:** his lineman logbook writes itself as the game goes, and each survivor who joins adds their story.
+    - **Challenges:** 3 a day and 2 a week, the same for everyone on that date (they work offline). They count across games and maps. Each gives a cosmetic: a badge, bandana or cap for Rook, a bandana for Scout, or a vehicle paint. Wear them from the Rewards tab; paints are picked in the Garage tab.
+
+    Do the finds come often enough? Are the stories worth reading? Do the challenges give you a reason to play a day differently? A quick way in: `?debug=1`, then `__lastLight.journalFind('hale-family')` (the set's next page, each call).
   - New in B52: **Harbor City**, the second map.
     - **To play it:** Pause → Save → New game, pick **Harbor City**, Start (your Pinewood save keeps its own slot). Or open `?map=harbor`.
     - **You start on a rooftop:** home is the Ferry Street garage's top deck, walls and all. The dead come up its two stairs.

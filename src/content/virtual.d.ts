@@ -28,3 +28,10 @@ declare module 'virtual:content-late' {
   const late: Partial<import('./schemas').Balance>;
   export default late;
 }
+
+/** The journal (B53): the base balance's section and each map's sets and stashes; `loadJournal()` adds it. */
+declare module 'virtual:content-journal' {
+  // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- an ambient module can't import by relative path
+  const journal: { journal: import('./schemas').Balance['journal']; overlays: Record<string, Record<string, unknown>> };
+  export default journal;
+}

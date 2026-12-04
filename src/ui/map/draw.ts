@@ -93,6 +93,7 @@ const PIN_COLOUR: Record<MapPin['kind'], string> = {
   vehicle: '#3F5B52',
   outpost: '#D9772B',
   horde: '#7A2E2A',
+  stash: '#C9A227',
 };
 const FOG = '#DDD6C6';
 

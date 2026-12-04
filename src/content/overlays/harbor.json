@@ -504,6 +504,405 @@
     },
     "tides": null,
     "sites": null,
-    "shipyard": null
+    "shipyard": null,
+    "journal": {
+      "sets": [
+        {
+          "id": "ferry-log",
+          "name": "Ferry log",
+          "kind": "notes",
+          "reward": {
+            "xp": 150,
+            "decor": "ferry-bell"
+          },
+          "entries": [
+            {
+              "id": "ferry-1",
+              "title": "Ferry Street garage · log 1 of 5",
+              "kit": "rooftop-yard",
+              "text": "Ferry Street garage, attendant's log. Lot full by noon. People sleeping in their cars, waiting for the 6 o'clock ferry to the islands. Coffee machine's out.",
+              "by": "Lou"
+            },
+            {
+              "id": "ferry-2",
+              "title": "Ferry Street garage · log 2 of 5",
+              "kit": "rooftop-yard",
+              "text": "No 6 o'clock ferry. No 8 o'clock. Captain Reyes came up the ramp and said the crew had gone home. Everyone's still waiting anyway.",
+              "by": "Lou"
+            },
+            {
+              "id": "ferry-3",
+              "title": "Ferry Street garage · log 3 of 5",
+              "kit": "rooftop-yard",
+              "text": "We've blocked the ramps with cars. Top deck only. They can't climb, but they can walk up stairs. Someone has to watch the stairs.",
+              "by": "Lou"
+            },
+            {
+              "id": "ferry-4",
+              "title": "Ferry Street garage · log 4 of 5",
+              "kit": "rooftop-yard",
+              "text": "Captain Reyes left the ferry's spare radio parts in the crane cab on the docks, \"for whoever gets the masts going\". Wouldn't say why he didn't do it himself.",
+              "by": "Lou",
+              "clue": "crane-cab"
+            },
+            {
+              "id": "ferry-5",
+              "title": "Ferry Street garage · log 5 of 5",
+              "kit": "rooftop-yard",
+              "text": "Last entry. The rooftop's quiet. We're taking the zipline down to the street at dawn and walking to the docks. If you're reading this, the roof is yours. Keep it.",
+              "by": "Lou"
+            }
+          ]
+        },
+        {
+          "id": "dock-tapes",
+          "name": "Dock tapes",
+          "kind": "tapes",
+          "reward": {
+            "xp": 200,
+            "decor": "dock-board"
+          },
+          "entries": [
+            {
+              "id": "dock-1",
+              "title": "Harbor docks · tape 1 of 7",
+              "kit": "docks",
+              "text": "Harbor master, channel 16. All vessels hold at the breakwater. The port is closed by order of the city. Repeat, the port is closed.",
+              "by": "the harbor master"
+            },
+            {
+              "id": "dock-2",
+              "title": "Harbor docks · tape 2 of 7",
+              "kit": "docks",
+              "text": "Night shift, warehouse 3. Containers from the south came in with the seals broken. Customs isn't answering. Nobody's opening them.",
+              "by": "a night guard"
+            },
+            {
+              "id": "dock-3",
+              "title": "Harbor docks · tape 3 of 7",
+              "kit": "docks",
+              "text": "Harbor master. Something got into warehouse 3. We've chained the doors. Whatever you hear in there, leave it chained.",
+              "by": "the harbor master"
+            },
+            {
+              "id": "dock-4",
+              "title": "Harbor docks · tape 4 of 7",
+              "kit": "docks",
+              "text": "Crane operator, shift log. Lifted fourteen families onto the tanker in a cargo net. Not legal. Didn't care. Tanker's anchored out past the light.",
+              "by": "a crane operator"
+            },
+            {
+              "id": "dock-5",
+              "title": "Harbor docks · tape 5 of 7",
+              "kit": "docks",
+              "text": "Harbor master. The tanker's lights went out last night. No answer on 16. We'll keep calling.",
+              "by": "the harbor master"
+            },
+            {
+              "id": "dock-6",
+              "title": "Harbor docks · tape 6 of 7",
+              "kit": "docks",
+              "text": "Night guard. The chemical yard caught fire at two. Smoke's over the whole city. You can't see the end of the quay. Mask up if you go near it.",
+              "by": "a night guard"
+            },
+            {
+              "id": "dock-7",
+              "title": "Harbor docks · tape 7 of 7",
+              "kit": "docks",
+              "text": "Harbor master, last broadcast. The masts on the roofs carry this channel to the islands. They're dark. Get them lit and somebody out there will hear you. Over.",
+              "by": "the harbor master"
+            }
+          ]
+        },
+        {
+          "id": "downtown-letters",
+          "name": "Downtown letters",
+          "kind": "notes",
+          "reward": {
+            "xp": 200,
+            "decor": "city-sign"
+          },
+          "entries": [
+            {
+              "id": "down-1",
+              "title": "Downtown, an office desk · letter 1 of 8",
+              "kit": "downtown",
+              "text": "Mr. Feld, the board meets at nine. Please bring the quarterly figures and do not mention the incident at the port. — Margaret",
+              "by": "Margaret"
+            },
+            {
+              "id": "down-2",
+              "title": "Downtown, a lift shaft · letter 2 of 8",
+              "kit": "downtown",
+              "text": "STAIRWELL B IS SAFE. STAIRWELL A IS NOT. Roof door is open. Pull up the ladder after you.",
+              "by": "unsigned"
+            },
+            {
+              "id": "down-3",
+              "title": "Downtown, a café till · letter 3 of 8",
+              "kit": "downtown",
+              "text": "Free coffee for anyone still working. We're staying open till the milk runs out. — Ana, Corner Café",
+              "by": "Ana"
+            },
+            {
+              "id": "down-4",
+              "title": "Downtown, the bank lobby · letter 4 of 8",
+              "kit": "downtown",
+              "text": "Security log. Manager had the guard's pistol and ammunition locked in the night deposit box at the back of the bank. \"In case.\" Key's in the drawer.",
+              "by": "a bank guard",
+              "clue": "bank-deposit"
+            },
+            {
+              "id": "down-5",
+              "title": "Downtown, a hotel room · letter 5 of 8",
+              "kit": "downtown",
+              "text": "Dear Sam, I'm on the 9th floor of the Harbor Grand. The city's on fire and the lifts are out. I can see the ferry from here. It isn't moving.",
+              "by": "Jules"
+            },
+            {
+              "id": "down-6",
+              "title": "Downtown, a newsstand · letter 6 of 8",
+              "kit": "downtown",
+              "text": "EVENING POST, final edition: \"CITY LOCKS DOWN. MAYOR: STAY INDOORS, STAY CALM.\" Someone has written \"ha\" underneath in marker."
+            },
+            {
+              "id": "down-7",
+              "title": "Downtown, a rooftop garden · letter 7 of 8",
+              "kit": "downtown",
+              "text": "Tomatoes are doing well up here. The dead can't climb. Nobody told them about stairs, thank God. — the roof club",
+              "by": "the roof club"
+            },
+            {
+              "id": "down-8",
+              "title": "Downtown, a church door · letter 8 of 8",
+              "kit": "downtown",
+              "text": "Soup at noon. Beds for twelve. Bring nothing but yourself. Mind the stairs: we count who comes up. — St. Brendan's",
+              "by": "St. Brendan's"
+            }
+          ]
+        },
+        {
+          "id": "harbor-photos",
+          "name": "Photos",
+          "kind": "photos",
+          "reward": {
+            "xp": 150,
+            "decor": "harbor-frame"
+          },
+          "entries": [
+            {
+              "id": "hphoto-1",
+              "title": "A photo in a shop window",
+              "kit": "avenue",
+              "text": "The avenue at Christmas, lights strung between the lamp posts, a brass band under them."
+            },
+            {
+              "id": "hphoto-2",
+              "title": "A photo in a taxi",
+              "kit": "avenue",
+              "text": "A cab driver grinning beside his taxi, a dog in the back seat. On the back: \"Thirty years, no crashes.\""
+            },
+            {
+              "id": "hphoto-3",
+              "title": "A photo in a hair salon",
+              "kit": "avenue",
+              "text": "Three women in curlers, laughing at something off camera."
+            },
+            {
+              "id": "hphoto-4",
+              "title": "A photo in a bus",
+              "kit": "avenue",
+              "text": "A school trip lined up on the museum steps. Someone has drawn moustaches on all of them."
+            },
+            {
+              "id": "hphoto-5",
+              "title": "A photo on a lamp post",
+              "kit": "cross-street",
+              "text": "\"MISSING: BISCUIT\" over a photo of a small grey cat. A phone number that no longer works."
+            },
+            {
+              "id": "hphoto-6",
+              "title": "A photo in a flat",
+              "kit": "cross-street",
+              "text": "A couple dancing in a kitchen, flour on both their faces."
+            },
+            {
+              "id": "hphoto-7",
+              "title": "A photo in a fish van",
+              "kit": "dock-road",
+              "text": "A trawler crew holding up a halibut as long as a man. On the back: \"Quay Road, '09.\""
+            },
+            {
+              "id": "hphoto-8",
+              "title": "A photo in a harbor shed",
+              "kit": "dock-road",
+              "text": "The old ferry at her launch, flags out, a crowd waving her off. The year is torn away."
+            }
+          ]
+        },
+        {
+          "id": "crossing-notes",
+          "name": "Crossing notes",
+          "kind": "notes",
+          "reward": {
+            "xp": 150,
+            "decor": "park-stone"
+          },
+          "entries": [
+            {
+              "id": "cross-1",
+              "title": "A crossing, a traffic box · note 1 of 6",
+              "kit": "crossing",
+              "text": "Lights are stuck on red. Nobody's moving. Half the cars are empty with the doors open."
+            },
+            {
+              "id": "cross-2",
+              "title": "A crossing, a bus stop · note 2 of 6",
+              "kit": "crossing",
+              "text": "Waited here two hours for the 44. Going on foot to the park. They're handing out water at the bandstand.",
+              "by": "Mr. Ochoa"
+            },
+            {
+              "id": "cross-3",
+              "title": "A crossing, an ambulance · note 3 of 6",
+              "kit": "crossing",
+              "text": "Paramedic log. Can't get through to St. Brendan's. Treating on the street. Bites, all of them. We've run out of gauze.",
+              "by": "a paramedic"
+            },
+            {
+              "id": "cross-4",
+              "title": "A crossing, a police car · note 4 of 6",
+              "kit": "crossing",
+              "text": "Unit 12. Park's overrun. The volunteers buried the last of the supplies under the bandstand floor before they ran. Herbs, seed, bandages.",
+              "by": "Unit 12",
+              "clue": "park-bandstand"
+            },
+            {
+              "id": "cross-5",
+              "title": "A crossing, a phone box · note 5 of 6",
+              "kit": "crossing",
+              "text": "Tried every number I know. The phone rings out everywhere. I'm going to leave this phone off the hook so somebody hears something."
+            },
+            {
+              "id": "cross-6",
+              "title": "A crossing, a shop shutter · note 6 of 6",
+              "kit": "crossing",
+              "text": "Painted on the shutter: \"WE WENT UP. FOLLOW THE ROOFS.\" And an arrow pointing at the nearest fire escape."
+            }
+          ]
+        },
+        {
+          "id": "evacuation-orders",
+          "name": "Evacuation orders",
+          "kind": "notes",
+          "locked": true,
+          "reward": {
+            "xp": 250,
+            "decor": "evac-shelf"
+          },
+          "entries": [
+            {
+              "id": "evac-1",
+              "title": "Quay Road, a ticket office · order 1 of 6",
+              "kit": "dock-road",
+              "text": "CITY ORDER 7. Residents of the harbor district shall assemble at Quay Road for evacuation by sea. One bag each. Wait for your number.",
+              "by": "the city"
+            },
+            {
+              "id": "evac-2",
+              "title": "Quay Road, a cargo shed · order 2 of 6",
+              "kit": "dock-road",
+              "text": "Number 1,204. That's us. They called 300 before the boats stopped. Sitting on our bags. The kids think it's a game.",
+              "by": "a family"
+            },
+            {
+              "id": "evac-3",
+              "title": "Quay Road, the bollards · order 3 of 6",
+              "kit": "dock-road",
+              "text": "CITY ORDER 8. The evacuation is suspended. Residents are to return to their homes and await further orders.",
+              "by": "the city"
+            },
+            {
+              "id": "evac-4",
+              "title": "Quay Road, a parked lorry · order 4 of 6",
+              "kit": "dock-road",
+              "text": "Further orders never came. Somebody broke the ticket office open and handed out the life jackets. We're rowing for the islands.",
+              "by": "unsigned"
+            },
+            {
+              "id": "evac-5",
+              "title": "Quay Road, a fish market · order 5 of 6",
+              "kit": "dock-road",
+              "text": "The fishmongers stayed and kept the ice going on a generator. \"Somebody'll want fish.\" They were right. Took two, left a tin.",
+              "by": "unsigned"
+            },
+            {
+              "id": "evac-6",
+              "title": "Quay Road, the quay wall · order 6 of 6",
+              "kit": "dock-road",
+              "text": "Chalked on the wall in a child's hand: \"WE WAITED. WE ARE ON THE ISLAND. COME FIND US.\"",
+              "by": "a child"
+            }
+          ]
+        }
+      ],
+      "stashes": [
+        {
+          "id": "crane-cab",
+          "name": "Captain Reyes's parts",
+          "x": 124.5,
+          "z": 19,
+          "hint": "in the crane cab on the docks",
+          "items": [
+            {
+              "item": "electronics",
+              "count": 3
+            },
+            {
+              "item": "wire",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "id": "bank-deposit",
+          "name": "The night deposit box",
+          "x": -73,
+          "z": -66,
+          "hint": "the night deposit box behind the bank",
+          "items": [
+            {
+              "item": "pistol",
+              "count": 1
+            },
+            {
+              "item": "pistol-ammo",
+              "count": 12
+            }
+          ]
+        },
+        {
+          "id": "park-bandstand",
+          "name": "The volunteers' stores",
+          "x": 28,
+          "z": -84,
+          "hint": "under the bandstand in Founders Park",
+          "items": [
+            {
+              "item": "herb-seeds",
+              "count": 3
+            },
+            {
+              "item": "wheat-seeds",
+              "count": 3
+            },
+            {
+              "item": "bandage",
+              "count": 4
+            }
+          ]
+        }
+      ]
+    }
   }
 }

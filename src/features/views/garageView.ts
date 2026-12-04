@@ -4,6 +4,7 @@ import type { Garage, GarageRefusal, OwnedVehicle } from '../../sim/garage';
 import type { Fitted, FullStats } from '../../sim/garage/stats';
 import type { GarageChoice, GarageSlotView, GarageVehicleView, GarageView } from '../../ui/garage/types';
 import { EN_GARAGE } from '../../ui/strings/enGarage';
+import { browserStorage, ownedCosmetics } from '../../save/look';
 
 const G = EN_GARAGE;
 const reason = (r: GarageRefusal | null) => (r ? (G.reasons[r] ?? r) : null);
@@ -129,8 +130,15 @@ function looksOf(content: Content, garage: Garage, veh: OwnedVehicle): NonNullab
   const other = L.paints.find((p) => p.id !== paint)?.id ?? 'factory';
   const why = garage.checkLook(veh.uid, other, decal);
   const name = (id: string) => (content.items.has(id) ? content.items.get(id).name : id).toLowerCase();
+  const owned = ownedCosmetics(browserStorage());
   return {
-    paints: [{ id: 'factory', name: G.factory, color: '' }, ...L.paints.map((p) => ({ id: p.id, name: p.name, color: p.color }))],
+    // A cosmetic paint (B53) shows once a challenge has given it to the account.
+    paints: [
+      { id: 'factory', name: G.factory, color: '' },
+      ...L.paints
+        .filter((p) => !p.cosmetic || p.id === paint || owned.has(p.cosmetic))
+        .map((p) => ({ id: p.id, name: p.name, color: p.color })),
+    ],
     decals: L.decals.map((d) => ({ id: d.id, name: d.name })),
     paint,
     decal,
