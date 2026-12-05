@@ -71,6 +71,15 @@ describe('HUD', () => {
     expect((card?.querySelector('.ll-cycle b') as HTMLElement).style.left).toBe('60.00%');
     act(() => hud.set(hud.prompt, { key: 'E', text: 'Repair wall', detail: 'Hold to repair' }));
     expect(host.querySelector('.ll-prompt')?.textContent).toBe('ERepair wallHold to repair');
+    // By touch the key letter gives way to a hand (mockup 37, B55).
+    act(() => {
+      hud.inputMode.value = 'touch';
+    });
+    expect(host.querySelector('.ll-prompt .ll-key svg[aria-label=hold]')).not.toBeNull();
+    expect(host.querySelector('.ll-prompt')?.textContent).toBe('Repair wallHold to repair');
+    act(() => {
+      hud.inputMode.value = 'keyboard';
+    });
     act(() => hud.pushFeed('Walker down', '', 0));
     expect(host.querySelector('.ll-feed')?.textContent).toBe('Walker down');
     act(() => hud.set(hud.vitals, { health: 0, healthMax: 100, stamina: 0, staminaMax: 100, down: true }));

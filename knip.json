@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["tools/**/*.mjs", "tests/{e2e,perf,visual}/**/*.spec.ts"],
+  "entry": ["tools/**/*.mjs", "src/platform/offline/sw.ts", "tests/{e2e,perf,visual}/**/*.spec.ts"],
   "project": ["src/**/*.{ts,tsx}", "tests/**/*.ts", "tools/**/*.mjs", "tools/build/**/*.ts"],
   "ignoreBinaries": ["ffmpeg"]
 }

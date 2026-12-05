@@ -747,6 +747,10 @@ kbd {
   align-items: center;
   flex-wrap: wrap;
 }
+/* Quickbar keys in the details card: a finger's width even when the row wraps (B55, tablets). */
+.ll-inv-bind .ll-btn {
+  min-width: 44px;
+}
 .ll-pin input {
   width: 110px;
   min-height: 44px;
@@ -969,9 +973,35 @@ kbd {
   transform: translate(-50%, -50%);
   opacity: 0.85;
 }
+/* Tablets and small laptops (B55): two columns, not one. Gear over details on the left, the backpack
+   and stash on the right, so the selected item's actions stay beside the grid instead of a long
+   scroll below 200 px slots. The tabs get a row of their own. */
 @media (max-width: 1000px) {
   .ll-inv-cols {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    align-items: start;
+  }
+  .ll-inv-cols:not(.ll-craft) > :nth-child(2) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .ll-inv-cols:not(.ll-craft) {
+    grid-template-rows: auto 1fr; /* the tall backpack column's height goes to row 2, not between the cards */
+  }
+  .ll-inv-cols:not(.ll-craft) > :nth-child(3) {
+    grid-column: 1;
+    grid-row: 2;
+    position: sticky; /* the item's actions follow a long scroll through the stash */
+    top: 0;
+  }
+  .ll-inv:not(.phone) header {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .ll-inv:not(.phone) header .ll-tabs {
+    order: 3;
+    flex-basis: 100%;
+    overflow-x: auto;
   }
 }
 

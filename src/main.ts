@@ -11,6 +11,7 @@ import { chooseMap, slotOf } from './app/mapChoice';
 import { FEATURES } from './features';
 import { evaluateCapabilities, probeBrowser } from './platform/capabilities';
 import { probeDevice } from './platform/device';
+import { setupOffline } from './platform/offline/register';
 import { isLightPreset, type LightPresetName } from './render/lighting';
 import { resolveTier, type QualityTier } from './render/quality';
 
@@ -133,6 +134,9 @@ async function boot(): Promise<void> {
   // The tiles around Rook come from the tile worker (B22): show the world whole, not tile by tile.
   await Promise.race([game.worldReady(), new Promise((r) => setTimeout(r, 15_000))]);
   document.body.dataset.ready = 'true';
+  // Offline-ready (B55): the worker caches the build once the game is up, not during startup.
+  const sw = 'serviceWorker' in navigator ? navigator.serviceWorker : undefined;
+  setupOffline(sw, params, import.meta.env.PROD).catch(() => undefined);
 }
 
 /** localStorage, or null where it's blocked (private modes, sandboxed frames). */

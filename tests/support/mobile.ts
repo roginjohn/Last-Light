@@ -102,7 +102,8 @@ export async function auditTargets(page: Page, min = 44): Promise<AuditProblem[]
       const x = /auto|scroll/.test(cs.overflowX) && e.scrollWidth > e.clientWidth + 1;
       return x || y;
     };
-    const scrollers = [...(root?.querySelectorAll<HTMLElement>('*') ?? [])].filter(scrolls);
+    // The root counts too: on a tablet the whole dialog scrolls (B55).
+    const scrollers = [...(root ? [root] : []), ...(root?.querySelectorAll<HTMLElement>('*') ?? [])].filter(scrolls);
     /** Inside every scrolling ancestor's visible box (partly hidden controls are checked at another scroll position). */
     const inView = (e: HTMLElement, r: DOMRect) =>
       scrollers.every((s) => {

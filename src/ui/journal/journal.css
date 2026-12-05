@@ -10,8 +10,17 @@
   color: #2b2620;
   box-sizing: border-box;
 }
+/* Phones (B55 fix): the dialog is a fixed-height column, so the Journal scrolls as one panel below
+   the tabs; before, it grew past the dialog's clipped bottom and its lower sets were unreachable. */
 .ll-jr.phone {
   grid-template-columns: minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  align-content: start;
+  grid-auto-rows: max-content; /* cards keep their height; the panel scrolls */
+  overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
 }
 .ll-jr-book,
 .ll-jr-ch {
@@ -31,9 +40,11 @@
 .ll-jr.phone .ll-jr-book {
   grid-template-columns: minmax(0, 1fr);
   max-height: none;
+  overflow: visible;
 }
 .ll-jr.phone .ll-jr-ch {
   max-height: none;
+  overflow: visible;
 }
 .ll-jr h2,
 .ll-jr-list h3,
@@ -53,7 +64,7 @@
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  min-height: 40px;
+  min-height: 44px; /* B55: a tablet uses the desktop layout by touch */
   padding: 6px 12px;
   border: 2px solid transparent;
   border-radius: 12px;
@@ -135,7 +146,7 @@
   gap: 6px;
 }
 #ui .ll-jr-ch [role='tab'] {
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 16px;
   border: none;
   border-radius: 20px;
@@ -220,6 +231,6 @@
   border: 2px solid rgba(0, 0, 0, 0.15);
 }
 #ui .ll-look button {
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 14px;
 }

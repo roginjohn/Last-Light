@@ -14,7 +14,7 @@ src/
 │  ├─ mapChoice.ts       chooseMap (remembered choice, `?map=` overrides), slotOf (a save slot per map; Pinewood keeps slot-1),
 │  │                     mapIndex/noteMap (each map's last saved day for the menus) (ADR 0057)
 │  ├─ saves.ts           GameSaves: load on boot, autosave at quiet moments, Save now / export / import / new game (B21, lazy)
-│  ├─ framePacer.ts      FramePacer: the battery saver's 30 fps cap without slowing the game (B17 fix)
+│  ├─ framePacer.ts      FramePacer: the battery saver's 30 fps cap, and 10 fps while a menu pauses the world (ADR 0060), without slowing the game
 │  ├─ controls.ts        GameControls: keyboard, mouse and touch → one FrameInput per frame; camera turn and snap;
 │  │                     aim from the cursor, an Attack drag or aim assist (ADR 0015)
 │  ├─ aim.ts             aimAssist(): nearest living target in a 140° cone (read-only over the combat grid)
@@ -69,7 +69,10 @@ src/
 │  ├─ input.ts           InputState: actions, bindings, held/pressed edges, move axis, zoom steps, virtual (touch)
 │  │                     actions, analog axis, gesture turn/pinch, input mode; keyboard + wheel + right-drag wiring
 │  │                     (events from inside UI dialogs are left to the UI)
-│  └─ touch/             TouchControls (finger roles: button, floating stick, camera), stick.ts, gestures.ts (ADR 0015)
+│  ├─ touch/             TouchControls (finger roles: button, floating stick, camera), stick.ts, gestures.ts (ADR 0015)
+│  └─ offline/           the offline-ready app (ADR 0060): swCore.ts (install, activate, routing, cache-first files and
+│                        network-first pages; pure, unit-tested), sw.ts (the worker entry, built to dist/sw.js by
+│                        tools/build/swPlugin.ts with the build's file list), register.ts (registers after startup; ?nosw removes)
 ├─ assets/               procedural models (imports three + core only; import from assets/index.ts)
 │  ├─ kit.ts             BuildKit: seeded Rng + material cache ("world" flat + grain, "char" smooth), box/rbox/at helpers
 │  ├─ palette.ts         mockup-16 colors

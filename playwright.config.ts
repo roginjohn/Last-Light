@@ -14,6 +14,8 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:4173',
     trace: 'off',
+    // The offline worker (B55) stays out of the way: no test sees a cached build. tests/e2e/offline.spec.ts allows it.
+    serviceWorkers: 'block',
     // Tests start past the first-launch content warning; tests/e2e/ui.spec.ts clears this to test it.
     storageState: {
       cookies: [],
