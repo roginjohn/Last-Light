@@ -16,7 +16,7 @@ function Challenge({ c }: { c: ChallengeCard }): JSX.Element {
           {c.text}
           {c.done ? ' ✓' : ''}
         </h4>
-        <div class="ll-ch-bar" role="progressbar" aria-valuemin={0} aria-valuemax={c.target} aria-valuenow={c.progress}>
+        <div class="ll-ch-bar" role="progressbar" aria-label={c.text} aria-valuemin={0} aria-valuemax={c.target} aria-valuenow={c.progress}>
           <span style={{ width: `${share * 100}%` }} />
         </div>
         <small>

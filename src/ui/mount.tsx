@@ -11,6 +11,8 @@ export interface UiOptions {
   settings: SettingsStore;
   /** True while the game is paused behind the open menu. */
   paused: ReadonlySignal<boolean>;
+  /** Motion reduced (B56): the setting or the system's preference. */
+  reducedMotion?: ReadonlySignal<boolean>;
   /** The graphics tier in use now. */
   activeGraphics: string;
   closeMenu(): void;
@@ -50,6 +52,7 @@ function App(o: UiOptions): JSX.Element {
           paused={o.paused.value}
           activeGraphics={o.activeGraphics}
           touch={touch}
+          phone={layout.sizeClass.startsWith('phone')}
           homeTip={homeTip}
           onClose={o.closeMenu}
           onReload={o.reload}
@@ -83,6 +86,11 @@ export function mountUi(parent: HTMLElement, o: UiOptions): () => void {
     const dark = s.hudAuto ? clock !== null && clock.phase !== 'day' : s.hudTheme === 'dark';
     root.dataset.theme = dark ? 'dark' : 'light';
     root.style.setProperty('--ll-alpha', String(s.hudOpacity));
+    // Accessibility (B56): the UI's size, reduced motion and flashing, and the colour-blind palette.
+    root.style.setProperty('--ll-scale', String(s.textScale));
+    root.dataset.motion = o.reducedMotion?.value ? 'reduced' : 'full';
+    root.dataset.flashing = s.reduceFlashing ? 'reduced' : 'full';
+    root.dataset.vision = s.colorVision;
   });
   // Layout (M1): size class, input mode and the open menu as attributes for the CSS; measured safe areas as variables.
   const stopLayout = effect(() => {

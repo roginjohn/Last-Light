@@ -32,13 +32,15 @@ function Perk({ p, take }: { p: PerkView; take(): void }): JSX.Element {
         class={`ll-perk${p.taken ? ' taken' : ''}${p.open ? ' open' : ''}`}
         disabled={!p.open}
         aria-pressed={p.taken}
-        aria-label={`${p.name}: ${p.effect}${p.taken ? ` (${R.taken})` : p.open ? '' : ` (${R.needsTier(p.tier)})`}`}
         onClick={take}
       >
+        {/* Named by what it shows, plus its state for screen readers (B56, axe). */}
         <i aria-hidden="true">{mark}</i>
         <span>
           <strong>{p.name}</strong>
+          <span class="ll-sr">: </span>
           <small>{p.effect}</small>
+          <span class="ll-sr">{p.taken ? ` (${R.taken})` : p.open ? '' : ` (${R.needsTier(p.tier)})`}</span>
         </span>
       </button>
     </li>

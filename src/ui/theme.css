@@ -33,6 +33,36 @@
   color: var(--ll-text);
   font: 600 15px/1.35 var(--ll-font);
   -webkit-font-smoothing: antialiased;
+  --ll-bad: #e06c5a;
+  /* Text size (B56, ADR 0061): the whole UI scales, like a browser zoom, inside the same screen. */
+  zoom: var(--ll-scale, 1);
+}
+/* The touch controls keep their own size setting and finger-placed positions: undo the UI scale. */
+#ui .ll-touch {
+  zoom: calc(1 / var(--ll-scale, 1));
+}
+/* Reduce motion (B56): no UI animation or transition (the game drops its shake too). */
+#ui[data-motion='reduced'] *,
+#ui[data-motion='reduced'] *::before,
+#ui[data-motion='reduced'] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+/* Reduce flashing (B56): nothing in the HUD blinks. */
+#ui[data-flashing='reduced'] * {
+  animation-iteration-count: 1 !important;
+}
+/* Colour-blind palettes (B56): good and bad cues in colours each kind of colour blindness tells apart. */
+#ui[data-vision='redgreen'] {
+  --ll-good: #3d8fe0;
+  --ll-bad: #d55e00;
+  --ll-health: #d55e00;
+}
+#ui[data-vision='blueyellow'] {
+  --ll-good: #22a884;
+  --ll-bad: #e0457b;
+  --ll-health: #e0457b;
 }
 #ui[data-theme='light'] {
   --ll-panel-rgb: 243, 240, 232;
@@ -1607,4 +1637,42 @@ kbd {
 /* The context button names the action; the floating prompt would sit on the card. */
 #ui[data-size^='phone'] .ll-hud:has(.ll-garden) .ll-prompt {
   display: none;
+}
+
+/* Subtitles for sound cues (B56): bottom centre, above the quickbar; plain white on dark for contrast. */
+.ll-captions {
+  position: absolute;
+  left: 50%;
+  bottom: 22%;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+.ll-captions > div {
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.78);
+  color: #fff;
+  font-size: 16px;
+  white-space: nowrap;
+}
+.ll-captions b {
+  color: var(--ll-accent);
+  margin: 0 8px;
+}
+#ui[data-size^='phone'] .ll-captions {
+  bottom: 30%;
+}
+#ui[data-size^='phone'] .ll-captions > div {
+  font-size: 13px;
+}
+.ll-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { comfort } from '../comfort';
 import { BuildKit } from '../../assets';
 import { forge, rangedModel, thrownModel } from '../../assets/builders/arsenal';
 import type { Arsenal, Patch } from '../../sim/arsenal';
@@ -120,7 +121,7 @@ export function createArsenalFx(sim: Simulation, scene: THREE.Scene, arsenal: Ar
       return;
     }
     muzzleT += dt;
-    muzzle.material.opacity = Math.max(0, 1 - muzzleT / 0.08);
+    muzzle.material.opacity = Math.max(0, 1 - muzzleT / 0.08) * comfort.flash;
     muzzle.scale.setScalar(0.9);
     if (muzzleT > 0.08) muzzleT = -1;
   };
@@ -190,7 +191,7 @@ export function createArsenalFx(sim: Simulation, scene: THREE.Scene, arsenal: Ar
       if (b.t < 0) continue;
       b.t += dt;
       const k = Math.min(1, b.t / 2);
-      b.flash.material.opacity = Math.max(0, 1 - k * 4);
+      b.flash.material.opacity = Math.max(0, 1 - k * 4) * comfort.flash;
       b.flash.scale.setScalar(b.r * (1.2 + k * 2));
       b.smoke.material.opacity = 0.6 * (1 - k);
       b.smoke.scale.setScalar(b.r * (0.8 + k * 1.5));

@@ -1,7 +1,8 @@
-import { computed, effect } from '@preact/signals';
-import type { Settings } from '../core/settings';
+import { computed, effect, signal } from '@preact/signals';
+import { motionReduced, type Settings } from '../core/settings';
 import type { WorldView } from '../render/worldView';
 import { mountUi } from '../ui/mount';
+import { setComfort } from '../render/comfort';
 import { createHudStore, createSettingsStore, type HudStore, type SettingsStore } from '../ui/store';
 import type { Screen, ScreenStack } from './screens';
 import type { Layout } from '../platform/device';
@@ -23,6 +24,10 @@ export class GameUi {
   /** The dawn report (B20): the game waits until the day is started. */
   private readonly dawnScreen: Screen;
   private readonly stop: (() => void)[] = [];
+  /** The system's "reduce motion" preference (B56), followed live. */
+  private readonly systemMotion = signal(false);
+  /** Motion reduced (B56): the setting, or the system's preference on auto. */
+  readonly reducedMotion = computed(() => motionReduced(this.settings.settings.value, this.systemMotion.value));
   /** True while the game is paused behind the open menu. */
   readonly paused = computed(() => {
     const menu = this.hud.menu.value;
@@ -99,10 +104,19 @@ export class GameUi {
         if (on !== this.screens.has('ending') && !this.screens.has('warning')) this.screens.toggle(ending);
       }),
     );
+    const mq = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+    if (mq) {
+      const follow = (): void => void (this.systemMotion.value = mq.matches);
+      follow();
+      mq.addEventListener?.('change', follow);
+      this.stop.push(() => mq.removeEventListener?.('change', follow));
+    }
     this.stop.push(
       effect(() => {
         const s = this.settings.settings.value;
         Object.assign(this.live, s);
+        if (this.reducedMotion.value) this.live.screenShake = 0; // features read the live object
+        setComfort(s.reduceFlashing, s.colorVision);
         this.view.setCamera({ mode: s.cameraMode, fov: s.fov, distance: s.zoom });
       }),
     );
@@ -115,6 +129,7 @@ export class GameUi {
         hud: this.hud,
         settings: this.settings,
         paused: this.paused,
+        reducedMotion: this.reducedMotion,
         activeGraphics: this.activeGraphics,
         closeMenu: () => this.closeMenu(),
         reload: () => location.reload(),

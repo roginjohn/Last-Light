@@ -8,6 +8,7 @@ import type { Combat } from '../sim/combat';
 import type { Simulation } from '../sim/simulation';
 import { aimAssist } from './aim';
 import type { FrameInput } from './featureModule';
+import type { PadReader } from '../platform/gamepad';
 
 const QUICK_KEYS = ['quick1', 'quick2', 'quick3', 'quick4', 'quick5'] as const;
 const STEP = Math.PI / 4;
@@ -44,6 +45,11 @@ export class GameControls {
   private readonly ndc = new THREE.Vector2();
   private readonly ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   private readonly hit = new THREE.Vector3();
+  /** The gamepad (B56): loaded when one connects. */
+  private pad: PadReader | null = null;
+  /** Build mode on a gamepad: the ghost's spot, moved by the left stick (Rook stands). */
+  private padCursor: { x: number; z: number } | null = null;
+  private padAt = 0;
 
   constructor(private readonly d: ControlsDeps) {
     const s = d.settings;
@@ -59,10 +65,22 @@ export class GameControls {
   attach(): () => void {
     const a = attachInput(this.input),
       b = this.touch?.attach() ?? (() => {});
+    // The gamepad code loads the first time a pad shows up (browsers report one at its first press).
+    const load = (): void => {
+      if (!this.pad) void import('../platform/gamepad').then((m) => (this.pad ??= m.createPadReader(this.input)));
+    };
+    window.addEventListener('gamepadconnected', load);
+    if (navigator.getGamepads?.().some(Boolean)) load();
     return () => {
       a();
       b();
+      window.removeEventListener('gamepadconnected', load);
     };
+  }
+
+  /** Reads the gamepad, if there is one (every animation frame, before the frame pacer). */
+  pollPad(menu: boolean): void {
+    this.pad?.poll(performance.now(), menu);
   }
 
   /**
@@ -93,16 +111,22 @@ export class GameControls {
     const i = this.input;
     const yaw = this.d.view.rig.settings.yaw;
     const touch = i.mode === 'touch';
-    const still = menu || (building && touch);
+    const pad = i.mode === 'gamepad';
+    const still = menu || (building && (touch || pad));
     const axis = still ? { x: 0, y: 0 } : i.moveAxis();
     const move = screenToWorldMove(axis.x, axis.y, yaw);
     if (driving) return this.driveInput(move, menu);
+    if (!building) this.padCursor = null;
+    const padBuild = pad && building && !menu;
+    const buttons = this.buttons(!menu && !building, menu, touch, scoutMenu);
+    // On a pad in build mode A, RB and LB act on the piece (place, rotate, upgrade), not the world.
+    if (padBuild) Object.assign(buttons, { interact: false, light: false, scout: { toggle: false, pick: 0 } });
     return {
       move,
-      ...this.buttons(!menu && !building, menu, touch, scoutMenu),
+      ...buttons,
       sprint: !still && !building && i.isHeld('sprint'),
-      aim: touch ? this.touchAim(yaw) : this.cursorAim(),
-      build: building && !menu ? this.buildInput(touch) : null,
+      aim: touch || pad ? this.touchAim(yaw) : this.cursorAim(),
+      build: building && !menu ? (padBuild ? this.padBuildInput(i.moveAxis(), yaw) : this.buildInput(touch)) : null,
       drive: null,
     };
   }
@@ -179,6 +203,36 @@ export class GameControls {
       rotate: i.wasPressed('turnRight'),
       demolish: i.wasPressed('swapWeapon'),
       upgrade: i.wasPressed('upgrade'),
+      chain: i.isHeld('sprint'),
+    };
+  }
+
+  /**
+   * Build mode on a gamepad (B56): the left stick walks the ghost (from in front of Rook), A or RT
+   * places, RB rotates, X demolishes, LB upgrades, L3 held chains. Rook stands still meanwhile.
+   */
+  private padBuildInput(axis: { x: number; y: number }, yaw: number): NonNullable<FrameInput['build']> {
+    const i = this.input;
+    const move = screenToWorldMove(axis.x, axis.y, yaw);
+    const now = performance.now();
+    const dt = this.padAt ? Math.min(0.1, (now - this.padAt) / 1000) : 0;
+    this.padAt = now;
+    const e = this.d.focus();
+    if (!this.padCursor && e >= 0) {
+      const T = this.d.sim.c.Transform;
+      const ahead = screenToWorldMove(0, 1, yaw);
+      this.padCursor = { x: (T.x[e] ?? 0) + ahead.x * 3, z: (T.z[e] ?? 0) + ahead.z * 3 };
+    }
+    if (this.padCursor) {
+      this.padCursor.x += move.x * 6 * dt;
+      this.padCursor.z += move.z * 6 * dt;
+    }
+    return {
+      cursor: this.padCursor,
+      place: i.wasPressed('attack') || i.wasPressed('interact'),
+      rotate: i.wasPressed('turnRight') || i.wasPressed('flashlight'),
+      demolish: i.wasPressed('swapWeapon'),
+      upgrade: i.wasPressed('upgrade') || i.wasPressed('scout'),
       chain: i.isHeld('sprint'),
     };
   }

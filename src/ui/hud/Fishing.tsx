@@ -37,7 +37,14 @@ export function FishingPanel({ hud }: { hud: HudStore }): JSX.Element | null {
         </div>
       )}
       {v.phase === 'fight' && (
-        <i class="ll-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(v.progress * 100)}>
+        <i
+          class="ll-bar"
+          role="progressbar"
+          aria-label={v.title}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(v.progress * 100)}
+        >
           <i style={{ width: pct(v.progress) }} />
         </i>
       )}

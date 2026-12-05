@@ -37,8 +37,12 @@ function SlotFace({ s, label }: { s: SlotView | null; label?: string | undefined
       {s && <ItemIcon item={s.item} category={s.category} size={label ? 28 : 34} />}
       {label && (
         <span>
-          <small>{label}</small>
-          {s?.name ?? '—'}
+          <small>
+            {label}
+            <span class="ll-sr">: </span>
+          </small>
+          {s ? s.name : <span aria-hidden="true">—</span>}
+          {!s && <span class="ll-sr">{I.empty}</span>}
         </span>
       )}
       {!label && s && s.count > 1 && <b>{s.count}</b>}
@@ -60,7 +64,7 @@ export function Slot(p: SlotProps): JSX.Element {
       data-slot={p.r.slot}
       tabIndex={p.focusable ? 0 : -1}
       disabled={p.disabled}
-      aria-label={p.label ? `${p.label}: ${p.s?.name ?? I.empty}` : slotLabel(p.r.slot, p.s)}
+      aria-label={p.label ? undefined : slotLabel(p.r.slot, p.s)} /* gear: named by what it shows (B56, axe) */
       aria-pressed={p.selected}
     >
       <SlotFace s={p.s} label={p.label} />

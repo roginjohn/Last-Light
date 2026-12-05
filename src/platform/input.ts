@@ -36,41 +36,46 @@ export type Action =
   | 'capture';
 
 /** Which kind of input the player used last (button hints and the touch controls follow it). */
-export type InputMode = 'keyboard' | 'touch';
+export type InputMode = 'keyboard' | 'touch' | 'gamepad';
 
 export type Bindings = Readonly<Record<Action, readonly string[]>>;
 
-const DEFAULT_BINDINGS: Bindings = {
+/**
+ * Default bindings. Keys are `KeyboardEvent.code`s, mouse buttons `Mouse<n>`, gamepad buttons
+ * `Pad<n>` in the standard mapping (B56: A interact, B dodge, X swap, Y build, LB Scout, RB light,
+ * LT crouch, RT attack, View inventory, Menu pause, L3 sprint, R3 bell, the d-pad the quickbar).
+ */
+export const DEFAULT_BINDINGS: Bindings = {
   moveUp: ['KeyW', 'ArrowUp'],
   moveDown: ['KeyS', 'ArrowDown'],
   moveLeft: ['KeyA', 'ArrowLeft'],
   moveRight: ['KeyD', 'ArrowRight'],
-  sprint: ['ShiftLeft', 'ShiftRight'],
-  crouch: ['KeyC', 'ControlLeft'],
-  dodge: ['Space'],
-  attack: ['Mouse0', 'KeyF'],
-  interact: ['KeyE'],
-  inventory: ['Tab', 'KeyI'],
-  quick1: ['Digit1'],
-  quick2: ['Digit2'],
-  quick3: ['Digit3'],
-  quick4: ['Digit4'],
+  sprint: ['ShiftLeft', 'ShiftRight', 'Pad10'],
+  crouch: ['KeyC', 'ControlLeft', 'Pad6'],
+  dodge: ['Space', 'Pad1'],
+  attack: ['Mouse0', 'KeyF', 'Pad7'],
+  interact: ['KeyE', 'Pad0'],
+  inventory: ['Tab', 'KeyI', 'Pad8'],
+  quick1: ['Digit1', 'Pad12'],
+  quick2: ['Digit2', 'Pad15'],
+  quick3: ['Digit3', 'Pad13'],
+  quick4: ['Digit4', 'Pad14'],
   quick5: ['Digit5'],
-  pause: ['Escape'],
+  pause: ['Escape', 'Pad9'],
   zoomIn: ['Equal', 'NumpadAdd'],
   zoomOut: ['Minus', 'NumpadSubtract'],
   toggleCamera: ['KeyV'],
   turnLeft: ['KeyQ'],
   turnRight: ['KeyR'],
-  swapWeapon: ['KeyX'],
-  flashlight: ['KeyL'],
+  swapWeapon: ['KeyX', 'Pad2'],
+  flashlight: ['KeyL', 'Pad5'],
   /** Build mode (B17); inside it R rotates, X demolishes, U upgrades, Shift chains. */
-  build: ['KeyB'],
+  build: ['KeyB', 'Pad3'],
   upgrade: ['KeyU'],
   /** Ring the bell (B19): the next wave now. */
-  bell: ['KeyH'],
+  bell: ['KeyH', 'Pad11'],
   /** Scout's command menu (B24); while it's open, 1–5 pick a command. */
-  scout: ['KeyG'],
+  scout: ['KeyG', 'Pad4'],
   /** The map (B32). */
   map: ['KeyM'],
   /** Photo mode (B54, mockup 21): P opens it and P leaves it; inside it G shows the grid, Enter takes the shot. */
@@ -98,7 +103,22 @@ export class InputState {
   /** Last pointer position in CSS pixels, or null before the pointer has moved. */
   pointer: { x: number; y: number } | null = null;
 
+  private current: Bindings = DEFAULT_BINDINGS;
+
   constructor(bindings: Bindings = DEFAULT_BINDINGS) {
+    this.setBindings(bindings);
+  }
+
+  /** The bindings in use. */
+  get bindings(): Bindings {
+    return this.current;
+  }
+
+  /** New bindings (rebinding, B56): applies at once; nothing stays held from the old ones. */
+  setBindings(bindings: Bindings): void {
+    this.current = bindings;
+    this.codeToActions.clear();
+    this.downCodes.clear();
     for (const [action, codes] of Object.entries(bindings) as [Action, readonly string[]][]) {
       for (const code of codes) this.codeToActions.set(code, [...(this.codeToActions.get(code) ?? []), action]);
     }
@@ -108,7 +128,7 @@ export class InputState {
   keyDown(code: string, repeat = false): boolean {
     const actions = this.codeToActions.get(code);
     if (!actions) return false;
-    this.mode = 'keyboard';
+    this.mode = code.startsWith('Pad') ? 'gamepad' : 'keyboard';
     if (!repeat && !this.downCodes.has(code)) for (const a of actions) this.pressedThisFrame.add(a);
     this.downCodes.add(code);
     return true;

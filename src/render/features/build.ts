@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { comfort } from '../comfort';
 import { barricade, BuildKit } from '../../assets';
 import type { BoxCollider } from '../../sim/collision';
 import { disposeObject } from '../dispose';
@@ -15,9 +16,6 @@ export interface BuildScene {
   /** Centre and radius of the build area (the grid is drawn inside it). */
   area: { x: number; z: number; radius: number };
 }
-
-const OK = new THREE.Color('#7fd88a'),
-  NO = new THREE.Color('#ff6b5a');
 
 /** A flat outline around a wall box, a little above the ground. */
 function outline(color: string): THREE.LineLoop {
@@ -56,7 +54,7 @@ export function createBuildVisuals(
   root.visible = false;
   scene.add(root);
 
-  const ghostMat = new THREE.MeshBasicMaterial({ color: OK, transparent: true, opacity: 0.45, depthWrite: false });
+  const ghostMat = new THREE.MeshBasicMaterial({ color: comfort.good, transparent: true, opacity: 0.45, depthWrite: false });
   const ghost = barricade(new BuildKit('build-ghost'), 2);
   ghost.traverse((o) => {
     if (o instanceof THREE.Mesh) {
@@ -108,7 +106,8 @@ export function createBuildVisuals(
         ghost.position.set(b.x, groundHeight(b.x, b.z), b.z);
         ghost.rotation.set(0, b.rot, 0);
         ghost.scale.set(b.hw, 1, Math.max(1, b.hd / 0.15)); // stations (B18) are deeper than a wall
-        ghostMat.color.copy(s.ghost.ok ? OK : NO);
+        ghostMat.color.set(s.ghost.ok ? comfort.good : comfort.bad);
+        ghostMat.wireframe = !s.ghost.ok; // a shape cue as well as the colour (B56)
       }
       for (const [line, box] of [
         [target, s.target],

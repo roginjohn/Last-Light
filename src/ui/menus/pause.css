@@ -295,3 +295,33 @@
   border-left: 3px solid #e8761c;
   padding-left: 6px;
 }
+/* Controls (B56): the rebinding table. */
+.ll-bind-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.ll-bind-table th,
+.ll-bind-table td {
+  padding: 4px 6px;
+  text-align: left;
+  font-size: 14px;
+}
+.ll-bind-table thead th {
+  color: var(--ll-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ll-bind-table tbody th {
+  font-weight: 600;
+}
+.ll-bind {
+  min-width: 112px;
+  width: 100%;
+}
+.ll-bind.waiting {
+  outline: 2px solid var(--ll-accent);
+  background: var(--ll-accent-soft);
+}
+.ll-bind:disabled {
+  opacity: 0.6;
+}

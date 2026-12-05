@@ -8,6 +8,8 @@ import type { SettingsStore } from '../store';
 import { Help, HomeScreenTip } from './Help';
 import { QuickSettings } from './QuickSettings';
 import { TouchSettings } from './TouchSettings';
+import { AccessSettings } from './AccessSettings';
+import { ControlsSettings } from './ControlsSettings';
 import { Character } from './Character';
 import { SavePage } from './SavePage';
 import type { HudStore } from '../store';
@@ -15,7 +17,7 @@ import type { SkillsView } from '../progress/types';
 import type { FishLogView } from '../fishing/types';
 import './pause.css';
 
-type Page = 'settings' | 'touch' | 'help' | 'character' | 'save';
+type Page = 'settings' | 'access' | 'controls' | 'touch' | 'help' | 'character' | 'save';
 
 export interface PauseMenuProps {
   store: SettingsStore;
@@ -25,6 +27,8 @@ export interface PauseMenuProps {
   activeGraphics: string;
   /** A touch screen is in use (or the layout is a phone/tablet): shows the Touch controls page and touch help first. */
   touch: boolean;
+  /** A phone layout: no keyboard or gamepad page (B56). */
+  phone?: boolean;
   /** Show the one-time Add to Home Screen tip (iPhone Safari, not opened from the home screen). */
   homeTip: boolean;
   onClose(): void;
@@ -44,6 +48,8 @@ export interface PauseMenuProps {
 const P = EN_MENUS.pause;
 const TITLES: Record<Page, string> = {
   settings: EN_MENUS.settings.title,
+  access: P.access,
+  controls: P.controls,
   touch: P.touch,
   help: P.help,
   character: P.character,
@@ -61,6 +67,8 @@ export function PauseMenu(props: PauseMenuProps): JSX.Element {
   const pages: Page[] = [
     ...(props.skills ? (['character'] as const) : []),
     'settings',
+    'access',
+    ...(props.phone ? [] : (['controls'] as const)),
     ...(props.touch ? (['touch'] as const) : []),
     'help',
     ...(props.saves ? (['save'] as const) : []),
@@ -68,6 +76,8 @@ export function PauseMenu(props: PauseMenuProps): JSX.Element {
   const shown = pages.includes(page) ? page : 'settings';
   const label: Record<Page, string> = {
     settings: P.settings,
+    access: P.access,
+    controls: P.controls,
     touch: P.touch,
     help: P.help,
     character: P.character,
@@ -92,7 +102,7 @@ export function PauseMenu(props: PauseMenuProps): JSX.Element {
             {EN_PHOTO.pauseButton}
           </button>
           {pages.map((p) => (
-            <button key={p} type="button" class="ll-rail-btn" aria-current={p === shown ? 'page' : undefined} onClick={() => setPage(p)}>
+            <button key={p} type="button" class="ll-rail-btn" data-page-tab aria-current={p === shown ? 'page' : undefined} onClick={() => setPage(p)}>
               {label[p]}
             </button>
           ))}
@@ -111,6 +121,8 @@ export function PauseMenu(props: PauseMenuProps): JSX.Element {
           {props.homeTip && <HomeScreenTip onDismiss={() => props.store.update({ homeScreenTipSeen: true })} />}
           <div class="ll-sheet-body">
             {shown === 'settings' && <QuickSettings store={props.store} activeGraphics={props.activeGraphics} onReload={props.onReload} />}
+            {shown === 'access' && <AccessSettings store={props.store} />}
+            {shown === 'controls' && <ControlsSettings store={props.store} />}
             {shown === 'touch' && <TouchSettings store={props.store} />}
             {shown === 'help' && <Help touch={props.touch} />}
             {shown === 'character' && props.skills && <Character v={props.skills} fish={props.fishLog} guide={props.guide} />}

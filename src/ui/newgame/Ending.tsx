@@ -1,4 +1,6 @@
 import type { JSX } from 'preact';
+import { useEffect } from 'preact/hooks';
+import { useFocusTrap } from '../controls';
 import type { HudStore } from '../store';
 import './ending.css';
 
@@ -16,9 +18,12 @@ const E = {
 /** The run's end (B39): rescued after the Final Night, or lost (permadeath). The game waits behind it. */
 export function Ending({ hud, onClose }: { hud: HudStore; onClose: () => void }): JSX.Element | null {
   const v = hud.ending.value;
+  // Focus starts on the main choice and stays in the card (B56: keyboard and gamepad).
+  const trap = useFocusTrap<HTMLDivElement>();
+  useEffect(() => void (v && trap.ref.current?.querySelector<HTMLElement>('[data-newgame]')?.focus()), [!!v]);
   if (!v) return null;
   return (
-    <div class="ll-ending" role="dialog" aria-modal="true" aria-label={v.won ? E.won : E.lost}>
+    <div class="ll-ending" role="dialog" aria-modal="true" aria-label={v.won ? E.won : E.lost} ref={trap.ref} onKeyDown={trap.onKeyDown}>
       <section class="ll-panel ll-ending-card">
         <h2>{v.won ? E.won : E.lost}</h2>
         <p>{v.won ? E.wonLead(v.nights) : E.lostLead(v.nights)}</p>

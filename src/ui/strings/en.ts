@@ -7,6 +7,9 @@ export const EN = {
   /** A raised ranged weapon's ammo left (B50). */
   ammo: (n: number, name: string) => (n > 0 ? `${n} ${name.toLowerCase()}` : `No ${name.toLowerCase()}`),
   down: 'You’re down',
+  /** Subtitles (B56): read after a caption whose sound is to one side. */
+  captionLeft: ', on your left',
+  captionRight: ', on your right',
   downDetail: 'Getting back up at home…',
   sprint: 'Sprint',
   dodge: 'Dodge',

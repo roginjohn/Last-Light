@@ -114,6 +114,27 @@
 .ll-build-status.ok {
   background: rgba(30, 90, 50, 0.85);
 }
+/* Not colour alone (B56): a cross or a tick, and the colour-blind palettes. */
+.ll-build-status::before {
+  content: '✕';
+  margin-right: 8px;
+  font-weight: 800;
+}
+.ll-build-status.ok::before {
+  content: '✓';
+}
+#ui[data-vision='redgreen'] .ll-build-status {
+  background: rgba(150, 75, 10, 0.9);
+}
+#ui[data-vision='redgreen'] .ll-build-status.ok {
+  background: rgba(25, 80, 150, 0.9);
+}
+#ui[data-vision='blueyellow'] .ll-build-status {
+  background: rgba(150, 30, 85, 0.9);
+}
+#ui[data-vision='blueyellow'] .ll-build-status.ok {
+  background: rgba(15, 110, 90, 0.9);
+}
 .ll-build-bar {
   position: absolute;
   left: 50%;

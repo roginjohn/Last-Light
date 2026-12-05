@@ -108,7 +108,6 @@ export function QuickSettings(props: QuickSettingsProps): JSX.Element {
           value={zoomHi + zoomLo - s.zoom}
           onChange={(z) => set({ zoom: zoomHi + zoomLo - z })}
         />
-        <Slider label={S.shake} min={0} max={1} step={0.05} value={s.screenShake} onChange={(screenShake) => set({ screenShake })} />
       </section>
 
       <section class="ll-section">

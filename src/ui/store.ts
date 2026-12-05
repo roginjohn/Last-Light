@@ -70,6 +70,15 @@ interface BuildActions {
   demolish(): void;
 }
 
+/** A subtitle for a sound (B56). */
+export interface Caption {
+  id: number;
+  text: string;
+  side: -1 | 0 | 1;
+  /** Game time it goes. */
+  until: number;
+}
+
 export interface HudStore {
   vitals: Signal<Vitals>;
   weapon: Signal<WeaponInfo | null>;
@@ -224,6 +233,10 @@ export interface HudStore {
   inputMode: Signal<InputMode>;
   /** The floating stick and pressed touch buttons, for drawing. */
   touch: Signal<TouchView>;
+  /** Subtitles for sound cues (B56): newest last; `side` is -1 left, 1 right, 0 ahead or at Rook. */
+  captions: Signal<readonly Caption[]>;
+  /** Rebinding and gamepad (B56): a prompt's default key label → what to show now ("E" → "F", or "A" on a pad). */
+  keyLabels: Signal<Readonly<Record<string, string>>>;
   /** Sets a signal only if a field changed (no re-render for identical frames). */
   set<T extends object>(s: Signal<T | null>, value: T | null): void;
   pushFeed(text: string, accent: string, now: number): void;
@@ -326,6 +339,8 @@ export function createHudStore(): HudStore {
     }),
     inputMode: signal<InputMode>('keyboard'),
     touch: signal<TouchView>({ stick: null, held: [] }),
+    keyLabels: signal({}),
+    captions: signal<readonly Caption[]>([]),
     set(s, value) {
       if (!shallowEqual(s.peek(), value)) s.value = value;
     },
