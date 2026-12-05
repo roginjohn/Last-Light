@@ -5,10 +5,10 @@
 
 | ID | Feature | Release | Batch | Status |
 |---|---|---|---|---|
-| F01 | Three.js engine core, loop, tiers, mockup-16 look | 1.0 | B01–B05 | In progress |
+| F01 | Three.js engine core, loop, tiers, mockup-16 look | 1.0 | B01–B05 | Done |
 | F02 | Perspective/ortho camera, follow, zoom | 1.0 | B03 | Done |
 | F03 | Rook controller (move, sprint, crouch, dodge, stamina) | 1.0 | B06 | Done |
-| F04 | Segmented character animation (Rook, zombies, survivors, Scout) | 1.0 | B07, B24 | In progress |
+| F04 | Segmented character animation (Rook, zombies, survivors, Scout) | 1.0 | B07, B24 | Done |
 | F05 | Melee combat, durability, feedback tiers | 1.0 | B08 | Done |
 | F06 | Blood/gore setting, warning, parental lock | 1.0 | B08, B11 | Done |
 | F07 | Zombie AI (BT + utility + flow fields), Walker and Runner | 1.0 | B09 | Done |
@@ -27,11 +27,11 @@
 | F20 | Tiles, streaming, seeded variation and validation | 1.0 | B22 | Done |
 | F21 | Power (generator, solar, cables, budget, floodlights), traps, Brute | 1.0 | B23 | Done |
 | F22 | Scout the dog | 1.0 | B24 | Done |
-| F23 | Radio events | 1.0 | B25, B46 | In progress |
+| F23 | Radio events | 1.0 | B25, B46 | Done |
 | F24 | Water rendering, lake and river, swimming, depth bands | 1.0 | B26 | Done |
-| F25 | Fishing (tension bar, quick-fish, river and lake species, smoker) | 1.0 | B27, B43 | In progress |
-| F26 | Farming (beds, 4 starter crops) | 1.0 | B28, B42 | In progress |
-| F27 | Audio system, adaptive music | 1.0 | B29 | In progress |
+| F25 | Fishing (tension bar, quick-fish, river and lake species, smoker) | 1.0 | B27, B43 | Done |
+| F26 | Farming (beds, 4 starter crops) | 1.0 | B28, B42 | Done |
+| F27 | Audio system, adaptive music | 1.0 | B29 | Done |
 | F28 | Roof cut-away, interiors, slice polish | 1.0 | B30 | Done (awaiting G3) |
 | F29 | Full Pinewood Hollow, POIs, landmarks, danger rings | 1.0 | B31 | Done |
 | F30 | Map screen (diorama style), fog of war, track-on-map | 1.0 | B32 | Done |
@@ -59,7 +59,7 @@
 | F52 | Photo mode | 1.0 | B54 | Done |
 | F53 | Mobile touch controls, responsive HUD | 1.0 | M1, M2 (polish B55) | Done |
 | F54 | Accessibility, rebinding, gamepad, subtitles, colorblind | 1.0 | B56 | Done |
-| F55 | Balance, tuning tools, onboarding and tutorial | 1.0 | B57, B59 | In progress |
+| F55 | Balance, tuning tools, onboarding and tutorial | 1.0 | B57, B59 | Done |
 | F56 | Performance tiers final, PWA/offline, browser matrix | 1.0 | B58 | Done |
 | F57 | Release build, hosting, store page | 1.0 | B60 | Planned |
 | F58 | Seasons | Post | P01 | Planned |

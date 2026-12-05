@@ -9,6 +9,7 @@ import { CURRENT_BATCH } from './core/batch';
 import { applyMap, CONTENT, loadMaps, playableMaps } from './content';
 import { chooseMap, slotOf } from './app/mapChoice';
 import { FEATURES } from './features';
+import { withTutorialGate } from './features/tutorial';
 import { evaluateCapabilities, probeBrowser } from './platform/capabilities';
 import { probeDevice } from './platform/device';
 import { setupOffline, watchForUpdate } from './platform/offline/register';
@@ -67,7 +68,7 @@ async function boot(): Promise<void> {
     tier,
     device,
     light,
-    flagOverrides: params.get('flags'),
+    flagOverrides: withTutorialGate(params, map), // the tutorial (B59) only in a real Pinewood game
     settings,
     saveSettings: (s) => saveSettings(safeStorage(), s),
     colliders: worldColliders,

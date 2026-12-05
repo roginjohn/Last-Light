@@ -1,18 +1,22 @@
 import type { JSX } from 'preact';
 import { EN } from '../strings/en';
 import { BaseChips, HazardChips } from './BaseChips';
-import { ScoutButton, ScoutPanel } from './Scout';
+import { ScoutPanel } from './Scout';
 import { FishingPanel } from './Fishing';
 import { GardenCard } from './Garden';
-import { MapHud, MapIcon } from './MapHud';
+import { MapHud } from './MapHud';
+import { TopButtons } from './TopButtons';
 import { Captions } from './Captions';
 import type { HudStore } from '../store';
 import { clockText, type DayPhase } from './clockText';
 import { ItemIcon } from '../inventory/ItemIcon';
 import { lazyComponent } from '../lazy';
+import { tip } from './tip';
 
 /** The vehicle HUD (B35) loads the first time Rook drives. */
 const VehicleHud = lazyComponent(() => import('../vehicle/VehicleHud').then((m) => m.VehicleHud));
+/** The tutorial's coach card (B59) loads with the tutorial. */
+const Coach = lazyComponent(() => import('./Coach').then((m) => m.Coach));
 
 const pct = (v: number, max: number) => `${Math.max(0, Math.min(100, (v / Math.max(max, 1e-6)) * 100)).toFixed(1)}%`;
 
@@ -199,6 +203,8 @@ function WeaponAndQuickbar({ hud }: { hud: HudStore }): JSX.Element {
               class={`ll-panel ll-slot${q.active ? ' active' : ''}${q.item && q.total === 0 ? ' out' : ''}`}
               data-touch-action={`quick${q.key}`}
               aria-pressed={q.active}
+              data-tip-up
+              {...tip(hud, q.item?.name ?? EN.inventory.empty, String(q.key))}
             >
               {/* The name is the key, the item and the count as shown, so a spoken name matches what's seen (B56, axe). */}
               <small>{q.key}</small>
@@ -246,94 +252,6 @@ const HandIcon = (
     />
   </svg>
 );
-const BagIcon = (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <rect x="5" y="7" width="14" height="13" rx="3" fill="#B97B47" />
-    <path d="M9 7V5.5a3 3 0 0 1 6 0V7" fill="none" stroke="#7a4f2b" stroke-width="2" />
-    <rect x="8" y="11" width="8" height="4" rx="1" fill="#8a5a33" />
-  </svg>
-);
-const PauseIcon = (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <rect x="6.5" y="5" width="4" height="14" rx="1" fill="currentColor" />
-    <rect x="13.5" y="5" width="4" height="14" rx="1" fill="currentColor" />
-  </svg>
-);
-
-const LightIcon = (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <rect x="3" y="10" width="10" height="5" rx="1.5" fill="currentColor" />
-    <path d="M13 9 L18 6 V19 L13 16 Z" fill="currentColor" />
-    <path class="ll-beam" d="M19 8 L23 6 M19 12.5 H23 M19 17 L23 19" stroke="#f2c14b" stroke-width="1.6" stroke-linecap="round" />
-  </svg>
-);
-
-/** The flashlight button (B15, the L key): on or off, with the battery left as a bar. */
-function LightButton({ hud }: { hud: HudStore }): JSX.Element | null {
-  const l = hud.light.value;
-  if (!l) return null;
-  const label = `${EN.top.light}: ${l.on ? EN.top.on : EN.top.off}, ${EN.top.battery(Math.round(l.charge * 100), l.spares)}`;
-  return (
-    <button
-      type="button"
-      class={`ll-panel ll-ib ll-light${l.on ? ' on' : ''}`}
-      data-ui-control
-      aria-label={label}
-      aria-pressed={l.on}
-      onClick={() => hud.actions.light()}
-    >
-      {LightIcon}
-      <i class="ll-charge" aria-hidden="true">
-        <i style={{ width: `${Math.round(l.charge * 100)}%` }} />
-      </i>
-    </button>
-  );
-}
-
-/** Top-right buttons (M1, mockups 36/37): the Tab and Esc keys as buttons, on every device; the flashlight (B15). */
-const BuildIcon = (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M4 20 L13 11" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
-    <path d="M11 5 L18 3 L21 6 L19 13 L15 9 Z" fill="currentColor" />
-  </svg>
-);
-
-function TopButtons({ hud }: { hud: HudStore }): JSX.Element {
-  // In portrait the game is paused behind the rotate card: only the menus (bag, pause) stay.
-  const play = hud.layout.value.sizeClass !== 'phone-portrait';
-  return (
-    <div class="ll-top">
-      {play && hud.actions.build.available() && (
-        <button type="button" class="ll-panel ll-ib" data-ui-control aria-label={EN.build.open} onClick={() => hud.actions.build.toggle()}>
-          {BuildIcon}
-        </button>
-      )}
-      {play && <LightButton hud={hud} />}
-      {play && <ScoutButton hud={hud} />}
-      {/* Phones open the map from the clock or the minimap: the top strip has no room for another button (B32). */}
-      {hud.hasMap.value && !hud.layout.value.sizeClass.startsWith('phone') && (
-        <button type="button" class="ll-panel ll-ib" data-ui-control aria-label={EN.top.map} onClick={() => hud.actions.open('map')}>
-          {MapIcon}
-        </button>
-      )}
-      {hud.inventory.value && (
-        <button
-          type="button"
-          class="ll-panel ll-ib"
-          data-ui-control
-          aria-label={EN.top.inventory}
-          onClick={() => hud.actions.open('inventory')}
-        >
-          {BagIcon}
-        </button>
-      )}
-      <button type="button" class="ll-panel ll-ib" data-ui-control aria-label={EN.top.pause} onClick={() => hud.actions.open('settings')}>
-        {PauseIcon}
-      </button>
-    </div>
-  );
-}
-
 function Prompt({ hud }: { hud: HudStore }): JSX.Element | null {
   const p = hud.prompt.value;
   if (!p || hud.vitals.value.down) return null;
@@ -430,6 +348,9 @@ function Tracking({ hud }: { hud: HudStore }): JSX.Element | null {
   );
 }
 
+const coachShown = (hud: HudStore) => !!hud.tutorial.value && hud.tutorial.value.step !== 'done';
+const phone = (hud: HudStore) => hud.layout.value.sizeClass.startsWith('phone');
+
 /** The in-game HUD (mockups 06 and 16). Hidden while a menu covers the game. */
 export function Hud({ hud }: { hud: HudStore }): JSX.Element {
   return (
@@ -450,9 +371,12 @@ export function Hud({ hud }: { hud: HudStore }): JSX.Element {
         </>
       )}
       <TopButtons hud={hud} />
+      {/* Phones: under the vitals, where it doesn't push the minimap onto the touch buttons. */}
+      {coachShown(hud) && phone(hud) && <Coach.Lazy hud={hud} />}
       <ScoutPanel hud={hud} />
       <GardenCard hud={hud} place="top" />
       <div class="ll-right">
+        {coachShown(hud) && !phone(hud) && <Coach.Lazy hud={hud} />}
         <MapHud hud={hud} />
         <Tracking hud={hud} />
         <WaveCard hud={hud} />

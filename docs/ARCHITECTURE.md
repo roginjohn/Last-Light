@@ -6,7 +6,7 @@
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
-├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, power, scout, radio, garage, driving, water, fishing, farming, crafting, progression, audio; outposts, campaign, survivors, trader, hazards, roster, grid, tides, sites, shipyard, levels, arsenal, ziplines, journal with their …Live.ts chunks); index.ts = FEATURES; audioRoutes.ts (lazy) bridges game events to the audio layer, and captions.ts turns them into subtitles (ADR 0061);
+├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, power, scout, radio, garage, driving, water, fishing, farming, crafting, progression, audio; outposts, campaign, survivors, trader, hazards, roster, grid, tides, sites, shipyard, levels, arsenal, ziplines, journal, tutorial with their …Live.ts chunks); index.ts = FEATURES; tutorial.ts (B59, ADR 0064): the Pinewood coach card, gated at boot by withTutorialGate (off on other maps and `?seed=` pages), its pure steps in tutorialSteps.ts and a `tutorial` save slice plus the account flag `last-light:tutorial`; audioRoutes.ts (lazy) bridges game events to the audio layer, and captions.ts turns them into subtitles (ADR 0061);
 │                        views/ (craftingView, buildView, progressView: lazy view builders; shared.ts: leaf helpers only, ADR 0023)
 ├─ app/
 │  ├─ game.ts            composes sim + renderer + input + screens + features; runs the loop; layout watcher,
@@ -309,8 +309,9 @@ src/
 │  ├─ theme.css          theme tokens (Dark/Light, --ll-alpha) and component styles
 │  ├─ controls.tsx       Choice (radio group), Switch, Slider (44 pt hit areas), useFocusTrap
 │  ├─ hud/               Hud.tsx (vitals, clock card, feed, weapon + quickbar, actions, prompt, tracked item, wave card), clockText.ts,
-│  │                     waveTypes.ts
-│  ├─ menus/             PauseMenu.tsx (rail + sheet, ADR 0016) with QuickSettings.tsx, TouchSettings.tsx, Help.tsx, Character.tsx, SavePage.tsx
+│  │                     waveTypes.ts; TopButtons.tsx (build, light, map, bag, pause); Coach.tsx + coach.css (lazy, B59: the tutorial card);
+│  │                     tip.ts (B59: `data-tip` tooltips with the bound key, drawn by CSS on hover with a mouse or pad and on focus; none on touch)
+│  ├─ menus/             PauseMenu.tsx (rail + sheet, ADR 0016) with QuickSettings.tsx, TouchSettings.tsx, Help.tsx (B59: Play the tutorial again), Character.tsx, SavePage.tsx
 │  │                     (+ the Add to Home Screen tip), pause.css; ParentalLock.tsx, ContentWarning.tsx, RotateCard.tsx
 │  ├─ touch/             TouchOverlay.tsx: the floating stick and the action arc (drawings + data-touch-action hit areas)
 │  ├─ build/             BuildMode.tsx (mockups 07 and 40: keys, defense, piece or wall card, carousel), types.ts, build.css
