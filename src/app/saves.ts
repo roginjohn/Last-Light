@@ -93,6 +93,9 @@ export class GameSaves {
   private async write(): Promise<boolean> {
     if (this.unsafe()) return false;
     const day = getClock(this.sim)?.day() ?? 1;
+    // "Saved" dates from when the game was captured, not when the write ended: a write queued behind
+    // another (an autosave and Save now) can't be taken for the one before it.
+    const at = Date.now();
     try {
       this.pending = this.store.write(capture(this.sim, { night: this.night, seed: this.seed, day }));
       await this.pending;
@@ -100,7 +103,7 @@ export class GameSaves {
       this.status(S.failed);
       return false;
     }
-    this.last = Date.now();
+    this.last = Math.max(this.last, at);
     // What this game unlocked goes to the account (B52), and the menus learn this map's day.
     addToAccount(this.map.storage, carriedOf(this.sim));
     noteMap(this.map.storage, this.map.id, day);

@@ -72,8 +72,14 @@ test('boot, move, build, save, reload and carry on, fight', async ({ page, brows
   const save = page.locator('.ll-save');
   const now = save.getByRole('button', { name: 'Save now' });
   await expect(now).toBeEnabled();
+  // Wait for this save, not an autosave that caught the game before the level (a slow machine
+  // reaches the two-minute autosave by now): the status dates each save from its capture.
+  const clicked = await page.evaluate(() => Date.now());
   await now.click();
-  await expect(save).toContainText(/Saved on day 1 · just now/, { timeout: 30_000 });
+  await expect
+    .poll(async () => Number(await save.getByRole('status').getAttribute('data-saved-at')), { timeout: 30_000 })
+    .toBeGreaterThanOrEqual(clicked);
+  await expect(save).toContainText(/Saved on day 1 · just now/);
   const built = Number((await stats(page)).debug['build.walls']);
   reloading = true;
   await page.reload();

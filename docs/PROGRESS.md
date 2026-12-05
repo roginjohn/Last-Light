@@ -24,7 +24,7 @@
   - where the campaign dragged or spiked;
   - whether the base felt like home by the end;
   - anything that broke.
-- **Next batch:** **B59 · Onboarding and bug bash** (Milestone M6 · Polish and launch), when you say go. Budgets (ADR 0063): startup 255.8 of 262 kB, all JS 487.8 of 520 kB, dev tools 13.3 of 14 kB.
+- **Next batch:** **B59 · Onboarding and bug bash** (Milestone M6 · Polish and launch), when you say go. Budgets (ADR 0063): startup 255.8 of 262 kB, all JS 487.7 of 520 kB, dev tools 13.3 of 14 kB.
 - **Try B58 when you can** (on the live build):
   - **Frame rates on your devices:** `?debug=1` shows the frame rate. A Big Night (night 7) on your phone and laptop: does it stay smooth? This is B58's last check, with the B55 device-lab list below.
   - **Pause → Save:** does it say your saves will be kept? After the next release, does "A new version of Last Light is ready" appear, and does **Restart to update** carry on your game?
@@ -190,8 +190,11 @@
 - New tests: the save fixtures (headless and in the browser), the heavy scenes' budgets on every tier (`tests/perf/scenes.spec.ts`), the phone offline test, the browser smoke game, and the update watch.
 - Local verify: tsc, lint, format, filesize, depcruise, knip, content, unit tests, build, size, maint.
 - GitHub CI: CI_RESULT
-- Single-core e2e: E2E_RESULT
-- Budgets: startup 255.8 of 262 kB, all JS 487.8 of 520 kB, dev tools 13.3 of 14 kB
+- Single-core e2e: 225 passed, 23 skipped, 5 failed (1.5 h on one core):
+  - Firefox isn't installed here (CI runs it).
+  - The map soak, the tide walk and a mobile inventory golden were single-core timeouts; they pass on normal cores.
+  - **The smoke game found a real race:** on a slow machine the two-minute autosave can capture the game just before Save now. Its "Saved just now" showed first, and a reload before Save now's own write finished lost the level. "Saved" now dates each save from when the game was captured, not when its write ended, and the test waits for its own save. It passes on one core.
+- Budgets: startup 255.8 of 262 kB, all JS 487.7 of 520 kB, dev tools 13.3 of 14 kB
 
 ---
 

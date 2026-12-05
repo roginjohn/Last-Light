@@ -46,7 +46,7 @@ export function SavePage({ v, a }: { v: SavesView; a: SaveActions }): JSX.Elemen
   const ago = v.savedAt ? Math.floor((Date.now() - v.savedAt) / 60_000) : 0;
   return (
     <div class="ll-save">
-      <p role="status">
+      <p role="status" data-saved-at={v.savedAt ?? undefined}>
         <strong>{v.savedAt ? S.saved(v.day, S.ago(ago)) : S.never}</strong>
       </p>
       {v.problem && <p class="ll-save-problem">{v.problem}</p>}
