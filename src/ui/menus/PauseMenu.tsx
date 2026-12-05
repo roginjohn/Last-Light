@@ -43,6 +43,8 @@ export interface PauseMenuProps {
   guide?: FieldGuideView | null;
   /** Saves (B21), for the Save page; null on test pages (no saves). */
   saves?: { v: NonNullable<HudStore['saves']['value']>; a: HudStore['actions']['saves'] } | null;
+  /** Starts the tutorial over (B59): only in a game with the tutorial. */
+  onTutorial?: (() => void) | undefined;
 }
 
 const P = EN_MENUS.pause;
@@ -131,7 +133,7 @@ export function PauseMenu(props: PauseMenuProps): JSX.Element {
             {shown === 'access' && <AccessSettings store={props.store} />}
             {shown === 'controls' && <ControlsSettings store={props.store} />}
             {shown === 'touch' && <TouchSettings store={props.store} />}
-            {shown === 'help' && <Help touch={props.touch} />}
+            {shown === 'help' && <Help touch={props.touch} onReplay={props.onTutorial} />}
             {shown === 'character' && props.skills && <Character v={props.skills} fish={props.fishLog} guide={props.guide} />}
             {shown === 'save' && props.saves && <SavePage v={props.saves.v} a={props.saves.a} />}
           </div>

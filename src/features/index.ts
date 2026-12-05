@@ -35,6 +35,7 @@ import { scout } from './scout';
 import { crafting } from './crafting';
 import { progression } from './progression';
 import { audio } from './audio';
+import { tutorial } from './tutorial';
 
 /**
  * Every feature module in the game, in install order (BUILD_PLAN.md §3.4). One file per feature.
@@ -77,4 +78,5 @@ export const FEATURES: readonly FeatureModule[] = [
   crafting,
   progression,
   audio,
+  tutorial,
 ];

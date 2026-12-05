@@ -1,6 +1,7 @@
 import type { JSX } from 'preact';
 import { EN } from '../strings/en';
 import type { HudStore } from '../store';
+import { tip } from './tip';
 
 const S = EN.scout;
 const COMMANDS = ['follow', 'stay', 'guard', 'lure', 'fetch'] as const;
@@ -22,6 +23,7 @@ export function ScoutButton({ hud }: { hud: HudStore }): JSX.Element | null {
       data-ui-control
       aria-label={S.button}
       aria-expanded={hud.scoutMenu.value}
+      {...tip(hud, S.button, 'G')}
       onClick={() => hud.actions.scout.toggle()}
     >
       {DogIcon}

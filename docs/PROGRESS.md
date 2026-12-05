@@ -4,7 +4,7 @@
 
 ## Current state
 - **Milestone:** Milestone M6 · Polish and launch (B52–) is under way. Milestone M5 · Depth (B40–B51) is built; it closes when you pass gate **G5**. Milestone M4 · World and travel (B31–B39) is built. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B58 · Performance and PWA (the perf pass, [`docs/PERFORMANCE.md`](PERFORMANCE.md); save fixtures from every build; updates and storage for the offline app; the browser matrix; below). B57's balance check is still open. B56's gamepad and accessibility check is still open. B55's **device-lab pass on your phones is still with you**, below. **G5 is with you now: a full campaign with every system** (below). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
+- **Last completed batch:** B59 · Onboarding and bug bash (a Pinewood tutorial for the first day and night; tooltips; a new player's bug bash; the release candidate; below). **Your new-player playtest is B59's check** (below). B58's frame-rate check is still open. B57's balance check is still open. B56's gamepad and accessibility check is still open. B55's **device-lab pass on your phones is still with you**, below. **G5 is with you now: a full campaign with every system** (below). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
 - **GitHub CI runs again** (GitHub Pro, 2026-12-05). B31–B56 were merged on the local checks while GitHub couldn't start the job. CI came back during B55: B55's run passed, and B56's failed on Prettier formatting in three files, which B57 fixes. From B57 on, a batch merges only when CI is green, on top of the local verify and the single-core e2e.
 - **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
 - **Waiting on you: the driving feel gate (B35).** Drive the pickup and the motorbike on the live build: on the road, off it, into a crowd, and turn round with the stick pointing behind you. Does it feel good? If not, what's wrong: too slidey, too stiff, too slow, the camera? (If it can't be made to feel right, the plan's fallback is a physics engine for vehicles.) A quick way in: `?debug=1`, then in the console `__lastLight.vehicleReady('pickup')` or `('motorbike')` beside you.
@@ -24,7 +24,13 @@
   - where the campaign dragged or spiked;
   - whether the base felt like home by the end;
   - anything that broke.
-- **Next batch:** **B59 · Onboarding and bug bash** (Milestone M6 · Polish and launch), when you say go. Budgets (ADR 0063): startup 255.8 of 262 kB, all JS 487.7 of 520 kB, dev tools 13.3 of 14 kB.
+- **Next batch:** **B60 · Release** (Milestone M6 · Polish and launch: ship 1.0. The production build, hosting, a store or landing page, credits, the `v1.0.0` tag; done at **G6, your sign-off**), when you say go. Budgets (ADR 0063): startup 256.1 of 262 kB, all JS 490.3 of 520 kB, dev tools 13.3 of 14 kB.
+- **Try B59: the new-player playtest** (the release candidate). Best with someone who has never played, or yourself in a private window (a fresh browser has no saves and no tutorial flag):
+  - Open the live build, choose Pinewood, and play the first day and night **without reading the Help page first**. The card at the top right (under the health bars on a phone) teaches walking, searching, crafting a bandage and building a wall, then the first night is the test.
+  - Was any step unclear, or did you get stuck? Did anything happen that the card didn't prepare you for?
+  - **Skip** on the card ends it; Pause → Help → **Play the tutorial again** starts it over.
+  - Hover the top buttons with a mouse: does each say what it does and its key?
+  - Anything that looks broken is a bug for me: tell me what you did and what happened (a screenshot helps).
 - **Try B58 when you can** (on the live build):
   - **Frame rates on your devices:** `?debug=1` shows the frame rate. A Big Night (night 7) on your phone and laptop: does it stay smooth? This is B58's last check, with the B55 device-lab list below.
   - **Pause → Save:** does it say your saves will be kept? After the next release, does "A new version of Last Light is ready" appear, and does **Restart to update** carry on your game?
@@ -147,19 +153,46 @@
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- **Startup JS is 243.9 of 250 kB; all JS players can load is 373.6 of 420 kB; the largest lazy chunk is 7.0 of 10 kB; dev tools are 7.3 of 14 kB.** B40's policy (ADR 0045): the total has room for Milestone M5, and each lazy chunk is capped instead. **Audio is 3.4 of 4 MB**, loaded after startup. **Low's worst case is 90.2k of 100k triangles** (B31 chunked the backdrop tree line).
-- **The music is a CC0 stand-in** until you decide O6 (CC0, CC-BY with credit, or commissioned); the latest is the polish milestone (B52). The tile worker (B22) has **its own budget, 60 kB** (it's 51.5 kB): it carries its own copy of three.js and loads beside the game, not before play.
-- The map ends at invisible walls just inside its tree line (the roads run on out of reach). Rowing boats came in B36 (lake and river); the motorboat for the sea comes in B37. Until then the isle, the wrecks and Lowtown are reached by swimming.
-- The zoomed-out 300-zombie scene is still near its limits: Low 98k of 100k triangles (ADR 0025 has every tier). Draw calls have room again since Rook and Scout became one mesh each (ADR 0029). Grass is a little thinner than the old street's, and the terrain is sampled every 2 m.
+- **Startup JS is 256.1 of 262 kB; all JS players can load is 490.3 of 520 kB; the largest lazy chunk is 8.7 of 12 kB; dev tools are 13.3 of 14 kB; the tile worker is 60.2 of 72 kB.** B40's policy (ADR 0045): the total has room, and each lazy chunk is capped instead. **Audio is 3.4 of 4 MB**, loaded after startup. Every heavy scene is within its tier's triangle and draw-call budgets ([`docs/PERFORMANCE.md`](PERFORMANCE.md), B58).
+- **The music is a CC0 stand-in** until you decide O6 (CC0, CC-BY with credit, or commissioned). It's the last content decision before 1.0 (B60).
+- The map ends at invisible walls just inside its tree line (the roads run on out of reach). The isle, the wrecks and Lowtown are reached by boat (B36–B37, B49) or by swimming.
+- Grass is a little thinner than the old street's, and the terrain is sampled every 2 m.
 - The mobile UI goldens use the system font. If CI's fonts render differently, the baselines are refreshed from CI's images.
 - The inventory has no Drop (onto the ground) yet: spare materials go to the stash.
-- Real iPhone performance is unmeasured: the emulators run WebGL in software. The mobile pass (ADR 0029) cut what a phone draws and fixed dynamic resolution, but only G0 on your devices will tell what that buys. The benchmark now reports the render scale it settled on.
-- The night director's curve and the XP curve are untuned (ADR 0022 and 0023 have the numbers). G2 is where they get tuned; everything is in `balance/director.json` and `balance/progression.json`.
-- Saves never happen at night or dawn (a save is a quiet moment): closing the game mid-night continues from that evening's dusk save. Zombies aren't saved (the street's wanderers come back). Only one save slot so far.
+- Real iPhone performance is unmeasured: the emulators run WebGL in software. B58 measured every scene against its tier's budgets, but only your phones (the B55 device-lab pass, G0's `?bench=1`) will tell real frame rates.
+- The night director's curve and the XP curve were tuned against a 100-seed campaign model in B57 ([`docs/BALANCE.md`](BALANCE.md)); your G2 and G5 play is still the real check.
+- Saves never happen at night or dawn (a save is a quiet moment): closing the game mid-night continues from that evening's dusk save. Zombies aren't saved (the street's wanderers come back). One save slot per map (B52).
 - Zombies overlap a little at the front of a big crowd (soft separation); sidesteps (`ai.stuck` in the overlay) sort it out.
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
-- `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+- `npm audit` reports 8 **moderate** advisories, all in **dev-only** tooling (the ESLint chain). B59's `npm audit fix` cleared a critical and a high one in dev tooling. Production dependencies have none, and the CI gate audits those at high severity. Re-check when ESLint publishes fixes.
+
+---
+
+## B59 · Onboarding and bug bash (2026-12-05)
+**Done** (ADR 0064). A new player gets a coach card for their first day and night on Pinewood, every icon button says what it does, and a new player's first day was played through for bugs. This is the release candidate; your playtest is the check.
+- **The Pinewood tutorial** (teach → test):
+  - **Teach**, counted "Step n of 4": walk (5 m), search something (hold E), craft a bandage in the backpack, build a wood wall. Steps are done in any order: a wall built first isn't asked for again.
+  - **Test:** at dusk "Night is coming: get home"; at night "Survive until dawn", with the repair and bell keys. Dawn completes it ("Tutorial complete · you made it through the night").
+  - The text follows the input (keyboard, gamepad or touch) and names the bound keys.
+  - **Kept:** in the save (a reload carries on) and by the account (a finished or skipped tutorial doesn't come back in a new game). An old save past day 1 doesn't start it.
+  - **Skip** on the card; Pause → Help → **Play the tutorial again** starts over.
+  - Only on Pinewood in a real game: Harbor City and test pages (`?seed=`) don't show it (`?flags=tutorial` does).
+- **Tooltips:** the top buttons (build, light, map, bag, pause), Scout's button and the quickbar say what they are and their key ("Build · B") on hover with a mouse or pad, and on keyboard focus. None on touch.
+- **Help** now lists every hold-E verb, M (map), G (Scout) and the touch hand button.
+- **The bug bash:** a new player's first day and night, at desktop and phone sizes.
+  - Fixed: the tutorial's own walk and dawn steps (found while playing), the card covering the phone's minimap, and the quickbar's tooltip under the bar.
+  - By design: the backpack doesn't pause the world, and opening it among day roamers got Rook downed (and his bag dropped). The craft step now says to do it somewhere safe.
+  - `npm audit fix`: a critical and a high advisory in dev tooling are gone; production has none.
+  - Every 1.0 feature through B59 is built (`docs/FEATURES.md`); the known issues are refreshed.
+  - **No P0 or P1 bug is open.**
+- **Save fixtures:** B58's saves (Pinewood and Harbor City) are captured, and the browser test continues B58's.
+
+**Verified**
+- Unit tests pass: 913 (new: the tutorial's steps, the tooltip text).
+- New e2e (`tests/e2e/tutorial.spec.ts`): the card teaches in order and survives a reload, Skip sticks across a reload, Help replays it; it's off on test pages; dusk, night and dawn complete it.
+- Local verify: tsc, lint, format, filesize, depcruise, knip, content, unit tests, build, size, maint.
+- Budgets: startup 256.1 of 262 kB, all JS 490.3 of 520 kB, largest lazy chunk 8.7 of 12 kB, dev tools 13.3 of 14 kB.
 
 ---
 

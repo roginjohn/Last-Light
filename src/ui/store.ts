@@ -21,6 +21,7 @@ import type { InventoryAction, InventoryView } from './inventory/types';
 import type { Layout } from '../platform/device';
 import type { InputMode } from '../platform/input';
 import type { TouchView } from '../platform/touch';
+import type { TutorialView } from './hud/tutorialTypes';
 
 /**
  * UI state as signals (BUILD_PLAN.md §5.17). The game writes facts in (vitals each frame when they
@@ -232,6 +233,8 @@ export interface HudStore {
     journal: JournalActions;
     /** Photo mode (B54): open, change, shoot, leave. */
     photo: PhotoActions;
+    /** The tutorial (B59): stop it, or start it over. */
+    tutorial: { skip(): void; replay(): void };
   };
   /** Screen size class, orientation and safe areas (M1). */
   layout: Signal<Layout>;
@@ -241,6 +244,8 @@ export interface HudStore {
   touch: Signal<TouchView>;
   /** Subtitles for sound cues (B56): newest last; `side` is -1 left, 1 right, 0 ahead or at Rook. */
   captions: Signal<readonly Caption[]>;
+  /** The Pinewood tutorial's coach card (B59), or null in a game without the tutorial. */
+  tutorial: Signal<TutorialView | null>;
   /** Rebinding and gamepad (B56): a prompt's default key label → what to show now ("E" → "F", or "A" on a pad). */
   keyLabels: Signal<Readonly<Record<string, string>>>;
   /** Sets a signal only if a field changed (no re-render for identical frames). */
@@ -333,6 +338,7 @@ export function createHudStore(): HudStore {
       trader: { trade: () => {} },
       journal: { wear: () => {} },
       photo: { open: () => {}, set: () => {}, capture: () => {}, close: () => {} },
+      tutorial: { skip: () => {}, replay: () => {} },
     },
     layout: signal<Layout>({
       sizeClass: 'desktop',
@@ -346,6 +352,7 @@ export function createHudStore(): HudStore {
     inputMode: signal<InputMode>('keyboard'),
     touch: signal<TouchView>({ stick: null, held: [] }),
     keyLabels: signal({}),
+    tutorial: signal(null),
     captions: signal<readonly Caption[]>([]),
     set(s, value) {
       if (!shallowEqual(s.peek(), value)) s.value = value;

@@ -61,6 +61,7 @@ function App(o: UiOptions): JSX.Element {
           fishLog={o.hud.fishLog.value}
           guide={o.hud.roster.value}
           saves={o.hud.saves.value ? { v: o.hud.saves.value, a: o.hud.actions.saves } : null}
+          onTutorial={o.hud.tutorial.value ? () => o.hud.actions.tutorial.replay() : undefined}
         />
       )}
       {menu === 'warning' && <Warning.Lazy store={o.settings} onDone={o.closeMenu} />}
