@@ -338,7 +338,7 @@ function Prompt({ hud }: { hud: HudStore }): JSX.Element | null {
   return (
     <div class="ll-panel ll-prompt" role="status">
       {/* By touch the key means nothing: a hand, as in mockup 37 (B55); the context button does the act. */}
-      <span class="ll-key">{hud.inputMode.value === 'touch' && p.key ? HandIcon : p.key}</span>
+      <span class="ll-key">{hud.inputMode.value === 'touch' && p.key ? HandIcon : (hud.keyLabels.value[p.key] ?? p.key)}</span>
       <div>
         {p.text}
         <span>{p.detail}</span>

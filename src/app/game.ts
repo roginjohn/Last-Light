@@ -25,6 +25,7 @@ import type { TouchControls } from '../platform/touch';
 import type { FeatureModule, TimeStart } from './featureModule';
 import { DEFAULT_SETTINGS, type Settings } from '../core/settings';
 import { GameUi } from './gameUi';
+import { syncBindings } from './rebinding';
 import { SimDriver } from './simDriver';
 import { ScreenStack } from './screens';
 import { PhotoGate } from './photoGate';
@@ -246,6 +247,7 @@ export class Game {
     const onResize = (): void => this.resize();
     window.addEventListener('resize', onResize);
     this.detach.push(() => window.removeEventListener('resize', onResize), this.controls.attach());
+    this.detach.push(syncBindings(this.controls.input, this.ui.settings.settings, this.ui.hud));
     // Layout (M1): size class, orientation and safe areas follow the window and Safari's toolbars.
     const force = new URLSearchParams(location.search).get('device');
     const layout = measureLayout(force);
@@ -311,6 +313,7 @@ export class Game {
 
   private frame(): void {
     const t0 = performance.now();
+    this.controls.pollPad(this.ui.menuOpen); // before the pacer: a quick tap behind a 10 fps menu still counts
     this.timer.update();
     const idle = this.screens.simPaused && !this.photo.active;
     const paced = this.pace(t0, idle);

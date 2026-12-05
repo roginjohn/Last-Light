@@ -224,6 +224,8 @@ export interface HudStore {
   inputMode: Signal<InputMode>;
   /** The floating stick and pressed touch buttons, for drawing. */
   touch: Signal<TouchView>;
+  /** Rebinding and gamepad (B56): a prompt's default key label → what to show now ("E" → "F", or "A" on a pad). */
+  keyLabels: Signal<Readonly<Record<string, string>>>;
   /** Sets a signal only if a field changed (no re-render for identical frames). */
   set<T extends object>(s: Signal<T | null>, value: T | null): void;
   pushFeed(text: string, accent: string, now: number): void;
@@ -326,6 +328,7 @@ export function createHudStore(): HudStore {
     }),
     inputMode: signal<InputMode>('keyboard'),
     touch: signal<TouchView>({ stick: null, held: [] }),
+    keyLabels: signal({}),
     set(s, value) {
       if (!shallowEqual(s.peek(), value)) s.value = value;
     },

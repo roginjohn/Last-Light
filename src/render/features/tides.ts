@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { comfort } from '../comfort';
 import { BuildKit } from '../../assets';
 import { bridgeCharge, brokenDeck, fireworkBox, loopRadio, pumpkinPile } from '../../assets/builders/tides';
 import type { Tides } from '../../sim/tides';
@@ -192,7 +193,7 @@ export function createTidesFx(scene: THREE.Scene, tides: Tides, ground: (x: numb
       if (blastT >= 0) {
         blastT += dt;
         const k = Math.min(1, blastT / 2.5);
-        (flash.material as THREE.SpriteMaterial).opacity = Math.max(0, 1 - k * 3);
+        (flash.material as THREE.SpriteMaterial).opacity = Math.max(0, 1 - k * 3) * comfort.flash;
         flash.scale.setScalar(10 + k * 20);
         (smoke.material as THREE.SpriteMaterial).opacity = 0.7 * (1 - k);
         smoke.scale.setScalar(8 + k * 18);

@@ -9,6 +9,8 @@ type CameraModeSetting = 'perspective' | 'orthographic';
 type GraphicsSetting = 'auto' | 'low' | 'medium' | 'high';
 type CameraTurn = 'snap' | 'free';
 type TouchSize = 'small' | 'medium' | 'large';
+type Motion = 'auto' | 'on' | 'off';
+export type ColorVision = 'off' | 'redgreen' | 'blueyellow';
 
 export interface Settings {
   /** Blood on hits and kills (GAME_PLAN D3): Off = dust puffs, Low = small splats, Full = sprays and pools. */
@@ -63,6 +65,18 @@ export interface Settings {
   batterySaver: boolean;
   /** The one-time "Add to Home Screen" tip was shown (iPhone). */
   homeScreenTipSeen: boolean;
+  /** Accessibility (B56): the size of all UI text and panels, 1..1.5. */
+  textScale: number;
+  /** Reduce motion (B56): auto follows the system setting; on stops shake, sways and UI animation. */
+  reduceMotion: Motion;
+  /** Reduce flashing (B56): lightning, muzzle flashes and blasts are dimmed and softened. */
+  reduceFlashing: boolean;
+  /** Colour-blind cues (B56): a palette for red-green or blue-yellow colour blindness (shapes and icons always). */
+  colorVision: ColorVision;
+  /** Subtitles for sound cues (B56): what was heard and from which side. */
+  subtitles: boolean;
+  /** Rebinding (B56): actions whose keys or buttons the player changed, action → codes. The rest keep their defaults. */
+  keyBindings: Readonly<Record<string, readonly string[]>>;
 }
 
 export const DEFAULT_SETTINGS: Readonly<Settings> = {
@@ -95,6 +109,12 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   sprintLock: true,
   batterySaver: false,
   homeScreenTipSeen: false,
+  textScale: 1,
+  reduceMotion: 'auto',
+  reduceFlashing: false,
+  colorVision: 'off',
+  subtitles: false,
+  keyBindings: {},
 };
 
 /** Slider ranges, shared by validation and the settings screen. */
@@ -109,6 +129,7 @@ export const SETTING_RANGES = {
   sfxVolume: [0, 1],
   ambienceVolume: [0, 1],
   uiVolume: [0, 1],
+  textScale: [1, 1.5],
 } as const satisfies Partial<Record<keyof Settings, readonly [number, number]>>;
 
 const KEY = 'last-light.settings';
@@ -119,6 +140,8 @@ const CHOICES = {
   graphics: ['auto', 'low', 'medium', 'high'],
   cameraTurn: ['snap', 'free'],
   touchSize: ['small', 'medium', 'large'],
+  reduceMotion: ['auto', 'on', 'off'],
+  colorVision: ['off', 'redgreen', 'blueyellow'],
 } as const satisfies Partial<Record<keyof Settings, readonly string[]>>;
 
 interface KeyValueStore {
@@ -129,6 +152,13 @@ interface KeyValueStore {
 /** True if `value` is a valid value for setting `key`. */
 function valid<K extends keyof Settings>(key: K, value: unknown): value is Settings[K] {
   const def = DEFAULT_SETTINGS[key];
+  if (key === 'keyBindings')
+    return (
+      typeof value === 'object' &&
+      value !== null &&
+      !Array.isArray(value) &&
+      Object.values(value).every((codes) => Array.isArray(codes) && codes.length <= 8 && codes.every((c) => typeof c === 'string' && c.length < 32))
+    );
   if (key in CHOICES) return (CHOICES[key as keyof typeof CHOICES] as readonly unknown[]).includes(value);
   if (key in SETTING_RANGES) {
     const [lo, hi] = SETTING_RANGES[key as keyof typeof SETTING_RANGES];
@@ -152,6 +182,11 @@ export function loadSettings(storage: KeyValueStore | null, params: URLSearchPar
   const shake = Number(params.get('shake'));
   if (params.has('shake') && valid('screenShake', shake)) s.screenShake = shake;
   return s;
+}
+
+/** Whether motion is reduced: the setting, or the system's "reduce motion" when it's on auto. */
+export function motionReduced(s: Pick<Settings, 'reduceMotion'>, systemPrefers: boolean): boolean {
+  return s.reduceMotion === 'on' || (s.reduceMotion === 'auto' && systemPrefers);
 }
 
 export function saveSettings(storage: KeyValueStore | null, s: Settings): void {

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { comfort } from '../comfort';
 import { lightningRod } from '../../assets/builders/hazards';
 import type { BaseHandle } from '../../sim/base';
 import type { Hazards } from '../../sim/hazards';
@@ -122,8 +123,8 @@ export function createHazardsFx(
       if (flashT > 0) {
         flashT = Math.max(0, flashT - dt);
         const k = flashT / 0.35;
-        flash.intensity = 4 * k;
-        boltMat.opacity = k;
+        flash.intensity = 4 * k * comfort.flash;
+        boltMat.opacity = k * Math.max(0.4, comfort.flash);
       }
     },
     strike(x, z) {

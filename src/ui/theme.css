@@ -33,6 +33,36 @@
   color: var(--ll-text);
   font: 600 15px/1.35 var(--ll-font);
   -webkit-font-smoothing: antialiased;
+  --ll-bad: #e06c5a;
+  /* Text size (B56, ADR 0061): the whole UI scales, like a browser zoom, inside the same screen. */
+  zoom: var(--ll-scale, 1);
+}
+/* The touch controls keep their own size setting and finger-placed positions: undo the UI scale. */
+#ui .ll-touch {
+  zoom: calc(1 / var(--ll-scale, 1));
+}
+/* Reduce motion (B56): no UI animation or transition (the game drops its shake too). */
+#ui[data-motion='reduced'] *,
+#ui[data-motion='reduced'] *::before,
+#ui[data-motion='reduced'] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+/* Reduce flashing (B56): nothing in the HUD blinks. */
+#ui[data-flashing='reduced'] * {
+  animation-iteration-count: 1 !important;
+}
+/* Colour-blind palettes (B56): good and bad cues in colours each kind of colour blindness tells apart. */
+#ui[data-vision='redgreen'] {
+  --ll-good: #3d8fe0;
+  --ll-bad: #d55e00;
+  --ll-health: #d55e00;
+}
+#ui[data-vision='blueyellow'] {
+  --ll-good: #22a884;
+  --ll-bad: #e0457b;
+  --ll-health: #e0457b;
 }
 #ui[data-theme='light'] {
   --ll-panel-rgb: 243, 240, 232;
