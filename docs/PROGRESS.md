@@ -195,8 +195,8 @@
   - the tuning panel's helpers.
 - New e2e: the tuning panel answers "can tonight’s walls hold" and runs 100 campaigns in the browser. It passes.
 - Local verify: tsc, lint, format, filesize, depcruise, knip, content, unit tests, build, size, maint.
-- GitHub CI: CI_PENDING
-- Single-core e2e: SINGLE_CORE_PENDING
+- GitHub CI: green on the final commit (static checks, content, unit tests, build, budgets, unused assets, audit, and the e2e suite on desktop Chromium plus mobile Chromium and WebKit).
+- Single-core e2e: 204 passed, 22 skipped, 10 failed (1.2 h on one core). All 10 passed on normal cores after a rebuild; they were single-core timeouts: the combat, gamepad, garage, grid and world walks, the map soak, and the four mobile pause and inventory goldens (the screenshots ran past their 5 s limit).
 - Budgets: startup 255.3 of 262 kB; all JS 486.1 of 520 kB; dev tools 13.3 of 14 kB (the panel is a dev chunk).
 
 ---
