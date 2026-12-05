@@ -10,18 +10,21 @@ const tick = (page: Page) =>
 
 /**
  * Steps toward screen-right (where the arena walker stands) and swings, until `done` or out of tries.
- * If no hit lands for a few tries Rook has walked past it (or it past him): he turns back. A slow
- * single-core runner can overshoot, and a swing goes the way he faces.
+ * If none of Rook's swings land for a few tries he has walked past it (or it past him): he turns back.
+ * A slow single-core runner can overshoot, and a swing goes the way he faces.
+ *
+ * "Landed" is the weapon wearing down, not `combat.hits`: that counts the zombies' claws on Rook too,
+ * so a walker clawing him from behind kept resetting the count and he never turned round (B59).
  */
 async function fight(page: Page, done: (d: Debug) => boolean): Promise<Debug> {
   let key = 'KeyD',
-    hits = 0,
+    wear = Infinity,
     dry = 0;
   for (let i = 0; i < 80; i++) {
     const d = await debug(page);
     if (done(d)) return d;
-    const h = Number(d['combat.hits']);
-    [dry, hits] = h > hits ? [0, h] : [dry + 1, hits];
+    const w = Number(d['player.durability']);
+    [dry, wear] = w < wear ? [0, w] : [dry + 1, wear];
     if (dry >= 6) [key, dry] = [key === 'KeyD' ? 'KeyA' : 'KeyD', 0];
     await page.keyboard.down(key);
     const t0 = await tick(page);

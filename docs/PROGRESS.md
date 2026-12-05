@@ -192,6 +192,11 @@
 - Unit tests pass: 913 (new: the tutorial's steps, the tooltip text).
 - New e2e (`tests/e2e/tutorial.spec.ts`): the card teaches in order and survives a reload, Skip sticks across a reload, Help replays it; it's off on test pages; dusk, night and dawn complete it.
 - Local verify: tsc, lint, format, filesize, depcruise, knip, content, unit tests, build, size, maint.
+- GitHub CI (static checks, unit tests, build, budgets, audit, the e2e suite on desktop Chromium, Android Chromium and iPhone WebKit, the smoke game on desktop WebKit and Firefox): merged on green (PR #67).
+- Single-core e2e (the full regression suite): 230 passed, 23 skipped, 3 failed (1.6 h on one core):
+  - Firefox isn't installed here (CI runs it).
+  - The map soak is a single-core timeout; it passes on normal cores.
+  - **The combat test found a flaw in itself:** it failed once on one core and once beside the map soak (42 hits, no kill). Its helper turns Rook round when none of his swings land, but it counted `combat.hits`, which includes the zombies' claws on Rook. A walker clawing him from behind kept the count going, so he swung the wrong way until he ran out of tries. It now counts his weapon wearing down, which only his own landed swings do. Not a game bug.
 - Budgets: startup 256.1 of 262 kB, all JS 490.3 of 520 kB, largest lazy chunk 8.7 of 12 kB, dev tools 13.3 of 14 kB.
 
 ---
