@@ -21,7 +21,12 @@ src/
 │  ├─ simDriver.ts       fixed-step driver with hit-stop (sim freezes, input keeps queueing)
 │  ├─ featureModule.ts   FeatureModule interface (install, optional onInput)
 │  ├─ gameUi.ts          GameUi: HUD/settings stores, menus as screens, night pause, live camera settings
-│  └─ screens.ts         ScreenStack (game, settings, warning…); screens can pause the sim
+│  ├─ photoGate.ts       PhotoGate (ADR 0059; startup): P or the pause menu's button opens photo mode as a screen (paused
+│  │                     like the pause menu), loads photo/ on first use, closes it with P, Esc or ✕
+│  ├─ photo/             photoMode.ts (lazy): the free or orbit camera, its own post pipeline (tilt-shift, grade, MSAA),
+│  │                     the time-of-day hold, Rook's poses, hidden characters, the frame overlay, PNG capture;
+│  │                     photoMath.ts (ranges, roam clamp, file name, poses; unit-tested)
+│  └─ screens.ts         ScreenStack (game, settings, warning, photo…); screens can pause the sim; remove() from anywhere
 ├─ core/                 (depends on nothing else in src)
 │  ├─ fixedStep.ts       FixedStepClock: 20 Hz ticks + render alpha, capped catch-up
 │  ├─ rng.ts             seeded Rng (sfc32) with fork()
@@ -220,12 +225,14 @@ src/
 │  ├─ quality.ts         Mobile/Low/Medium/High presets + chooseTier()
 │  ├─ resolution.ts      ResolutionGovernor: scales the pixel ratio from the time between frames (phones; probes up with back-off,
 │  │                     learns a pace cap such as Low Power Mode's 30 fps; ADR 0029)
-│  ├─ worldView.ts       scene + lighting + camera rig + optional post pipeline; render() and resize()
+│  ├─ worldView.ts       scene + lighting + camera rig + optional post pipeline; render() and resize(); `override` (photo mode)
 │  ├─ cameraRig.ts       perspective/ortho camera: deadzone, look-ahead, zoom, bounds, trauma shake, yaw turn + 45° snap
 │  ├─ cameraMath.ts      pure camera helpers + screen→world move mapping (unit-tested)
 │  ├─ lighting.ts        LIGHT_PRESETS (day/golden/dusk/night/overcast), fitted + texel-snapped sun shadows;
-│  │                     lightAtHour/blendLight: presets blended through the day (B12)
-│  ├─ post.ts            GTAO + output pass (High only, lazy chunk)
+│  │                     lightAtHour/blendLight: presets blended through the day (B12); `hold` pins the hour (photo mode)
+│  ├─ post.ts            GTAO + output pass (High only, lazy chunk); options: no AO, passes after the output, MSAA samples
+│  ├─ photo/             looks.ts (the photo looks as grades), passes.ts (tilt-shift and grade shaders), frame.ts (the
+│  │                     frame and logo, the same on screen and in the PNG) (ADR 0059)
 │  ├─ staticBatch.ts     bakeStatic(): material color → vertex colors, merge by surface key (ADR 0004); `coarse` snaps surfaces (tiles)
 │  ├─ skinnedRig.ts      skinRig(): a jointed model (Rook, Scout) as one skinned mesh per kind of surface; joints stay posable (ADR 0029)
 │  ├─ dispose.ts         disposeObject
@@ -290,6 +297,8 @@ src/
 │  ├─ trader/            TraderPanel.tsx (the Trader tab, mockup 19; lazy; only at the cart), types.ts, trader.css (B41)
 │  ├─ journal/           JournalPanel.tsx (the Journal tab, mockup 22: sets, logbook, stories, the challenges with Daily,
 │  │                     Weekly and Rewards; lazy), types.ts, journal.css (B53)
+│  ├─ photo/             PhotoPanel.tsx (photo mode, mockup 21: top bar, Camera and Look panel, grid, shutter; lazy),
+│  │                     types.ts, photo.css (B54)
 │  ├─ survivors/         SurvivorsPanel.tsx (the Survivors tab, mockup 18; lazy), types.ts, survivors.css (B40)
 │  ├─ progress/          SkillsPanel.tsx (the Skills tab, LevelBox), DawnReport.tsx (lazy; mockup 11), types.ts, progress.css
 │  ├─ crafting/          CraftingPanel.tsx (the inventory's Crafting tab, mockups 08 and 39: chips, recipes, hold to craft,

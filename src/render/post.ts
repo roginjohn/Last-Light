@@ -1,4 +1,5 @@
 import type * as THREE from 'three';
+import { HalfFloatType, WebGLRenderTarget } from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
@@ -48,9 +49,19 @@ export interface PostPipeline {
   dispose(): void;
 }
 
+export interface PostOptions {
+  /** Ambient occlusion (the High tier's look). Default true. */
+  ao?: boolean;
+  /** Passes after the colour output, in display colours (B54: photo mode's blur and looks). */
+  after?: readonly Pass[];
+  /** MSAA samples for the composer's buffers (the canvas's own antialiasing is bypassed). Default 0. */
+  samples?: number;
+}
+
 /**
  * High-tier post-processing: ambient occlusion (GTAO) for contact shading, then tone mapping and
- * colour output (OutputPass must be last). Loaded lazily, so Low/Medium never download it.
+ * colour output (OutputPass), then any `after` passes. Loaded lazily, so Low/Medium never download it
+ * (photo mode, B54, loads it on every tier for its own chain, with AO only where the tier has it).
  */
 export function createPostPipeline(
   renderer: THREE.WebGLRenderer,
@@ -58,24 +69,34 @@ export function createPostPipeline(
   camera: THREE.Camera,
   width: number,
   height: number,
+  opts: PostOptions = {},
 ): PostPipeline {
-  const composer = new EffectComposer(renderer);
+  const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: opts.samples ?? 0 });
+  const composer = new EffectComposer(renderer, target);
   composer.setPixelRatio(renderer.getPixelRatio());
   composer.setSize(width, height);
   composer.addPass(new RenderPass(scene, camera));
-  const ao = new GTAOPass(scene, camera, width, height);
-  ao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.5, thickness: 1, scale: 1 });
-  ao.blendIntensity = 0.85;
-  const visibility = new AoVisibility(scene);
-  composer.addPass(visibility.hide);
-  composer.addPass(ao);
-  composer.addPass(visibility.show);
+  let ao: GTAOPass | null = null;
+  if (opts.ao ?? true) {
+    ao = new GTAOPass(scene, camera, width, height);
+    ao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.5, thickness: 1, scale: 1 });
+    ao.blendIntensity = 0.85;
+    const visibility = new AoVisibility(scene);
+    composer.addPass(visibility.hide);
+    composer.addPass(ao);
+    composer.addPass(visibility.show);
+  }
   composer.addPass(new OutputPass());
+  for (const p of opts.after ?? []) composer.addPass(p);
   return {
     render: () => composer.render(),
-    setSize: (w, h) => composer.setSize(w, h),
+    setSize: (w, h) => {
+      composer.setPixelRatio(renderer.getPixelRatio());
+      composer.setSize(w, h);
+    },
     dispose: () => {
-      ao.dispose();
+      ao?.dispose();
+      for (const p of opts.after ?? []) p.dispose();
       composer.dispose();
     },
   };

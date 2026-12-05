@@ -55,10 +55,14 @@ export class WorldView {
     this.post?.setSize(this.width, this.height);
   }
 
+  /** Draws the frame instead of the usual path while set (B54: photo mode's looks, blur and capture). */
+  override: (() => void) | null = null;
+
   render(): void {
     this.renderer.info.reset();
     this.lighting.update(this.rig.focusPoint, this.rig.distance * 1.5);
-    if (this.post) this.post.render();
+    if (this.override) this.override();
+    else if (this.post) this.post.render();
     else this.renderer.render(this.scene, this.rig.camera);
   }
 

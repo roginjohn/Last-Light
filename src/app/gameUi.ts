@@ -123,7 +123,7 @@ export class GameUi {
     if (!this.settings.settings.peek().contentWarningSeen) this.screens.push(this.warningScreen);
   }
 
-  /** Esc / P: closes the inventory if it's open, otherwise opens or closes quick settings (the content warning can't be skipped). */
+  /** Esc: closes the inventory if it's open, otherwise opens or closes quick settings (the content warning can't be skipped). */
   toggleSettings(): void {
     if (this.screens.has('warning')) return;
     if (this.screens.has('dawn')) return this.hud.actions.progress.startDay();
@@ -132,7 +132,7 @@ export class GameUi {
   }
 
   openSettings(): void {
-    if (this.screens.has('warning') || this.screens.has('settings') || this.screens.has('dawn')) return; // the dawn report already pauses
+    if (['warning', 'settings', 'dawn', 'photo'].some((id) => this.screens.has(id))) return; // the dawn report already pauses; photo mode keeps its own
     if (this.screens.has('inventory')) this.screens.toggle(this.inventoryScreen);
     this.screens.push(this.settingsScreen);
   }

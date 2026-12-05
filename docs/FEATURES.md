@@ -56,7 +56,7 @@
 | F49 | Base levels 1–5 visible upgrades, bunkhouse, second floor, decor, med station | 1.0 | B51 | Done |
 | F50 | Harbor City (verticality, ziplines, smoke/fire), account-wide carry-over | 1.0 | B52 | Done |
 | F51 | Journal and lore, daily and weekly challenges, cosmetics | 1.0 | B53 | Done |
-| F52 | Photo mode | 1.0 | B54 | Planned |
+| F52 | Photo mode | 1.0 | B54 | Done |
 | F53 | Mobile touch controls, responsive HUD | 1.0 | M1, M2 (polish B55) | In progress |
 | F54 | Accessibility, rebinding, gamepad, subtitles, colorblind | 1.0 | B56 | Planned |
 | F55 | Balance, tuning tools, onboarding and tutorial | 1.0 | B57, B59 | Planned |

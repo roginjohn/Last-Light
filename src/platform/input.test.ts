@@ -80,4 +80,17 @@ describe('InputState', () => {
     s.releaseAll();
     expect(s.isHeld('sprint')).toBe(false);
   });
+  it('P is photo mode, Esc alone pauses, Enter captures (B54)', () => {
+    const s = new InputState();
+    s.keyDown('KeyP');
+    expect(s.wasPressed('photo')).toBe(true);
+    expect(s.wasPressed('pause')).toBe(false);
+    s.endFrame();
+    s.keyDown('Enter');
+    s.keyDown('NumpadEnter');
+    expect(s.wasPressed('capture')).toBe(true);
+    s.keyDown('Escape');
+    expect(s.wasPressed('pause')).toBe(true);
+    expect(s.wasPressed('photo')).toBe(false);
+  });
 });

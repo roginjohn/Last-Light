@@ -32,6 +32,7 @@ export function createTraderFx(scene: THREE.Scene, groundHeight: (x: number, z: 
   const mack = character(kit, 'survivor', { shirt: '#c8642a', phase: 0, stride: 0 });
   mack.root.position.set(-0.4, 0, 1.4);
   mack.root.rotation.y = 0.4;
+  mack.root.userData.character = 'trader';
   root.add(mack.root);
   scene.add(root);
   let t = 0;

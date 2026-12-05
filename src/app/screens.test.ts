@@ -30,4 +30,20 @@ describe('ScreenStack', () => {
     expect(s.has('pause')).toBe(false);
     expect(s.top?.id).toBe('game');
   });
+  it('remove takes a screen out from under others (B54)', () => {
+    const changes: (string | undefined)[] = [];
+    const s = new ScreenStack((top) => changes.push(top?.id));
+    s.push(game);
+    const photo: Screen = { id: 'photo', pausesSim: true, onExit: vi.fn() };
+    s.push(photo);
+    s.push({ id: 'dawn', pausesSim: true });
+    s.remove('photo');
+    expect(photo.onExit).toHaveBeenCalledOnce();
+    expect(s.has('photo')).toBe(false);
+    expect(s.top?.id).toBe('dawn');
+    expect(changes.at(-1)).toBe('dawn');
+    s.remove('photo');
+    expect(changes.at(-1)).toBe('dawn');
+    expect(changes).toHaveLength(4);
+  });
 });
