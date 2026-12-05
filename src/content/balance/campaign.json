@@ -22,7 +22,7 @@
     "delay": 2
   },
   "final": {
-    "scale": 1.6,
+    "scale": 1.35,
     "health": 1.25,
     "boss": "horde-boss"
   }

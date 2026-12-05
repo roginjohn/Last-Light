@@ -26,7 +26,15 @@ describe('new game setup (B39)', () => {
     const root = mount(<NewGameSetup start={start} cancel={() => {}} />);
     expect(root.querySelectorAll('input[type=range]')).toHaveLength(0);
     click(root.querySelector('[data-start]'));
-    expect(start).toHaveBeenLastCalledWith({ mode: 'campaign', day: 1, horde: 1, loot: 1, permadeath: false, masts: 5 });
+    expect(start).toHaveBeenLastCalledWith({
+      mode: 'campaign',
+      day: 1,
+      horde: 1,
+      loot: 1,
+      permadeath: false,
+      masts: 5,
+      difficulty: 'normal',
+    });
     click(root.querySelector('[data-mode="custom"]'));
     const sliders = root.querySelectorAll<HTMLInputElement>('input[type=range]');
     expect(sliders).toHaveLength(4);
@@ -40,6 +48,19 @@ describe('new game setup (B39)', () => {
     click(root.querySelector('[data-mode="endless"]'));
     click(root.querySelector('[data-start]'));
     expect(start).toHaveBeenLastCalledWith(expect.objectContaining({ mode: 'endless' }));
+  });
+
+  it('Campaign and Endless pick a difficulty (B57): it sets the horde and the loot; Custom has none', () => {
+    const start = vi.fn<(r: RunChoice) => void>();
+    const root = mount(<NewGameSetup start={start} cancel={() => {}} />);
+    expect(root.querySelector('[data-difficulty="normal"]')?.getAttribute('aria-checked')).toBe('true');
+    click(root.querySelector('[data-difficulty="hard"]'));
+    click(root.querySelector('[data-start]'));
+    expect(start).toHaveBeenLastCalledWith(expect.objectContaining({ mode: 'campaign', difficulty: 'hard', horde: 1.1, loot: 0.95 }));
+    click(root.querySelector('[data-mode="custom"]'));
+    expect(root.querySelector('[data-difficulty]')).toBeNull();
+    click(root.querySelector('[data-start]'));
+    expect(start.mock.lastCall?.[0].difficulty).toBeUndefined();
   });
 });
 
