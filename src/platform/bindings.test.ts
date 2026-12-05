@@ -19,7 +19,7 @@ describe('rebinding (B56)', () => {
   });
 
   it('a pad button replaces only the pad buttons, and leaves the action that had it', () => {
-    const y = DEFAULT_BINDINGS.build.find((c) => c.startsWith('Pad'))!;
+    const y = DEFAULT_BINDINGS.build.find((c) => c.startsWith('Pad')) ?? '';
     const { overrides, taken } = rebind({}, 'dodge', y);
     const b = mergeBindings(overrides);
     expect(codesOf(b, 'dodge', 'pad')).toEqual([y]);

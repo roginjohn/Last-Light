@@ -56,12 +56,12 @@ describe('gamepad (B56)', () => {
   });
 
   it('in a menu the d-pad moves focus, A clicks, B goes back, RB switches tabs; play buttons stay out', () => {
-    document.getElementById('ui')!.innerHTML = `<div role="dialog">
+    (document.getElementById('ui') as HTMLElement).innerHTML = `<div role="dialog">
       <div role="tablist"><button role="tab" aria-selected="true">One</button><button role="tab" aria-selected="false">Two</button></div>
       <button id="a">a</button><button id="b">b</button></div>`;
     for (const el of document.querySelectorAll('button')) el.getClientRects = () => [{}] as unknown as DOMRectList;
     let clicked = '';
-    document.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => (clicked = b.id || b.textContent!)));
+    document.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => (clicked = b.id || b.textContent || '')));
     const s = new InputState();
     const r = createPadReader(s);
     let t = 0;
@@ -86,7 +86,7 @@ describe('gamepad (B56)', () => {
   });
 
   it('while the Controls page waits, a press goes to it and not the game', () => {
-    document.getElementById('ui')!.innerHTML = '<section data-capturing="pad"></section>';
+    (document.getElementById('ui') as HTMLElement).innerHTML = '<section data-capturing="pad"></section>';
     const got: string[] = [];
     window.addEventListener(PAD_PRESS, (e) => got.push((e as CustomEvent<string>).detail));
     const s = new InputState();
