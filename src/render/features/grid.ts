@@ -57,7 +57,7 @@ export function createGridFx(
   const posts = new THREE.Group();
   for (const l of grid.lamps())
     if (l.pole) posts.add(lampPost(kit.reseed(`pole-${l.x}-${l.z}`), l.x - 0.9, l.z, 0).translateY(ground(l.x - 0.9, l.z)));
-  const baked = bakeStatic(posts);
+  const baked = bakeStatic(posts, { coarse: true });
   baked.name = 'grid:posts';
   root.add(baked);
 
@@ -72,7 +72,7 @@ export function createGridFx(
     led.position.copy(model.userData.led as THREE.Vector3);
     model.add(led);
     // One draw per kind of surface, not one per part (B58: a charger was 6 draws, and as many shadow draws).
-    const m = bakeStatic(model);
+    const m = bakeStatic(model, { coarse: true });
     m.name = model.name;
     m.position.set(s.x, ground(s.x, s.z), s.z);
     root.add(m);
@@ -82,7 +82,7 @@ export function createGridFx(
   // Downed poles at line faults (shown while the line is down), and sparks there and at broken substations.
   const poles = rules.lines.map((l) => {
     const pole = downedPole(kit.reseed(l.id));
-    const m = bakeStatic(pole);
+    const m = bakeStatic(pole, { coarse: true });
     m.name = pole.name;
     m.position.set(l.fault.x, ground(l.fault.x, l.fault.z), l.fault.z);
     m.rotation.y = (l.fault.x * 7 + l.fault.z * 3) % (Math.PI * 2);

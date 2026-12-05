@@ -94,6 +94,7 @@ export function createStealthVisuals(
       const lit = !!rook && l.on;
       spot.intensity = lit ? 26 : 0;
       beamMat.opacity = lit ? 0.05 : 0;
+      beam.visible = lit; // a faded-out beam would still cost a draw (B58)
       if (rook) {
         const fx = Math.sin(rook.rot),
           fz = Math.cos(rook.rot);

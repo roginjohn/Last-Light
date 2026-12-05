@@ -132,7 +132,7 @@ async function boot(): Promise<void> {
         survivorJoin: (role) => game.sim.commands.push('survivors/debugJoin', { role: role as never }),
         journalFind: (set) => game.sim.commands.push('journal/debugFind', { set }),
         saveCheck: (raw) => import('./dev/saveCheck').then((m) => m.saveCheck(game.sim, game.night ?? '', raw)),
-        drawBreakdown: () => import('./dev/drawBreakdown').then((m) => m.drawBreakdown(game.scene)),
+        drawBreakdown: () => import('./dev/drawBreakdown').then((m) => m.drawBreakdown(game.scene, () => game.getStats().frame)),
       }),
     );
   }

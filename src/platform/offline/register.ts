@@ -39,7 +39,11 @@ export const UPDATE_EVERY_MS = 60 * 60 * 1000;
  * first install has no worker before it, so it says nothing. An installed app can stay open for
  * days, so it checks for a new version every hour too.
  */
-export function watchForUpdate(sw: UpdateContainer, onReady: () => void, every: (fn: () => void, ms: number) => unknown = setInterval): void {
+export function watchForUpdate(
+  sw: UpdateContainer,
+  onReady: () => void,
+  every: (fn: () => void, ms: number) => unknown = setInterval,
+): void {
   const updating = sw.controller !== null && sw.controller !== undefined;
   let told = false;
   sw.addEventListener('controllerchange', () => {

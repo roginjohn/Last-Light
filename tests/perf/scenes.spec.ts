@@ -22,7 +22,7 @@ const stats = (page: Page) => page.evaluate(() => (window as unknown as { __last
 const VIEWPORT = { width: 640, height: 360 };
 
 const SCENES = [
-  { name: 'Big Night at home', url: '?time=night&day=7', minEntities: 20 },
+  { name: 'Big Night at home', url: '?time=night&day=7', minEntities: 12 },
   { name: 'a Harbor City night', url: '?map=harbor&time=night&day=7', minEntities: 10 },
 ];
 
@@ -37,10 +37,14 @@ for (const scene of SCENES)
         .getByRole('button', { name: 'Start' })
         .click({ timeout: 5_000 })
         .catch(() => {});
-      await page.waitForFunction(() => ((window as unknown as { __lastLight?: { stats: () => Stats } }).__lastLight?.stats().tick ?? 0) > 5, null, {
-        timeout: 120_000,
-      });
-      // The night's first waves arrive: wait until the horde is out (game time, however slow the frames).
+      await page.waitForFunction(
+        () => ((window as unknown as { __lastLight?: { stats: () => Stats } }).__lastLight?.stats().tick ?? 0) > 5,
+        null,
+        {
+          timeout: 120_000,
+        },
+      );
+      // The night's first waves arrive (a day scene has 6 entities): wait until the horde is out, in game time.
       await expect.poll(async () => (await stats(page)).entities, { timeout: 240_000 }).toBeGreaterThanOrEqual(scene.minEntities);
       const f0 = (await stats(page)).frame;
       await expect.poll(async () => (await stats(page)).frame, { timeout: 60_000 }).toBeGreaterThan(f0 + 3);

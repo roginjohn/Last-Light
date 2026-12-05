@@ -271,6 +271,7 @@ export const EN_MENUS = {
     update: 'A new version of Last Light is ready.',
     restart: 'Restart to update',
     kept: 'This browser keeps your saves safe on this device.',
-    atRisk: 'This browser may clear saves when space runs low or after weeks away: export your save now and then, or add Last Light to your home screen.',
+    atRisk:
+      'This browser may clear saves when space runs low or after weeks away: export your save now and then, or add Last Light to your home screen.',
   },
 } as const;

@@ -11,7 +11,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { originalPositionFor, TraceMap } from '@jridgewell/trace-mapping';
-import { chromium } from 'playwright';
+import { chromium } from '@playwright/test';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => {
@@ -86,7 +86,11 @@ async function measure(browser, scene, tier) {
   }
   if (BREAKDOWN) {
     const draws = await page.evaluate(() => window.__lastLight.drawBreakdown());
-    hot.push(`draws by object: ${Object.entries(draws).map(([k, n]) => `${k} ${n}`).join(', ')}`);
+    hot.push(
+      `draws by object: ${Object.entries(draws)
+        .map(([k, n]) => `${k} ${n}`)
+        .join(', ')}`,
+    );
   }
   const row = {
     scene,
@@ -150,13 +154,13 @@ for (const scene of ONLY)
     try {
       const r = await measure(browser, scene, tier);
       rows.push(r);
-      console.log(
+      console.info(
         `${scene.padEnd(13)} ${tier.padEnd(7)} frame ${r.frameMs.toFixed(1)} ms · sim ${r.simMs.toFixed(2)} ms/tick · ${r.draws} draws · ${(r.tris / 1000).toFixed(1)}k tris · ${r.entities} ents · ${r.geometries} geo · ${r.textures} tex · heap ${r.heapMB.toFixed(0)} MB${r.errors ? ` · ${r.errors} errors` : ''}`,
       );
-      for (const h of r.hot) console.log(`    ${h}`);
+      for (const h of r.hot) console.info(`    ${h}`);
     } catch (e) {
-      console.log(`${scene} ${tier}: FAILED ${e.message.split('\n')[0]}`);
+      console.info(`${scene} ${tier}: FAILED ${e.message.split('\n')[0]}`);
     }
   }
 await browser.close();
-console.log(JSON.stringify(rows.map(({ hot, ...r }) => r)));
+console.info(JSON.stringify(rows.map((r) => ({ ...r, hot: undefined }))));

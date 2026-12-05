@@ -12,5 +12,8 @@ export function createRenderer(canvas: HTMLCanvasElement, preset: QualityPreset)
   renderer.shadowMap.type = THREE.PCFShadowMap;
   // Count draw calls across all passes of a frame (shadows, AO, output); the game resets it per frame.
   renderer.info.autoReset = false;
+  // Reading every new shader's logs back makes each compile a full stall (B58: most of a nightfall
+  // frame's time on High). The dev server keeps the checks, which explain a broken shader.
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
   return renderer;
 }

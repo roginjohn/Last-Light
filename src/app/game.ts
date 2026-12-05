@@ -99,6 +99,8 @@ export class Game {
   readonly screens: ScreenStack;
   private readonly renderer: THREE.WebGLRenderer;
   private readonly view: WorldView;
+  /** The world's scene graph, for dev tools that look inside it (the draw breakdown, B58). */
+  readonly scene: THREE.Scene;
   private readonly bridge: RenderBridge;
   private readonly driver: SimDriver;
   private readonly frameHooks: ((dt: number, camera: THREE.Camera) => void)[] = [];
@@ -130,6 +132,7 @@ export class Game {
     const preset = QUALITY_PRESETS[opts.tier];
     this.renderer = createRenderer(canvas, preset);
     this.view = new WorldView(this.renderer, preset, opts.light);
+    this.scene = this.view.scene;
     this.sim = new Simulation(opts.seed);
     registerRun(this.sim, opts.run);
     this.driver = new SimDriver(this.sim);
@@ -304,11 +307,6 @@ export class Game {
   getStats(): Readonly<GameStats> {
     for (const [key, read] of this.debugReaders) this.stats.debug[key] = read();
     return this.stats;
-  }
-
-  /** The world's scene graph, for dev tools that look inside it (the draw breakdown, B58). */
-  get scene(): THREE.Scene {
-    return this.view.scene;
   }
 
   /** Adds camera shake (0..1). Combat uses this from B08; the debug overlay exposes it for testing. */

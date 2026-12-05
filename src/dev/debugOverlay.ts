@@ -66,7 +66,7 @@ export interface DebugApi {
    * the envelope, every slice against its part. `unchecked` lists slices no registered part reads.
    */
   saveCheck(raw: unknown): Promise<{ error: string | null; unchecked: string[] }>;
-  /** B58: the next frame's draw calls, counted by the named object they belong to (shadow passes too). */
+  /** B58: draw calls per frame by the named object they belong to, main and shadow passes apart (averaged over 4 frames). */
   drawBreakdown(): Promise<Record<string, number>>;
 }
 

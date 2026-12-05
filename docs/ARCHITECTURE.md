@@ -80,7 +80,8 @@ src/
 │  ├─ touch/             TouchControls (finger roles: button, floating stick, camera), stick.ts, gestures.ts (ADR 0015)
 │  └─ offline/           the offline-ready app (ADR 0060): swCore.ts (install, activate, routing, cache-first files and
 │                        network-first pages; pure, unit-tested), sw.ts (the worker entry, built to dist/sw.js by
-│                        tools/build/swPlugin.ts with the build's file list), register.ts (registers after startup; ?nosw removes)
+│                        tools/build/swPlugin.ts with the build's file list), register.ts (registers after startup; ?nosw removes;
+│                        watchForUpdate, B58: an hourly check, and "a new version is ready" when a new worker takes over)
 ├─ assets/               procedural models (imports three + core only; import from assets/index.ts)
 │  ├─ kit.ts             BuildKit: seeded Rng + material cache ("world" flat + grain, "char" smooth), box/rbox/at helpers
 │  ├─ palette.ts         mockup-16 colors
@@ -114,6 +115,9 @@ src/
 │                        account.ts (account-wide carry-over: perks, blueprints, cosmetics; a union that never shrinks; ADR 0057),
 │                        challenges.ts (the day's and week's challenges, their progress and claims, `last-light:challenges`),
 │                        look.ts (what Rook and Scout wear, `last-light:look`; owned cosmetics) (ADR 0058)
+│                        A real save from every shipped build is in tests/fixtures/saves/builds/ (B58, ADR 0063): every one must
+│                        still load (tests/scenarios/saveFixtures.test.ts, tests/e2e/saveFixtures.spec.ts); add the new build's
+│                        with tools/saves/capture-fixtures.mjs after each release
 ├─ sim/                  (never imports three/ui/audio/render)
 │  ├─ persist.ts         save parts: each module registers its slice (key, schema, save, load); a slice for a part that
 │  │                     registers later (a chunk after startup, B37) waits for it and is kept in saves meanwhile
@@ -332,7 +336,9 @@ src/
    ├─ benchmark.ts       device benchmark on the 300-zombie scene (?bench=1)
    ├─ animViewer.ts      every clip with blends, Rook + walker (?animdev=1)
    ├─ mapEditor.ts       the dev map editor (?editor=1, B31): paint kits, place kit props, export; mapDraft.ts is its model
-   └─ tunePanel.ts       the tuning panel (?tune=1, B57): knobs, can tonight's walls hold, 100 campaigns against a preset's bands
+   ├─ tunePanel.ts       the tuning panel (?tune=1, B57): knobs, can tonight's walls hold, 100 campaigns against a preset's bands
+   ├─ saveCheck.ts       B58: checks any save against the running game as loading would (migrate, envelope, every slice) (__lastLight.saveCheck)
+   └─ drawBreakdown.ts   B58: the next frame's draw calls counted by named object, shadow passes too (__lastLight.drawBreakdown)
 ```
 
 ## How a frame runs
@@ -363,7 +369,11 @@ src/
 - **Startup JS** is everything `dist/index.html` loads before play (its entry and modulepreloads; `.size-limit.mjs`), and it's built as one chunk. Menus, views and late-game visuals are lazy chunks (ADR 0019, 0028).
 - Every model is built in code from a seeded `BuildKit`, so the same seed gives the same model. New builders go in `src/assets/builders/` with a unit test (determinism, triangle budget, scale).
 - Static scenery goes through `bakeStatic()` before it's added to the scene. Instanced, transparent and multi-material meshes are left as they are.
-- Per-tier budgets live in `PERF_BUDGETS` (`render/quality.ts`) and are enforced by `tests/perf/budgets.spec.ts`. The look is guarded by `tests/visual/lookdev.spec.ts`; after an intended visual change, refresh the baseline with `npx playwright test tests/visual --update-snapshots` and review the image in the PR.
+- Jointed figures that animate (Rook, Scout, survivors, Mack) go through `skinRig()`: one draw per kind of surface instead of one per body part. A sprite or mesh faded to opacity 0 still costs a draw: hide it (`visible = false`) instead.
+- Per-tier budgets live in `PERF_BUDGETS` (`render/quality.ts`) and are enforced by `tests/perf/budgets.spec.ts` (the opening day), `crowd.spec.ts` (300 zombies) and `scenes.spec.ts` (a Big Night at home and a Harbor City night, B58). `tools/perf/measure.mjs` measures every heavy scene on every tier (`--profile` for the hottest functions, `--breakdown` for where the draws go); the results and what was fixed are in [`PERFORMANCE.md`](PERFORMANCE.md).
+- Dynamic resolution (`render/resolution.ts`) runs on phones (down to 0.6 of the pixel ratio) and, from B58, on desktops at Medium and High (down to 0.75); never on a software renderer.
+- The look is guarded by `tests/visual/lookdev.spec.ts`; after an intended visual change, refresh the baseline with `npx playwright test tests/visual --update-snapshots` and review the image in the PR.
+- **Browsers** (B58): Playwright runs the full suite on Chromium, the phone suite on an Android phone (Chromium) and an iPhone (WebKit), and `tests/browsers/` (a short game: boot, move, build, save, reload, fight) on desktop WebKit and Firefox. Firefox runs in CI only (`FIREFOX=1` locally, once it's installed).
 
 ## Characters and crowds
 - One builder makes every character, at two levels of detail: **hero** (rounded, about 2k triangles) and **crowd** (boxes, about 190). Joints follow `JOINT_NAMES`.

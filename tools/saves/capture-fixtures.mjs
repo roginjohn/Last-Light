@@ -13,7 +13,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync 
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { gunzipSync } from 'node:zlib';
-import { chromium } from 'playwright';
+import { chromium } from '@playwright/test';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => {
@@ -161,9 +161,9 @@ async function capture(batch, commit) {
       const save = await readSave(page, MAP ? `${MAP}-1` : 'slot-1');
       const name = `${batch}${MAP ? `-${MAP}` : ''}`;
       writeFileSync(join(OUT, `${name}.json`), `${JSON.stringify(save, null, 1)}\n`);
-      console.log(`${name}: ${commit} day ${save.day}, ${Object.keys(save.game).length} slices; errors ${errors.length}`);
-      console.log(`  ${log.filter((l) => !l.endsWith('missing')).join(', ')}`);
-      if (errors.length) console.log(`  page errors: ${errors.slice(0, 3).join(' | ')}`);
+      console.info(`${name}: ${commit} day ${save.day}, ${Object.keys(save.game).length} slices; errors ${errors.length}`);
+      console.info(`  ${log.filter((l) => !l.endsWith('missing')).join(', ')}`);
+      if (errors.length) console.info(`  page errors: ${errors.slice(0, 3).join(' | ')}`);
     } finally {
       await browser.close();
     }
@@ -187,7 +187,7 @@ for (const pair of args) {
     await capture(batch, commit);
   } catch (e) {
     failed++;
-    console.log(`${batch}: FAILED ${e.message.split('\n')[0]}`);
+    console.info(`${batch}: FAILED ${e.message.split('\n')[0]}`);
   }
 }
 process.exit(failed ? 1 : 0);
