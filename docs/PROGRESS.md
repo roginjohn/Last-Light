@@ -202,6 +202,7 @@
     - **The garage, grid and world waits** are measured in game time, which runs slower on a slow runner. Their wall-clock limits are longer.
     - **Playwright's default expect limit** is 10 s (was 5), for the mobile screenshots.
     - **The CI job's limit** is 75 minutes (was 45).
+    - **Fonts:** CI drew the UI in DejaVu Sans, while the goldens use Inter (this container's system font). The two text-heavy mobile pause-menu goldens differed by 3%, over the 2% allowed. CI now installs Inter with the same fontconfig rule (`tools/ci/56-prefer-inter.conf`).
 
     All of these now pass on one pinned core, where they failed before.
 - Single-core e2e: 204 passed, 22 skipped, 10 failed (1.2 h on one core). All 10 passed on normal cores after a rebuild; they were single-core timeouts: the combat, gamepad, garage, grid and world walks, the map soak, and the four mobile pause and inventory goldens (the screenshots ran past their 5 s limit).
