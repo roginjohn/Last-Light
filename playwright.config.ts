@@ -2,6 +2,9 @@ import { defineConfig, devices } from '@playwright/test';
 
 // WebGL runs on the software rasterizer (SwiftShader) in headless CI.
 const webglArgs = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+// Firefox's counterpart: headless on a machine without a GPU it turns WebGL off ("Last Light needs
+// WebGL 2" in B58's first CI run) unless forced onto its software path.
+const firefoxWebgl = { 'webgl.force-enabled': true, 'webgl.disabled': false, 'webgl.enable-webgl2': true };
 
 export default defineConfig({
   testDir: 'tests',
@@ -37,7 +40,13 @@ export default defineConfig({
     // where it's installed (CI installs it; set FIREFOX=1 to run it locally once installed).
     { name: 'webkit', testMatch: 'browsers/**/*.spec.ts', use: { ...devices['Desktop Safari'] } },
     ...(process.env.CI || process.env.FIREFOX
-      ? [{ name: 'firefox', testMatch: 'browsers/**/*.spec.ts', use: { ...devices['Desktop Firefox'] } }]
+      ? [
+          {
+            name: 'firefox',
+            testMatch: 'browsers/**/*.spec.ts',
+            use: { ...devices['Desktop Firefox'], launchOptions: { firefoxUserPrefs: firefoxWebgl } },
+          },
+        ]
       : []),
   ],
   webServer: { command: 'npm run preview', url: 'http://localhost:4173', reuseExistingServer: !process.env.CI, timeout: 60_000 },

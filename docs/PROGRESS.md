@@ -190,6 +190,7 @@
 - New tests: the save fixtures (headless and in the browser), the heavy scenes' budgets on every tier (`tests/perf/scenes.spec.ts`), the phone offline test, the browser smoke game, and the update watch.
 - Local verify: tsc, lint, format, filesize, depcruise, knip, content, unit tests, build, size, maint.
 - GitHub CI (static checks, content, unit tests, build, budgets, unused assets, audit, the e2e suite on desktop Chromium and on Android Chromium and iPhone WebKit, and the smoke game on desktop WebKit and Firefox): merged on green (PR #66).
+  - The first run passed everything but Firefox (229 passed): headless on CI's machine, which has no GPU, Firefox turned WebGL off and the game said it needs WebGL 2. The Firefox project now forces WebGL onto Firefox's software path, as Chromium's flags do (`playwright.config.ts`).
 - Single-core e2e: 225 passed, 23 skipped, 5 failed (1.5 h on one core):
   - Firefox isn't installed here (CI runs it).
   - The map soak, the tide walk and a mobile inventory golden were single-core timeouts; they pass on normal cores.
