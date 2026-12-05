@@ -189,7 +189,7 @@
 - Unit tests pass: 903. The inventory fuzz (10,000 steps) has a 30-second limit: with the save fixtures the whole suite is heavier, and it ran past the default 5 s twice.
 - New tests: the save fixtures (headless and in the browser), the heavy scenes' budgets on every tier (`tests/perf/scenes.spec.ts`), the phone offline test, the browser smoke game, and the update watch.
 - Local verify: tsc, lint, format, filesize, depcruise, knip, content, unit tests, build, size, maint.
-- GitHub CI: CI_RESULT
+- GitHub CI (static checks, content, unit tests, build, budgets, unused assets, audit, the e2e suite on desktop Chromium and on Android Chromium and iPhone WebKit, and the smoke game on desktop WebKit and Firefox): merged on green (PR #66).
 - Single-core e2e: 225 passed, 23 skipped, 5 failed (1.5 h on one core):
   - Firefox isn't installed here (CI runs it).
   - The map soak, the tide walk and a mobile inventory golden were single-core timeouts; they pass on normal cores.
