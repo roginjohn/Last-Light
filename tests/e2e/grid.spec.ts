@@ -52,7 +52,7 @@ test('grid: pump fuel only when powered, and the night map lights up', async ({ 
   await expect.poll(() => debug(page, 'grid.lamps'), { timeout: 15_000 }).toBeGreaterThan(10);
   await page.keyboard.press('KeyM');
   await expect(page.getByRole('tab', { name: 'Map' })).toHaveAttribute('aria-selected', 'true');
-  await expect.poll(() => warmPixels(page), { timeout: 10_000 }).toBeGreaterThan(200);
+  await expect.poll(() => warmPixels(page), { timeout: 30_000 }).toBeGreaterThan(200);
   await page.getByTestId('map-canvas').screenshot({ path: test.info().outputPath('night-map.png') });
   expect(errors).toEqual([]);
 });

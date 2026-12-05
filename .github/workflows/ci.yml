@@ -13,8 +13,9 @@ jobs:
   verify:
     name: verify
     runs-on: ubuntu-latest
-    # The e2e suite (desktop + two mobile engines, one worker) takes ~18–20 min since B19; leave headroom.
-    timeout-minutes: 45
+    # The e2e suite (desktop + two mobile engines, one worker) takes ~36 min on a good runner (B55) and
+    # 1.2 h on a slow one (B57: the job took 74.8 min); leave headroom.
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -44,6 +45,14 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
       - name: Install Playwright browsers (desktop + mobile)
         run: npx playwright install --with-deps chromium webkit
+      # The UI's font stack falls back to the system font; the goldens are drawn with Inter (the dev
+      # container's). Without this the runner draws DejaVu Sans and text-heavy goldens differ by ~3%.
+      - name: Fonts (Inter for system-ui and sans-serif, as the goldens)
+        run: |
+          sudo apt-get install -y --no-install-recommends fonts-inter
+          sudo cp tools/ci/56-prefer-inter.conf /etc/fonts/conf.d/
+          fc-cache -f
+          fc-match system-ui
       - name: End-to-end tests
         run: npm run test:e2e
         env:

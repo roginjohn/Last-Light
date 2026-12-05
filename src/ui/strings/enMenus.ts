@@ -24,7 +24,8 @@ export const EN_MENUS = {
     fixed: 'Esc and the gamepad Menu button always open the pause menu.',
     reset: 'Reset to defaults',
     resetDone: 'Every key and button is back to its default.',
-    padNote: 'Gamepad: the left stick moves, the right stick turns the camera (push up or down to zoom). In menus the d-pad moves between controls, A chooses, B goes back, and LB and RB switch tabs.',
+    padNote:
+      'Gamepad: the left stick moves, the right stick turns the camera (push up or down to zoom). In menus the d-pad moves between controls, A chooses, B goes back, and LB and RB switch tabs.',
     actions: {
       moveUp: 'Move up',
       moveDown: 'Move down',
@@ -73,7 +74,8 @@ export const EN_MENUS = {
     visionOff: 'Standard',
     redGreen: 'Red-green',
     blueYellow: 'Blue-yellow',
-    visionNote: 'Good and bad cues (build placement, ticks and warnings) use colours you can tell apart. Every cue also has its own shape or icon.',
+    visionNote:
+      'Good and bad cues (build placement, ticks and warnings) use colours you can tell apart. Every cue also has its own shape or icon.',
     subtitles: 'Subtitles for sounds',
     subtitlesNote: 'Important sounds are written at the bottom of the screen, with an arrow toward where they came from.',
   },
@@ -245,6 +247,12 @@ export const EN_MENUS = {
       endless: ['Endless', 'No rescue. The nights only get worse: how long can you last?'],
       custom: ['Custom', 'The campaign your way: days, hordes, scarcity, masts and permadeath.'],
     } as Record<string, [string, string]>,
+    difficulty: 'Difficulty',
+    difficulties: {
+      easy: ['Easy', 'Smaller hordes, more in every search.'],
+      normal: ['Normal', 'The nights as they were meant to be.'],
+      hard: ['Hard', 'Bigger hordes, leaner searches.'],
+    },
     sliders: {
       day: 'Day length',
       horde: 'Horde size',

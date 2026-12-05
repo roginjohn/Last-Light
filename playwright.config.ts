@@ -7,7 +7,8 @@ export default defineConfig({
   testDir: 'tests',
   testMatch: ['e2e/**/*.spec.ts', 'perf/**/*.spec.ts', 'visual/**/*.spec.ts'], // the desktop project; mobile projects set their own
   snapshotPathTemplate: '{testDir}/visual/__screenshots__/{arg}{ext}',
-  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.02, animations: 'disabled' } },
+  // 10 s (not 5): a slow CI runner or one core needs longer for a stable screenshot or a menu to settle.
+  expect: { timeout: 10_000, toHaveScreenshot: { maxDiffPixelRatio: 0.02, animations: 'disabled' } },
   timeout: 60_000,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',

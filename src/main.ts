@@ -31,6 +31,7 @@ import { resolveTier, type QualityTier } from './render/quality';
  *   ?lookdev=1 | ?lookdev=crowd the visual-target scenes (static)
  *   ?animdev=1                  animation viewer: every clip with blends (← → step, Space pause)
  *   ?editor=1                   the dev map editor (B31): paint kits, place kit props, export the map
+ *   ?tune=1                     the tuning panel (B57): can tonight's walls hold; 100 seeded campaigns on live knobs
  */
 async function boot(): Promise<void> {
   const params = new URLSearchParams(location.search);
@@ -131,12 +132,19 @@ async function boot(): Promise<void> {
       }),
     );
   }
+  tunePanel(params, game);
   // The tiles around Rook come from the tile worker (B22): show the world whole, not tile by tile.
   await Promise.race([game.worldReady(), new Promise((r) => setTimeout(r, 15_000))]);
   document.body.dataset.ready = 'true';
   // Offline-ready (B55): the worker caches the build once the game is up, not during startup.
   const sw = 'serviceWorker' in navigator ? navigator.serviceWorker : undefined;
   setupOffline(sw, params, import.meta.env.PROD).catch(() => undefined);
+}
+
+/** The tuning panel (B57) behind `?tune=1`: a dev chunk, loaded only then. */
+function tunePanel(params: URLSearchParams, game: Game): void {
+  if (params.has('tune'))
+    void import('./dev/tunePanel').then((m) => m.attachTunePanel({ content: CONTENT, sim: game.sim, night: game.night }));
 }
 
 /** localStorage, or null where it's blocked (private modes, sandboxed frames). */

@@ -1,3 +1,5 @@
+import type { Difficulty } from '../../core/difficulty';
+
 /** A new game's run (B39), as the setup screen builds it (the sim's RunSettings has the same shape). */
 export interface RunChoice {
   mode: 'campaign' | 'endless' | 'custom';
@@ -6,6 +8,8 @@ export interface RunChoice {
   loot: number;
   permadeath: boolean;
   masts: number;
+  /** Campaign and Endless (B57): the preset that set horde and loot. */
+  difficulty?: Difficulty | undefined;
 }
 
 /** The run's end (B39): rescued after the Final Night, or a permadeath run lost. */

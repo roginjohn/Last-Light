@@ -40,6 +40,7 @@ src/
 │  ├─ settings.ts        player settings (blood, HUD theme/opacity, camera, graphics, night pause, parental PIN):
 │  │                     validated per field, localStorage + URL overrides
 │  ├─ noise.ts           hash2, valueNoise2, fbm2 (deterministic, for terrain and builders)
+│  ├─ difficulty.ts      difficulty presets (B57, ADR 0062): Easy, Normal, Hard as horde and loot knobs (here so the UI can use them)
 │  ├─ siteLayout.ts      a signature site's floor plan (B48): planOf, planIssues, roomAt, wallRuns, plan ↔ world
 │  ├─ time.ts            clampDelta
 │  └─ buildInfo.ts       build label
@@ -215,6 +216,10 @@ src/
 │  ├─ siege/             the siege simulation (ADR 0043): simulate.ts (pure: a wave against the walls, calibrated against real
 │  │                     nights), index.ts (home's walls, landing the blows, hunters near Rook), hook.ts (the director finds it;
 │  │                     it loads after startup)
+│  ├─ tuning/            the balance harness (B57, ADR 0062; pure, not in the game's bundles except through the dev panel):
+│  │                     economy.ts (yields, daily income, days of income), hold.ts (a night against walls with Rook
+│  │                     defending, over simulateWave), campaign.ts (whole campaigns for a Profile), harness.ts (100 seeds →
+│  │                     a Report), bands.ts (targets per difficulty), tonight.ts (canHold on the running game's walls)
 │  ├─ outposts/          registerOutposts (ADR 0043; loaded after startup): claimable camps (bed and sleep, stash, a wall budget),
 │  │                     fast travel by day, saves; handle.ts (getOutposts: build mode and the map look outposts up);
 │  │                     mobile outposts (B49): a whole vehicle flagged `outpost` is a destination, boarded at its wheel
@@ -326,7 +331,8 @@ src/
    ├─ lookdev.ts         static scenes for the visual goldens (?lookdev=1, ?lookdev=crowd)
    ├─ benchmark.ts       device benchmark on the 300-zombie scene (?bench=1)
    ├─ animViewer.ts      every clip with blends, Rook + walker (?animdev=1)
-   └─ mapEditor.ts       the dev map editor (?editor=1, B31): paint kits, place kit props, export; mapDraft.ts is its model
+   ├─ mapEditor.ts       the dev map editor (?editor=1, B31): paint kits, place kit props, export; mapDraft.ts is its model
+   └─ tunePanel.ts       the tuning panel (?tune=1, B57): knobs, can tonight's walls hold, 100 campaigns against a preset's bands
 ```
 
 ## How a frame runs

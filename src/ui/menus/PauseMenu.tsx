@@ -102,7 +102,14 @@ export function PauseMenu(props: PauseMenuProps): JSX.Element {
             {EN_PHOTO.pauseButton}
           </button>
           {pages.map((p) => (
-            <button key={p} type="button" class="ll-rail-btn" data-page-tab aria-current={p === shown ? 'page' : undefined} onClick={() => setPage(p)}>
+            <button
+              key={p}
+              type="button"
+              class="ll-rail-btn"
+              data-page-tab
+              aria-current={p === shown ? 'page' : undefined}
+              onClick={() => setPage(p)}
+            >
               {label[p]}
             </button>
           ))}

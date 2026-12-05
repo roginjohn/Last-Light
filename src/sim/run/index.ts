@@ -1,4 +1,5 @@
 import * as v from 'valibot';
+import { DIFFICULTIES } from '../../core/difficulty';
 import { persist } from '../persist';
 import type { Simulation } from '../simulation';
 
@@ -19,6 +20,8 @@ export const RunSchema = v.object({
   permadeath: v.boolean(),
   /** Relay masts to repair before the rescue is called (Custom; Campaign: all of them). */
   masts: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(5)),
+  /** The preset its horde and loot came from (B57; Custom and older saves: none). */
+  difficulty: v.optional(v.picklist(DIFFICULTIES)),
 });
 export type RunSettings = v.InferOutput<typeof RunSchema>;
 

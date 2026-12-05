@@ -10,7 +10,7 @@ const stats = (page: Page): Promise<Stats> =>
  * no collider edge stops him at a tile border and no frame stalls while tiles come and go.
  */
 test('walk across three tiles: streamed by the worker, seamless, no stalls', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(200_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?debug=1&seed=4&quality=low&flags=-zombies');
@@ -53,7 +53,7 @@ test('walk across three tiles: streamed by the worker, seamless, no stalls', asy
         seen.add(String(now.debug['world.tile']));
         return now.focus.x;
       },
-      { timeout: 60_000, intervals: [250] },
+      { timeout: 120_000, intervals: [250] }, // game time: a slow runner draws few frames, so Rook walks slower
     )
     .toBeGreaterThan(24.3);
   await page.keyboard.up('KeyD');

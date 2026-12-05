@@ -40,7 +40,7 @@ test('garage: strip Rusty, fit an engine on the lift', async ({ page }) => {
   await ll(page).teleport(-48, 144.4);
   await expect(page.locator('#ui .ll-prompt')).toContainText('Strip Rusty for its frame', { timeout: 30_000 });
   await page.keyboard.down('KeyE');
-  await expect(page.locator('#ui .ll-feed')).toContainText('Rusty is stripped', { timeout: 40_000 });
+  await expect(page.locator('#ui .ll-feed')).toContainText('Rusty is stripped', { timeout: 90_000 });
   await page.keyboard.up('KeyE');
   expect(await debug(page, 'garage.vehicles')).toBe('Rusty:2');
 

@@ -20,7 +20,7 @@ function largestLazy() {
   if (!existsSync(dir)) return ['dist/assets/index-*.js'];
   const skip = new Set(startupFiles().map((f) => f.replace(/^dist\/assets\//, '')));
   const files = readdirSync(dir).filter(
-    (f) => f.endsWith('.js') && !skip.has(f) && !/^(tile\.worker|post|mapEditor|lookdev|animViewer|debugOverlay)-/.test(f),
+    (f) => f.endsWith('.js') && !skip.has(f) && !/^(tile\.worker|post|mapEditor|lookdev|animViewer|debugOverlay|tunePanel)-/.test(f),
   );
   const packed = (f) => brotliCompressSync(readFileSync(`${dir}/${f}`)).length;
   const sizes = new Map(files.map((f) => [f, packed(f)]));
@@ -29,7 +29,7 @@ function largestLazy() {
 }
 
 /** Chunks only the dev tools load (never in play). */
-const DEV = ['mapEditor', 'lookdev', 'animViewer', 'debugOverlay'];
+const DEV = ['mapEditor', 'lookdev', 'animViewer', 'debugOverlay', 'tunePanel'];
 
 export default [
   {
@@ -55,7 +55,7 @@ export default [
   },
   {
     // B35 (ADR 0040): tools that only load behind ?editor=1, ?lookdev=, ?anim=, ?debug=1.
-    name: 'Dev tools (map editor, look-dev, animation viewer, debug overlay; brotli)',
+    name: 'Dev tools (map editor, look-dev, animation viewer, debug overlay, tuning panel; brotli)',
     path: DEV.map((d) => `dist/assets/${d}-*.js`),
     limit: '14 kB',
   },

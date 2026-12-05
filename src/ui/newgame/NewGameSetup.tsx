@@ -1,10 +1,11 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
+import { DIFFICULTIES, DIFFICULTY } from '../../core/difficulty';
 import { EN_MENUS } from '../strings/enMenus';
 import type { MapChoice, RunChoice } from './types';
 
 const S = EN_MENUS.saves;
-const DEFAULT: RunChoice = { mode: 'campaign', day: 1, horde: 1, loot: 1, permadeath: false, masts: 5 };
+const DEFAULT: RunChoice = { mode: 'campaign', day: 1, horde: 1, loot: 1, permadeath: false, masts: 5, difficulty: 'normal' };
 
 function Slider({
   label,
@@ -62,8 +63,8 @@ function MapPicker({ maps, map, pick }: { maps: MapChoice[]; map: string; pick: 
 }
 
 /**
- * New game (B39, GAME_PLAN §3): the map (B52), Campaign, Endless or Custom (day length, horde size,
- * what searches give, how many masts, permadeath), then start over: that map's save is deleted. On
+ * New game (B39, GAME_PLAN §3): the map (B52), Campaign or Endless at Easy, Normal or Hard (B57), or
+ * Custom (day length, horde size, what searches give, how many masts, permadeath), then start over: that map's save is deleted. On
  * another map, this game is saved and kept.
  */
 export function NewGameSetup({
@@ -92,7 +93,7 @@ export function NewGameSetup({
             role="radio"
             aria-checked={run.mode === m}
             class={`ll-btn${run.mode === m ? ' primary' : ''}`}
-            onClick={() => set({ ...DEFAULT, mode: m })}
+            onClick={() => set(m === 'custom' ? { ...DEFAULT, mode: m, difficulty: undefined } : { ...DEFAULT, mode: m })}
             data-mode={m}
           >
             <b>{S.modes[m]?.[0]}</b>
@@ -100,6 +101,24 @@ export function NewGameSetup({
           </button>
         ))}
       </div>
+      {run.mode !== 'custom' && (
+        <div class="ll-newgame-modes ll-newgame-difficulty" role="radiogroup" aria-label={S.difficulty}>
+          {DIFFICULTIES.map((d) => (
+            <button
+              key={d}
+              type="button"
+              role="radio"
+              aria-checked={run.difficulty === d}
+              class={`ll-btn${run.difficulty === d ? ' primary' : ''}`}
+              onClick={() => set({ difficulty: d, ...DIFFICULTY[d] })}
+              data-difficulty={d}
+            >
+              <b>{S.difficulties[d][0]}</b>
+              <small>{S.difficulties[d][1]}</small>
+            </button>
+          ))}
+        </div>
+      )}
       {run.mode === 'custom' && (
         <div class="ll-newgame-custom">
           <Slider label={S.sliders.day} value={run.day} min={0.5} max={2} step={0.25} text={S.times(run.day)} set={(day) => set({ day })} />
