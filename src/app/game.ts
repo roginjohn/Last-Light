@@ -152,7 +152,7 @@ export class Game {
     });
     const size = resolutionPlan(opts.tier, opts.device);
     this.pixelRatioCap = size.pixelRatioCap;
-    this.governor = size.dynamic ? new ResolutionGovernor(1000 / 60) : null;
+    this.governor = size.dynamic ? new ResolutionGovernor(1000 / 60, size.minScale) : null;
     this.flags = new FeatureFlags(Object.fromEntries(modules.map((m) => [m.id, m.defaultEnabled])));
     this.flags.applyOverrides(opts.flagOverrides);
     this.features = modules.filter((m) => this.flags.isEnabled(m.id));
@@ -304,6 +304,11 @@ export class Game {
   getStats(): Readonly<GameStats> {
     for (const [key, read] of this.debugReaders) this.stats.debug[key] = read();
     return this.stats;
+  }
+
+  /** The world's scene graph, for dev tools that look inside it (the draw breakdown, B58). */
+  get scene(): THREE.Scene {
+    return this.view.scene;
   }
 
   /** Adds camera shake (0..1). Combat uses this from B08; the debug overlay exposes it for testing. */

@@ -192,6 +192,10 @@ export interface HudStore {
     problem: string | null;
     /** The maps there are (B52): each with its last saved day (null: no save), the one in play marked. */
     maps: MapChoice[];
+    /** B58: a new version has been installed while this one runs (the offline worker); Restart picks it up. */
+    update: boolean;
+    /** B58: whether the browser promised to keep this site's data (null: it can't say). */
+    kept: boolean | null;
   } | null>;
   /** Where UI actions go: inventory operations (to the sim), opening menus from on-screen buttons (M1), the flashlight (B15), build mode (B17), crafting (B18). */
   actions: {
@@ -211,6 +215,8 @@ export interface HudStore {
       newGame(run?: RunChoice, map?: string): void;
       /** Saves this game and continues `map`'s (B52). */
       switchMap(map: string): void;
+      /** B58: saves and reloads into the new version (only when saving is safe). */
+      restart(): void;
     };
     /** Scout's commands (B24): `toggle` opens or closes the menu; `command` tells him (and closes it). */
     scout: { toggle(): void; command(c: string): void };
@@ -310,7 +316,7 @@ export function createHudStore(): HudStore {
       craft: { hold: () => {}, queue: () => {}, cancel: () => {}, learn: () => {}, track: () => {} },
       bell: () => {},
       progress: { perk: () => {}, startDay: () => {} },
-      saves: { save: () => {}, exportFile: () => {}, importFile: () => {}, newGame: () => {}, switchMap: () => {} },
+      saves: { save: () => {}, exportFile: () => {}, importFile: () => {}, newGame: () => {}, switchMap: () => {}, restart: () => {} },
       scout: { toggle: () => {}, command: () => {} },
       farming: { choose: () => {} },
       map: { waypoint: () => {}, travel: () => {} },

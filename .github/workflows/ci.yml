@@ -43,8 +43,9 @@ jobs:
         run: node tools/repo/check-unused-assets.mjs
       - name: Production dependency audit
         run: npm audit --omit=dev --audit-level=high
-      - name: Install Playwright browsers (desktop + mobile)
-        run: npx playwright install --with-deps chromium webkit
+      # Chromium runs the suite; WebKit the phone suite and, with Firefox, the browser matrix's smoke run (B58).
+      - name: Install Playwright browsers (desktop, mobile and the browser matrix)
+        run: npx playwright install --with-deps chromium webkit firefox
       # The UI's font stack falls back to the system font; the goldens are drawn with Inter (the dev
       # container's). Without this the runner draws DejaVu Sans and text-heavy goldens differ by ~3%.
       - name: Fonts (Inter for system-ui and sans-serif, as the goldens)

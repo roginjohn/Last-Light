@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { BuildKit, character } from '../../assets';
 import { at, box } from '../../assets/kit';
 import { PALETTE } from '../../assets/palette';
+import { skinRig } from '../skinnedRig';
 import { bakeStatic } from '../staticBatch';
 
 /** Mack's cart (B41, mockup 19): a wooden cart on two wheels under a green canopy, crates and a barrel. */
@@ -33,6 +34,7 @@ export function createTraderFx(scene: THREE.Scene, groundHeight: (x: number, z: 
   mack.root.position.set(-0.4, 0, 1.4);
   mack.root.rotation.y = 0.4;
   mack.root.userData.character = 'trader';
+  skinRig(mack.root); // one draw per kind of surface, not one per body part (B58)
   root.add(mack.root);
   scene.add(root);
   let t = 0;

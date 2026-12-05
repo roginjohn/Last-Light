@@ -5,7 +5,7 @@ const webglArgs = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--
 
 export default defineConfig({
   testDir: 'tests',
-  testMatch: ['e2e/**/*.spec.ts', 'perf/**/*.spec.ts', 'visual/**/*.spec.ts'], // the desktop project; mobile projects set their own
+  testMatch: ['e2e/**/*.spec.ts', 'perf/**/*.spec.ts', 'visual/**/*.spec.ts', 'browsers/**/*.spec.ts'], // the desktop project; the others set their own
   snapshotPathTemplate: '{testDir}/visual/__screenshots__/{arg}{ext}',
   // 10 s (not 5): a slow CI runner or one core needs longer for a stable screenshot or a menu to settle.
   expect: { timeout: 10_000, toHaveScreenshot: { maxDiffPixelRatio: 0.02, animations: 'disabled' } },
@@ -33,6 +33,12 @@ export default defineConfig({
       use: { ...devices['iPhone 13 Pro Max landscape'], browserName: 'chromium', launchOptions: { args: webglArgs } },
     },
     { name: 'mobile-webkit', testMatch: 'mobile/**/*.spec.ts', use: { ...devices['iPhone 17 Pro Max landscape'] } },
+    // The browser matrix (B58): the smoke run on desktop Safari's engine and on Firefox. Firefox runs
+    // where it's installed (CI installs it; set FIREFOX=1 to run it locally once installed).
+    { name: 'webkit', testMatch: 'browsers/**/*.spec.ts', use: { ...devices['Desktop Safari'] } },
+    ...(process.env.CI || process.env.FIREFOX
+      ? [{ name: 'firefox', testMatch: 'browsers/**/*.spec.ts', use: { ...devices['Desktop Firefox'] } }]
+      : []),
   ],
   webServer: { command: 'npm run preview', url: 'http://localhost:4173', reuseExistingServer: !process.env.CI, timeout: 60_000 },
 });

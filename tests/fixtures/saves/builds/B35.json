@@ -1,0 +1,677 @@
+{
+ "version": 2,
+ "savedAt": "2026-12-05T11:35:15.533Z",
+ "night": "first-night",
+ "seed": "7",
+ "day": 2,
+ "tick": 166,
+ "rng": [
+  2217188945,
+  2192852769,
+  1083014861,
+  3900121249
+ ],
+ "game": {
+  "player": {
+   "x": 27.086729049682617,
+   "z": -2.9132800102233887,
+   "rot": -2.356194496154785,
+   "health": 100,
+   "stamina": 100
+  },
+  "clock": {
+   "day": 2,
+   "phase": "day",
+   "t": 418.8000000000002
+  },
+  "base": [
+   {
+    "x": 26,
+    "z": -4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 26,
+    "z": 4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 28,
+    "z": -4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 28,
+    "z": 4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 30,
+    "z": -4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 30,
+    "z": 4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 32,
+    "z": -4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 32,
+    "z": 4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 34,
+    "z": -4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 34,
+    "z": 4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 25,
+    "z": -3,
+    "rot": 1,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 35,
+    "z": -3,
+    "rot": 1,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 25,
+    "z": -1,
+    "rot": 1,
+    "structure": "wood-gate",
+    "hp": 140,
+    "max": 140,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 35,
+    "z": -1,
+    "rot": 1,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 25,
+    "z": 1,
+    "rot": 1,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 35,
+    "z": 1,
+    "rot": 1,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 25,
+    "z": 3,
+    "rot": 1,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 35,
+    "z": 3,
+    "rot": 1,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   }
+  ],
+  "night": {
+   "loud": 0,
+   "plan": null
+  },
+  "inventory": {
+   "backpack": [
+    {
+     "item": "bandage",
+     "count": 2,
+     "durability": 0
+    },
+    {
+     "item": "canned-food",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "water-bottle",
+     "count": 2,
+     "durability": 0
+    },
+    {
+     "item": "cloth",
+     "count": 3,
+     "durability": 0
+    },
+    {
+     "item": "nails",
+     "count": 22,
+     "durability": 0
+    },
+    {
+     "item": "baseball-bat",
+     "count": 1,
+     "durability": 80
+    },
+    {
+     "item": "wrench",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "improvised-rod",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "worms",
+     "count": 5,
+     "durability": 0
+    },
+    {
+     "item": "watering-can",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "lettuce-seeds",
+     "count": 6,
+     "durability": 0
+    },
+    {
+     "item": "seed-potatoes",
+     "count": 6,
+     "durability": 0
+    }
+   ],
+   "stash": [
+    {
+     "item": "planks",
+     "count": 24,
+     "durability": 0
+    },
+    {
+     "item": "scrap-metal",
+     "count": 18,
+     "durability": 0
+    },
+    {
+     "item": "tape",
+     "count": 2,
+     "durability": 0
+    },
+    {
+     "item": "battery",
+     "count": 4,
+     "durability": 0
+    },
+    {
+     "item": "fuel",
+     "count": 20,
+     "durability": 0
+    },
+    {
+     "item": "machete",
+     "count": 1,
+     "durability": 60
+    },
+    {
+     "item": "seed-potatoes",
+     "count": 6,
+     "durability": 0
+    },
+    {
+     "item": "lettuce-seeds",
+     "count": 6,
+     "durability": 0
+    },
+    {
+     "item": "armor-plates",
+     "count": 1,
+     "durability": 90
+    },
+    {
+     "item": "bench-seat",
+     "count": 1,
+     "durability": 90
+    },
+    {
+     "item": "bicycle-frame",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "bike-chain",
+     "count": 1,
+     "durability": 80
+    },
+    {
+     "item": "bike-rack",
+     "count": 1,
+     "durability": 60
+    },
+    {
+     "item": "bike-saddle",
+     "count": 1,
+     "durability": 60
+    },
+    {
+     "item": "bike-wheels",
+     "count": 1,
+     "durability": 80
+    },
+    {
+     "item": "car-battery",
+     "count": 1,
+     "durability": 90
+    },
+    {
+     "item": "car-wheels",
+     "count": 1,
+     "durability": 60
+    },
+    {
+     "item": "cargo-bed",
+     "count": 1,
+     "durability": 90
+    },
+    {
+     "item": "engine-i4",
+     "count": 1,
+     "durability": 60
+    },
+    {
+     "item": "engine-v6",
+     "count": 1,
+     "durability": 90
+    },
+    {
+     "item": "engine-v8",
+     "count": 1,
+     "durability": 120
+    },
+    {
+     "item": "fuel-tank",
+     "count": 1,
+     "durability": 90
+    },
+    {
+     "item": "moto-engine",
+     "count": 1,
+     "durability": 70
+    },
+    {
+     "item": "moto-seat",
+     "count": 1,
+     "durability": 50
+    },
+    {
+     "item": "moto-tank",
+     "count": 1,
+     "durability": 70
+    },
+    {
+     "item": "moto-wheels",
+     "count": 1,
+     "durability": 60
+    },
+    {
+     "item": "offroad-wheels",
+     "count": 1,
+     "durability": 120
+    },
+    {
+     "item": "ram-bar",
+     "count": 1,
+     "durability": 90
+    },
+    {
+     "item": "trailer-frame",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "vehicle-lights",
+     "count": 1,
+     "durability": 90
+    },
+    {
+     "item": "fuel",
+     "count": 6,
+     "durability": 0
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "equipment": [
+    {
+     "item": "lineman-cap",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "field-jacket",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "work-gloves",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "old-boots",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "crowbar",
+     "count": 1,
+     "durability": 120
+    },
+    null,
+    {
+     "item": "flashlight",
+     "count": 1,
+     "durability": 150
+    },
+    null
+   ],
+   "quickbar": [
+    "crowbar",
+    "baseball-bat",
+    "bandage",
+    "canned-food",
+    "water-bottle"
+   ],
+   "bags": [],
+   "drops": []
+  },
+  "scavenge": {},
+  "stealth": {
+   "on": false
+  },
+  "survival": {
+   "food": 99.37750000000057,
+   "water": 98.92099999999957,
+   "infected": -1
+  },
+  "power": [],
+  "traps": [],
+  "scout": {
+   "found": true,
+   "x": 28.66451072692871,
+   "z": -1.835498332977295,
+   "hp": 60,
+   "bond": 0.028333333333333297,
+   "hunger": 99.79599999999999,
+   "limping": false,
+   "command": "follow",
+   "spawned": true
+  },
+  "radio": {
+   "day": 2,
+   "heard": false,
+   "drop": null
+  },
+  "donors": {
+   "stripped": []
+  },
+  "garage": {
+   "next": 2,
+   "vehicles": [
+    {
+     "uid": 1,
+     "vehicle": "pickup",
+     "name": "Pickup",
+     "parts": {
+      "engine": {
+       "item": "engine-v8",
+       "durability": 119
+      },
+      "wheels": {
+       "item": "offroad-wheels",
+       "durability": 119
+      },
+      "battery": {
+       "item": "car-battery",
+       "durability": 89
+      },
+      "tank": {
+       "item": "fuel-tank",
+       "durability": 89
+      },
+      "seat": {
+       "item": "bench-seat",
+       "durability": 89
+      },
+      "bed": {
+       "item": "cargo-bed",
+       "durability": 89
+      },
+      "ram": {
+       "item": "ram-bar",
+       "durability": 89
+      },
+      "armor": {
+       "item": "armor-plates",
+       "durability": 89
+      },
+      "lights": {
+       "item": "vehicle-lights",
+       "durability": 89
+      }
+     },
+     "fuel": 60,
+     "at": {
+      "x": 29.66451072692871,
+      "z": -2.835498332977295,
+      "rot": 0
+     }
+    }
+   ],
+   "job": null
+  },
+  "explore": {
+   "seen": "000000000000000000000000000000000000000000000000000001110000000001110000000001110000000000000000000000000000000000000000000000000000000000000000",
+   "waypoint": null
+  },
+  "fishing": {
+   "log": []
+  },
+  "farming": {
+   "chosen": "lettuce",
+   "beds": []
+  },
+  "crafting": {
+   "tech": [
+    "basic-tools",
+    "electrics"
+   ],
+   "blueprints": [],
+   "queues": {}
+  },
+  "progression": {
+   "level": 5,
+   "xp": 37,
+   "points": 4,
+   "perks": []
+  }
+ }
+}

@@ -32,6 +32,11 @@ export function persist<T>(sim: Simulation, part: Part<T>): void {
   if (r.success) part.load(r.output);
 }
 
+/** The keys of the parts registered so far (tests check that a save has no slice nothing reads). */
+export function partKeys(sim: Simulation): string[] {
+  return [...(parts.get(sim)?.keys() ?? [])];
+}
+
 /** Every registered part's slice, by key. */
 export function saveParts(sim: Simulation): Record<string, unknown> {
   const out: Record<string, unknown> = {};

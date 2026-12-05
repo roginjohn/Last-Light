@@ -25,6 +25,10 @@ const EVERY = 120;
  */
 export class GameSaves {
   private last = 0;
+  /** B58: a new version is installed and waits for a restart. */
+  private update = false;
+  /** B58: the browser's answer to "keep this site's data" (null until it gives one). */
+  private kept: boolean | null = null;
   /** New game or an import is replacing the save and reloading: no more writes from this page (leaving it would autosave). */
   private closing = false;
   /** The write under way, if any (a replace waits for it, so it can't land afterwards). */
@@ -104,12 +108,25 @@ export class GameSaves {
     return true;
   }
 
+  /** B58: the offline worker installed a new version while this one runs: the Save page offers a restart. */
+  updateReady(): void {
+    this.update = true;
+    this.status(null);
+  }
+
   /** Autosave: dusk and each new day, every two minutes, and when the page goes away. */
   start(): void {
     // Ask the browser to keep the save: without this, phone browsers may clear a site's data when
     // storage runs short or the site isn't visited for a while. It may say no; the game plays on.
     try {
-      void navigator.storage?.persist?.().catch(() => {});
+      void navigator.storage
+        ?.persist?.()
+        .then(() => navigator.storage.persisted())
+        .then((kept) => {
+          this.kept = kept;
+          this.status(null);
+        })
+        .catch(() => {});
     } catch {
       /* not available here */
     }
@@ -154,6 +171,12 @@ export class GameSaves {
           await this.write();
           pickMap(this.map.storage, map);
         }),
+      restart: () => {
+        if (!this.unsafe())
+          void this.replace(async () => {
+            await this.write();
+          });
+      },
     };
     this.status(null);
   }
@@ -167,6 +190,8 @@ export class GameSaves {
       blocked: this.unsafe(),
       problem: problem ?? prev?.problem ?? null,
       maps: this.map.all.map((m) => ({ ...m, day: index[m.id]?.day ?? null, current: m.id === this.map.id })),
+      update: this.update,
+      kept: this.kept,
     };
   }
 

@@ -4,6 +4,7 @@ import { charger, downedPole, freezer, tankPump } from '../../assets/builders/gr
 import type { Content } from '../../content';
 import type { Grid } from '../../sim/grid';
 import type { QualityPreset } from '../quality';
+import { bakeStatic } from '../staticBatch';
 
 type Rules = NonNullable<Content['balance']['grid']>;
 
@@ -52,27 +53,37 @@ export function createGridFx(
   const kit = new BuildKit('grid');
 
   // Yard-light poles (their head is the lamp's point; the post stands an arm's length back).
+  // They never move, so they're baked into a few meshes for the whole map (B58: they were 4 draws each).
+  const posts = new THREE.Group();
   for (const l of grid.lamps())
-    if (l.pole) root.add(lampPost(kit.reseed(`pole-${l.x}-${l.z}`), l.x - 0.9, l.z, 0).translateY(ground(l.x - 0.9, l.z)));
+    if (l.pole) posts.add(lampPost(kit.reseed(`pole-${l.x}-${l.z}`), l.x - 0.9, l.z, 0).translateY(ground(l.x - 0.9, l.z)));
+  const baked = bakeStatic(posts);
+  baked.name = 'grid:posts';
+  root.add(baked);
 
   // Services: a model each with a status lamp.
   const leds: { mat: THREE.MeshBasicMaterial; zone: string }[] = [];
   const ledGeo = new THREE.SphereGeometry(0.05, 6, 4);
   const BUILD = { pump: tankPump, freezer, charger } as const;
   for (const s of rules.services) {
-    const m = BUILD[s.kind](kit.reseed(s.id));
-    m.position.set(s.x, ground(s.x, s.z), s.z);
-    root.add(m);
+    const model = BUILD[s.kind](kit.reseed(s.id));
     const mat = new THREE.MeshBasicMaterial({ color: '#c43a2c' });
     const led = new THREE.Mesh(ledGeo, mat);
-    led.position.copy(m.userData.led as THREE.Vector3);
-    m.add(led);
+    led.position.copy(model.userData.led as THREE.Vector3);
+    model.add(led);
+    // One draw per kind of surface, not one per part (B58: a charger was 6 draws, and as many shadow draws).
+    const m = bakeStatic(model);
+    m.name = model.name;
+    m.position.set(s.x, ground(s.x, s.z), s.z);
+    root.add(m);
     leds.push({ mat, zone: s.zone });
   }
 
   // Downed poles at line faults (shown while the line is down), and sparks there and at broken substations.
   const poles = rules.lines.map((l) => {
-    const m = downedPole(kit.reseed(l.id));
+    const pole = downedPole(kit.reseed(l.id));
+    const m = bakeStatic(pole);
+    m.name = pole.name;
     m.position.set(l.fault.x, ground(l.fault.x, l.fault.z), l.fault.z);
     m.rotation.y = (l.fault.x * 7 + l.fault.z * 3) % (Math.PI * 2);
     root.add(m);

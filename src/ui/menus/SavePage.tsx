@@ -50,6 +50,14 @@ export function SavePage({ v, a }: { v: SavesView; a: SaveActions }): JSX.Elemen
         <strong>{v.savedAt ? S.saved(v.day, S.ago(ago)) : S.never}</strong>
       </p>
       {v.problem && <p class="ll-save-problem">{v.problem}</p>}
+      {v.update && (
+        <div class="ll-save-row" data-testid="save-update">
+          <span>{S.update}</span>
+          <button type="button" class="ll-btn primary" disabled={!!v.blocked} onClick={a.restart}>
+            {S.restart}
+          </button>
+        </div>
+      )}
       <p class="ll-note">{S.auto}</p>
       <div class="ll-save-row">
         <button type="button" class="ll-btn primary" disabled={!!v.blocked} onClick={a.save}>
@@ -74,6 +82,11 @@ export function SavePage({ v, a }: { v: SavesView; a: SaveActions }): JSX.Elemen
         </label>
       </div>
       <p class="ll-note">{S.exportHelp}</p>
+      {v.kept !== null && (
+        <p class="ll-note" data-kept={String(v.kept)}>
+          {v.kept ? S.kept : S.atRisk}
+        </p>
+      )}
       <Maps v={v} a={a} />
       {confirm ? (
         <NewGameSetup start={(run, map) => a.newGame(run, map)} cancel={() => setConfirm(false)} maps={v.maps} />
