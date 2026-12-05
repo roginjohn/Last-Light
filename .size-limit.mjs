@@ -66,6 +66,12 @@ export default [
     limit: '72 kB',
   },
   {
+    // B55 (ADR 0060): the offline worker, registered once play has started; mostly its list of files.
+    name: 'Service worker (B55: offline-ready, registered after startup; brotli)',
+    path: 'dist/sw.js',
+    limit: '8 kB',
+  },
+  {
     name: 'Audio (B29: sounds, ambience and music; AAC, loaded after startup)',
     path: 'dist/audio/*.m4a',
     brotli: false,

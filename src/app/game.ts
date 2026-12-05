@@ -29,6 +29,9 @@ import { SimDriver } from './simDriver';
 import { ScreenStack } from './screens';
 import { PhotoGate } from './photoGate';
 
+/** Render rate while the world is frozen behind a menu (B55 battery): the menu still animates. */
+const IDLE_FPS = 10;
+
 export interface GameOptions {
   seed: number | string;
   tier: QualityTier;
@@ -309,8 +312,8 @@ export class Game {
   private frame(): void {
     const t0 = performance.now();
     this.timer.update();
-    // Battery saver: at most 30 rendered frames a second, without slowing the game (FramePacer).
-    const paced = this.pacer.frame(t0, this.timer.getDelta(), this.ui.live.batterySaver);
+    const idle = this.screens.simPaused && !this.photo.active;
+    const paced = this.pace(t0, idle);
     if (paced === null) return;
     const dt = clampDelta(paced);
     const menu = this.uiInput();
@@ -339,7 +342,7 @@ export class Game {
     this.view.render();
     this.controls.endFrame();
     const frameMs = performance.now() - t0;
-    if (this.governor) {
+    if (this.governor && !idle) {
       this.governor.targetMs = this.ui.live.batterySaver ? 1000 / 30 : 1000 / 60;
       if (this.governor.update(paced * 1000, paced)) this.resize();
     }
@@ -347,6 +350,14 @@ export class Game {
   }
 
   /** Menu keys, camera mode, zoom and turning; returns whether a menu is open (game input held back). */
+  /**
+   * Battery saver: at most 30 rendered frames a second, without slowing the game (FramePacer). A world
+   * frozen behind a menu draws at 10 (B55): nothing in it moves. Photo mode keeps the full rate.
+   */
+  private pace(t0: number, idle: boolean): number | null {
+    return this.pacer.frame(t0, this.timer.getDelta(), idle || this.ui.live.batterySaver, idle ? IDLE_FPS : 30);
+  }
+
   private uiInput(): boolean {
     const input = this.controls.input;
     if (this.photo.input(input, this.controls.touch)) return true;
