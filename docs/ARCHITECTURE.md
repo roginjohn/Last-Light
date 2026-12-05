@@ -6,7 +6,7 @@
 ```
 src/
 ├─ main.ts               entry: build label, capability check, tier choice, starts Game, loads debug overlay on demand
-├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, power, scout, radio, garage, driving, water, fishing, farming, crafting, progression, audio; outposts, campaign, survivors, trader, hazards, roster, grid, tides, sites, shipyard, levels, arsenal, ziplines, journal with their …Live.ts chunks); index.ts = FEATURES; audioRoutes.ts (lazy) bridges game events to the audio layer;
+├─ features/            one feature module per file (player, zombies, combatFx, clock, night, inventory, scavenge, stealth, survival, build, power, scout, radio, garage, driving, water, fishing, farming, crafting, progression, audio; outposts, campaign, survivors, trader, hazards, roster, grid, tides, sites, shipyard, levels, arsenal, ziplines, journal with their …Live.ts chunks); index.ts = FEATURES; audioRoutes.ts (lazy) bridges game events to the audio layer, and captions.ts turns them into subtitles (ADR 0061);
 │                        views/ (craftingView, buildView, progressView: lazy view builders; shared.ts: leaf helpers only, ADR 0023)
 ├─ app/
 │  ├─ game.ts            composes sim + renderer + input + screens + features; runs the loop; layout watcher,
@@ -15,8 +15,11 @@ src/
 │  │                     mapIndex/noteMap (each map's last saved day for the menus) (ADR 0057)
 │  ├─ saves.ts           GameSaves: load on boot, autosave at quiet moments, Save now / export / import / new game (B21, lazy)
 │  ├─ framePacer.ts      FramePacer: the battery saver's 30 fps cap, and 10 fps while a menu pauses the world (ADR 0060), without slowing the game
-│  ├─ controls.ts        GameControls: keyboard, mouse and touch → one FrameInput per frame; camera turn and snap;
-│  │                     aim from the cursor, an Attack drag or aim assist (ADR 0015)
+│  ├─ controls.ts        GameControls: keyboard, mouse, touch and gamepad → one FrameInput per frame; camera turn and snap;
+│  │                     aim from the cursor, an Attack drag or aim assist (ADR 0015); loads the gamepad reader on the first
+│  │                     pad and polls it before the frame pacer; pad build mode moves the ghost with the stick (ADR 0061)
+│  ├─ rebinding.ts       syncBindings: the player's key and pad overrides into InputState, and the HUD's prompt labels
+│  │                     for the device in use (ADR 0061)
 │  ├─ aim.ts             aimAssist(): nearest living target in a 140° cone (read-only over the combat grid)
 │  ├─ simDriver.ts       fixed-step driver with hit-stop (sim freezes, input keeps queueing)
 │  ├─ featureModule.ts   FeatureModule interface (install, optional onInput)
@@ -69,6 +72,10 @@ src/
 │  ├─ input.ts           InputState: actions, bindings, held/pressed edges, move axis, zoom steps, virtual (touch)
 │  │                     actions, analog axis, gesture turn/pinch, input mode; keyboard + wheel + right-drag wiring
 │  │                     (events from inside UI dialogs are left to the UI)
+│  ├─ bindings.ts        rebinding (ADR 0061): mergeBindings, rebind (keys and pad apart; a code moves from its old action),
+│  │                     labels for keys and pad buttons, keyLabels (prompt keys for the device in use)
+│  ├─ gamepad.ts         the pad reader (ADR 0061, lazy): Pad<n> codes through the bindings, sticks (move, turn, zoom), menu
+│  │                     navigation (focus, steps, tabs, back), build-mode piece picks, presses for the Controls page
 │  ├─ touch/             TouchControls (finger roles: button, floating stick, camera), stick.ts, gestures.ts (ADR 0015)
 │  └─ offline/           the offline-ready app (ADR 0060): swCore.ts (install, activate, routing, cache-first files and
 │                        network-first pages; pure, unit-tested), sw.ts (the worker entry, built to dist/sw.js by
@@ -224,6 +231,8 @@ src/
 │                        crossfaded loops, first-tap unlock), catalog.ts + files.json (sounds; built by tools/audio/build.py), mix.ts and
 │                        director.ts (pure: placement, voices, threat and music layers)
 ├─ render/               dither.ts (B30: see-through around Rook, a patch on the world's materials)
+│  ├─ comfort.ts         render-side accessibility (ADR 0061): the flash scale (Reduce flashing) and the good/bad colours
+│  │                     (colour-blind palettes) that effects read each frame
 │  ├─ renderer.ts        WebGLRenderer per quality preset
 │  ├─ quality.ts         Mobile/Low/Medium/High presets + chooseTier()
 │  ├─ resolution.ts      ResolutionGovernor: scales the pixel ratio from the time between frames (phones; probes up with back-off,

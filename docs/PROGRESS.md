@@ -4,7 +4,7 @@
 
 ## Current state
 - **Milestone:** Milestone M6 · Polish and launch (B52–) is under way. Milestone M5 · Depth (B40–B51) is built; it closes when you pass gate **G5**. Milestone M4 · World and travel (B31–B39) is built. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B55 · Mobile polish (done in code; **the device-lab pass on your phones is with you**, below). **G5 is with you now: a full campaign with every system** (below). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
+- **Last completed batch:** B56 · Accessibility and input (an Accessibility page, rebinding, gamepad, subtitles; below). B55's **device-lab pass on your phones is still with you**, below. **G5 is with you now: a full campaign with every system** (below). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
 - **GitHub CI can't run right now:** GitHub won't start the CI job: "recent account payments have failed or your spending limit needs to be increased" (Settings → Billing & plans). At your request B31–B33 were merged (PR #40) on the local checks alone, and each batch since is merged the same way: the full verify, maintenance and single-core e2e run here first.
 - **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
 - **Waiting on you: the driving feel gate (B35).** Drive the pickup and the motorbike on the live build: on the road, off it, into a crowd, and turn round with the stick pointing behind you. Does it feel good? If not, what's wrong: too slidey, too stiff, too slow, the camera? (If it can't be made to feel right, the plan's fallback is a physics engine for vehicles.) A quick way in: `?debug=1`, then in the console `__lastLight.vehicleReady('pickup')` or `('motorbike')` beside you.
@@ -24,7 +24,11 @@
   - where the campaign dragged or spiked;
   - whether the base felt like home by the end;
   - anything that broke.
-- **Next batch:** **B56 · Accessibility and input** (Milestone M6 · Polish and launch), when you say go. Budgets (ADR 0060): startup 253.9 of 262 kB, all JS 479.6 of 520 kB.
+- **Next batch:** **B57 · Balance** (Milestone M6 · Polish and launch), when you say go. Budgets (ADR 0061): startup 255.3 of 262 kB, all JS 485.5 of 520 kB.
+- **Try B56 when you can** (on the live build):
+  - **A gamepad** (Xbox or PlayStation, plugged in or Bluetooth): play with it alone, including the menus and build mode. Is anything out of reach without the keyboard?
+  - **Pause → Accessibility:** text size, reduce motion, reduce flashing, colour-blind cues and subtitles. Do the subtitles say enough, and are the arrows right?
+  - **Pause → Controls:** rebind a key or two. Do the prompts follow?
 - **Waiting on you: the B55 device-lab pass** (real phones; emulation can't do this part). On the live build:
   - **iPhone, exploring by day:** does it feel smooth (60 fps)? `?debug=1` shows the frame rate.
   - **iPhone, the worst horde** (a Big Night, night 7, or `?debug=1` and a late night): does it stay at 30 fps or better?
@@ -148,6 +152,48 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B56 · Accessibility and input (2026-12-05)
+**Done** (ADR 0061). GAME_PLAN §18's accessibility list is complete.
+- **The Accessibility page** (Pause → Accessibility), applied at once and saved:
+  - **text size:** 100, 115, 130 or 150%, for every menu and the HUD (the touch controls keep their own size);
+  - **reduce motion:** Auto (follows the device), On or Off. It stops screen shake and menu animation, and the shake slider moved here;
+  - **reduce flashing:** lightning, muzzle flashes and blasts at a fifth of their brightness, and no HUD blinking;
+  - **colour-blind cues:** Standard, Red-green (blue/orange) or Blue-yellow (teal/pink). Colour is never the only cue: the build status has a tick or cross, and a ghost that can't go there is a wireframe;
+  - **subtitles for sounds:** zombies, walls, the bell and alarms, traps, crates, the radio, Scout, shots and blasts, a fish biting. Each shows at the bottom of the screen with ◀ or ▶ toward the sound, and works with the sound off.
+- **Rebinding** (Pause → Controls, not on phones):
+  - every action's key and gamepad button;
+  - a moved key leaves its old action, and the page says so;
+  - reset to defaults;
+  - Pause is fixed;
+  - the HUD's prompts name the bound key, or the pad button on a gamepad.
+- **Gamepad** (loaded on the first pad):
+  - **play:** the left stick moves, drives and rows; the right stick turns the camera and zooms; the buttons go through the bindings;
+  - **menus:** the d-pad moves focus, left/right steps sliders and choices, A chooses, B goes back, and LB/RB switch pages and tabs;
+  - **build mode:** the stick moves the ghost and the d-pad picks the piece.
+- **Focus:** the run's ending keeps focus on its buttons; the pad reaches the content warning.
+- **Axe on every menu** found mismatched labels on the quickbar, gear slots and perks, and unnamed progress bars. All are fixed.
+
+**Verified**
+- Unit tests pass: 843. New for B56 (21):
+  - bindings (merge, rebind by kind, labels, prompt labels);
+  - the pad reader (buttons, sticks and dead zone, menu focus, tabs and back, presses for the Controls page);
+  - captions;
+  - comfort;
+  - settings validation and reduced motion;
+  - the Accessibility and Controls pages;
+  - the captions line.
+- New e2e tests:
+  - **gamepad only:** walk, turn, the pause menu (pages, a setting, a rebind), back, and the inventory and its tabs, all with a fake pad;
+  - **axe:** the HUD, every pause page, the new-game setup, every inventory tab, the dawn report and the content warning (WCAG 2.1 A/AA);
+  - **accessibility:** text size, reduced motion, colour-blind cues, a caption for a real crate landing, and a reload.
+
+  All pass.
+- Local verify: tsc, lint, format, filesize, depcruise, knip, content, unit tests, build, size, maint.
+- Single-core e2e: SINGLE_CORE_TBD
+- Budgets: startup 255.3 of 262 kB (+1.4); all JS 485.5 of 520 kB; the largest lazy chunk 8.7 of 12 kB.
 
 ---
 
