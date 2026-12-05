@@ -26,7 +26,7 @@ test('inventory: Tab opens it over a running game; drag the bat onto Primary to 
   await expect.poll(async () => (await stats(page)).tick).toBeGreaterThan(t0); // the game keeps running
   await expect(inv.getByText(/Backpack · 6 \/ 12 slots/i)).toBeVisible();
   const bat = inv.locator('[data-c=backpack][aria-label*="Baseball bat"]');
-  const primary = inv.locator('[data-c=equipment][aria-label^="Primary"]');
+  const primary = inv.locator('[data-c=equipment]').filter({ hasText: 'Primary' }); // gear slots are named by what they show (B56)
   const a = await bat.boundingBox(),
     b = await primary.boundingBox();
   if (!a || !b) throw new Error('slots not laid out');
@@ -34,7 +34,7 @@ test('inventory: Tab opens it over a running game; drag the bat onto Primary to 
   await page.mouse.down();
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 12 });
   await page.mouse.up();
-  await expect(primary).toHaveAttribute('aria-label', 'Primary: Baseball bat');
+  await expect(primary).toHaveAccessibleName(/^Primary ?: Baseball bat$/); // the label is its own block, so Chromium adds a space
   await expect.poll(() => debug(page, 'player.weapon')).toBe('baseball-bat');
   await expect(inv.locator('[data-c=backpack][aria-label*="Crowbar"]')).toHaveCount(1); // swapped into the bat's slot
   await page.keyboard.press('Escape');

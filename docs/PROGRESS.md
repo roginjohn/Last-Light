@@ -192,7 +192,7 @@
 
   All pass.
 - Local verify: tsc, lint, format, filesize, depcruise, knip, content, unit tests, build, size, maint.
-- Single-core e2e: SINGLE_CORE_TBD
+- Single-core e2e: 205 passed, 22 skipped, 8 failed (1.2 h on one core). On normal cores after a rebuild: the gamepad, garage and world walks passed (single-core timeouts). The inventory drag test was a real break: it found the Primary slot by its old `aria-label`, which B56 removed (gear slots are now named by what they show); the test now uses the accessible name. The two mobile pause-menu goldens changed as intended (Accessibility is a new page on the rail) and were updated. The mobile inventory goldens passed on the rerun.
 - Budgets: startup 255.3 of 262 kB (+1.4); all JS 485.5 of 520 kB; the largest lazy chunk 8.7 of 12 kB.
 
 ---
