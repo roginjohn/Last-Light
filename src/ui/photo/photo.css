@@ -196,7 +196,12 @@ body:has(#ui[data-menu='photo']) #build {
 #ui[data-size^='phone'] .ll-photo-cap {
   display: none;
 }
-#ui[data-size^='phone'] .ll-photo-panel .ll-choice button {
+#ui[data-size^='phone'] .ll-photo-panel .ll-choice button,
+#ui[data-size='tablet'] .ll-photo-panel .ll-choice button {
   min-width: 44px;
+  min-height: 44px;
+}
+/* Tablets (B55): the desktop panel by touch, so the pose menu gets a finger's height too. */
+#ui[data-size='tablet'] .ll-photo-panel select {
   min-height: 44px;
 }
