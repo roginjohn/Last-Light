@@ -46,6 +46,10 @@ test('boot, move, build, save, reload and carry on, fight', async ({ page, brows
   page.on('pageerror', (e) => {
     if (!reloading) errors.push(e.message);
   });
+  // An engine without WebGL 2 says why in its console (Firefox: the failed context's reason); the log keeps it.
+  page.on('console', (m) => {
+    if (/webgl/i.test(m.text())) console.info(`[${browserName}] ${m.text()}`);
+  });
   await page.setViewportSize({ width: 960, height: 540 });
   await page.goto('/?debug=1&seed=4&quality=low&flags=-audio');
   await boot(page);

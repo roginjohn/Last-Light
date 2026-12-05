@@ -2,8 +2,9 @@ import { defineConfig, devices } from '@playwright/test';
 
 // WebGL runs on the software rasterizer (SwiftShader) in headless CI.
 const webglArgs = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
-// Firefox's counterpart: headless on a machine without a GPU it turns WebGL off ("Last Light needs
-// WebGL 2" in B58's first CI run) unless forced onto its software path.
+// Firefox's counterpart: headless on a machine without a GPU it has no WebGL ("Last Light needs WebGL 2"
+// in B58's first CI runs), so where there is a display (CI runs the suite under Xvfb) it runs headed on
+// Mesa's software GL, and these prefs keep it from turning WebGL off on that renderer.
 const firefoxWebgl = { 'webgl.force-enabled': true, 'webgl.disabled': false, 'webgl.enable-webgl2': true };
 
 export default defineConfig({
@@ -44,7 +45,7 @@ export default defineConfig({
           {
             name: 'firefox',
             testMatch: 'browsers/**/*.spec.ts',
-            use: { ...devices['Desktop Firefox'], launchOptions: { firefoxUserPrefs: firefoxWebgl } },
+            use: { ...devices['Desktop Firefox'], headless: !process.env.DISPLAY, launchOptions: { firefoxUserPrefs: firefoxWebgl } },
           },
         ]
       : []),
