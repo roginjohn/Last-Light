@@ -107,5 +107,5 @@ describe('containers: fuzz (B13 done-when: no item can be duplicated or lost)', 
         });
     }
     expect(totals()).toEqual(expected);
-  });
+  }, 30_000); // 10,000 steps: about 2 s alone, past the default 5 s when the whole suite shares the cores
 });

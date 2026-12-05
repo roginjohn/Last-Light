@@ -186,7 +186,7 @@
 - **Debug:** `__lastLight.drawBreakdown()` (with `?debug=1`) lists where a frame's draw calls go.
 
 **Verified**
-- Unit tests pass: UNIT_COUNT.
+- Unit tests pass: 903. The inventory fuzz (10,000 steps) has a 30-second limit: with the save fixtures the whole suite is heavier, and it ran past the default 5 s twice.
 - New tests: the save fixtures (headless and in the browser), the heavy scenes' budgets on every tier (`tests/perf/scenes.spec.ts`), the phone offline test, the browser smoke game, and the update watch.
 - Local verify: tsc, lint, format, filesize, depcruise, knip, content, unit tests, build, size, maint.
 - GitHub CI: CI_RESULT
