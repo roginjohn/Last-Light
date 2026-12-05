@@ -157,7 +157,9 @@ function valid<K extends keyof Settings>(key: K, value: unknown): value is Setti
       typeof value === 'object' &&
       value !== null &&
       !Array.isArray(value) &&
-      Object.values(value).every((codes) => Array.isArray(codes) && codes.length <= 8 && codes.every((c) => typeof c === 'string' && c.length < 32))
+      Object.values(value).every(
+        (codes) => Array.isArray(codes) && codes.length <= 8 && codes.every((c) => typeof c === 'string' && c.length < 32),
+      )
     );
   if (key in CHOICES) return (CHOICES[key as keyof typeof CHOICES] as readonly unknown[]).includes(value);
   if (key in SETTING_RANGES) {

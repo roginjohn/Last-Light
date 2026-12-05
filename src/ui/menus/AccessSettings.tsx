@@ -14,7 +14,10 @@ const SCALES = ['1', '1.15', '1.3', '1.5'] as const;
 export function AccessSettings({ store }: { store: SettingsStore }): JSX.Element {
   const s = store.settings.value;
   const set = store.update;
-  const scale = SCALES.reduce((best, v) => (Math.abs(Number(v) - s.textScale) < Math.abs(Number(best) - s.textScale) ? v : best), SCALES[0]);
+  const scale = SCALES.reduce(
+    (best, v) => (Math.abs(Number(v) - s.textScale) < Math.abs(Number(best) - s.textScale) ? v : best),
+    SCALES[0],
+  );
   return (
     <section class="ll-section">
       <h3>{A.text}</h3>
@@ -37,7 +40,14 @@ export function AccessSettings({ store }: { store: SettingsStore }): JSX.Element
         ]}
       />
       <p class="ll-note">{A.motionNote}</p>
-      <Slider label={EN_MENUS.settings.shake} min={0} max={1} step={0.05} value={s.screenShake} onChange={(screenShake) => set({ screenShake })} />
+      <Slider
+        label={EN_MENUS.settings.shake}
+        min={0}
+        max={1}
+        step={0.05}
+        value={s.screenShake}
+        onChange={(screenShake) => set({ screenShake })}
+      />
       <Switch label={A.flashing} checked={s.reduceFlashing} onChange={(reduceFlashing) => set({ reduceFlashing })} />
       <p class="ll-note">{A.flashingNote}</p>
       <h3>{A.vision}</h3>

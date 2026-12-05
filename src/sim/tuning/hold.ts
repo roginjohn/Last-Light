@@ -35,7 +35,7 @@ export interface Defender {
   slow: number;
 }
 
-export interface WaveOutcome {
+interface WaveOutcome {
   /** HP each wall lost this wave (by index). */
   damage: number[];
   /** Walls broken this wave (by index). */
@@ -63,19 +63,19 @@ export interface NightOutcome {
  * Share of the zombies at a broken wall that get through before Rook stands it again (it comes back
  * at `rebuildFraction` the moment the gap is clear; the rest keep battering or spill to the next wall).
  */
-export const BREACH_FLOW = 0.5;
+const BREACH_FLOW = 0.5;
 
 const isGate = (content: Content, w: ModelWall) => content.structures.get(w.structure).kind === 'gate';
 const maxOf = (content: Content, w: ModelWall) => content.structures.get(w.structure).hp;
 
 /** Zombies a melee swing catches in a crowd of `crowd` (its arc; a ranged shot hits one). */
-export const cleave = (arc: number, melee: boolean, crowd: number) => (melee ? Math.min(Math.max(1, crowd), 1 + (0.8 * arc) / 120) : 1);
+const cleave = (arc: number, melee: boolean, crowd: number) => (melee ? Math.min(Math.max(1, crowd), 1 + (0.8 * arc) / 120) : 1);
 
 /**
  * Seconds of Rook's time per zombie of `id` (health × the night's multiplier) with his best weapon
  * for it, in a crowd of `crowd` (a melee swing catches several).
  */
-export function killTime(content: Content, rook: Defender, id: string, health = 1, crowd = 1): number {
+function killTime(content: Content, rook: Defender, id: string, health = 1, crowd = 1): number {
   const hp = content.zombies.get(id).health * health;
   const best = Math.min(
     ...rook.weapons.map((w) => {
@@ -108,7 +108,7 @@ function meanAlive(a: number, b: number, s: number, e: number): number {
  * at its average strength while it lives, so the pure siege simulation runs on those averages; a
  * first pass finds where the blows land, and later passes give those walls his repairs.
  */
-export function waveOutcome(
+function waveOutcome(
   content: Content,
   base: string,
   walls: readonly ModelWall[],

@@ -4,7 +4,7 @@
 
 ## Current state
 - **Milestone:** Milestone M6 · Polish and launch (B52–) is under way. Milestone M5 · Depth (B40–B51) is built; it closes when you pass gate **G5**. Milestone M4 · World and travel (B31–B39) is built. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B56 · Accessibility and input (an Accessibility page, rebinding, gamepad, subtitles; below). B55's **device-lab pass on your phones is still with you**, below. **G5 is with you now: a full campaign with every system** (below). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
+- **Last completed batch:** B57 · Balance (a campaign harness, difficulty presets, a tuning panel and the balance report, [`docs/BALANCE.md`](BALANCE.md); below). B56's gamepad and accessibility check is still open. B55's **device-lab pass on your phones is still with you**, below. **G5 is with you now: a full campaign with every system** (below). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
 - **GitHub CI can't run right now:** GitHub won't start the CI job: "recent account payments have failed or your spending limit needs to be increased" (Settings → Billing & plans). At your request B31–B33 were merged (PR #40) on the local checks alone, and each batch since is merged the same way: the full verify, maintenance and single-core e2e run here first.
 - **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
 - **Waiting on you: the driving feel gate (B35).** Drive the pickup and the motorbike on the live build: on the road, off it, into a crowd, and turn round with the stick pointing behind you. Does it feel good? If not, what's wrong: too slidey, too stiff, too slow, the camera? (If it can't be made to feel right, the plan's fallback is a physics engine for vehicles.) A quick way in: `?debug=1`, then in the console `__lastLight.vehicleReady('pickup')` or `('motorbike')` beside you.
@@ -24,7 +24,11 @@
   - where the campaign dragged or spiked;
   - whether the base felt like home by the end;
   - anything that broke.
-- **Next batch:** **B57 · Balance** (Milestone M6 · Polish and launch), when you say go. Budgets (ADR 0061): startup 255.3 of 262 kB, all JS 485.5 of 520 kB.
+- **Next batch:** **B58 · Performance and PWA** (Milestone M6 · Polish and launch), when you say go. Budgets (ADR 0062): startup 255.3 of 262 kB, all JS 486.1 of 520 kB, dev tools 13.3 of 14 kB.
+- **Try B57 when you can** (with G5 is fine):
+  - **New game → Campaign → Difficulty:** Easy, Normal or Hard. Does Normal feel right? The model says about 4 in 10 typical players finish without going down, and about half go down once on the Final Night.
+  - **Read [`docs/BALANCE.md`](BALANCE.md)'s findings:** planks pile up and scrap metal is the choke; Big Nights always break a wall; the Final Night is the spike. Does your campaign agree?
+  - **The tuning panel** (`?tune=1`), if you're curious: "Can tonight’s walls hold?" on your own base.
 - **Try B56 when you can** (on the live build):
   - **A gamepad** (Xbox or PlayStation, plugged in or Bluetooth): play with it alone, including the menus and build mode. Is anything out of reach without the keyboard?
   - **Pause → Accessibility:** text size, reduce motion, reduce flashing, colour-blind cues and subtitles. Do the subtitles say enough, and are the arrows right?
@@ -152,6 +156,47 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B57 · Balance (2026-12-05)
+**Done** (ADR 0062). Win rates and night outcomes are within their target bands on Easy, Normal and Hard. The balance report is [`docs/BALANCE.md`](BALANCE.md).
+- **A campaign harness** (`sim/tuning/`, pure and headless). It plays whole campaigns with the real director and siege simulation. A "typical player" profile drives it: a day's searches, weapons by day, survivors' help, and masts from day 3.
+  - **Economy curves:** expected yields from the loot tables, and days of income per cost. A typical day is about 58 planks, 22 nails, 10 scrap and 0.9 electronics, so a mast takes about 2 days.
+  - **"Can this wall hold?":** the running game's walls against tonight's plan, with the walls alone and with Rook defending.
+  - **100 seeded campaigns → a report:** clean wins, rescued, the median rescue night, early and middle nights held, Big Nights breached, Final Night downs, downs per run. It's checked against per-difficulty bands.
+- **Results (100 seeds):**
+  - Easy: 91% clean wins;
+  - Normal: 43% clean wins, rescue around night 13, and Rook down on 55% of Final Nights;
+  - Hard: 18% clean wins.
+
+  All are within their bands.
+- **Two balance changes,** because before them Normal had no clean wins:
+  - the director's growth per night went from 1.12 to 1.10;
+  - the Final Night went from ×1.6 to ×1.35.
+- **Difficulty presets:** New game's Campaign and Endless have Easy (horde ×0.85, loot ×1.1), Normal and Hard (horde ×1.1, loot ×0.95). The choice is saved with the run; Custom keeps its sliders.
+- **The tuning panel** (`?tune=1`, dev only):
+  - the director's growth, Big Night and Final Night, horde and loot;
+  - "Can tonight’s walls hold?";
+  - "Run 100 campaigns", marking anything out of a preset's bands.
+- **Findings for G5** (not changed here):
+  - planks pile up and scrap metal is the bottleneck;
+  - Big Nights always breach;
+  - the Final Night is the spike;
+  - electronics pace the masts.
+
+**Verified**
+- Unit tests pass: 855. New for B57 (12):
+  - economy curves;
+  - can-hold;
+  - determinism;
+  - 100 seeded campaigns per preset within bands;
+  - the New game difficulty;
+  - the tuning panel's helpers.
+- New e2e: the tuning panel answers "can tonight’s walls hold" and runs 100 campaigns in the browser. It passes.
+- Local verify: tsc, lint, format, filesize, depcruise, knip, content, unit tests, build, size, maint.
+- Single-core e2e: SINGLE_CORE_PENDING
+- Budgets: startup 255.3 of 262 kB; all JS 486.1 of 520 kB; dev tools 13.3 of 14 kB (the panel is a dev chunk).
 
 ---
 

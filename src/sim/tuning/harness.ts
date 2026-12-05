@@ -31,7 +31,7 @@ const median = (xs: number[]) => {
 };
 
 /** Sums a batch of campaigns into a report. */
-export function summarize(results: readonly CampaignResult[]): Report {
+function summarize(results: readonly CampaignResult[]): Report {
   const nights = results.flatMap((r) => r.log);
   const early = nights.filter((n) => n.night <= 6);
   const mid = nights.filter((n) => n.night >= 7 && n.night <= 13);

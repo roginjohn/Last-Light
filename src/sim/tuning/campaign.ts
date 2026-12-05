@@ -17,7 +17,7 @@ export interface Profile {
   searches: Readonly<Record<string, number>>;
   /** Wall upgrades a day at most (build time). */
   builds: number;
-  /** Weapons he has from each day on (kept: he carries the best for each zombie). */
+  /** Weapons they have from each day on (kept: they carry the best for each zombie). */
   weapons: readonly { from: number; weapon: string }[];
   rook: Omit<Defender, 'weapons'>;
   /** Help from each day on (the latest entry that has started): spike strips at the approaches, survivors on guard, a medic. */
@@ -63,7 +63,7 @@ export const TYPICAL: Profile = {
   downLoss: 0.3,
 };
 
-export interface NightRecord {
+interface NightRecord {
   night: number;
   big: boolean;
   final: boolean;

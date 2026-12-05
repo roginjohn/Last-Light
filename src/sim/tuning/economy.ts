@@ -17,7 +17,7 @@ export function expectedYield(content: Content, table: string, scale = 1): Stock
 }
 
 /** Planks a log saws into (the sawhorse's recipe; 1 by hand if there's none). */
-export function planksPerLog(content: Content): number {
+function planksPerLog(content: Content): number {
   const best = content.recipes.all.filter((r) => r.output.item === 'planks' && r.inputs.length === 1 && r.inputs[0]!.item === 'logs');
   return Math.max(1, ...best.map((r) => r.output.count / r.inputs[0]!.count));
 }
