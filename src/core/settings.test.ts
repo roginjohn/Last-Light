@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SETTINGS, hashPin, loadSettings, saveSettings } from './settings';
+import { DEFAULT_SETTINGS, hashPin, loadSettings, motionReduced, saveSettings } from './settings';
 
 const store = (init: Record<string, string> = {}) => {
   const data = { ...init };
@@ -47,5 +47,34 @@ describe('settings', () => {
     expect(hashPin('1234')).toBe(hashPin('1234'));
     expect(hashPin('1234')).not.toBe(hashPin('4321'));
     expect(hashPin('1234')).toMatch(/^[0-9a-f]{8}$/);
+  });
+
+  it('accessibility (B56): defaults off, ranges kept, bindings validated, reduced motion follows the system on auto', () => {
+    expect(DEFAULT_SETTINGS).toMatchObject({
+      textScale: 1,
+      reduceMotion: 'auto',
+      reduceFlashing: false,
+      colorVision: 'off',
+      subtitles: false,
+      keyBindings: {},
+    });
+    const saved = (v: object) => store({ 'last-light.settings': JSON.stringify(v) });
+    expect(loadSettings(saved({ textScale: 1.3, colorVision: 'redgreen', subtitles: true }), none)).toMatchObject({
+      textScale: 1.3,
+      colorVision: 'redgreen',
+      subtitles: true,
+    });
+    expect(loadSettings(saved({ textScale: 3, colorVision: 'purple', reduceMotion: 'maybe' }), none)).toMatchObject({
+      textScale: 1,
+      colorVision: 'off',
+      reduceMotion: 'auto',
+    });
+    expect(loadSettings(saved({ keyBindings: { dodge: ['KeyQ', 'Pad3'] } }), none).keyBindings).toEqual({ dodge: ['KeyQ', 'Pad3'] });
+    for (const bad of [{ dodge: 'KeyQ' }, { dodge: [1] }, { dodge: new Array(9).fill('KeyQ') }, { dodge: ['x'.repeat(40)] }, []])
+      expect(loadSettings(saved({ keyBindings: bad }), none).keyBindings).toEqual({});
+    expect(motionReduced({ reduceMotion: 'auto' }, true)).toBe(true);
+    expect(motionReduced({ reduceMotion: 'auto' }, false)).toBe(false);
+    expect(motionReduced({ reduceMotion: 'on' }, false)).toBe(true);
+    expect(motionReduced({ reduceMotion: 'off' }, true)).toBe(false);
   });
 });

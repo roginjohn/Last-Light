@@ -3,6 +3,7 @@ import type * as THREE from 'three';
 import type { SoundId } from '../audio/catalog';
 import { calm, layersFor, stepThreat, threatOf, type Threat } from '../audio/director';
 import { AudioEngine, type Volumes } from '../audio/engine';
+import { createCaptions } from './captions';
 import type { Content } from '../content';
 import type { Settings } from '../core/settings';
 import { getCombat } from '../sim/combat';
@@ -24,7 +25,8 @@ const DAY_TUNE = { on: 70, off: 150 };
 const NEAR = 24;
 
 type At = { x: number; z: number };
-type Play = (id: SoundId, at?: At, vol?: number) => void;
+/** Plays a sound; `caption` names its subtitle when it isn't the sound's own ('' for none). */
+type Play = (id: SoundId, at?: At, vol?: number, caption?: string) => void;
 const TOOL_SOUND: Record<string, SoundId> = { axe: 'chop', pickaxe: 'mine', crowbar: 'pry', wrench: 'pry', shovel: 'dig' };
 
 /** Where an entity is on the ground. */
@@ -48,7 +50,11 @@ export function attachAudio(o: {
   const engine = new AudioEngine(import.meta.env.BASE_URL);
   engine.attach(window, document);
   const rook = playerOf(sim);
-  const play: Play = (id, at, vol) => engine.play(id, at, vol);
+  const captions = createCaptions(hud, settings, (id, at) => engine.locate(id, at));
+  const play: Play = (id, at, vol, caption) => {
+    engine.play(id, at, vol);
+    if (caption !== '') captions.say(id, at, caption);
+  };
   const rookAt = (): At => (rook ? posOf(sim, rook.eid) : { x: 0, z: 0 });
   const mood = { alarmUntil: 0, big: false, now: 0 };
   const alarm = (seconds = 4, duck = 2.5) => {
@@ -72,6 +78,7 @@ export function attachAudio(o: {
 
   return (dt, camera) => {
     mood.now += dt;
+    captions.tick(dt);
     engine.setVolumes(volumes(settings), hud.layout.peek().sizeClass !== 'desktop', settings.muteInBackground);
     if (hud.menu.peek() !== menu) {
       menu = hud.menu.peek();
@@ -130,11 +137,13 @@ function routeEvents(
   });
   ev.on('player/down', () => play('down'));
   // The combat toolkit (B50), from the existing takes: a bowstring's whoosh, a gun's crack, a blast.
-  ev.on('arsenal/fired', (f) => (f.gun ? play(f.silenced ? 'trap' : 'wall-break', f, f.silenced ? 0.5 : 1) : play('swing', f, 0.7)));
+  ev.on('arsenal/fired', (f) =>
+    f.gun ? play(f.silenced ? 'trap' : 'wall-break', f, f.silenced ? 0.5 : 1, f.silenced ? 'silenced' : 'gun') : play('swing', f, 0.7),
+  );
   ev.on('arsenal/empty', () => play('ui-error'));
-  ev.on('arsenal/landed', (l) => void (l.kind !== 'blast' && play(l.kind === 'fire' ? 'wall-hit' : 'trap', l, 0.8)));
+  ev.on('arsenal/landed', (l) => void (l.kind !== 'blast' && play(l.kind === 'fire' ? 'wall-hit' : 'trap', l, 0.8, '')));
   ev.on('arsenal/blast', (b) => {
-    play('wall-break', b, 1);
+    play('wall-break', b, 1, 'blast');
     alarm(3, 2);
   });
   // The base.
@@ -164,7 +173,7 @@ function routeEvents(
     play('swing');
     play('plop', f);
   });
-  ev.on('fishing/bite', () => play('plop', rookAt()));
+  ev.on('fishing/bite', () => play('plop', rookAt(), 1, 'bite'));
   ev.on('fishing/caught', () => {
     play('splash', rookAt());
     play('chime');

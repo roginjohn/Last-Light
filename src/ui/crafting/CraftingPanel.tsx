@@ -159,7 +159,14 @@ function Job({ j, a }: { j: JobView; a: CraftActions }): JSX.Element {
       <div>
         <strong>{j.name}</strong>
         <small>{status}</small>
-        <i class="ll-craft-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(j.progress * 100)}>
+        <i
+          class="ll-craft-bar"
+          role="progressbar"
+          aria-label={j.name}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(j.progress * 100)}
+        >
           <i style={{ width: `${Math.round(j.progress * 100)}%` }} />
         </i>
       </div>

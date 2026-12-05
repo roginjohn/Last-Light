@@ -17,7 +17,6 @@ export interface BuildScene {
   area: { x: number; z: number; radius: number };
 }
 
-
 /** A flat outline around a wall box, a little above the ground. */
 function outline(color: string): THREE.LineLoop {
   const g = new THREE.BufferGeometry().setFromPoints(
@@ -108,6 +107,7 @@ export function createBuildVisuals(
         ghost.rotation.set(0, b.rot, 0);
         ghost.scale.set(b.hw, 1, Math.max(1, b.hd / 0.15)); // stations (B18) are deeper than a wall
         ghostMat.color.set(s.ghost.ok ? comfort.good : comfort.bad);
+        ghostMat.wireframe = !s.ghost.ok; // a shape cue as well as the colour (B56)
       }
       for (const [line, box] of [
         [target, s.target],

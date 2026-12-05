@@ -10,6 +10,8 @@ import type { InputState } from './input';
  * - **Menus:** the d-pad or left stick moves focus through the open dialog's controls (up/down) and
  *   steps a choice or slider (left/right); A chooses, B goes back, LB/RB switch tabs or pages. View
  *   and Menu still reach the game (inventory, pause), so they close what they opened.
+ * - **Build mode:** the d-pad picks the piece (left/right) and the tab (up/down); the rest is in
+ *   `app/controls` (the ghost on the left stick).
  * - **Rebinding:** while the Controls page waits for a button, the press goes to it (`PAD_PRESS`).
  */
 
@@ -39,7 +41,7 @@ function activePad(): Gamepad | null {
 
 /** The open dialog on top (menus), or null. */
 function topDialog(): HTMLElement | null {
-  const all = document.querySelectorAll<HTMLElement>('#ui [role="dialog"]');
+  const all = document.querySelectorAll<HTMLElement>('#ui [role="dialog"], #ui [role="alertdialog"]');
   return all[all.length - 1] ?? null;
 }
 
@@ -75,13 +77,29 @@ function stepControl(root: HTMLElement, dir: -1 | 1): void {
 /** LB/RB: the dialog's pages (the pause rail) or its first row of tabs. */
 function switchTab(root: HTMLElement, dir: -1 | 1): void {
   let tabs = [...root.querySelectorAll<HTMLElement>('[data-page-tab]')];
-  if (!tabs.length) tabs = [...(root.querySelector('[role="tablist"]')?.querySelectorAll<HTMLElement>('[role="tab"]:not([disabled])') ?? [])];
+  if (!tabs.length)
+    tabs = [...(root.querySelector('[role="tablist"]')?.querySelectorAll<HTMLElement>('[role="tab"]:not([disabled])') ?? [])];
   tabs = tabs.filter(visible);
   if (!tabs.length) return;
   const at = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true' || t.getAttribute('aria-current') === 'page');
   const next = tabs[(Math.max(0, at) + dir + tabs.length) % tabs.length];
   next?.click();
   next?.focus();
+}
+
+/** Build mode's d-pad: left/right the next piece in the tab, up/down the next tab (its first piece). */
+function buildNav(dir: Dir): void {
+  const bar = document.querySelector<HTMLElement>('#ui .ll-build-bar');
+  if (!bar) return;
+  if (dir === 'up' || dir === 'down') {
+    const tabs = [...bar.querySelectorAll<HTMLElement>('[role="tab"]')];
+    const at = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+    tabs[(at + (dir === 'down' ? 1 : -1) + tabs.length) % tabs.length]?.click();
+    return queueMicrotask(() => bar.querySelector<HTMLElement>('.ll-piece')?.click());
+  }
+  const cards = [...bar.querySelectorAll<HTMLElement>('.ll-piece')];
+  const at = cards.findIndex((c) => c.getAttribute('aria-pressed') === 'true');
+  cards[(at + (dir === 'right' ? 1 : -1) + cards.length) % cards.length]?.click();
 }
 
 export function createPadReader(state: InputState): PadReader {
@@ -91,21 +109,21 @@ export function createPadReader(state: InputState): PadReader {
   let last = 0;
   let zoomAt = 0;
   let wasMenu = false;
-  const repeat: Partial<Record<Dir, number>> = {};
+  const repeat = new Map<Dir, number>();
 
   /** True when a direction should act now: on the press, then after a delay, then steadily. */
   const fire = (dir: Dir, held: boolean, now: number): boolean => {
     if (!held) {
-      delete repeat[dir];
+      repeat.delete(dir);
       return false;
     }
-    const due = repeat[dir];
+    const due = repeat.get(dir);
     if (due === undefined) {
-      repeat[dir] = now + REPEAT_FIRST;
+      repeat.set(dir, now + REPEAT_FIRST);
       return true;
     }
     if (now < due) return false;
-    repeat[dir] = now + REPEAT_NEXT;
+    repeat.set(dir, now + REPEAT_NEXT);
     return true;
   };
 
@@ -158,6 +176,15 @@ export function createPadReader(state: InputState): PadReader {
     }
   };
 
+  /** Presses and releases as `Pad<n>` codes (in a menu only View and Menu reach the game), or to the Controls page. */
+  const buttons = (now_: boolean[], capturing: boolean, menu: boolean): void =>
+    now_.forEach((on, i) => {
+      if (on && !prev[i]) {
+        if (capturing) window.dispatchEvent(new CustomEvent(PAD_PRESS, { detail: `Pad${i}` }));
+        else if (!menu || i === B.view || i === B.menu) state.keyDown(`Pad${i}`);
+      } else if (!on && prev[i]) state.keyUp(`Pad${i}`);
+    });
+
   return {
     poll(now, menu) {
       const pad = activePad();
@@ -176,15 +203,19 @@ export function createPadReader(state: InputState): PadReader {
       const now_ = pad.buttons.map(pressed);
       const down = (i: number): boolean => !!now_[i] && !prev[i];
       const capturing = document.querySelector('#ui [data-capturing="pad"]') !== null;
-      now_.forEach((on, i) => {
-        if (on && !prev[i]) {
-          if (capturing) window.dispatchEvent(new CustomEvent(PAD_PRESS, { detail: `Pad${i}` }));
-          else if (!menu || i === B.view || i === B.menu) state.keyDown(`Pad${i}`);
-        } else if (!on && prev[i]) state.keyUp(`Pad${i}`);
-      });
+      buttons(now_, capturing, menu);
       if (now_.some(Boolean)) state.mode = 'gamepad';
       if (menu && !capturing) menuNav(pad, now, down);
-      else if (!menu) play(pad, now, dt);
+      else if (!menu) {
+        play(pad, now, dt);
+        for (const [dir, i] of [
+          ['up', B.up],
+          ['down', B.down],
+          ['left', B.left],
+          ['right', B.right],
+        ] as const)
+          if (down(i)) buildNav(dir);
+      }
       prev = now_;
     },
   };

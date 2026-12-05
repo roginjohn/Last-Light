@@ -1638,3 +1638,41 @@ kbd {
 #ui[data-size^='phone'] .ll-hud:has(.ll-garden) .ll-prompt {
   display: none;
 }
+
+/* Subtitles for sound cues (B56): bottom centre, above the quickbar; plain white on dark for contrast. */
+.ll-captions {
+  position: absolute;
+  left: 50%;
+  bottom: 22%;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+.ll-captions > div {
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.78);
+  color: #fff;
+  font-size: 16px;
+  white-space: nowrap;
+}
+.ll-captions b {
+  color: var(--ll-accent);
+  margin: 0 8px;
+}
+#ui[data-size^='phone'] .ll-captions {
+  bottom: 30%;
+}
+#ui[data-size^='phone'] .ll-captions > div {
+  font-size: 13px;
+}
+.ll-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

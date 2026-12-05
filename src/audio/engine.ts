@@ -104,13 +104,19 @@ export class AudioEngine {
     this.listener = { x, z, rx, rz };
   }
 
+  /** Where a sound at (x, z) is for the listener: how loud (0..1) and its pan; null for sounds at Rook. Used for captions too (B56). */
+  locate(id: SoundId, at?: { x: number; z: number }): { gain: number; pan: number } | null {
+    const range = SOUNDS[id].range;
+    const l = this.listener;
+    return at && range > 0 ? place(at.x, at.z, l.x, l.z, l.rx, l.rz, range) : null;
+  }
+
   /** Plays an effect (one of its takes, never the same twice running), at (x, z) or at Rook. */
   play(id: SoundId, at?: { x: number; z: number }, volume = 1): void {
     if (this.ctx.state !== 'running') return;
     const def = SOUNDS[id];
     const takes = SFX_FILES[id];
-    const spot =
-      at && def.range > 0 ? place(at.x, at.z, this.listener.x, this.listener.z, this.listener.rx, this.listener.rz, def.range) : null;
+    const spot = this.locate(id, at);
     const gain = (spot ? spot.gain : 1) * volume;
     if (gain < 0.01 || takes.length === 0) return;
     const take = this.pickTake(id, takes.length);

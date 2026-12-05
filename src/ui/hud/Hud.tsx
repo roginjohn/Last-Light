@@ -5,6 +5,7 @@ import { ScoutButton, ScoutPanel } from './Scout';
 import { FishingPanel } from './Fishing';
 import { GardenCard } from './Garden';
 import { MapHud, MapIcon } from './MapHud';
+import { Captions } from './Captions';
 import type { HudStore } from '../store';
 import { clockText, type DayPhase } from './clockText';
 import { ItemIcon } from '../inventory/ItemIcon';
@@ -197,10 +198,11 @@ function WeaponAndQuickbar({ hud }: { hud: HudStore }): JSX.Element {
               type="button"
               class={`ll-panel ll-slot${q.active ? ' active' : ''}${q.item && q.total === 0 ? ' out' : ''}`}
               data-touch-action={`quick${q.key}`}
-              aria-label={`${q.key}: ${q.item?.name ?? EN.inventory.empty}`}
               aria-pressed={q.active}
             >
+              {/* The name is the key, the item and the count as shown, so a spoken name matches what's seen (B56, axe). */}
               <small>{q.key}</small>
+              <span class="ll-sr">{q.item?.name ?? EN.inventory.empty}</span>
               {q.item && <ItemIcon item={q.item.item} category={q.item.category} size={30} />}
               {q.item && q.total > 1 && <b>{q.total}</b>}
             </button>
@@ -343,7 +345,14 @@ function Prompt({ hud }: { hud: HudStore }): JSX.Element | null {
         {p.text}
         <span>{p.detail}</span>
         {p.progress !== undefined && p.progress > 0 && (
-          <i class="ll-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p.progress * 100)}>
+          <i
+            class="ll-progress"
+            role="progressbar"
+            aria-label={p.text}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(p.progress * 100)}
+          >
             <i style={{ width: `${Math.round(p.progress * 100)}%` }} />
           </i>
         )}
@@ -431,6 +440,7 @@ export function Hud({ hud }: { hud: HudStore }): JSX.Element {
       <Prompt hud={hud} />
       <FishingPanel hud={hud} />
       <Down hud={hud} />
+      <Captions hud={hud} />
       {hud.vehicle.value ? (
         <VehicleHud.Lazy hud={hud} />
       ) : (
