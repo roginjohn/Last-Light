@@ -5,7 +5,7 @@
 ## Current state
 - **Milestone:** Milestone M6 · Polish and launch (B52–) is under way. Milestone M5 · Depth (B40–B51) is built; it closes when you pass gate **G5**. Milestone M4 · World and travel (B31–B39) is built. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
 - **Last completed batch:** B57 · Balance (a campaign harness, difficulty presets, a tuning panel and the balance report, [`docs/BALANCE.md`](BALANCE.md); below). B56's gamepad and accessibility check is still open. B55's **device-lab pass on your phones is still with you**, below. **G5 is with you now: a full campaign with every system** (below). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
-- **GitHub CI can't run right now:** GitHub won't start the CI job: "recent account payments have failed or your spending limit needs to be increased" (Settings → Billing & plans). At your request B31–B33 were merged (PR #40) on the local checks alone, and each batch since is merged the same way: the full verify, maintenance and single-core e2e run here first.
+- **GitHub CI runs again** (GitHub Pro, 2026-12-05). B31–B56 were merged on the local checks while GitHub couldn't start the job. CI came back during B55: B55's run passed, and B56's failed on Prettier formatting in three files, which B57 fixes. From B57 on, a batch merges only when CI is green, on top of the local verify and the single-core e2e.
 - **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
 - **Waiting on you: the driving feel gate (B35).** Drive the pickup and the motorbike on the live build: on the road, off it, into a crowd, and turn round with the stick pointing behind you. Does it feel good? If not, what's wrong: too slidey, too stiff, too slow, the camera? (If it can't be made to feel right, the plan's fallback is a physics engine for vehicles.) A quick way in: `?debug=1`, then in the console `__lastLight.vehicleReady('pickup')` or `('motorbike')` beside you.
 - **Waiting on you: the boat feel gate (B36).** Row on Mirror Lake and the Alder River: pull away from the pier, turn, run into the shallows, tie up at the pier and leave one loose to watch it drift. Does rowing feel right (too slow, too twitchy, too tiring)? Does the bob and roll read as water? A quick way in: `?debug=1`, then `__lastLight.vehicleReady('rowboat')` or `('raft')` and walk to the Mirror Lake pier (the boat waits at its end).
@@ -195,6 +195,7 @@
   - the tuning panel's helpers.
 - New e2e: the tuning panel answers "can tonight’s walls hold" and runs 100 campaigns in the browser. It passes.
 - Local verify: tsc, lint, format, filesize, depcruise, knip, content, unit tests, build, size, maint.
+- GitHub CI: CI_PENDING
 - Single-core e2e: SINGLE_CORE_PENDING
 - Budgets: startup 255.3 of 262 kB; all JS 486.1 of 520 kB; dev tools 13.3 of 14 kB (the panel is a dev chunk).
 
