@@ -24,7 +24,7 @@
   - where the campaign dragged or spiked;
   - whether the base felt like home by the end;
   - anything that broke.
-- **Next batch:** **B59 · Onboarding and bug bash** (Milestone M6 · Polish and launch), when you say go. Budgets (ADR 0063): BUDGETS_LINE.
+- **Next batch:** **B59 · Onboarding and bug bash** (Milestone M6 · Polish and launch), when you say go. Budgets (ADR 0063): startup 255.8 of 262 kB, all JS 487.8 of 520 kB, dev tools 13.3 of 14 kB.
 - **Try B58 when you can** (on the live build):
   - **Frame rates on your devices:** `?debug=1` shows the frame rate. A Big Night (night 7) on your phone and laptop: does it stay smooth? This is B58's last check, with the B55 device-lab list below.
   - **Pause → Save:** does it say your saves will be kept? After the next release, does "A new version of Last Light is ready" appear, and does **Restart to update** carry on your game?
@@ -191,7 +191,7 @@
 - Local verify: tsc, lint, format, filesize, depcruise, knip, content, unit tests, build, size, maint.
 - GitHub CI: CI_RESULT
 - Single-core e2e: E2E_RESULT
-- Budgets: BUDGETS_LINE
+- Budgets: startup 255.8 of 262 kB, all JS 487.8 of 520 kB, dev tools 13.3 of 14 kB
 
 ---
 

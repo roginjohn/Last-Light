@@ -74,7 +74,23 @@ The profiles also show garbage collection at 3–41% of the sampled time, varyin
    - **Never on a software renderer** (a VM, CI, a blocked GPU), where nothing it dropped would bring frames on time.
 
 ## After
-<!-- AFTER -->
+Draw calls and triangles after the fixes (the same scenes, seed and viewport). The B57 count is in brackets where it changed by more than a few:
+
+| Scene | Low | Mobile | Medium | High |
+|---|---|---|---|---|
+| home-day | 42 · 37k | 79 · 109k | 82 · 122k | 165 · 307k |
+| far-view | 48 · 41k (64) | 100 · 125k (120) | 102 · 136k (122) | 207 · 351k (247) |
+| big-night | 51 · 46k (62) | 93 · 121k (122) | 95 · 129k (119) | 181 · 293k (234) |
+| late-night | 57 · 52k (71) | 99 · 127k (144) | 106 · 152k (133) | 205 · 343k (262) |
+| harbor-day | 47 · 34k | 92 · 84k (99) | 94 · 85k (101) | 191 · 181k (205) |
+| harbor-night | 55 · 37k | 98 · 89k (124) | 101 · 91k (127) | 197 · 190k (279) |
+| crowd-300 | 38 · 91k | 73 · 175k | 76 · 232k | 152 · 450k (182) |
+
+- **Every scene is within every budget on every tier.** The worst on each tier is now 57 of 80 draws on Low, 100 of 120 on Mobile, 106 of 150 on Medium and 207 of 250 on High: at least 17% headroom everywhere, where four scenes were over.
+- **Night scenes lost 20–30% of their draws** (late night on Mobile 144 → 99, Harbor City at night on High 279 → 197). Day scenes changed little: Mack, the survivors and the night's effects are what got cheaper.
+- **Triangles are unchanged** (baking and skinning merge meshes; they don't simplify them).
+- **The sim** stayed at 0.4–0.9 ms a tick (1.5–1.9 ms with 300 zombies), and **the heap** at 38–69 MB.
+- **Frame times** (software rendering, so for comparison only) are 5–12 ms in every scene but one. The table's run was built just before the shader-log fix, and a Big Night on High measured 85 ms in it: the night's new lights compiling shaders, as in *What was found*. With the fix, the same scene measured 11 ms.
 
 ## Tests that keep it there
 - **`tests/perf/budgets.spec.ts`:** the opening day on every tier (B05).
@@ -85,4 +101,4 @@ The profiles also show garbage collection at 3–41% of the sampled time, varyin
 ## Open
 - **Real frame rates on your devices:** the B55 device-lab list (iPhone exploring at 60 fps, the worst horde at 30 or better, battery saver at 30). `?debug=1` shows the frame rate; `?bench=1` runs the benchmark.
 - **Garbage collection:** a longer allocation profile of a night, to find what allocates per frame.
-- **Draws near the budget:** zoomed fully out on High (239 of 250) and Mobile (116 of 120). The next big draw saving would be merging map tiles' batches across tiles, or fewer shadow casters on Mobile.
+- **The next big draw saving,** if a later batch needs headroom: merging map tiles' batches across tiles (each tile's batches are drawn apart), or fewer shadow casters on Mobile.
