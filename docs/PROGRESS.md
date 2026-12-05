@@ -4,7 +4,7 @@
 
 ## Current state
 - **Milestone:** Milestone M6 · Polish and launch (B52–) is under way. Milestone M5 · Depth (B40–B51) is built; it closes when you pass gate **G5**. Milestone M4 · World and travel (B31–B39) is built. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B54 · Photo mode (done). **G5 is with you now: a full campaign with every system** (below). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
+- **Last completed batch:** B55 · Mobile polish (done in code; **the device-lab pass on your phones is with you**, below). **G5 is with you now: a full campaign with every system** (below). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
 - **GitHub CI can't run right now:** GitHub won't start the CI job: "recent account payments have failed or your spending limit needs to be increased" (Settings → Billing & plans). At your request B31–B33 were merged (PR #40) on the local checks alone, and each batch since is merged the same way: the full verify, maintenance and single-core e2e run here first.
 - **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
 - **Waiting on you: the driving feel gate (B35).** Drive the pickup and the motorbike on the live build: on the road, off it, into a crowd, and turn round with the stick pointing behind you. Does it feel good? If not, what's wrong: too slidey, too stiff, too slow, the camera? (If it can't be made to feel right, the plan's fallback is a physics engine for vehicles.) A quick way in: `?debug=1`, then in the console `__lastLight.vehicleReady('pickup')` or `('motorbike')` beside you.
@@ -24,7 +24,17 @@
   - where the campaign dragged or spiked;
   - whether the base felt like home by the end;
   - anything that broke.
-- **Next batch:** **B55 · Mobile polish** (Milestone M6 · Polish and launch), when you say go. Budgets (ADR 0059): startup 253.9 of 262 kB, all JS 479.4 of 520 kB.
+- **Next batch:** **B56 · Accessibility and input** (Milestone M6 · Polish and launch), when you say go. Budgets (ADR 0060): startup 253.9 of 262 kB, all JS 479.6 of 520 kB.
+- **Waiting on you: the B55 device-lab pass** (real phones; emulation can't do this part). On the live build:
+  - **iPhone, exploring by day:** does it feel smooth (60 fps)? `?debug=1` shows the frame rate.
+  - **iPhone, the worst horde** (a Big Night, night 7, or `?debug=1` and a late night): does it stay at 30 fps or better?
+  - **Battery saver** (Settings): a steady 30 fps? Does the phone stay cooler over 20–30 minutes?
+  - **Offline:** add it to the home screen (Share → Add to Home Screen), open it once online, then turn on airplane mode and open it again. Does it start and play?
+  - **Notch and home bar:** does anything sit under them, in the HUD or a menu?
+  - **iPad**, if you have one: the inventory in two columns, menus by touch.
+  - **Android**, if you have one: the same checks in Chrome.
+
+  Tell me the phone model with anything that's off.
 - **Mobile performance pass done** (ADR 0029, below): a phone night draws 54 calls, not 146; dynamic resolution now reacts to a slow GPU. Real phones are still unmeasured: **G0 (`?bench=1`) is the check.**
 - **Audit P0 done:** the startup bundle (ADR 0028). Startup JS is **229.4 of 240 kB**, measured honestly now (the old check missed chunks and main was really at 241.7).
 - **Audit:** `docs/audit-b24.md` reviews every finished batch. Its P1 fixes are done (below); its P2 list is queued for later review passes.
@@ -138,6 +148,40 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B55 · Mobile polish (2026-12-05)
+**Done in code** (ADR 0060). Battery, an offline-ready app, tablets, and the mobile mockups' last details. The real-device pass is with you.
+- **Battery:** a world paused behind a menu draws at 10 fps, not the full rate (photo mode excepted). Game time still adds up, and the resolution governor ignores those frames.
+- **Offline-ready:** a service worker (`dist/sw.js`, 4.4 kB) keeps the whole build after one visit online (215 files, about 5.7 MB with the sounds).
+  - Pages come from the network first, falling back to the cache when offline or after 4 s.
+  - Files come from the cache first.
+  - Updates download only the files that changed; the previous version is kept for open pages.
+  - It registers after the game is ready, in production only; `?nosw` removes it.
+- **Tablets** (iPads, Galaxy Tab, Z Fold) between 944 and 1000 px: the inventory has two columns (gear and a sticky details card; the backpack), not one long column. The tabs wrap to their own row.
+- **44 px targets:** the Journal's list, challenge tabs and look buttons; the bind keys; the photo chips and selects on tablets.
+- **Phones:** the Journal scrolls, so the smallest iPhone (712×327) reaches its last sets and the Weekly tab.
+- **Mockup 37:** by touch the prompt shows a hand, not E, and the context button names its target under the verb.
+- **Device lab in emulation:** three iPads (WebKit), two Android tablets and three Android phones (Chromium). Each passes the hit-target audit on the HUD, every pause page, the inventory and the Journal.
+
+**Verified**
+- Unit tests pass: 822. New for B55 (14):
+  - the idle frame cap;
+  - the service worker: install, update by hash, activate, routing, cache-first and network-first with the timeout;
+  - registration and `?nosw`;
+  - the precache list;
+  - the context caption;
+  - the touch prompt's hand.
+- New e2e tests:
+  - **battery:** the paused rate is capped (8 fps measured);
+  - **offline:** after one visit the game reloads with the network off, plays, and opens its lazy menus;
+  - **the device lab:** eight devices, plus the smallest iPhone's Journal.
+  
+  All pass. WebKit offline was checked by hand (Playwright's `setOffline` can't reload a WebKit page with a worker).
+- Local verify: tsc, lint, format, filesize, depcruise, knip, content, unit tests, build, size, maint.
+- Single-core e2e: 201 passed, 7 failed, 22 skipped (1.1 h). After a rebuild, all 7 pass on normal cores: garage, quick settings (3 of 3), the parental lock, the world walk, and the phone pause-menu and inventory goldens (unchanged; the phone visual set passes 8 of 8). They were slow under load, as in B49–B54.
+- Budgets: startup 253.9 of 262 kB; all JS 479.6 of 520 kB; the largest lazy chunk 8.7 of 12 kB; the service worker 4.4 of 8 kB.
 
 ---
 

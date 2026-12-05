@@ -27,7 +27,7 @@ The container here has no phones. Real-device tuning and the frame-rate gate nee
    - The dynamic-resolution governor skips idle frames, so a paused menu can't lower the resolution.
    - Photo mode keeps the full frame rate, because its camera moves.
    - At night with Night pause off the sim isn't paused, so the world keeps its full rate behind the menu.
-   - Measured in Chromium: about 9–10 fps paused against the full rate running (`tests/e2e/battery.spec.ts`).
+   - `tests/e2e/battery.spec.ts` measures the paused rate in the page: 8 fps in headless Chromium here (the cap holds). Where the game runs faster than 20 fps unpaused, it also checks that resuming brings back well over the paused rate. This container renders WebGL in software (about 6 fps unpaused), so only the cap can be checked here.
 2. **An offline-ready app: a service worker** (`platform/offline/`).
    - The build plugin (`tools/build/swPlugin.ts`) lists every file in `dist` except source maps, `_headers` and the worker itself. That's 215 files, about 5.7 MB with the sounds. Each file gets a hash of its bytes, and the version is a hash of the list. The plugin then builds `dist/sw.js` from `platform/offline/sw.ts` (an IIFE, 4.4 kB brotli, with its own size budget of 8 kB).
    - **Install:**
@@ -69,7 +69,7 @@ The container here has no phones. Real-device tuning and the frame-rate gate nee
    - The audit helper now counts the modal root as a scroller, so a modal that scrolls doesn't fail it.
 
 ## Consequences
-- **Battery:** time in menus costs about a sixth of the GPU work it did. Phones spend a lot of time paused (inventory, crafting, the map, the dawn report), so this is the biggest battery lever we could test here. Real battery drain per hour still needs a phone (handoff).
+- **Battery:** on a phone drawing 60 fps, time in menus now costs about a sixth of the frames it did. Phones spend a lot of time paused (inventory, crafting, the map, the dawn report), so this is the biggest battery lever we could test here. Real battery drain per hour still needs a phone (handoff).
 - **Offline play:**
   - after one visit online, the game starts and plays with no network, menus (lazy chunks) included;
   - installed to the home screen it is a real offline app;
