@@ -61,6 +61,13 @@ export interface DebugApi {
   survivorJoin(role: string): void;
   /** B53: the next entry of that journal set, found where Rook stands. */
   journalFind(set: string): void;
+  /**
+   * B58: checks a raw save (any version) against the running game, as loading it would: migrated,
+   * the envelope, every slice against its part. `unchecked` lists slices no registered part reads.
+   */
+  saveCheck(raw: unknown): Promise<{ error: string | null; unchecked: string[] }>;
+  /** B58: draw calls per frame by the named object they belong to, main and shadow passes apart (averaged over 4 frames). */
+  drawBreakdown(): Promise<Record<string, number>>;
 }
 
 /**

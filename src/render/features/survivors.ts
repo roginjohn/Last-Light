@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { BuildKit, character, type CharacterRig } from '../../assets';
 import { disposeObject } from '../dispose';
+import { skinRig, type SkinnedRig } from '../skinnedRig';
 
 /** One figure to draw: where, which way it walks, and the pill over its head (empty: none). */
 export interface Figure {
@@ -18,6 +19,8 @@ const LABEL_RANGE = 40;
 
 interface Live {
   rig: CharacterRig;
+  /** The figure drawn as one mesh per kind of surface (B58); the rig still poses it. */
+  skin: SkinnedRig;
   el: HTMLElement;
   x: number;
   z: number;
@@ -38,6 +41,7 @@ export function createSurvivorFx(scene: THREE.Scene, overlay: HTMLElement, groun
     const rig = character(kit, 'survivor', { shirt: SHIRTS[n++ % SHIRTS.length] ?? '#7C6A55', phase: 0, stride: 0 });
     rig.root.name = `survivor:${key}`;
     rig.root.userData.character = 'survivor';
+    const skin = skinRig(rig.root);
     scene.add(rig.root);
     const el = overlay.appendChild(document.createElement('div'));
     el.className = 'll-survivor-tag';
@@ -45,7 +49,7 @@ export function createSurvivorFx(scene: THREE.Scene, overlay: HTMLElement, groun
       'position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;padding:5px 12px 5px 22px;border-radius:999px;' +
       'background:rgba(34,38,35,.82);color:#f3efe6;font:600 14px/1.2 Outfit,system-ui,sans-serif;' +
       'background-image:radial-gradient(circle at 11px 50%,#e8761c 4px,transparent 5px)';
-    return { rig, el, x: 0, z: 0, walk: 0 };
+    return { rig, skin, el, x: 0, z: 0, walk: 0 };
   };
 
   /** Walks (legs and arms swing while it moves), faces the way it goes, or lies down. */
@@ -93,6 +97,7 @@ export function createSurvivorFx(scene: THREE.Scene, overlay: HTMLElement, groun
       for (const [key, l] of live)
         if (!seen.has(key)) {
           scene.remove(l.rig.root);
+          l.skin.dispose();
           disposeObject(l.rig.root);
           l.el.remove();
           live.delete(key);

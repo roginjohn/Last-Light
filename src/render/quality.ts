@@ -12,8 +12,13 @@ export interface QualityPreset {
   ambientOcclusion: boolean;
   /** Crowd instances cast shadows (heroes and Rook always do when shadows are on). */
   crowdShadows: boolean;
-  /** Render scale follows frame time between 0.6 and 1 (M1, phones). */
+  /** Render scale follows frame time between `minScale` and 1 (M1 phones; B58 desktops on Medium and High). */
   dynamicResolution: boolean;
+  /**
+   * The smallest render scale dynamic resolution may use (B58): phones go to 0.6 (a 3× screen at 2×
+   * pixel ratio still looks sharp there); desktops stop at 0.75, where a big screen still reads clean.
+   */
+  minScale: number;
   /**
    * Floodlights (B23): how many get a real spot light (the nearest lit ones; the rest glow on the
    * ground), and how many of those cast shadows. A fixed pool, so lighting never recompiles at nightfall.
@@ -32,6 +37,7 @@ export const QUALITY_PRESETS: Readonly<Record<QualityTier, QualityPreset>> = {
     ambientOcclusion: false,
     crowdShadows: false,
     dynamicResolution: false,
+    minScale: 0.6,
     floodSpots: 2,
     floodShadows: 0,
   },
@@ -47,6 +53,7 @@ export const QUALITY_PRESETS: Readonly<Record<QualityTier, QualityPreset>> = {
     ambientOcclusion: false,
     crowdShadows: false,
     dynamicResolution: true,
+    minScale: 0.6,
     floodSpots: 2,
     floodShadows: 0,
   },
@@ -58,7 +65,8 @@ export const QUALITY_PRESETS: Readonly<Record<QualityTier, QualityPreset>> = {
     grassDensity: 0.45,
     ambientOcclusion: false,
     crowdShadows: true,
-    dynamicResolution: false,
+    dynamicResolution: true,
+    minScale: 0.75,
     floodSpots: 4,
     floodShadows: 0,
   },
@@ -70,7 +78,8 @@ export const QUALITY_PRESETS: Readonly<Record<QualityTier, QualityPreset>> = {
     grassDensity: 1,
     ambientOcclusion: true,
     crowdShadows: true,
-    dynamicResolution: false,
+    dynamicResolution: true,
+    minScale: 0.75,
     floodSpots: 6,
     floodShadows: 1,
   },
@@ -116,12 +125,17 @@ export function chooseTier(h: DeviceHints): QualityTier {
  *   on a small screen) and lets dynamic resolution find what it can hold.
  * - **A software renderer** (a VM, CI, a blocked GPU) never scales: nothing it could drop would
  *   bring frames on time, so the picture would only pump.
+ * - **Desktops on Medium and High** (B58) scale down to 0.75 when frames run late (a laptop's
+ *   integrated GPU on a big screen, a hot laptop on battery), and back up when they don't.
  */
-export function resolutionPlan(tier: QualityTier, h: DeviceHints | undefined): { pixelRatioCap: number; dynamic: boolean } {
+export function resolutionPlan(
+  tier: QualityTier,
+  h: DeviceHints | undefined,
+): { pixelRatioCap: number; dynamic: boolean; minScale: number } {
   const preset = QUALITY_PRESETS[tier];
   const software = !!h && SOFTWARE_GPU.test(h.gpu);
-  if (h?.mobile && tier === 'low' && !software) return { pixelRatioCap: 1, dynamic: true };
-  return { pixelRatioCap: preset.pixelRatioCap, dynamic: preset.dynamicResolution && !software };
+  if (h?.mobile && tier === 'low' && !software) return { pixelRatioCap: 1, dynamic: true, minScale: preset.minScale };
+  return { pixelRatioCap: preset.pixelRatioCap, dynamic: preset.dynamicResolution && !software, minScale: preset.minScale };
 }
 
 export function resolveTier(requested: string | null | undefined, hints: DeviceHints): QualityTier {

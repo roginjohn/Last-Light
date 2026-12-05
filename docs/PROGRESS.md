@@ -4,7 +4,7 @@
 
 ## Current state
 - **Milestone:** Milestone M6 · Polish and launch (B52–) is under way. Milestone M5 · Depth (B40–B51) is built; it closes when you pass gate **G5**. Milestone M4 · World and travel (B31–B39) is built. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B57 · Balance (a campaign harness, difficulty presets, a tuning panel and the balance report, [`docs/BALANCE.md`](BALANCE.md); below). B56's gamepad and accessibility check is still open. B55's **device-lab pass on your phones is still with you**, below. **G5 is with you now: a full campaign with every system** (below). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
+- **Last completed batch:** B58 · Performance and PWA (the perf pass, [`docs/PERFORMANCE.md`](PERFORMANCE.md); save fixtures from every build; updates and storage for the offline app; the browser matrix; below). B57's balance check is still open. B56's gamepad and accessibility check is still open. B55's **device-lab pass on your phones is still with you**, below. **G5 is with you now: a full campaign with every system** (below). **G4 (B39) is still with you: finish a short campaign.** B35's driving and B36's boat feel gates are still with you.
 - **GitHub CI runs again** (GitHub Pro, 2026-12-05). B31–B56 were merged on the local checks while GitHub couldn't start the job. CI came back during B55: B55's run passed, and B56's failed on Prettier formatting in three files, which B57 fixes. From B57 on, a batch merges only when CI is green, on top of the local verify and the single-core e2e.
 - **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
 - **Waiting on you: the driving feel gate (B35).** Drive the pickup and the motorbike on the live build: on the road, off it, into a crowd, and turn round with the stick pointing behind you. Does it feel good? If not, what's wrong: too slidey, too stiff, too slow, the camera? (If it can't be made to feel right, the plan's fallback is a physics engine for vehicles.) A quick way in: `?debug=1`, then in the console `__lastLight.vehicleReady('pickup')` or `('motorbike')` beside you.
@@ -24,7 +24,11 @@
   - where the campaign dragged or spiked;
   - whether the base felt like home by the end;
   - anything that broke.
-- **Next batch:** **B58 · Performance and PWA** (Milestone M6 · Polish and launch), when you say go. Budgets (ADR 0062): startup 255.3 of 262 kB, all JS 486.1 of 520 kB, dev tools 13.3 of 14 kB.
+- **Next batch:** **B59 · Onboarding and bug bash** (Milestone M6 · Polish and launch), when you say go. Budgets (ADR 0063): startup 255.8 of 262 kB, all JS 487.7 of 520 kB, dev tools 13.3 of 14 kB.
+- **Try B58 when you can** (on the live build):
+  - **Frame rates on your devices:** `?debug=1` shows the frame rate. A Big Night (night 7) on your phone and laptop: does it stay smooth? This is B58's last check, with the B55 device-lab list below.
+  - **Pause → Save:** does it say your saves will be kept? After the next release, does "A new version of Last Light is ready" appear, and does **Restart to update** carry on your game?
+  - **Safari or Firefox on a desktop:** play a few minutes. Anything look or feel wrong?
 - **Try B57 when you can** (with G5 is fine):
   - **New game → Campaign → Difficulty:** Easy, Normal or Hard. Does Normal feel right? The model says about 4 in 10 typical players finish without going down, and about half go down once on the Final Night.
   - **Read [`docs/BALANCE.md`](BALANCE.md)'s findings:** planks pile up and scrap metal is the choke; Big Nights always break a wall; the Final Night is the spike. Does your campaign agree?
@@ -156,6 +160,43 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 10 **moderate** advisories, all in **dev-only** tooling (ESLint's `minimatch`/`@eslint/config-array`). Nothing ships to players. The CI gate audits production dependencies at high severity, which is clean. Re-check when ESLint publishes fixes.
+
+---
+
+## B58 · Performance and PWA (2026-12-05)
+**Done** (ADR 0063). Every heavy scene is within its tier's budgets, every shipped build's save loads, the offline app updates itself, and the game runs on desktop Safari's engine. The perf report is [`docs/PERFORMANCE.md`](PERFORMANCE.md).
+- **Save fixtures from every shipped build** (`tests/fixtures/saves/builds/`, 44 saves):
+  - `tools/saves/capture-fixtures.mjs` builds each build that went live, plays a short scripted game with every system that build had, skips to a new day and keeps the save. That is 38 Pinewood saves (B21–B57) and 6 Harbor City saves (B52–B57).
+  - A headless test migrates every one. A browser test checks each against the running game (`__lastLight.saveCheck`): every slice against the part that reads it. The B21 and B57 saves are continued in the game.
+  - After each release its save is captured; a test fails until it is.
+- **The perf pass:** seven scenes on every tier (`tools/perf/measure.mjs`, `--profile`, `--breakdown`).
+  - Four night scenes were over their draw-call budget on Mobile and High (late night on Mobile 144 of 120; Harbor City at night on High 279 of 250).
+  - **Fixes:**
+    - Mack and the survivors are skinned like Rook, so each figure is two draws, not about twenty.
+    - The grid's chargers, freezers, pumps and poles, the yard-light poles and the dropped backpack are baked into one mesh each.
+    - Faded-out weapon effects and the flashlight beam are hidden instead of drawn invisible.
+    - A shipped build no longer reads back every new shader's log, which stalled the first frames of a night on High.
+  - Every scene is now within budget on every tier (the report's *After* table).
+- **Adaptive resolution, tuned:** desktops at Medium and High scale with the frame pace too, each tier has a floor (0.6 on phones, 0.75 on desktops), and a software renderer never scales.
+- **The offline app, finished:**
+  - **Updates:** the game checks for a new version every hour. The Save page then says "A new version of Last Light is ready" with **Restart to update**, which saves first.
+  - **Storage:** the game asks the browser to keep its saves; the Save page says whether it agreed.
+  - **A phone offline test:** an Android phone starts and plays offline after one visit.
+- **The browser matrix:** a short game (move, build, level up, save, reload, fight) on Chromium, desktop WebKit (Safari's engine) and Firefox (CI only).
+- **Debug:** `__lastLight.drawBreakdown()` (with `?debug=1`) lists where a frame's draw calls go.
+
+**Verified**
+- Unit tests pass: 903. The inventory fuzz (10,000 steps) has a 30-second limit: with the save fixtures the whole suite is heavier, and it ran past the default 5 s twice.
+- New tests: the save fixtures (headless and in the browser), the heavy scenes' budgets on every tier (`tests/perf/scenes.spec.ts`), the phone offline test, the browser smoke game, and the update watch.
+- Local verify: tsc, lint, format, filesize, depcruise, knip, content, unit tests, build, size, maint.
+- GitHub CI (static checks, content, unit tests, build, budgets, unused assets, audit, the e2e suite on desktop Chromium and on Android Chromium and iPhone WebKit, and the smoke game on desktop WebKit and Firefox): merged on green (PR #66).
+  - The first run passed everything but Firefox (229 passed): headless on CI's machine, which has no GPU, Firefox turned WebGL off and the game said it needs WebGL 2. Forcing WebGL on with Firefox's prefs wasn't enough there (the second run said the same), so CI now runs the suite under a virtual display (Xvfb) with Mesa's software GL, and Firefox runs headed on it (`playwright.config.ts`, `ci.yml`). The smoke test prints the engine's WebGL console messages.
+  - The second run also had one flaky test: the gamepad test's walk down the Accessibility page failed once (it passed on retry). A slow frame can hold a press through the menus' 350 ms hold-to-repeat, so focus overshot the switch and stopped at the end of the page; the walk now goes back up if it passes it.
+- Single-core e2e: 225 passed, 23 skipped, 5 failed (1.5 h on one core):
+  - Firefox isn't installed here (CI runs it).
+  - The map soak, the tide walk and a mobile inventory golden were single-core timeouts; they pass on normal cores.
+  - **The smoke game found a real race:** on a slow machine the two-minute autosave can capture the game just before Save now. Its "Saved just now" showed first, and a reload before Save now's own write finished lost the level. "Saved" now dates each save from when the game was captured, not when its write ended, and the test waits for its own save. It passes on one core.
+- Budgets: startup 255.8 of 262 kB, all JS 487.7 of 520 kB, dev tools 13.3 of 14 kB
 
 ---
 

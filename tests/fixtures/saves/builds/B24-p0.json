@@ -1,0 +1,478 @@
+{
+ "version": 2,
+ "savedAt": "2026-12-05T11:31:18.979Z",
+ "night": "first-night",
+ "seed": "7",
+ "day": 2,
+ "tick": 148,
+ "rng": [
+  3546874037,
+  1084835757,
+  2228415392,
+  3900121217
+ ],
+ "game": {
+  "player": {
+   "x": 27.221078872680664,
+   "z": -2.7789297103881836,
+   "rot": -2.356194496154785,
+   "health": 100,
+   "stamina": 100
+  },
+  "clock": {
+   "day": 2,
+   "phase": "day",
+   "t": 419.05000000000024
+  },
+  "base": [
+   {
+    "x": 26,
+    "z": -4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 26,
+    "z": 4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 28,
+    "z": -4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 28,
+    "z": 4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 30,
+    "z": -4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 30,
+    "z": 4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 32,
+    "z": -4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 32,
+    "z": 4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 34,
+    "z": -4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 34,
+    "z": 4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 25,
+    "z": -3,
+    "rot": 1,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 35,
+    "z": -3,
+    "rot": 1,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 25,
+    "z": -1,
+    "rot": 1,
+    "structure": "wood-gate",
+    "hp": 140,
+    "max": 140,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 35,
+    "z": -1,
+    "rot": 1,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 25,
+    "z": 1,
+    "rot": 1,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 35,
+    "z": 1,
+    "rot": 1,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 25,
+    "z": 3,
+    "rot": 1,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 35,
+    "z": 3,
+    "rot": 1,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   }
+  ],
+  "night": {
+   "loud": 0,
+   "plan": null
+  },
+  "inventory": {
+   "backpack": [
+    {
+     "item": "bandage",
+     "count": 2,
+     "durability": 0
+    },
+    {
+     "item": "canned-food",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "water-bottle",
+     "count": 2,
+     "durability": 0
+    },
+    {
+     "item": "cloth",
+     "count": 3,
+     "durability": 0
+    },
+    {
+     "item": "nails",
+     "count": 22,
+     "durability": 0
+    },
+    {
+     "item": "baseball-bat",
+     "count": 1,
+     "durability": 80
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "stash": [
+    {
+     "item": "planks",
+     "count": 24,
+     "durability": 0
+    },
+    {
+     "item": "scrap-metal",
+     "count": 18,
+     "durability": 0
+    },
+    {
+     "item": "tape",
+     "count": 2,
+     "durability": 0
+    },
+    {
+     "item": "battery",
+     "count": 4,
+     "durability": 0
+    },
+    {
+     "item": "fuel",
+     "count": 6,
+     "durability": 0
+    },
+    {
+     "item": "machete",
+     "count": 1,
+     "durability": 60
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "equipment": [
+    {
+     "item": "lineman-cap",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "field-jacket",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "work-gloves",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "old-boots",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "crowbar",
+     "count": 1,
+     "durability": 120
+    },
+    null,
+    {
+     "item": "flashlight",
+     "count": 1,
+     "durability": 150
+    },
+    null
+   ],
+   "quickbar": [
+    "crowbar",
+    "baseball-bat",
+    "bandage",
+    "canned-food",
+    "water-bottle"
+   ],
+   "bags": [],
+   "drops": []
+  },
+  "scavenge": {},
+  "stealth": {
+   "on": false
+  },
+  "survival": {
+   "food": 99.4450000000005,
+   "water": 99.03799999999961,
+   "infected": -1
+  },
+  "power": [],
+  "traps": [],
+  "scout": {
+   "found": true,
+   "x": 28.798860549926758,
+   "z": -1.7011480331420898,
+   "hp": 60,
+   "bond": 0.029583333333333295,
+   "hunger": 99.78699999999999,
+   "limping": false,
+   "command": "follow",
+   "spawned": true
+  },
+  "crafting": {
+   "tech": [
+    "basic-tools"
+   ],
+   "blueprints": [],
+   "queues": {}
+  },
+  "progression": {
+   "level": 5,
+   "xp": 37,
+   "points": 4,
+   "perks": []
+  }
+ }
+}

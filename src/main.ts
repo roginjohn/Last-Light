@@ -11,7 +11,7 @@ import { chooseMap, slotOf } from './app/mapChoice';
 import { FEATURES } from './features';
 import { evaluateCapabilities, probeBrowser } from './platform/capabilities';
 import { probeDevice } from './platform/device';
-import { setupOffline } from './platform/offline/register';
+import { setupOffline, watchForUpdate } from './platform/offline/register';
 import { isLightPreset, type LightPresetName } from './render/lighting';
 import { resolveTier, type QualityTier } from './render/quality';
 
@@ -76,16 +76,18 @@ async function boot(): Promise<void> {
   });
   // Saves (B21): the normal game continues its save; test and scenario pages (?night=, ?time=, ?day=, ?spawns=…) never touch it.
   const persistent = game.night !== null && !['night', 'time', 'day', 'spawns', 'bench'].some((k) => params.has(k));
+  let saves: { updateReady(): void } | null = null;
   if (persistent && game.night) {
     const { GameSaves } = await import('./app/saves');
-    const saves = await GameSaves.open(game.sim, CONTENT, game.night, game.sim.seed, game.ui.hud, {
+    const store = await GameSaves.open(game.sim, CONTENT, game.night, game.sim.seed, game.ui.hud, {
       id: map,
       all: maps.map((id) => ({ id, name: CONTENT.maps.get(id).name ?? id, blurb: CONTENT.maps.get(id).blurb ?? '' })),
       slot: (m) => slotOf(m, maps[0] ?? m),
       storage: safeStorage(),
     });
-    await saves.load();
-    saves.start();
+    await store.load();
+    store.start();
+    saves = store;
   }
   game.start();
 
@@ -129,6 +131,8 @@ async function boot(): Promise<void> {
         levelUp: () => game.sim.commands.push('levels/debugRaise', {}),
         survivorJoin: (role) => game.sim.commands.push('survivors/debugJoin', { role: role as never }),
         journalFind: (set) => game.sim.commands.push('journal/debugFind', { set }),
+        saveCheck: (raw) => import('./dev/saveCheck').then((m) => m.saveCheck(game.sim, game.night ?? '', raw)),
+        drawBreakdown: () => import('./dev/drawBreakdown').then((m) => m.drawBreakdown(game.scene, () => game.getStats().frame)),
       }),
     );
   }
@@ -138,7 +142,11 @@ async function boot(): Promise<void> {
   document.body.dataset.ready = 'true';
   // Offline-ready (B55): the worker caches the build once the game is up, not during startup.
   const sw = 'serviceWorker' in navigator ? navigator.serviceWorker : undefined;
-  setupOffline(sw, params, import.meta.env.PROD).catch(() => undefined);
+  setupOffline(sw, params, import.meta.env.PROD)
+    .then((r) => {
+      if (r === 'registered' && sw) watchForUpdate(sw, () => saves?.updateReady());
+    })
+    .catch(() => undefined);
 }
 
 /** The tuning panel (B57) behind `?tune=1`: a dev chunk, loaded only then. */

@@ -14,15 +14,26 @@ describe('quality tiers', () => {
     expect(chooseTier({ cores: 4, memoryGB: 2, mobile: true, gpu: 'Mali-G52' })).toBe('low');
     expect(resolveTier('mobile', desktop)).toBe('mobile');
   });
-  it("render size: phones follow the frame pace (weak ones from the screen's own size); software renderers never scale", () => {
+  it("render size: phones and desktops follow the frame pace (weak phones from the screen's own size); software renderers never scale", () => {
     const iphone = { cores: 6, memoryGB: 4, mobile: true, gpu: 'Apple GPU' };
-    expect(resolutionPlan('mobile', iphone)).toEqual({ pixelRatioCap: 2, dynamic: true });
-    expect(resolutionPlan('low', { cores: 4, memoryGB: 2, mobile: true, gpu: 'Mali-G52' })).toEqual({ pixelRatioCap: 1, dynamic: true });
-    expect(resolutionPlan('low', desktop)).toEqual({ pixelRatioCap: 0.75, dynamic: false });
-    expect(resolutionPlan('high', desktop).dynamic).toBe(false);
+    expect(resolutionPlan('mobile', iphone)).toEqual({ pixelRatioCap: 2, dynamic: true, minScale: 0.6 });
+    expect(resolutionPlan('low', { cores: 4, memoryGB: 2, mobile: true, gpu: 'Mali-G52' })).toEqual({
+      pixelRatioCap: 1,
+      dynamic: true,
+      minScale: 0.6,
+    });
+    expect(resolutionPlan('low', desktop)).toEqual({ pixelRatioCap: 0.75, dynamic: false, minScale: 0.6 });
+    // B58: desktops on Medium and High follow the frame pace too, but never below 0.75.
+    expect(resolutionPlan('high', desktop)).toEqual({ pixelRatioCap: 1.5, dynamic: true, minScale: 0.75 });
+    expect(resolutionPlan('medium', { ...desktop, gpu: 'Intel(R) Iris Xe' })).toEqual({
+      pixelRatioCap: 1.25,
+      dynamic: true,
+      minScale: 0.75,
+    });
+    expect(resolutionPlan('high', { ...desktop, gpu: 'SwiftShader' }).dynamic).toBe(false);
     const ci = { ...iphone, gpu: 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device))' };
     expect(resolutionPlan('mobile', ci).dynamic).toBe(false);
-    expect(resolutionPlan('low', ci)).toEqual({ pixelRatioCap: 0.75, dynamic: false });
+    expect(resolutionPlan('low', ci)).toEqual({ pixelRatioCap: 0.75, dynamic: false, minScale: 0.6 });
     expect(resolutionPlan('mobile', undefined).dynamic).toBe(true);
   });
   it('honours a valid explicit request and ignores junk', () => {

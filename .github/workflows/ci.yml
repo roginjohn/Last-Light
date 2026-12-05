@@ -43,8 +43,13 @@ jobs:
         run: node tools/repo/check-unused-assets.mjs
       - name: Production dependency audit
         run: npm audit --omit=dev --audit-level=high
-      - name: Install Playwright browsers (desktop + mobile)
-        run: npx playwright install --with-deps chromium webkit
+      # Chromium runs the suite; WebKit the phone suite and, with Firefox, the browser matrix's smoke run (B58).
+      - name: Install Playwright browsers (desktop, mobile and the browser matrix)
+        run: npx playwright install --with-deps chromium webkit firefox
+      # Firefox has no WebGL headless on a machine without a GPU: it runs headed on a virtual display
+      # (Xvfb), where Mesa's software GL (llvmpipe) gives it WebGL 2.
+      - name: Virtual display and software GL (Firefox's WebGL)
+        run: sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libegl-mesa0
       # The UI's font stack falls back to the system font; the goldens are drawn with Inter (the dev
       # container's). Without this the runner draws DejaVu Sans and text-heavy goldens differ by ~3%.
       - name: Fonts (Inter for system-ui and sans-serif, as the goldens)
@@ -54,7 +59,7 @@ jobs:
           fc-cache -f
           fc-match system-ui
       - name: End-to-end tests
-        run: npm run test:e2e
+        run: xvfb-run -a npm run test:e2e
         env:
           CI: 'true'
       - name: Upload build (playable zip)

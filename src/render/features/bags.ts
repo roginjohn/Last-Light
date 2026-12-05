@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { backpack, BuildKit } from '../../assets';
 import { disposeObject } from '../dispose';
+import { bakeStatic } from '../staticBatch';
 
 /**
  * Dropped bags (B10, B13): a backpack model bobbing where Rook went down, one per bag still on
@@ -24,7 +25,8 @@ export function createBagVisuals(
       time += dt;
       const list = bags();
       while (pool.length < list.length) {
-        const pack = backpack(kit);
+        const pack = bakeStatic(backpack(kit)); // one draw, not four (B58)
+        pack.name = 'backpack';
         pack.scale.setScalar(scale);
         root.add(pack);
         pool.push(pack);

@@ -268,5 +268,10 @@ export const EN_MENUS = {
     failed: 'Saving failed (storage full or blocked?). Export the save to keep it.',
     importBad: (why: string) => `That file can’t be loaded: ${why}`,
     notASave: 'not a Last Light save',
+    update: 'A new version of Last Light is ready.',
+    restart: 'Restart to update',
+    kept: 'This browser keeps your saves safe on this device.',
+    atRisk:
+      'This browser may clear saves when space runs low or after weeks away: export your save now and then, or add Last Light to your home screen.',
   },
 } as const;

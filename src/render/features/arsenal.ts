@@ -49,6 +49,9 @@ export function createArsenalFx(sim: Simulation, scene: THREE.Scene, arsenal: Ar
   root.name = 'arsenal';
   scene.add(root);
   const tex = glow();
+  // Every glow sprite, hidden while it's faded out: a sprite at opacity 0 still costs a draw (B58:
+  // these 15 were drawn every frame).
+  const sprites: THREE.Sprite[] = [];
   const sprite = (color: string, additive = true) => {
     const s = new THREE.Sprite(
       new THREE.SpriteMaterial({
@@ -60,7 +63,9 @@ export function createArsenalFx(sim: Simulation, scene: THREE.Scene, arsenal: Ar
         blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
       }),
     );
+    s.visible = false;
     root.add(s);
+    sprites.push(s);
     return s;
   };
 
@@ -222,6 +227,7 @@ export function createArsenalFx(sim: Simulation, scene: THREE.Scene, arsenal: Ar
       drawThrown();
       drawPatches();
       drawBlasts(dt);
+      for (const s of sprites) s.visible = s.material.opacity > 0.001;
     },
   };
 }

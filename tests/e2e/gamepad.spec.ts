@@ -57,6 +57,7 @@ const A = 0,
   RB = 5,
   VIEW = 8,
   MENU = 9,
+  UP = 12,
   DOWN = 13;
 
 test('gamepad only: walk, turn, the pause menu (pages, a setting, a rebind), the inventory', async ({ page }) => {
@@ -93,7 +94,19 @@ test('gamepad only: walk, turn, the pause menu (pages, a setting, a rebind), the
 
   // Down moves focus to Reduce flashing; A switches it on.
   const flashing = page.getByRole('switch', { name: 'Reduce flashing' });
-  for (let i = 0; i < 20 && !(await flashing.evaluate((el) => el === document.activeElement)); i++) await press(page, DOWN);
+  // Up if focus went past it: a slow frame can hold a press through the menus' 350 ms hold-to-repeat,
+  // and focus stops at the end of the page instead of wrapping round.
+  for (let i = 0; i < 20; i++) {
+    const at = await flashing.evaluate((el) =>
+      el === document.activeElement
+        ? 0
+        : document.activeElement && el.compareDocumentPosition(document.activeElement) & Node.DOCUMENT_POSITION_FOLLOWING
+          ? 1
+          : -1,
+    );
+    if (at === 0) break;
+    await press(page, at > 0 ? UP : DOWN);
+  }
   await expect(flashing).toBeFocused();
   await press(page, A);
   await expect(flashing).toHaveAttribute('aria-checked', 'true');

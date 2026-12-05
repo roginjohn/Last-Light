@@ -99,6 +99,8 @@ export class Game {
   readonly screens: ScreenStack;
   private readonly renderer: THREE.WebGLRenderer;
   private readonly view: WorldView;
+  /** The world's scene graph, for dev tools that look inside it (the draw breakdown, B58). */
+  readonly scene: THREE.Scene;
   private readonly bridge: RenderBridge;
   private readonly driver: SimDriver;
   private readonly frameHooks: ((dt: number, camera: THREE.Camera) => void)[] = [];
@@ -130,6 +132,7 @@ export class Game {
     const preset = QUALITY_PRESETS[opts.tier];
     this.renderer = createRenderer(canvas, preset);
     this.view = new WorldView(this.renderer, preset, opts.light);
+    this.scene = this.view.scene;
     this.sim = new Simulation(opts.seed);
     registerRun(this.sim, opts.run);
     this.driver = new SimDriver(this.sim);
@@ -152,7 +155,7 @@ export class Game {
     });
     const size = resolutionPlan(opts.tier, opts.device);
     this.pixelRatioCap = size.pixelRatioCap;
-    this.governor = size.dynamic ? new ResolutionGovernor(1000 / 60) : null;
+    this.governor = size.dynamic ? new ResolutionGovernor(1000 / 60, size.minScale) : null;
     this.flags = new FeatureFlags(Object.fromEntries(modules.map((m) => [m.id, m.defaultEnabled])));
     this.flags.applyOverrides(opts.flagOverrides);
     this.features = modules.filter((m) => this.flags.isEnabled(m.id));

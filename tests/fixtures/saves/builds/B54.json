@@ -1,0 +1,1081 @@
+{
+ "version": 2,
+ "savedAt": "2026-12-05T11:44:04.854Z",
+ "night": "first-night",
+ "seed": "7",
+ "day": 2,
+ "tick": 102,
+ "rng": [
+  1432430943,
+  2049837856,
+  2299855349,
+  3900120793
+ ],
+ "game": {
+  "run": {
+   "mode": "campaign",
+   "day": 1,
+   "horde": 1,
+   "loot": 1,
+   "permadeath": false,
+   "masts": 5
+  },
+  "player": {
+   "x": 27.8928279876709,
+   "z": -2.107178211212158,
+   "rot": -2.356194496154785,
+   "health": 100,
+   "stamina": 100
+  },
+  "clock": {
+   "day": 2,
+   "phase": "day",
+   "t": 418.30000000000007
+  },
+  "base": [
+   {
+    "x": 26,
+    "z": -4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 26,
+    "z": 4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 28,
+    "z": -4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 28,
+    "z": 4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 30,
+    "z": -4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 30,
+    "z": 4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 32,
+    "z": -4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 32,
+    "z": 4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 34,
+    "z": -4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 34,
+    "z": 4,
+    "rot": 0,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 25,
+    "z": -3,
+    "rot": 1,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 35,
+    "z": -3,
+    "rot": 1,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 25,
+    "z": -1,
+    "rot": 1,
+    "structure": "wood-gate",
+    "hp": 140,
+    "max": 140,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 35,
+    "z": -1,
+    "rot": 1,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 25,
+    "z": 1,
+    "rot": 1,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 35,
+    "z": 1,
+    "rot": 1,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 25,
+    "z": 3,
+    "rot": 1,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   },
+   {
+    "x": 35,
+    "z": 3,
+    "rot": 1,
+    "structure": "wood-wall",
+    "hp": 120,
+    "max": 120,
+    "active": true,
+    "exists": true
+   }
+  ],
+  "night": {
+   "loud": 0,
+   "plan": null
+  },
+  "inventory": {
+   "backpack": [
+    {
+     "item": "bandage",
+     "count": 2,
+     "durability": 0
+    },
+    {
+     "item": "canned-food",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "water-bottle",
+     "count": 2,
+     "durability": 0
+    },
+    {
+     "item": "cloth",
+     "count": 3,
+     "durability": 0
+    },
+    {
+     "item": "nails",
+     "count": 22,
+     "durability": 0
+    },
+    {
+     "item": "crowbar",
+     "count": 1,
+     "durability": 120
+    },
+    {
+     "item": "firework",
+     "count": 2,
+     "durability": 0
+    },
+    {
+     "item": "bridge-charge",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "wrench",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "carbon-rod",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "worms",
+     "count": 5,
+     "durability": 0
+    },
+    {
+     "item": "watering-can",
+     "count": 1,
+     "durability": 0
+    }
+   ],
+   "stash": [
+    {
+     "item": "planks",
+     "count": 24,
+     "durability": 0
+    },
+    {
+     "item": "scrap-metal",
+     "count": 18,
+     "durability": 0
+    },
+    {
+     "item": "tape",
+     "count": 2,
+     "durability": 0
+    },
+    {
+     "item": "battery",
+     "count": 4,
+     "durability": 0
+    },
+    {
+     "item": "fuel",
+     "count": 20,
+     "durability": 0
+    },
+    {
+     "item": "machete",
+     "count": 1,
+     "durability": 60
+    },
+    {
+     "item": "seed-potatoes",
+     "count": 6,
+     "durability": 0
+    },
+    {
+     "item": "lettuce-seeds",
+     "count": 6,
+     "durability": 0
+    },
+    {
+     "item": "armor-plates",
+     "count": 1,
+     "durability": 90
+    },
+    {
+     "item": "armored-truck-frame",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "bench-seat",
+     "count": 1,
+     "durability": 90
+    },
+    {
+     "item": "bicycle-frame",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "bike-chain",
+     "count": 1,
+     "durability": 80
+    },
+    {
+     "item": "bike-rack",
+     "count": 1,
+     "durability": 60
+    },
+    {
+     "item": "bike-saddle",
+     "count": 1,
+     "durability": 60
+    },
+    {
+     "item": "bike-wheels",
+     "count": 1,
+     "durability": 80
+    },
+    {
+     "item": "boat-crates",
+     "count": 1,
+     "durability": 60
+    },
+    {
+     "item": "boat-sail",
+     "count": 1,
+     "durability": 100
+    },
+    {
+     "item": "boat-spotlight",
+     "count": 1,
+     "durability": 80
+    },
+    {
+     "item": "boat-tank",
+     "count": 1,
+     "durability": 90
+    },
+    {
+     "item": "car-battery",
+     "count": 1,
+     "durability": 90
+    },
+    {
+     "item": "car-wheels",
+     "count": 1,
+     "durability": 60
+    },
+    {
+     "item": "cargo-bed",
+     "count": 1,
+     "durability": 90
+    },
+    {
+     "item": "engine-i4",
+     "count": 1,
+     "durability": 60
+    },
+    {
+     "item": "engine-v6",
+     "count": 1,
+     "durability": 90
+    },
+    {
+     "item": "engine-v8",
+     "count": 1,
+     "durability": 120
+    },
+    {
+     "item": "fuel-tank",
+     "count": 1,
+     "durability": 90
+    },
+    {
+     "item": "hull-plating",
+     "count": 1,
+     "durability": 160
+    },
+    {
+     "item": "marine-diesel",
+     "count": 1,
+     "durability": 300
+    },
+    {
+     "item": "moto-engine",
+     "count": 1,
+     "durability": 70
+    },
+    {
+     "item": "moto-seat",
+     "count": 1,
+     "durability": 50
+    },
+    {
+     "item": "moto-tank",
+     "count": 1,
+     "durability": 70
+    },
+    {
+     "item": "moto-wheels",
+     "count": 1,
+     "durability": 60
+    },
+    {
+     "item": "motorboat-hull",
+     "count": 1,
+     "durability": 140
+    },
+    {
+     "item": "net-winch",
+     "count": 1,
+     "durability": 120
+    },
+    {
+     "item": "oars",
+     "count": 1,
+     "durability": 90
+    },
+    {
+     "item": "offroad-wheels",
+     "count": 1,
+     "durability": 120
+    },
+    {
+     "item": "outboard-mk1",
+     "count": 1,
+     "durability": 70
+    },
+    {
+     "item": "outboard-mk2",
+     "count": 1,
+     "durability": 100
+    },
+    {
+     "item": "outboard-mk3",
+     "count": 1,
+     "durability": 130
+    },
+    {
+     "item": "paddle",
+     "count": 1,
+     "durability": 60
+    },
+    {
+     "item": "raft-deck",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "ram-bar",
+     "count": 1,
+     "durability": 90
+    },
+    {
+     "item": "roof-floodlights",
+     "count": 1,
+     "durability": 90
+    },
+    {
+     "item": "rowboat-hull",
+     "count": 1,
+     "durability": 120
+    },
+    {
+     "item": "salvage-hook",
+     "count": 1,
+     "durability": 100
+    },
+    {
+     "item": "thwart",
+     "count": 1,
+     "durability": 60
+    },
+    {
+     "item": "trailer-frame",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "trawler-hold",
+     "count": 1,
+     "durability": 150
+    },
+    {
+     "item": "trawler-hull",
+     "count": 1,
+     "durability": 600
+    },
+    {
+     "item": "trawler-tank",
+     "count": 1,
+     "durability": 200
+    },
+    {
+     "item": "vehicle-lights",
+     "count": 1,
+     "durability": 90
+    },
+    {
+     "item": "wheelhouse",
+     "count": 1,
+     "durability": 300
+    },
+    {
+     "item": "fuel",
+     "count": 6,
+     "durability": 0
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "equipment": [
+    {
+     "item": "lineman-cap",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "field-jacket",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "work-gloves",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "old-boots",
+     "count": 1,
+     "durability": 0
+    },
+    {
+     "item": "baseball-bat",
+     "count": 1,
+     "durability": 80
+    },
+    null,
+    {
+     "item": "flashlight",
+     "count": 1,
+     "durability": 150
+    },
+    null
+   ],
+   "quickbar": [
+    "crowbar",
+    "baseball-bat",
+    "bandage",
+    "canned-food",
+    "water-bottle"
+   ],
+   "bags": [],
+   "drops": [
+    {
+     "x": 27.970609664916992,
+     "z": -2.0293965339660645,
+     "age": 1.4500000000000006,
+     "items": [
+      {
+       "item": "lettuce-seeds",
+       "count": 18,
+       "durability": 0
+      },
+      {
+       "item": "seed-potatoes",
+       "count": 18,
+       "durability": 0
+      },
+      {
+       "item": "corn-seeds",
+       "count": 18,
+       "durability": 0
+      },
+      {
+       "item": "pumpkin-seeds",
+       "count": 18,
+       "durability": 0
+      },
+      {
+       "item": "herb-seeds",
+       "count": 18,
+       "durability": 0
+      },
+      {
+       "item": "flax-seeds",
+       "count": 18,
+       "durability": 0
+      },
+      {
+       "item": "sunflower-seeds",
+       "count": 18,
+       "durability": 0
+      },
+      {
+       "item": "wheat-seeds",
+       "count": 18,
+       "durability": 0
+      }
+     ]
+    }
+   ],
+   "raised": false
+  },
+  "scavenge": {},
+  "stealth": {
+   "on": false
+  },
+  "survival": {
+   "food": 99.61750000000035,
+   "water": 99.33699999999973,
+   "infected": -1
+  },
+  "power": [],
+  "traps": [],
+  "scout": {
+   "found": true,
+   "x": 29.470609664916992,
+   "z": -1.0293965339660645,
+   "hp": 60,
+   "bond": 0.012499999999999992,
+   "hunger": 99.91,
+   "limping": false,
+   "command": "follow",
+   "spawned": true
+  },
+  "radio": {
+   "day": 2,
+   "heard": false,
+   "drop": null
+  },
+  "explore": {
+   "seen": "000000000000000000000000000000000000000000000000000001110000000001110000000001110000000000000000000000000000000000000000000000000000000000000000",
+   "waypoint": null
+  },
+  "crafting": {
+   "tech": [
+    "basic-tools",
+    "electrics"
+   ],
+   "blueprints": [],
+   "queues": {}
+  },
+  "progression": {
+   "level": 5,
+   "xp": 37,
+   "points": 4,
+   "perks": []
+  },
+  "campaign": {
+   "masts": [
+    "relay-mast-1"
+   ],
+   "final": null,
+   "state": "playing"
+  },
+  "trader": {
+   "trades": 0,
+   "visit": null
+  },
+  "survivors": {
+   "people": [
+    {
+     "name": "Lena",
+     "role": "medic",
+     "x": 31.509999999999998,
+     "z": 0,
+     "fed": false,
+     "injured": 0
+    }
+   ],
+   "waiting": null
+  },
+  "fishing": {
+   "log": [],
+   "lore": [],
+   "traps": []
+  },
+  "grid": {
+   "substations": [
+    "north-substation",
+    "east-substation",
+    "west-substation"
+   ],
+   "lines": [
+    "north-street",
+    "north-millbrook",
+    "street-route-9",
+    "street-east",
+    "east-campground",
+    "north-west",
+    "west-clinic",
+    "west-farm"
+   ],
+   "stock": [
+    [
+     "street-charger",
+     1
+    ],
+    [
+     "millbrook-freezer",
+     3
+    ],
+    [
+     "millbrook-charger",
+     2
+    ],
+    [
+     "route-9-pump",
+     6
+    ],
+    [
+     "route-9-freezer",
+     3
+    ]
+   ],
+   "settled": 1
+  },
+  "sites": [
+   {
+    "id": "police-station",
+    "used": [],
+    "opened": [],
+    "barred": [],
+    "killed": [],
+    "seen": [],
+    "done": false
+   },
+   {
+    "id": "water-plant",
+    "used": [],
+    "opened": [],
+    "barred": [],
+    "killed": [],
+    "seen": [],
+    "done": false
+   }
+  ],
+  "levels": {
+   "level": 2
+  },
+  "tides": {
+   "clock": 6,
+   "serial": 0,
+   "tides": [
+    {
+     "at": [
+      0,
+      0,
+      0,
+      -1
+     ],
+     "goal": null,
+     "flags": [
+      false,
+      false,
+      false,
+      false
+     ],
+     "gone": 0,
+     "linger": 0
+    },
+    {
+     "at": [
+      0,
+      0,
+      0,
+      -1
+     ],
+     "goal": null,
+     "flags": [
+      false,
+      false,
+      false,
+      false
+     ],
+     "gone": 0,
+     "linger": 0
+    }
+   ],
+   "lures": [],
+   "blown": [],
+   "swept": [],
+   "armed": null
+  },
+  "shipyard": {
+   "done": 0,
+   "due": 0,
+   "launched": false
+  },
+  "donors": {
+   "stripped": []
+  },
+  "garage": {
+   "next": 2,
+   "vehicles": [
+    {
+     "uid": 1,
+     "vehicle": "pickup",
+     "name": "Pickup",
+     "parts": {
+      "engine": {
+       "item": "engine-v8",
+       "durability": 119.3
+      },
+      "wheels": {
+       "item": "offroad-wheels",
+       "durability": 119.3
+      },
+      "battery": {
+       "item": "car-battery",
+       "durability": 89.3
+      },
+      "tank": {
+       "item": "fuel-tank",
+       "durability": 89.3
+      },
+      "seat": {
+       "item": "bench-seat",
+       "durability": 89.3
+      },
+      "bed": {
+       "item": "cargo-bed",
+       "durability": 89.3
+      },
+      "ram": {
+       "item": "ram-bar",
+       "durability": 89.3
+      },
+      "armor": {
+       "item": "armor-plates",
+       "durability": 89.3
+      },
+      "lights": {
+       "item": "roof-floodlights",
+       "durability": 89.3
+      }
+     },
+     "fuel": 60,
+     "at": {
+      "x": 30.470609664916992,
+      "z": -2.0293965339660645,
+      "rot": 0
+     },
+     "cargo": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    }
+   ],
+   "job": null
+  },
+  "outposts": {
+   "claimed": [],
+   "stashes": {}
+  },
+  "roster": {
+   "met": [],
+   "hordes": [
+    [
+     -191.1,
+     -68.5,
+     12,
+     false,
+     0
+    ],
+    [
+     146.9,
+     -222.6,
+     9,
+     false,
+     0
+    ],
+    [
+     117.5,
+     -251.7,
+     9,
+     false,
+     0
+    ]
+   ]
+  },
+  "farming": {
+   "chosen": "lettuce",
+   "beds": []
+  },
+  "hazards": {
+   "burning": [],
+   "warmth": 0,
+   "toxin": 0,
+   "filter": 0
+  },
+  "journal": {
+   "found": [
+    [
+     "camp-1",
+     1
+    ]
+   ],
+   "done": [],
+   "dug": [],
+   "counts": {
+    "start": 1,
+    "mast": 1,
+    "recruit": 1,
+    "grid": 11,
+    "level": 2,
+    "entry": 1,
+    "night": 1,
+    "quiet-night": 1,
+    "clean-night": 1
+   },
+   "log": [
+    [
+     "log-start",
+     1
+    ],
+    [
+     "log-mast-1",
+     1
+    ],
+    [
+     "log-recruit-1",
+     1
+    ],
+    [
+     "log-grid-1",
+     1
+    ],
+    [
+     "log-level-2",
+     1
+    ],
+    [
+     "log-night-1",
+     1
+    ]
+   ],
+   "stories": [
+    {
+     "name": "Lena",
+     "role": "medic",
+     "day": 1
+    }
+   ],
+   "loud": false
+  }
+ }
+}
