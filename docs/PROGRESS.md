@@ -195,13 +195,13 @@
   - the tuning panel's helpers.
 - New e2e: the tuning panel answers "can tonight’s walls hold" and runs 100 campaigns in the browser. It passes.
 - Local verify: tsc, lint, format, filesize, depcruise, knip, content, unit tests, build, size, maint.
-- GitHub CI (static checks, content, unit tests, build, budgets, unused assets, audit, and the e2e suite on desktop Chromium plus mobile Chromium and WebKit): CI_RESULT
+- GitHub CI (static checks, content, unit tests, build, budgets, unused assets, audit, and the e2e suite on desktop Chromium plus mobile Chromium and WebKit): green on the fonts fix (8772d9d). 855 unit tests passed; e2e 214 passed, 22 skipped, none failed or flaky.
   - The first full run got a slow runner (boot 35 s against 17 s in B55's run). The gamepad, garage, grid and world tests failed, each twice with CI's retry, and the job hit its 45-minute limit after 77 of 236 tests.
   - **Fixes:**
     - **The gamepad test's press** held the button through the menus' 350 ms hold-to-repeat on a slow machine, so one press moved focus two steps. It now lets go once the game has read it, in one round trip.
     - **The garage, grid and world waits** are measured in game time, which runs slower on a slow runner. Their wall-clock limits are longer.
     - **Playwright's default expect limit** is 10 s (was 5), for the mobile screenshots.
-    - **The CI job's limit** is 75 minutes (was 45).
+    - **The CI job's limit** is 120 minutes (was 45). The green run's e2e alone took 1.2 h, and the job 74.8 of the first try's 75 minutes, so 75 was too tight.
     - **Fonts:** CI drew the UI in DejaVu Sans, while the goldens use Inter (this container's system font). The two text-heavy mobile pause-menu goldens differed by 3%, over the 2% allowed. CI now installs Inter with the same fontconfig rule (`tools/ci/56-prefer-inter.conf`).
 
     All of these now pass on one pinned core, where they failed before.
