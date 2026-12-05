@@ -168,7 +168,7 @@ export function TouchOverlay({ hud, settings }: { hud: HudStore; settings: Setti
           k={k}
           right={right}
           held={held.has('interact')}
-          label={prompt.detail}
+          label={contextCaption(prompt.text, prompt.detail)}
           name={`${prompt.text}, ${prompt.detail}`}
           ring
         >
@@ -177,4 +177,13 @@ export function TouchOverlay({ hud, settings }: { hud: HudStore; settings: Setti
       )}
     </div>
   );
+}
+
+/**
+ * The context button's caption under its verb (mockup 37, B55): what it acts on ("Pry" over "crate"),
+ * or the prompt's detail when the action is one word. The ring already says it's a hold.
+ */
+export function contextCaption(text: string, detail: string): string {
+  const rest = text.split(' ').slice(1).join(' ');
+  return rest || detail;
 }

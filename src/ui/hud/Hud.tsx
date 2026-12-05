@@ -232,6 +232,18 @@ function Actions({ hud }: { hud: HudStore }): JSX.Element | null {
   );
 }
 
+const HandIcon = (
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-label="hold" role="img">
+    <path
+      d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11m0-5.5V5a1.5 1.5 0 0 1 3 0v6m0-4.5a1.5 1.5 0 0 1 3 0V13c0 4-2.5 7-6 7-2.6 0-4-1.3-5.4-3.4L4 13.6a1.5 1.5 0 0 1 2.5-1.6L8 14"
+      fill="none"
+      stroke="var(--ll-accent)"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </svg>
+);
 const BagIcon = (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <rect x="5" y="7" width="14" height="13" rx="3" fill="#B97B47" />
@@ -325,7 +337,8 @@ function Prompt({ hud }: { hud: HudStore }): JSX.Element | null {
   if (!p || hud.vitals.value.down) return null;
   return (
     <div class="ll-panel ll-prompt" role="status">
-      <span class="ll-key">{p.key}</span>
+      {/* By touch the key means nothing: a hand, as in mockup 37 (B55); the context button does the act. */}
+      <span class="ll-key">{hud.inputMode.value === 'touch' && p.key ? HandIcon : p.key}</span>
       <div>
         {p.text}
         <span>{p.detail}</span>
