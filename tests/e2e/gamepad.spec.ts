@@ -30,17 +30,23 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-/** Two animation frames: the game's frame (which reads the pad) has run in between. */
-const frames = (page: Page, n = 2) =>
-  page.evaluate(async (k) => {
-    for (let i = 0; i < k; i++) await new Promise((r) => requestAnimationFrame(r));
-  }, n);
-
+/**
+ * A tap: held until the game has read it (its frame runs before ours), and let go well inside the
+ * menus' 350 ms hold-to-repeat, so one press is one step even on a slow runner. All in one evaluate:
+ * a round trip per step held the button through a repeat on CI.
+ */
 async function press(page: Page, button: number): Promise<void> {
-  await page.evaluate((b) => ((window as unknown as { __pad: { buttons: number[] } }).__pad.buttons[b] = 1), button);
-  await frames(page, 3);
-  await page.evaluate((b) => ((window as unknown as { __pad: { buttons: number[] } }).__pad.buttons[b] = 0), button);
-  await frames(page, 3);
+  await page.evaluate(async (b) => {
+    const pad = (window as unknown as { __pad: { buttons: number[] } }).__pad;
+    const frame = () => new Promise((r) => requestAnimationFrame(r));
+    const t0 = performance.now();
+    pad.buttons[b] = 1;
+    await frame();
+    if (performance.now() - t0 < 150) await frame();
+    pad.buttons[b] = 0;
+    await frame();
+    await frame();
+  }, button);
 }
 
 const stick = (page: Page, axes: number[]) =>

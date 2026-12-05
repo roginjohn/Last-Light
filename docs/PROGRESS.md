@@ -195,7 +195,15 @@
   - the tuning panel's helpers.
 - New e2e: the tuning panel answers "can tonight’s walls hold" and runs 100 campaigns in the browser. It passes.
 - Local verify: tsc, lint, format, filesize, depcruise, knip, content, unit tests, build, size, maint.
-- GitHub CI: green on the final commit (static checks, content, unit tests, build, budgets, unused assets, audit, and the e2e suite on desktop Chromium plus mobile Chromium and WebKit).
+- GitHub CI (static checks, content, unit tests, build, budgets, unused assets, audit, and the e2e suite on desktop Chromium plus mobile Chromium and WebKit): CI_RESULT
+  - The first full run got a slow runner (boot 35 s against 17 s in B55's run). The gamepad, garage, grid and world tests failed, each twice with CI's retry, and the job hit its 45-minute limit after 77 of 236 tests.
+  - **Fixes:**
+    - **The gamepad test's press** held the button through the menus' 350 ms hold-to-repeat on a slow machine, so one press moved focus two steps. It now lets go once the game has read it, in one round trip.
+    - **The garage, grid and world waits** are measured in game time, which runs slower on a slow runner. Their wall-clock limits are longer.
+    - **Playwright's default expect limit** is 10 s (was 5), for the mobile screenshots.
+    - **The CI job's limit** is 75 minutes (was 45).
+
+    All of these now pass on one pinned core, where they failed before.
 - Single-core e2e: 204 passed, 22 skipped, 10 failed (1.2 h on one core). All 10 passed on normal cores after a rebuild; they were single-core timeouts: the combat, gamepad, garage, grid and world walks, the map soak, and the four mobile pause and inventory goldens (the screenshots ran past their 5 s limit).
 - Budgets: startup 255.3 of 262 kB; all JS 486.1 of 520 kB; dev tools 13.3 of 14 kB (the panel is a dev chunk).
 

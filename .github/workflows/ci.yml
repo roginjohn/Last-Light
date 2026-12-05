@@ -13,8 +13,9 @@ jobs:
   verify:
     name: verify
     runs-on: ubuntu-latest
-    # The e2e suite (desktop + two mobile engines, one worker) takes ~18–20 min since B19; leave headroom.
-    timeout-minutes: 45
+    # The e2e suite (desktop + two mobile engines, one worker) takes ~36 min on a good runner (B55) and
+    # more on a slow one, where its retries add up; leave headroom.
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
