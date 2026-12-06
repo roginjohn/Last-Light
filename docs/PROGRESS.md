@@ -198,6 +198,7 @@
 - Budgets: startup 256.1 of 262 kB, all JS 491.2 of 520 kB, lazy chunk 8.7 of 12 kB, dev tools 13.3 of 14 kB, tile worker 60.2 of 72 kB, service worker 4.6 of 8 kB, audio 3.4 of 4 MB.
 - The smoke test passes against the local production build (10 of 10).
 - The full e2e suite on one CPU core: 232 passed, 23 skipped, 1 failed: the Firefox smoke game, because Firefox isn't installed here (CI runs it).
+- GitHub CI, first run (PR #69): everything passed but the map soak (`tests/e2e/map.spec.ts`), twice: GPU textures went 18 → 21 between laps, over its +2 slack. It's not a leak: locally the count is flat at 20 over three laps. The test teleports tile to tile and moved on once a tile had loaded, before a frame had drawn it; GPU memory counts only what has been drawn, so on CI's software GPU the first lap missed a few textures and the second counted them as growth. The soak now waits for a drawn frame at every tile (1.0 → 1.6 min here), so the first lap warms everything it shows.
 - GitHub CI and the live smoke test on the deployed build: see the pull request.
 
 ---
