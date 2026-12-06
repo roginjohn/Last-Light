@@ -205,7 +205,7 @@
 - Typecheck, lint (no new warnings but `app/game.ts`, 10 lines over the 400-line soft limit), format, file size, architecture rules, knip, content and `npm run maint` pass.
 - Budgets: startup 256.7 of 262 kB (+0.6), all JS 491.7 of 520 kB, lazy chunk 8.7 of 12 kB, dev tools 13.3 of 14 kB, tile worker 60.2 of 72 kB, service worker 4.6 of 8 kB, audio 3.4 of 4 MB.
 - The new display tests pass on mobile Chromium and mobile WebKit; the key-mashing test passes on Chromium.
-- Full browser suite on one CPU core: running (result added before the PR).
+- Single-core e2e (the full regression suite, 260 tests): 236 passed, 23 skipped, 1 failed (1.6 h on one core). The failure is the Firefox smoke game, because Firefox isn't installed here (CI runs it). No reruns were needed.
 - Not tested here: a physical iPhone, iPad or Android phone, Apple's GPU, real frame rates (all in [`docs/AUDIT.md`](AUDIT.md) §F).
 
 ---

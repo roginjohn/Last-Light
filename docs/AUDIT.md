@@ -117,7 +117,7 @@ The phone tier runs dynamic resolution on every iPhone (they report "Apple GPU")
 - The new browser tests:
   - `display.spec.ts`: passes on the Android Chromium and iPhone 17 Pro Max WebKit projects.
   - `rapidInput.spec.ts`: passes on desktop Chromium.
-- The full browser suite on one CPU core: see PROGRESS (B61 · Verified).
+- The full browser suite on one CPU core: 236 passed, 23 skipped, 1 failed (Firefox, which is not installed here; CI runs it).
 - The live smoke test of 1.0.0 (before the fix): 10 of 10.
 - **Not tested here:** physical iPhones, iPads and Android phones; Safari on macOS on Apple hardware; real GPU frame rates; Firefox, which runs only in CI.
 
