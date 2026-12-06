@@ -15,7 +15,7 @@ const teleport = (page: Page, x: number, z: number) =>
  * leaves GPU memory where the first did; nothing throws.
  */
 test('soak: streaming every tile of the 12×12 map leaks nothing', async ({ page }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(420_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?debug=1&seed=4&quality=low&flags=-zombies,-audio');
@@ -24,9 +24,20 @@ test('soak: streaming every tile of the 12×12 map leaks nothing', async ({ page
     await expect.poll(async () => (await stats(page)).debug['world.pending'], { timeout: 30_000 }).toBe(0);
   };
   await settle();
+  const frame = () =>
+    page.evaluate(() => (window as unknown as { __lastLight: { stats: () => { frame: number } } }).__lastLight.stats().frame);
+  /** Waits for `n` more rendered frames: the GPU counts only what has been drawn. */
+  const frames = async (n: number) => {
+    const f0 = Number(await frame());
+    await expect.poll(frame, { intervals: [20] }).toBeGreaterThanOrEqual(f0 + n);
+  };
   const visit = async (col: number, row: number) => {
     await teleport(page, -264 + col * 48 + 24, -264 + row * 48 + 24);
     await settle();
+    // Draw each tile before moving on, so the first lap warms everything it shows. On CI's software
+    // GPU a tile could otherwise be left before its first frame, and its textures counted in lap two
+    // as growth (B60: 18 → 21 textures, a lap with no leak).
+    await frames(1);
   };
   /** A serpentine lap over every tile; returns the tiles Rook stood in. */
   const lap = async () => {
@@ -39,13 +50,7 @@ test('soak: streaming every tile of the 12×12 map leaks nothing', async ({ page
         expect(Number(s.debug['world.loaded'])).toBeLessThanOrEqual(9);
       }
     await visit(0, 0);
-    // A few rendered frames: GPU memory counts what has been drawn.
-    const f0 = Number(
-      await page.evaluate(() => (window as unknown as { __lastLight: { stats: () => { frame: number } } }).__lastLight.stats().frame),
-    );
-    await expect
-      .poll(() => page.evaluate(() => (window as unknown as { __lastLight: { stats: () => { frame: number } } }).__lastLight.stats().frame))
-      .toBeGreaterThan(f0 + 5);
+    await frames(6);
     return seen;
   };
   // The first lap warms what's built once and kept (water surfaces and the bridge as they come near,

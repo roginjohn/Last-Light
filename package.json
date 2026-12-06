@@ -1,6 +1,6 @@
 {
   "name": "last-light",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "private": true,
   "description": "Last Light: an open-world zombie survival game for the browser, built with Three.js.",
   "type": "module",
@@ -26,7 +26,9 @@
     "ledger": "node tools/ledger/update-readme.mjs",
     "verify": "npm run typecheck && npm run lint && npm run format:check && npm run filesize && npm run depcruise && npm run knip && npm run content && npm run test && npm run build && npm run size && npm run test:e2e",
     "maint": "npm run knip && npm run content && npm run depcruise && npm run filesize && npm run loudness && node tools/repo/check-unused-assets.mjs && npm audit --omit=dev --audit-level=high && npm run build && npm run size && npm run ledger",
-    "loudness": "node tools/audio/loudness.mjs"
+    "loudness": "node tools/audio/loudness.mjs",
+    "capture": "node tools/release/capture.mjs",
+    "smoke:live": "node tools/release/smoke.mjs"
   },
   "dependencies": {
     "@preact/signals": "2.11.4",

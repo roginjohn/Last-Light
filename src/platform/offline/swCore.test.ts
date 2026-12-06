@@ -102,6 +102,7 @@ describe('service worker (B55, offline-ready)', () => {
     expect(route(new Request(`${BASE}save`, { method: 'POST' }), BASE)).toBeNull();
     expect(route(new Request('https://elsewhere.test/x.js'), BASE)).toBeNull();
     expect(route(new Request(`${BASE}audio/a.m4a`, { headers: { range: 'bytes=0-' } }), BASE)).toBeNull();
+    expect(route(new Request(`${BASE}about/shots/home-day.jpg`), BASE)).toBeNull(); // the landing page (B60)
     expect(route(new Request(`${BASE}sw.js`), BASE)).toBeNull();
   });
 

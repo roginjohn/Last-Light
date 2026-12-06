@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Last Light: open-world zombie survival in your browser</title>
+    <meta
+      name="description"
+      content="Scavenge by day, fortify by night. Last Light is a free open-world zombie survival game that runs in your browser on desktop, tablet and phone. No download, no account."
+    />
+    <link rel="canonical" href="https://last-light-35i.pages.dev/about/" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <meta name="theme-color" content="#26302a" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Last Light" />
+    <meta property="og:title" content="Last Light: open-world zombie survival in your browser" />
+    <meta
+      property="og:description"
+      content="Scavenge by day, fortify by night, and keep the light on until the rescue comes. Free, in the browser."
+    />
+    <meta property="og:url" content="https://last-light-35i.pages.dev/about/" />
+    <meta property="og:image" content="https://last-light-35i.pages.dev/about/shots/night-horde.jpg" />
+    <meta property="og:image:width" content="1600" />
+    <meta property="og:image:height" content="900" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      :root {
+        --bg: #1b211e;
+        --panel: #26302a;
+        --line: rgba(255, 255, 255, 0.1);
+        --text: #f2efe6;
+        --muted: #b9bdb4;
+        --accent: #e8782a;
+        --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 400 17px/1.55 var(--font);
+        -webkit-font-smoothing: antialiased;
+      }
+      a {
+        color: var(--accent);
+      }
+      .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+      header.hero {
+        position: relative;
+        min-height: 78vh;
+        display: grid;
+        align-items: end;
+        background: #111 url('shots/night-horde.jpg') center / cover no-repeat;
+      }
+      header.hero::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(27, 33, 30, 0.1) 30%, var(--bg) 100%);
+      }
+      .hero .wrap {
+        position: relative;
+        z-index: 1;
+        padding-bottom: 48px;
+      }
+      h1 {
+        font-size: clamp(44px, 8vw, 84px);
+        line-height: 1;
+        margin: 0 0 12px;
+        letter-spacing: -1px;
+      }
+      .tag {
+        font-size: clamp(19px, 2.4vw, 24px);
+        max-width: 640px;
+        margin: 0 0 24px;
+      }
+      .cta {
+        display: inline-block;
+        padding: 14px 30px;
+        border-radius: 999px;
+        background: var(--accent);
+        color: #1b1308;
+        font-weight: 700;
+        font-size: 19px;
+        text-decoration: none;
+      }
+      .cta:focus-visible,
+      .cta:hover {
+        background: #f28e47;
+      }
+      .note {
+        color: var(--muted);
+        font-size: 15px;
+        margin-top: 12px;
+      }
+      section {
+        padding: 40px 0;
+        border-top: 1px solid var(--line);
+      }
+      h2 {
+        font-size: 28px;
+        margin: 0 0 18px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 18px;
+      }
+      .card {
+        background: var(--panel);
+        border-radius: 14px;
+        padding: 18px 20px;
+      }
+      .card h3 {
+        margin: 0 0 6px;
+        font-size: 18px;
+      }
+      .card p {
+        margin: 0;
+        color: var(--muted);
+      }
+      .shots {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 14px;
+      }
+      .shots figure {
+        margin: 0;
+      }
+      .shots img {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 9;
+        border-radius: 10px;
+        display: block;
+        background: var(--panel);
+      }
+      .shots figcaption {
+        color: var(--muted);
+        font-size: 14px;
+        margin-top: 6px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      td {
+        padding: 6px 10px 6px 0;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      td:first-child {
+        white-space: nowrap;
+        font-weight: 600;
+        width: 1%;
+      }
+      ul {
+        padding-left: 20px;
+      }
+      footer {
+        padding: 32px 0 48px;
+        color: var(--muted);
+        font-size: 15px;
+        border-top: 1px solid var(--line);
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="wrap">
+        <h1>Last Light</h1>
+        <p class="tag">Scavenge by day. Fortify by night. Keep the light on until the rescue comes.</p>
+        <a class="cta" href="../">Play free in your browser</a>
+        <p class="note">Version 1.0 · desktop, tablet and phone · no download, no account, no ads</p>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section aria-labelledby="what">
+        <h2 id="what">What it is</h2>
+        <p>
+          Last Light is an open-world zombie survival game with a top-down camera. You are Rook, alone at a cabin on the edge of Pinewood.
+          By day you search the town for food, parts and tools. At dusk the radio tells you what's coming, and at night you hold the walls
+          you built. Find Scout, the dog who'll guard your gate. Repair the relay masts, call for rescue, and survive the Final Night, or
+          play Endless and see how long you last.
+        </p>
+      </section>
+
+      <section aria-labelledby="features">
+        <h2 id="features">Features</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>Two maps</h3>
+            <p>Pinewood's forest, lake and coast, and Harbor City's rooftops, ziplines and flooded streets.</p>
+          </div>
+          <div class="card">
+            <h3>Build and defend</h3>
+            <p>Walls, gates, traps, floodlights and power. Each night's horde goes for your weakest wall.</p>
+          </div>
+          <div class="card">
+            <h3>Nine kinds of zombie</h3>
+            <p>Walkers, runners, armored walkers, brutes, the Drowned, crawlers, screamers, bloaters and the horde boss.</p>
+          </div>
+          <div class="card">
+            <h3>Scout and survivors</h3>
+            <p>A dog with commands, survivors with jobs, and a trader who comes by on the radio's schedule.</p>
+          </div>
+          <div class="card">
+            <h3>Drive and sail</h3>
+            <p>Restore trucks, a motorbike, rowboats and a trawler, part by part, in your garage and shipyard.</p>
+          </div>
+          <div class="card">
+            <h3>Fish, farm and cook</h3>
+            <p>Sixteen fish, eight crops in beds, fields and greenhouses, weather that changes the day.</p>
+          </div>
+          <div class="card">
+            <h3>Stealth and light</h3>
+            <p>Darkness hides you. A flashlight, footsteps and noise give you away. Takedowns are silent.</p>
+          </div>
+          <div class="card">
+            <h3>Yours to tune</h3>
+            <p>Difficulty presets, rebindable keys, gamepad, subtitles, colorblind cues, gore off, photo mode.</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="shots-h">
+        <h2 id="shots-h">Screenshots</h2>
+        <div class="shots">
+          <figure>
+            <img
+              src="shots/home-day.jpg"
+              alt="Rook and Scout in the fenced yard of the cabin by day"
+              loading="lazy"
+              width="1600"
+              height="900"
+            />
+            <figcaption>Day one at the cabin, with Scout.</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="shots/night-horde.jpg"
+              alt="Zombies climbing the fence at night, Rook's flashlight cutting the dark"
+              loading="lazy"
+              width="1600"
+              height="900"
+            />
+            <figcaption>Night: they come for the weakest wall.</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="shots/build-mode.jpg"
+              alt="Build mode with wall pieces, costs and the base's defense rating"
+              loading="lazy"
+              width="1600"
+              height="900"
+            />
+            <figcaption>Build mode: walls, gates, traps, light and power.</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="shots/day-hud.jpg"
+              alt="The game's HUD: vitals, clock, minimap, quickbar and Scout's card"
+              loading="lazy"
+              width="1600"
+              height="900"
+            />
+            <figcaption>The HUD: vitals, clock, minimap, quickbar.</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="shots/harbor-city.jpg"
+              alt="A rooftop base above the hazy streets of Harbor City"
+              loading="lazy"
+              width="1600"
+              height="900"
+            />
+            <figcaption>Harbor City: a base on the rooftops.</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="shots/pickup-truck.jpg"
+              alt="A restored pickup truck parked in the cabin yard"
+              loading="lazy"
+              width="1600"
+              height="900"
+            />
+            <figcaption>A pickup, restored part by part.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section aria-labelledby="controls">
+        <h2 id="controls">Controls</h2>
+        <div class="grid">
+          <div>
+            <h3>Keyboard and mouse</h3>
+            <table>
+              <tr>
+                <td>WASD / arrows</td>
+                <td>move (Shift sprints, C crouches, Space dodges)</td>
+              </tr>
+              <tr>
+                <td>Click / F</td>
+                <td>swing toward the cursor</td>
+              </tr>
+              <tr>
+                <td>E (hold)</td>
+                <td>search, repair, talk, fish, drive: what the prompt says</td>
+              </tr>
+              <tr>
+                <td>1–5, X</td>
+                <td>quickbar, swap weapon</td>
+              </tr>
+              <tr>
+                <td>L</td>
+                <td>flashlight</td>
+              </tr>
+              <tr>
+                <td>Tab / I</td>
+                <td>inventory and crafting</td>
+              </tr>
+              <tr>
+                <td>B</td>
+                <td>build mode</td>
+              </tr>
+              <tr>
+                <td>M, G, H</td>
+                <td>map, Scout's commands, ring the bell</td>
+              </tr>
+              <tr>
+                <td>Esc</td>
+                <td>pause, settings and help</td>
+              </tr>
+            </table>
+          </div>
+          <div>
+            <h3>Gamepad</h3>
+            <table>
+              <tr>
+                <td>Left stick</td>
+                <td>move (L3 sprints)</td>
+              </tr>
+              <tr>
+                <td>Right stick</td>
+                <td>camera and zoom</td>
+              </tr>
+              <tr>
+                <td>RT, A, B</td>
+                <td>attack, interact, dodge</td>
+              </tr>
+              <tr>
+                <td>X, Y</td>
+                <td>swap weapon, build mode</td>
+              </tr>
+              <tr>
+                <td>LB, RB, LT</td>
+                <td>Scout, flashlight, crouch</td>
+              </tr>
+              <tr>
+                <td>D-pad</td>
+                <td>quickbar</td>
+              </tr>
+              <tr>
+                <td>View, Menu</td>
+                <td>inventory, pause</td>
+              </tr>
+            </table>
+          </div>
+          <div>
+            <h3>Touch</h3>
+            <table>
+              <tr>
+                <td>Left thumb</td>
+                <td>move (push past the rim to sprint)</td>
+              </tr>
+              <tr>
+                <td>Hand button</td>
+                <td>hold to do what the prompt says</td>
+              </tr>
+              <tr>
+                <td>Attack</td>
+                <td>hold to keep swinging, drag to aim</td>
+              </tr>
+              <tr>
+                <td>Drag right side</td>
+                <td>turn the camera; pinch to zoom</td>
+              </tr>
+            </table>
+            <p class="note">Every key can be changed in Settings → Controls. The full list is in the game under Pause → Help.</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="req">
+        <h2 id="req">What you need</h2>
+        <ul>
+          <li>A current browser with WebGL 2: Chrome, Edge, Safari or Firefox, on a computer, tablet or phone (phones in landscape).</li>
+          <li>Your progress saves in the browser and the game works offline after the first visit. Pause → Save exports a backup file.</li>
+          <li>On an iPhone or iPad, Share → Add to Home Screen plays it full screen.</li>
+          <li>
+            Contains zombie violence and blood (blood and gore can be turned off), and a PIN lock keeps that choice for younger players.
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="credits">
+        <h2 id="credits">Credits</h2>
+        <p>
+          Made with three.js, bitECS, Valibot and Preact. The art is made in code. The sounds and music are CC0 (public domain) recordings
+          by OpenGameArt.org artists, named in the game under Pause → Help → Credits.
+        </p>
+        <p><a href="../THIRD_PARTY_LICENSES.txt">Third-party licences</a> · <a href="../">Play Last Light</a></p>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">Last Light 1.0 · free to play in the browser.</div>
+    </footer>
+  </body>
+</html>

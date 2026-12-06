@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import { execSync } from 'node:child_process';
 import pkg from './package.json' with { type: 'json' };
 import { contentPlugin } from './tools/build/contentPlugin';
+import { licensesPlugin } from './tools/build/licensesPlugin';
 import { swPlugin } from './tools/build/swPlugin';
 
 // Commit shown in the in-game build label. Cloudflare Pages and GitHub Actions both expose it.
@@ -17,7 +18,7 @@ function commitSha(): string {
 
 export default defineConfig({
   base: './',
-  plugins: [contentPlugin(), swPlugin()],
+  plugins: [contentPlugin(), licensesPlugin(), swPlugin()],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
     __APP_COMMIT__: JSON.stringify(commitSha()),

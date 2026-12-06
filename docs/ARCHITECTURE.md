@@ -80,7 +80,8 @@ src/
 │  ├─ touch/             TouchControls (finger roles: button, floating stick, camera), stick.ts, gestures.ts (ADR 0015)
 │  └─ offline/           the offline-ready app (ADR 0060): swCore.ts (install, activate, routing, cache-first files and
 │                        network-first pages; pure, unit-tested), sw.ts (the worker entry, built to dist/sw.js by
-│                        tools/build/swPlugin.ts with the build's file list), register.ts (registers after startup; ?nosw removes;
+│                        tools/build/swPlugin.ts with the build's file list; B60: `about/` is neither precached nor routed,
+│                        so the landing page always comes from the network), register.ts (registers after startup; ?nosw removes;
 │                        watchForUpdate, B58: an hourly check, and "a new version is ready" when a new worker takes over)
 ├─ assets/               procedural models (imports three + core only; import from assets/index.ts)
 │  ├─ kit.ts             BuildKit: seeded Rng + material cache ("world" flat + grain, "char" smooth), box/rbox/at helpers
@@ -311,7 +312,7 @@ src/
 │  ├─ hud/               Hud.tsx (vitals, clock card, feed, weapon + quickbar, actions, prompt, tracked item, wave card), clockText.ts,
 │  │                     waveTypes.ts; TopButtons.tsx (build, light, map, bag, pause); Coach.tsx + coach.css (lazy, B59: the tutorial card);
 │  │                     tip.ts (B59: `data-tip` tooltips with the bound key, drawn by CSS on hover with a mouse or pad and on focus; none on touch)
-│  ├─ menus/             PauseMenu.tsx (rail + sheet, ADR 0016) with QuickSettings.tsx, TouchSettings.tsx, Help.tsx (B59: Play the tutorial again), Character.tsx, SavePage.tsx
+│  ├─ menus/             PauseMenu.tsx (rail + sheet, ADR 0016) with QuickSettings.tsx, TouchSettings.tsx, Help.tsx (B59: Play the tutorial again; B60: Credits at the end, strings in strings/enCredits.ts), Character.tsx, SavePage.tsx
 │  │                     (+ the Add to Home Screen tip), pause.css; ParentalLock.tsx, ContentWarning.tsx, RotateCard.tsx
 │  ├─ touch/             TouchOverlay.tsx: the floating stick and the action arc (drawings + data-touch-action hit areas)
 │  ├─ build/             BuildMode.tsx (mockups 07 and 40: keys, defense, piece or wall card, carousel), types.ts, build.css
@@ -390,6 +391,12 @@ src/
 | `npm run build` / `npm run preview` | Production build into `dist/` / serve it at :4173 |
 | `npm run verify` | Everything CI runs |
 | `npm run maint` | The after-every-batch maintenance checks (BUILD_PLAN.md §8.2) |
+
+## Release (B60, ADR 0065)
+- `tools/build/licensesPlugin.ts` writes `THIRD_PARTY_LICENSES.txt` into every build: each `dependencies` package's version, licence and full licence text. A dependency without a licence file fails the build.
+- `public/about/index.html` is the landing page (static, no JS), with screenshots in `public/about/shots/`. `npm run capture` (`tools/release/capture.mjs`) retakes them from scripted scenes on a served build; `--clips <dir>` also records WebM clips.
+- `npm run smoke:live` (`tools/release/smoke.mjs`) checks a deploy as a new player: content warning → Start → HUD, the version (and `--sha`) in the build label, the about page, licences, manifest and service worker served, no page errors.
+- `docs/RELEASE_NOTES.md` (features, controls, known P2 issues) and `docs/STORE_PAGE.md` (store copy for later).
 
 ## Deployment
 - **Cloudflare Pages** (https://last-light-35i.pages.dev) builds `main` → production and every PR → its own preview. The build command is `npm run build` with output `dist`. The Node version comes from `.nvmrc`/`.node-version`.

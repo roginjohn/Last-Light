@@ -76,6 +76,7 @@ export function route(req: Request, base: string): 'page' | 'file' | null {
   if (req.method !== 'GET') return null;
   const url = new URL(req.url);
   if (url.origin !== new URL(base).origin) return null;
+  if (url.pathname.startsWith(new URL('about/', base).pathname)) return null; // the landing page (B60) is a plain web page
   if (req.mode === 'navigate') return 'page';
   if (req.headers.has('range')) return null; // partial content can't go in a cache
   if (url.pathname.endsWith('/sw.js')) return null;

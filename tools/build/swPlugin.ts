@@ -4,8 +4,8 @@ import { join, relative, resolve } from 'node:path';
 import { build, type Plugin } from 'vite';
 import type { PrecacheEntry } from '../../src/platform/offline/swCore';
 
-/** Not served to the game: source maps, host config, the worker itself. */
-const SKIP = [/\.map$/, /^_headers$/, /^sw\.js$/];
+/** Not served to the game: source maps, host config, the worker itself, the landing page (B60: a web page, not the app). */
+const SKIP = [/\.map$/, /^_headers$/, /^sw\.js$/, /^about\//];
 /** Fine to fetch later (the first time a sound plays) if the install can't get them. */
 const OPTIONAL = [/^audio\//];
 

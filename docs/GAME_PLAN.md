@@ -62,9 +62,9 @@
 - **O1. Island:** main home on land, plus one 12 × 12 m island outpost (recommended). Please confirm.
 - ~~O2. Hosting~~ → **decided: Cloudflare Pages** (Git integration, private repo). Production = `main`, a preview URL per pull request (RESOURCES.md §4).
 - **O3. Lowest supported device:** decided at gate G0 after you test on your own hardware.
-- **O4. Names:** "Scout" (dog), "Mack" (trader) and "Jess" (co-op partner) are placeholders.
-- **O5. Platforms and business model:** web only, or Steam later? Free, paid or portal? This affects saves and the release batch.
-- **O6. Music source:** CC0 tracks, CC-BY tracks with credit, or a commissioned composer.
+- ~~O4. Names~~ → **decided (B60): Scout** (dog), **Mack** (trader) and **Jess** (co-op partner) are the final names.
+- ~~O5. Platforms and business model~~ → **decided (B60): free, web only** at https://last-light-35i.pages.dev, with a landing page at `/about/` and a store-page draft (`docs/STORE_PAGE.md`). No accounts on stores or portals; Steam stays P11.
+- ~~O6. Music source~~ → **decided (B60): the CC0 tracks** from OpenGameArt are the 1.0 music (CREDITS.md).
 
 ---
 
