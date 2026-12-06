@@ -14,6 +14,7 @@ import { createRenderer } from '../render/renderer';
 import { WorldModels } from '../render/world';
 import { boundaryWalls, World } from '../world';
 import type { BoxCollider } from '../sim/collision';
+import { DeferredSize } from './canvasSize';
 import { FramePacer } from './framePacer';
 import { WorldView } from '../render/worldView';
 import { registerRun, type RunSettings } from '../sim/run';
@@ -113,6 +114,8 @@ export class Game {
   private readonly governor: ResolutionGovernor | null;
   private readonly pixelRatioCap: number;
   private readonly pacer = new FramePacer();
+  /** Size and scale changes wait for the next drawn frame (ADR 0066). */
+  private readonly size = new DeferredSize();
   private readonly features: FeatureModule[];
   private readonly detach: (() => void)[] = [];
   private focusEntity = -1;
@@ -191,6 +194,9 @@ export class Game {
     );
     this.debugReaders.set('photo', () => this.photo.debug());
     this.debugReaders.set('render.cap', () => Math.round(this.governor?.cap ?? 0));
+    // The flicker fix (ADR 0066): canvas reallocations so far, and whether frames draw at a reduced scale.
+    this.debugReaders.set('render.canvasResizes', () => this.size.resizes);
+    this.debugReaders.set('render.scaled', () => this.view.scaled);
     // GPU memory (B31's full-map soak test watches these stay flat as tiles come and go).
     this.debugReaders.set('render.geometries', () => this.renderer.info.memory.geometries);
     this.debugReaders.set('render.textures', () => this.renderer.info.memory.textures);
@@ -321,6 +327,7 @@ export class Game {
     const idle = this.screens.simPaused && !this.photo.active;
     const paced = this.pace(t0, idle);
     if (paced === null) return;
+    if (this.size.pending) this.applySize(); // before this frame's draw, which paints over the cleared canvas
     const dt = clampDelta(paced);
     const menu = this.uiInput();
 
@@ -452,14 +459,22 @@ export class Game {
     }
   }
 
+  /** Asks for the canvas size and render scale to be applied before the next draw (DeferredSize, ADR 0066). */
   private resize(): void {
-    // Pixel ratio = the tier's cap × dynamic-resolution scale (phones, M1).
-    // Photo mode (B54) draws at full size, up to 2×: the shot is the canvas.
+    this.size.request();
+  }
+
+  private applySize(): void {
+    // Pixel ratio = the tier's cap (M1). Photo mode (B54) draws at full size, up to 2×: the shot is the canvas.
     const photo = this.photo.active;
-    const scale = photo ? 1 : (this.governor?.scale ?? 1);
-    const cap = photo ? Math.max(this.pixelRatioCap, 2) : this.pixelRatioCap;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, cap) * scale);
-    this.view.resize(this.canvas.clientWidth, this.canvas.clientHeight);
+    const ratio = Math.min(window.devicePixelRatio, photo ? Math.max(this.pixelRatioCap, 2) : this.pixelRatioCap);
+    const scale = photo ? 1 : (this.size.pinned ?? this.governor?.scale ?? 1);
+    this.size.apply(this.view, ratio, this.canvas.clientWidth, this.canvas.clientHeight, scale);
+  }
+
+  /** Debug and tests: pins the render scale (0.5..1), or gives it back to dynamic resolution with null. */
+  setRenderScale(scale: number | null): void {
+    this.size.pin(scale);
   }
 
   dispose(): void {

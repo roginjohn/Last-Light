@@ -104,6 +104,7 @@ async function boot(): Promise<void> {
         stats: () => game.getStats(),
         shake: (a) => game.addCameraTrauma(a),
         teleport: (x, z) => game.teleport(x, z),
+        renderScale: (scale) => game.setRenderScale(scale),
         clearWave: () => game.sim.commands.push('night/clearWave', {}),
         skipTo: (phase) => getClock(game.sim)?.jumpTo(phase, 2),
         giveXp: (amount) => game.sim.commands.push('progress/debugXp', { amount }),

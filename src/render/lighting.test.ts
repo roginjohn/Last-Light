@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { blendLight, DAY_KEYS, isLightPreset, LIGHT_PRESETS, lightAtHour, newMixedLight, snapToTexel, type MixedLight } from './lighting';
+import * as THREE from 'three';
+import {
+  blendLight,
+  DAY_KEYS,
+  isLightPreset,
+  LIGHT_PRESETS,
+  lightAtHour,
+  newMixedLight,
+  snapShadowCenter,
+  snapToTexel,
+  type MixedLight,
+} from './lighting';
 
 describe('lighting', () => {
   it('snaps to the shadow texel grid', () => {
@@ -58,5 +69,49 @@ describe('day/night lighting (B12)', () => {
     expect(worst).toBeLessThan(0.05); // per 36 s of clock time, i.e. well under a percent per frame
     // Night is genuinely darker than day.
     expect(lightAtHour(1, newMixedLight()).sunIntensity).toBeLessThan(lightAtHour(12, newMixedLight()).sunIntensity / 3);
+  });
+});
+
+describe('shadow frustum snapping (audit)', () => {
+  const size = 52,
+    map = 1024,
+    texel = size / map;
+  const dir = new THREE.Vector3(0.75, 0.62, 0.15).normalize();
+  const axes = () => {
+    const z = dir.clone(),
+      x = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), z).normalize(),
+      y = new THREE.Vector3().crossVectors(z, x);
+    return { x, y, z };
+  };
+  it('lands on whole texels along the light’s own axes, within half a texel of the focus', () => {
+    const { x, y } = axes();
+    for (const [fx, fz] of [
+      [0, 0],
+      [3.21, -7.7],
+      [-120.4, 88.05],
+    ] as const) {
+      const c = snapShadowCenter(fx, fz, dir, size, map, new THREE.Vector3());
+      for (const a of [x, y]) {
+        const t = c.dot(a) / texel;
+        expect(Math.abs(t - Math.round(t))).toBeLessThan(1e-6);
+        expect(Math.abs(c.dot(a) - new THREE.Vector3(fx, 0, fz).dot(a))).toBeLessThanOrEqual(texel / 2 + 1e-9);
+      }
+    }
+  });
+  it('moves the map by whole texels as the focus walks (no sub-texel crawl)', () => {
+    const { x, y } = axes();
+    const a = snapShadowCenter(10, 10, dir, size, map, new THREE.Vector3());
+    for (let i = 1; i < 50; i++) {
+      const b = snapShadowCenter(10 + i * 0.013, 10 - i * 0.007, dir, size, map, new THREE.Vector3());
+      for (const ax of [x, y]) {
+        const steps = (b.dot(ax) - a.dot(ax)) / texel;
+        expect(Math.abs(steps - Math.round(steps))).toBeLessThan(1e-6);
+      }
+    }
+  });
+  it('falls back to world snapping with the sun straight overhead', () => {
+    const c = snapShadowCenter(1.234, 5.678, new THREE.Vector3(0, 1, 0), size, map, new THREE.Vector3());
+    expect(c.y).toBe(0);
+    expect(Math.abs(c.x - 1.234)).toBeLessThanOrEqual(texel / 2);
   });
 });

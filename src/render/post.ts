@@ -46,6 +46,12 @@ class AoVisibility {
 export interface PostPipeline {
   render(): void;
   setSize(width: number, height: number): void;
+  /**
+   * Dynamic resolution (audit fix): the passes draw at `scale` × the canvas's size and the output pass
+   * stretches the result over the whole canvas. Only the pipeline's own buffers are resized: the
+   * canvas keeps its size, so a scale change never clears what is on screen.
+   */
+  setScale(scale: number): void;
   dispose(): void;
 }
 
@@ -56,6 +62,8 @@ export interface PostOptions {
   after?: readonly Pass[];
   /** MSAA samples for the composer's buffers (the canvas's own antialiasing is bypassed). Default 0. */
   samples?: number;
+  /** Render scale to start at (see `PostPipeline.setScale`). Default 1. */
+  scale?: number;
 }
 
 /**
@@ -73,8 +81,14 @@ export function createPostPipeline(
 ): PostPipeline {
   const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: opts.samples ?? 0 });
   const composer = new EffectComposer(renderer, target);
-  composer.setPixelRatio(renderer.getPixelRatio());
-  composer.setSize(width, height);
+  let scale = opts.scale ?? 1,
+    w = width,
+    h = height;
+  const fit = (): void => {
+    composer.setPixelRatio(renderer.getPixelRatio() * scale);
+    composer.setSize(w, h);
+  };
+  fit();
   composer.addPass(new RenderPass(scene, camera));
   let ao: GTAOPass | null = null;
   if (opts.ao ?? true) {
@@ -90,9 +104,15 @@ export function createPostPipeline(
   for (const p of opts.after ?? []) composer.addPass(p);
   return {
     render: () => composer.render(),
-    setSize: (w, h) => {
-      composer.setPixelRatio(renderer.getPixelRatio());
-      composer.setSize(w, h);
+    setSize: (width, height) => {
+      w = width;
+      h = height;
+      fit();
+    },
+    setScale: (s) => {
+      if (s === scale) return;
+      scale = s;
+      fit();
     },
     dispose: () => {
       ao?.dispose();

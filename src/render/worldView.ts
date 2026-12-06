@@ -14,6 +14,16 @@ export class WorldView {
   readonly lighting: SceneLighting;
   readonly rig: CameraRig;
   private post: PostPipeline | null = null;
+  /**
+   * Dynamic resolution without post-processing (audit fix): the scene drawn at `renderScale` into an
+   * offscreen buffer and stretched over the canvas (tone mapping and colour output as usual), loaded
+   * the first time the scale drops below 1. See `setRenderScale`.
+   */
+  private scaler: PostPipeline | null = null;
+  /** Bumped when the scaler is dropped, so a load already under way doesn't install a stale one. */
+  private scalerGen = 0;
+  private scalerLoading = false;
+  private renderScale = 1;
   private width = 1;
   private height = 1;
 
@@ -33,7 +43,47 @@ export class WorldView {
     if (!this.quality.ambientOcclusion) return;
     const { createPostPipeline } = await import('./post');
     this.post?.dispose();
-    this.post = createPostPipeline(this.renderer, this.scene, this.rig.camera, this.width, this.height);
+    this.post = createPostPipeline(this.renderer, this.scene, this.rig.camera, this.width, this.height, { scale: this.renderScale });
+    this.dropScaler(); // post-processing scales itself
+  }
+
+  /**
+   * Render scale for dynamic resolution (0.6..1; the canvas stays at its full size). The canvas is
+   * never resized for it: resizing a WebGL canvas clears it, and the cleared picture can reach the
+   * screen as a black frame (every time on iOS Safari, ADR 0066). Instead the scene is drawn smaller
+   * offscreen and stretched over the canvas, which changes only offscreen buffers.
+   */
+  setRenderScale(scale: number): void {
+    this.renderScale = scale;
+    this.post?.setScale(scale);
+    this.scaler?.setScale(scale);
+    if (scale < 1 && !this.post && !this.scaler && !this.scalerLoading) void this.loadScaler();
+  }
+
+  /** Whether the last frame was drawn at a reduced scale (debug, tests). */
+  get scaled(): boolean {
+    return this.renderScale < 1 && (this.post !== null || this.scaler !== null);
+  }
+
+  private async loadScaler(): Promise<void> {
+    const gen = this.scalerGen;
+    this.scalerLoading = true;
+    const mod = await import('./post').catch(() => null); // offline before it was cached: stay at full size
+    if (gen !== this.scalerGen) return; // dropped meanwhile (camera change, dispose): that call started its own load
+    this.scalerLoading = false;
+    if (!mod || this.post || this.scaler) return; // failed (a later scale change retries), or post-processing took over
+    this.scaler = mod.createPostPipeline(this.renderer, this.scene, this.rig.camera, this.width, this.height, {
+      ao: false,
+      samples: this.quality.antialias ? 4 : 0,
+      scale: this.renderScale,
+    });
+  }
+
+  private dropScaler(): void {
+    this.scalerGen++;
+    this.scalerLoading = false;
+    this.scaler?.dispose();
+    this.scaler = null;
   }
 
   get hasPost(): boolean {
@@ -45,6 +95,15 @@ export class WorldView {
     const modeChanged = o.mode !== this.rig.mode;
     this.rig.configure(o);
     if (modeChanged && this.post) void this.initPost();
+    if (modeChanged && (this.scaler || this.scalerLoading)) {
+      // Its render pass is bound to the old camera.
+      this.dropScaler();
+      if (this.renderScale < 1 && !this.post) void this.loadScaler();
+    }
+  }
+
+  setPixelRatio(ratio: number): void {
+    this.renderer.setPixelRatio(ratio);
   }
 
   resize(width: number, height: number): void {
@@ -53,6 +112,7 @@ export class WorldView {
     this.renderer.setSize(this.width, this.height, false);
     this.rig.resize(this.width, this.height);
     this.post?.setSize(this.width, this.height);
+    this.scaler?.setSize(this.width, this.height);
   }
 
   /** Draws the frame instead of the usual path while set (B54: photo mode's looks, blur and capture). */
@@ -63,11 +123,13 @@ export class WorldView {
     this.lighting.update(this.rig.focusPoint, this.rig.distance * 1.5);
     if (this.override) this.override();
     else if (this.post) this.post.render();
+    else if (this.scaler && this.renderScale < 1) this.scaler.render();
     else this.renderer.render(this.scene, this.rig.camera);
   }
 
   dispose(): void {
     this.post?.dispose();
+    this.dropScaler();
     disposeObject(this.scene);
   }
 }
