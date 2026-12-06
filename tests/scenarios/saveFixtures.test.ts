@@ -22,9 +22,9 @@ const read = (name: string): unknown => JSON.parse(readFileSync(join(DIR, `${nam
 const SHIPPED = [
   ...['B21', 'B22', 'B23', 'B24', 'B24-p1', 'B24-p0', 'B24-mobile'],
   ...Array.from({ length: 6 }, (_, i) => `B${25 + i}`),
-  ...Array.from({ length: 26 }, (_, i) => `B${33 + i}`),
+  ...Array.from({ length: 27 }, (_, i) => `B${33 + i}`),
 ];
-const HARBOR = Array.from({ length: 7 }, (_, i) => `B${52 + i}-harbor`);
+const HARBOR = Array.from({ length: 8 }, (_, i) => `B${52 + i}-harbor`);
 
 describe('save fixtures from every shipped build (B58)', () => {
   it('there is one for every build that went live, and one per build with Harbor City', () => {

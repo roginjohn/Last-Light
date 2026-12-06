@@ -123,8 +123,8 @@ Notes:
 | 7 | Optional: **add the agent skills** to `.claude/skills/` | Consistent patterns each session | B01 |
 | 8 | **Island confirmation (O1)** | World layout | B31 |
 | 9 | **Test devices (O3):** which laptop or phone you'll test on | Sets the Low tier | G0 (after B05) |
-| 10 | **Audio:** download Kenney audio packs (CC0) and/or Sonniss, or approve OpenGameArt CC0 picks; **music decision (O6)** | Sound | B29 |
-| 11 | **Names (O4):** Scout, Mack, Jess, or your own | Text and content | B24 / B41 |
-| 12 | **Platforms and business model (O5)** | Release batch, store pages | B60 (and P11) |
-| 13 | **Release accounts** (itch.io and/or a host) when we get there | Publishing | B60 |
+| 10 | ✅ Audio: OpenGameArt CC0 picks (B29); music (O6): the CC0 tracks are final (B60) | — | — |
+| 11 | ✅ Names (O4): Scout, Mack, Jess kept (B60) | — | — |
+| 12 | ✅ Platforms and business model (O5): free, web only (B60); Steam stays P11 | — | — |
+| 13 | ✅ Release accounts: none needed, the game ships on Cloudflare Pages (B60) | — | — |
 | 14 | **Your playtime at each gate** (G0–G6), about 15–30 minutes each | Fun and feel can only be judged by you | Each gate |

@@ -5,10 +5,11 @@ import { describe, expect, it } from 'vitest';
 import { precacheList } from './swPlugin';
 
 describe('swPlugin precache list (B55)', () => {
-  it('lists every served file with a content hash, index first; no maps, host config or the worker', () => {
+  it('lists every served file with a content hash, index first; no maps, host config, worker or landing page', () => {
     const dir = mkdtempSync(join(tmpdir(), 'll-sw-'));
     mkdirSync(join(dir, 'assets'));
     mkdirSync(join(dir, 'audio'));
+    mkdirSync(join(dir, 'about'));
     for (const [f, body] of [
       ['index.html', '<html>'],
       ['assets/game-a.js', 'a'],
@@ -17,6 +18,7 @@ describe('swPlugin precache list (B55)', () => {
       ['_headers', '/*'],
       ['sw.js', 'old'],
       ['icon-192.png', 'png'],
+      ['about/index.html', '<html>'],
     ] as const)
       writeFileSync(join(dir, f), body);
     const list = precacheList(dir);

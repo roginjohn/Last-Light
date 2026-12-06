@@ -48,7 +48,11 @@
   left: 50%;
   transform: translateX(-50%);
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 12px;
+  /* Clear of the head (left, up to 360 px) on both sides, so a long list wraps instead of covering Done (B60). */
+  max-width: calc(100% - 2 * (360px + 2 * var(--ll-edge)));
   padding: 8px 14px;
   font-size: 13px;
   font-weight: 600;
@@ -235,6 +239,8 @@
 #ui[data-size^='phone'] .ll-build-mats {
   left: calc(var(--ll-edge) + var(--safe-l));
   transform: none;
+  max-width: none;
+  flex-wrap: nowrap;
   flex-direction: column;
   gap: 2px;
   padding: 6px 10px;

@@ -325,3 +325,21 @@
 .ll-bind:disabled {
   opacity: 0.6;
 }
+
+/* Credits at the end of Help (B60). */
+#ui .ll-credits h4 {
+  margin: 10px 0 2px;
+  font-size: 0.82em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ll-muted);
+}
+#ui .ll-credit-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+#ui .ll-credit-links .ll-btn {
+  text-decoration: none;
+}
