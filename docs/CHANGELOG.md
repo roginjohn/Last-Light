@@ -5,7 +5,7 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 ## [Unreleased]
 
 ## [1.0.0] - 2026-12-06
-The first release: everything below, B01 to B60. What's in it, the controls and the known issues are in [`docs/RELEASE_NOTES.md`](RELEASE_NOTES.md).
+The first release: everything below, B01 to B61 (B61, the audit, fixed the iPhone flicker before the tag). What's in it, the controls and the known issues are in [`docs/RELEASE_NOTES.md`](RELEASE_NOTES.md).
 
 ### Added
 - B60: the release: version 1.0.0 in the build label; Credits at the end of Pause → Help (the libraries, every sound artist, links to the licences and the about page); `THIRD_PARTY_LICENSES.txt` written into every build with each runtime library's licence in full (the build fails if one ships without a licence file); a landing page at `/about/` (what it is, features, screenshots, controls for keyboard, gamepad and touch, requirements, credits), kept out of the offline app; link-preview tags on the game page; screenshots and trailer clips from scripted scenes (`npm run capture`); a smoke test of the live URL (`npm run smoke:live`); the release notes ([`docs/RELEASE_NOTES.md`](RELEASE_NOTES.md)) and a store-page draft ([`docs/STORE_PAGE.md`](STORE_PAGE.md))
@@ -129,6 +129,7 @@ The first release: everything below, B01 to B60. What's in it, the controls and 
 - Mockup renderer moved from `docs/mockups/` to `tools/mockups/`.
 
 ### Fixed
+- B61 · Audit ([`docs/AUDIT.md`](AUDIT.md), ADR 0066): black frames ("flicker", worst on iPhones and in Low Power Mode): dynamic resolution resized the canvas after each frame's draw, which empties it; it now draws smaller offscreen and stretches the picture over a canvas that keeps its size, and canvas resizes wait for the next drawn frame and happen only on a real size change (once, not four times, per layout change); shadows crawled as Rook walked (snapped on world axes instead of the light's) and pumped while zooming (now in 2 m steps); importing a save file has a 16 MiB cap, packed or unpacked, so a crafted file can't exhaust memory; new tests for scale changes, layout events and mashed menu keys
 - Mobile pass: dynamic resolution timed the script, so a phone limited by its GPU never got a lower resolution, and at 60 Hz it could never raise it again; on a small Android screen the clock card ran under the top buttons; fingers whose "up" was lost when the page was hidden kept Rook moving.
 - Audit (after B24): the startup size check counted two files by name and missed the shared chunks the bundler splits out of startup (main was at 241.7 kB, reported as 238.8). It now counts everything `index.html` loads before play.
 - Audit (after B24): zombies killed by spike strips or barbed wire now roll their drop and give half their XP (`balance/progression.json` `trapKillShare`), with a death burst; Scout on Guard posts at the weakest wall still standing, never in a breach; the build-label test reads the batch from `core/batch.ts` (it failed once per batch); CI's time limit is 45 minutes.

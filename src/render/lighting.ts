@@ -168,6 +168,40 @@ export const snapToTexel = (v: number, worldSize: number, mapSize: number): numb
   return Math.round(v / texel) * texel;
 };
 
+const UP = new THREE.Vector3(0, 1, 0);
+const AX = new THREE.Vector3(),
+  AY = new THREE.Vector3(),
+  AZ = new THREE.Vector3();
+
+/**
+ * The shadow frustum's centre for a focus on the ground, snapped to the shadow map's texel grid **in
+ * the light's own axes** (audit fix). The sun's camera looks along its direction, so its texels run
+ * along the light's right and up axes, not along world X and Z: snapping world X and Z (as before)
+ * still moved the map by part of a texel whenever the camera moved, and shadow edges crawled and
+ * shimmered as Rook walked. Snapped here, the map only ever moves by whole texels.
+ * `dir` points toward the sun (normalised). Movement along it doesn't change the picture and is kept.
+ */
+export function snapShadowCenter(
+  x: number,
+  z: number,
+  dir: THREE.Vector3,
+  worldSize: number,
+  mapSize: number,
+  out: THREE.Vector3,
+): THREE.Vector3 {
+  // The same axes THREE's lookAt gives the sun's shadow camera (eye on +dir looking at the target, up +Y).
+  AZ.copy(dir);
+  AX.crossVectors(UP, AZ);
+  if (AX.lengthSq() < 1e-8) return out.set(snapToTexel(x, worldSize, mapSize), 0, snapToTexel(z, worldSize, mapSize)); // sun straight overhead
+  AX.normalize();
+  AY.crossVectors(AZ, AX);
+  out.set(x, 0, z);
+  const lx = snapToTexel(out.dot(AX), worldSize, mapSize),
+    ly = snapToTexel(out.dot(AY), worldSize, mapSize),
+    lz = out.dot(AZ);
+  return out.set(0, 0, 0).addScaledVector(AX, lx).addScaledVector(AY, ly).addScaledVector(AZ, lz);
+}
+
 /**
  * Sun + hemisphere fill + fog (BUILD_PLAN.md §5.1). The sun's shadow frustum is refitted around the
  * camera focus every frame, so one shadow map covers exactly what is on screen.
@@ -237,13 +271,12 @@ export class SceneLighting {
 
   /** Fits the shadow camera around `focus`; `viewRadius` should cover the visible ground. */
   update(focus: THREE.Vector3, viewRadius: number): void {
-    this.radius = Math.max(8, viewRadius);
+    // In 2 m steps: a zoom then resizes the texels a few times, not every frame (each resize shifts every shadow edge).
+    this.radius = Math.max(8, Math.ceil(viewRadius / 2) * 2);
     const size = this.radius * 2;
-    const x = snapToTexel(focus.x, size, this.quality.shadowMapSize),
-      z = snapToTexel(focus.z, size, this.quality.shadowMapSize);
     const d = this.light.dir;
-    this.sun.target.position.set(x, 0, z);
-    this.sun.position.set(x + d.x * 60, d.y * 60, z + d.z * 60);
+    const c = snapShadowCenter(focus.x, focus.z, d, size, this.quality.shadowMapSize, this.sun.target.position);
+    this.sun.position.set(c.x + d.x * 60, c.y + d.y * 60, c.z + d.z * 60);
     const cam = this.sun.shadow.camera;
     if (cam.right !== this.radius) {
       Object.assign(cam, { left: -this.radius, right: this.radius, top: this.radius, bottom: -this.radius, near: 1, far: 140 });

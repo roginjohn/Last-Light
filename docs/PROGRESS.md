@@ -4,13 +4,14 @@
 
 ## Current state
 - **Milestone:** Milestone M6 · Polish and launch (B52–B60) is built: **Last Light 1.0 is live** at https://last-light-35i.pages.dev. M6 closes, and 1.0 is final, when you pass gate **G6**. Milestone M5 · Depth (B40–B51) is built; it closes when you pass gate **G5**. Milestone M4 · World and travel (B31–B39) is built. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B60 · Release (version 1.0.0; credits in the game; the licences with every build; a landing page at `/about/` with screenshots; release notes; a live smoke test; below). The earlier checks below (B55–B59, G3–G5 and the feel gates) are still open, and they all feed G6.
+- **Last completed batch:** B61 · Audit (a full audit after the release: it found and fixed the cause of the iPhone screen flicker, shadow shimmer and an unbounded save import; the report is [`docs/AUDIT.md`](AUDIT.md); below). B60 · Release (1.0.0) is live. The earlier checks below (B55–B59, G3–G5 and the feel gates) are still open, and they all feed G6.
 - **Waiting on you: G6, the 1.0 sign-off** (the last gate). On the live build:
   - Open https://last-light-35i.pages.dev/about/ : is the page right (words, screenshots, controls)? Would you share it?
   - Play from the content warning as a new player would (a private window has no saves): does the first day and night feel like a finished game?
   - Pause → Help → scroll to the end: the credits and the two links (licences, about page).
   - Read [`docs/RELEASE_NOTES.md`](RELEASE_NOTES.md): anything missing from the known issues, or anything listed you won't accept for 1.0?
   - The trailer clips are in this session (raw captures). Tell me if you want different scenes.
+  - **The flicker (B61):** on your iPhone 17 Pro Max, play a day and a night with Low Power Mode on, then off; walk and zoom (watch shadow edges); pull Safari's toolbar in and out and rotate. Any flash left? The fix is verified in WebKit and Chromium emulation, not on a device ([`docs/AUDIT.md`](AUDIT.md) §D, §F).
 
   Say **"G6 signed off"** and I'll tag `v1.0.0` on `main` (I'll ask before pushing the tag). Anything that should block 1.0, tell me and I'll fix it first.
 - **GitHub CI runs again** (GitHub Pro, 2026-12-05). B31–B56 were merged on the local checks while GitHub couldn't start the job. CI came back during B55: B55's run passed, and B56's failed on Prettier formatting in three files, which B57 fixes. From B57 on, a batch merges only when CI is green, on top of the local verify and the single-core e2e.
@@ -32,7 +33,7 @@
   - where the campaign dragged or spiked;
   - whether the base felt like home by the end;
   - anything that broke.
-- **Next batch:** none planned for 1.0. After G6, the post-launch batches (P01–P11 in GAME_PLAN §20) start when you say go. Budgets (ADR 0063): startup 256.1 of 262 kB, all JS 491.2 of 520 kB, dev tools 13.3 of 14 kB.
+- **Next batch:** none planned for 1.0. After G6, the post-launch batches (P01–P11 in GAME_PLAN §20) start when you say go. Budgets (ADR 0063): startup 256.7 of 262 kB, all JS 491.7 of 520 kB, dev tools 13.3 of 14 kB.
 - **Try B59: the new-player playtest** (the release candidate). Best with someone who has never played, or yourself in a private window (a fresh browser has no saves and no tutorial flag):
   - Open the live build, choose Pinewood, and play the first day and night **without reading the Help page first**. The card at the top right (under the health bars on a phone) teaches walking, searching, crafting a bandage and building a wall, then the first night is the test.
   - Was any step unclear, or did you get stuck? Did anything happen that the card didn't prepare you for?
@@ -161,7 +162,7 @@
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- **Startup JS is 256.1 of 262 kB; all JS players can load is 491.2 of 520 kB; the largest lazy chunk is 8.7 of 12 kB; dev tools are 13.3 of 14 kB; the tile worker is 60.2 of 72 kB.** B40's policy (ADR 0045): the total has room, and each lazy chunk is capped instead. **Audio is 3.4 of 4 MB**, loaded after startup. Every heavy scene is within its tier's triangle and draw-call budgets ([`docs/PERFORMANCE.md`](PERFORMANCE.md), B58).
+- **Startup JS is 256.7 of 262 kB; all JS players can load is 491.7 of 520 kB; the largest lazy chunk is 8.7 of 12 kB; dev tools are 13.3 of 14 kB; the tile worker is 60.2 of 72 kB.** B40's policy (ADR 0045): the total has room, and each lazy chunk is capped instead. **Audio is 3.4 of 4 MB**, loaded after startup. Every heavy scene is within its tier's triangle and draw-call budgets ([`docs/PERFORMANCE.md`](PERFORMANCE.md), B58).
 - The UI font (Outfit) isn't shipped; the game uses the system font where Outfit isn't installed (B60, CREDITS).
 - The map ends at invisible walls just inside its tree line (the roads run on out of reach). The isle, the wrecks and Lowtown are reached by boat (B36–B37, B49) or by swimming.
 - Grass is a little thinner than the old street's, and the terrain is sampled every 2 m.
@@ -174,6 +175,38 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 8 **moderate** advisories, all in **dev-only** tooling (the ESLint chain). B59's `npm audit fix` cleared a critical and a high one in dev tooling. Production dependencies have none, and the CI gate audits those at high severity. Re-check when ESLint publishes fixes.
+
+---
+
+## B61 · Audit (2026-12-06)
+**Done** (ADR 0066; the report: [`docs/AUDIT.md`](AUDIT.md)). A full audit after the release: code, mechanics, performance, UI, errors, security, and the screen flicker you saw on an iPhone 17 Pro Max.
+- **The flicker's cause:** resizing a WebGL canvas empties it, and an empty (black) canvas that reaches the screen is a black frame.
+  - Dynamic resolution, on for every iPhone, changed the canvas's pixel ratio right after drawing at each scale step.
+  - Every resize reallocated the canvas twice, even with nothing changed, and every layout event resized twice.
+  - WebKit shows the empty buffer for nearly every reallocation. Low Power Mode made it worse: Safari's 30 fps cap made the governor step down and probe up repeatedly.
+  - Shown with small test pages in Chromium and WebKit, and measured in the game in emulated iPhone 17 Pro Max WebKit: 9 reallocations in 20 s of play, and 4 per toolbar change.
+- **The fix:**
+  - Dynamic resolution draws the scene smaller offscreen and stretches it over a canvas that keeps its size (the same tone mapping and colours; High's post-processing scales itself).
+  - Canvas resizes wait for the next drawn frame and happen once, only on a real size change (`app/canvasSize.ts`).
+  - After the fix: the canvas was allocated once for the whole session, there were 0 black samples while the scale changed every 150 ms, and a toolbar change costs one resize.
+- **Shadows:** the sun's shadow map is snapped to whole texels in the light's own axes (it crawled as Rook walked), and its size follows the zoom in 2 m steps (it pumped while zooming).
+- **Save import:** a 16 MiB cap, packed or unpacked, so a crafted file can't unpack to gigabytes and crash the tab.
+- **Checked and sound:** a lost graphics context recovers; background and foreground; listeners; no injection paths; 120 Hz and 30 Hz pacing; no unused code; 0 production vulnerabilities.
+- **Mechanics:** no new bug found. A new test mashes every menu and mode key.
+- **Kept, with reasons in the report:** the HUD panels' blur (it keeps text readable at low HUD opacity; to check on a device), `?debug=1` on the live site (single-player, local saves), Safari's console note about `interactive-widget`.
+- **New tests:**
+  - `tests/mobile/display.spec.ts` (the Android and iPhone 17 Pro Max projects): scale changes never resize or black the canvas; layout events resize only on a real change.
+  - `tests/e2e/rapidInput.spec.ts`: mashed keys.
+  - Unit tests for the deferred size, the shadow snap and the import cap.
+- `CURRENT_BATCH` is B61. The version stays 1.0.0: the tag isn't pushed, and B61 is part of what G6 signs off.
+
+**Verified**
+- Unit tests pass: 927 (920 at 1.0, plus 7 new).
+- Typecheck, lint (no new warnings but `app/game.ts`, 10 lines over the 400-line soft limit), format, file size, architecture rules, knip, content and `npm run maint` pass.
+- Budgets: startup 256.7 of 262 kB (+0.6), all JS 491.7 of 520 kB, lazy chunk 8.7 of 12 kB, dev tools 13.3 of 14 kB, tile worker 60.2 of 72 kB, service worker 4.6 of 8 kB, audio 3.4 of 4 MB.
+- The new display tests pass on mobile Chromium and mobile WebKit; the key-mashing test passes on Chromium.
+- Full browser suite on one CPU core: running (result added before the PR).
+- Not tested here: a physical iPhone, iPad or Android phone, Apple's GPU, real frame rates (all in [`docs/AUDIT.md`](AUDIT.md) §F).
 
 ---
 
@@ -199,7 +232,7 @@
 - The smoke test passes against the local production build (10 of 10).
 - The full e2e suite on one CPU core: 232 passed, 23 skipped, 1 failed: the Firefox smoke game, because Firefox isn't installed here (CI runs it).
 - GitHub CI, first run (PR #69): everything passed but the map soak (`tests/e2e/map.spec.ts`), twice: GPU textures went 18 → 21 between laps, over its +2 slack. It's not a leak: locally the count is flat at 20 over three laps. The test teleports tile to tile and moved on once a tile had loaded, before a frame had drawn it; GPU memory counts only what has been drawn, so on CI's software GPU the first lap missed a few textures and the second counted them as growth. The soak now waits for a drawn frame at every tile (1.0 → 1.6 min here), so the first lap warms everything it shows.
-- GitHub CI and the live smoke test on the deployed build: see the pull request.
+- GitHub CI on PR #69: passed on the second run (with the soak fix). The live smoke test on the deployed build (`807f16f`): 10 of 10.
 
 ---
 

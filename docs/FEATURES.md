@@ -60,7 +60,7 @@
 | F53 | Mobile touch controls, responsive HUD | 1.0 | M1, M2 (polish B55) | Done |
 | F54 | Accessibility, rebinding, gamepad, subtitles, colorblind | 1.0 | B56 | Done |
 | F55 | Balance, tuning tools, onboarding and tutorial | 1.0 | B57, B59 | Done |
-| F56 | Performance tiers final, PWA/offline, browser matrix | 1.0 | B58 | Done |
+| F56 | Performance tiers final, PWA/offline, browser matrix | 1.0 | B58 (flicker-free dynamic resolution B61) | Done |
 | F57 | Release build, hosting, store page | 1.0 | B60 | Done (awaiting G6) |
 | F58 | Seasons | Post | P01 | Planned |
 | F59 | Hard mode, permadeath, weekly seeded runs, leaderboards | Post | P02 | Planned |

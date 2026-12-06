@@ -143,6 +143,17 @@ describe('saves (B21): round trip', () => {
   }, 30_000);
 });
 
+describe('saves (audit): an imported file is untrusted', () => {
+  it('refuses a file, or a gzip that unpacks, past the size cap, before it can exhaust memory', async () => {
+    // 1 MiB of spaces gzips to ~1 kB: the shape of a "zip bomb", scaled down with a small cap.
+    const big = await encode({ pad: ' '.repeat(1024 * 1024) });
+    expect(big.byteLength).toBeLessThan(8 * 1024);
+    await expect(decode(big, 64 * 1024)).rejects.toThrow('too big');
+    await expect(decode(new Uint8Array(70 * 1024), 64 * 1024)).rejects.toThrow('too big');
+    expect(await decode(big)).toMatchObject({ pad: expect.any(String) }); // the real cap is far above any save
+  });
+});
+
 describe('saves (B21): storage', () => {
   it('gzip round trip; the store keeps the last save as a backup; damage falls back to it', async () => {
     const a = played();

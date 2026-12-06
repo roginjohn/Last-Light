@@ -6,6 +6,8 @@ export interface DebugApi {
   shake(amount: number): void;
   /** Puts Rook at (x, z) (tests and manual checks, B14). */
   teleport(x: number, z: number): void;
+  /** Pins the render scale (0.5..1) as dynamic resolution would set it, or gives it back with null (ADR 0066 tests). */
+  renderScale(scale: number | null): void;
   /** Kills the current night wave (tests and manual checks of the gap and the bell, B19). */
   clearWave(): void;
   /** Jumps the clock to a phase with 2 s left (tests and manual checks of the dawn report, B20). */
