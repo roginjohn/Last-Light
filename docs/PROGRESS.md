@@ -197,8 +197,8 @@
 - Typecheck, lint (no new warnings), format, file size, architecture rules, knip, content and `npm run maint` pass (0 unused assets of 106, 0 production vulnerabilities).
 - Budgets: startup 256.1 of 262 kB, all JS 491.2 of 520 kB, lazy chunk 8.7 of 12 kB, dev tools 13.3 of 14 kB, tile worker 60.2 of 72 kB, service worker 4.6 of 8 kB, audio 3.4 of 4 MB.
 - The smoke test passes against the local production build (10 of 10).
-- E2E_RESULTS
-- LIVE_RESULTS
+- The full e2e suite on one CPU core: 232 passed, 23 skipped, 1 failed: the Firefox smoke game, because Firefox isn't installed here (CI runs it).
+- GitHub CI and the live smoke test on the deployed build: see the pull request.
 
 ---
 
