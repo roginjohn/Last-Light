@@ -133,12 +133,20 @@ export const EN = {
       tech: 'Learn it first (Crafting → Tech)',
       level: 'Needs a higher base level (raise it at the safehouse)',
       set: 'Complete its journal set first',
+      road: 'Not on the street: walls, gates and traps only',
       unknown: 'Can’t build that',
     } as Record<string, string>,
     feed: {
       built: (name: string) => `Built ${name}`,
       upgraded: (name: string) => `Upgraded to ${name}`,
       demolished: (list: string) => `Demolished · got back ${list}`,
+      relocated: (moved: number, stashed: number) =>
+        [
+          moved > 0 ? `${moved === 1 ? 'A piece' : `${moved} pieces`} on the new street moved into the yard` : '',
+          stashed > 0 ? `${stashed === 1 ? 'A piece' : `${stashed} pieces`} had no room: materials are in the stash` : '',
+        ]
+          .filter(Boolean)
+          .join(' · '),
     },
   },
   ...EN_LOOP,

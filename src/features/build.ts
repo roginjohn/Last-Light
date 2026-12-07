@@ -114,6 +114,7 @@ export const build: FeatureModule = {
     sim.events.on('build/refund', (e) =>
       feed(B.feed.demolished(e.items.map((r) => `${r.count} ${content.items.get(r.item).name.toLowerCase()}`).join(', ') || '—')),
     );
+    sim.events.on('build/relocated', (e) => feed(B.feed.relocated(e.moved, e.stashed)));
     sim.events.on('base/changed', (e) => {
       const id = base.walls.structure[e.wall];
       const name = id ? content.structures.get(id).name : '';

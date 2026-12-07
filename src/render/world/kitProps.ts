@@ -33,6 +33,10 @@ import {
   siteBuilding,
   slipway,
   boatShed,
+  mailbox,
+  gardenBed,
+  shed,
+  utilityVan,
   rock,
   sandbags,
   shop,
@@ -160,6 +164,10 @@ const BUILDERS: Record<PropKind, Builder> = {
   },
   slipway: (k, { x, z, rot, o }) => slipway(k, x, z, rot, nums(o, 'pts'), nums(o, 'cradle'), num(o, 'deck', 1), num(o, 'crane', 0)),
   'boat-shed': (k, { x, z, rot }) => boatShed(k, x, z, rot),
+  mailbox: (k, { x, z, rot }) => mailbox(k, x, z, rot),
+  'garden-bed': (k, { x, z, rot, o }) => gardenBed(k, x, z, rot, num(o, 'len', 3)),
+  shed: (k, { x, z, rot }) => shed(k, x, z, rot),
+  'utility-van': (k, { x, z, rot }) => utilityVan(k, x, z, rot),
 };
 
 /**

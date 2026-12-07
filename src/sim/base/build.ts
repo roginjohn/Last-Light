@@ -11,6 +11,7 @@ import { getOutposts } from '../outposts/handle';
 import { MAX_WALLS, wallBox, type BaseHandle } from './index';
 import { journalOf } from '../journal/hook';
 import { levelOf } from './levelHook';
+import { WorldMap } from '../../world';
 
 /** Where a piece goes: its structure and grid cell (centre in whole metres; rot 0 along x, 1 along z). */
 export interface Piece {
@@ -27,7 +28,8 @@ export interface Piece {
  * seal home off from the outside, GAME_PLAN §8.1), cost (missing materials), top (no higher tier),
  * breached (repair it first), limit (the base has as many segments as it can), tech (a station whose
  * tech isn't learned yet, B18), level (a piece the base level doesn't allow yet, B51), set (a journal
- * set's decor before the set is complete, B53), unknown (no such structure or wall).
+ * set's decor before the set is complete, B53), road (a station, light or yard piece on the street; walls,
+ * gates and traps may block it, B64), unknown (no such structure or wall).
  */
 export type Refusal =
   | 'night'
@@ -43,6 +45,7 @@ export type Refusal =
   | 'tech'
   | 'level'
   | 'set'
+  | 'road'
   | 'unknown';
 
 declare module '../../core/commands' {
@@ -62,6 +65,11 @@ declare module '../../core/events' {
     'build/refused': { reason: Refusal };
     /** Materials given back for a demolished wall. */
     'build/refund': { items: { item: string; count: number }[] };
+    /**
+     * Pieces a save had standing on what is now a road (B64: the street moved) were moved into the
+     * yard; those with no room left were taken down and their full cost put in the stash.
+     */
+    'build/relocated': { moved: number; stashed: number };
   }
 }
 
@@ -246,8 +254,27 @@ export function registerBuilding(sim: Simulation, content: Content, base: BaseHa
     return limit !== undefined && W.box.filter((_, i) => near(i) && W.structure[i] === s.id).length >= limit;
   };
 
+  /**
+   * The map's roads (B64): a station, light, bed or yard piece can't stand on one; walls, gates and
+   * traps can (barricading the street is fair). Read from the map the run is on.
+   */
+  const mapId = content.balance.world.map;
+  let roads: WorldMap | null | undefined;
+  const onRoad = (p: Piece): boolean => {
+    if (roads === undefined) roads = content.maps.has(mapId) ? new WorldMap(content.maps.get(mapId)) : null;
+    if (!roads) return false;
+    const [x0, z0, x1, z1] = rect(p.x, p.z, p.rot, halfDepth(p.structure)) as [number, number, number, number];
+    for (let x = x0; x <= x1 + 1e-6; x += (x1 - x0) / 4)
+      for (let z = z0; z <= z1 + 1e-6; z += (z1 - z0) / 2) if (roads.roadDistance(x, z) < 0) return true;
+    return false;
+  };
+  const keepsOffRoads = (s: Structure) => s.kind !== 'wall' && s.kind !== 'gate' && s.kind !== 'trap';
+
   /** The ground itself: not over another wall, the static world or someone standing there. */
   const ground = (p: Piece): Refusal | null => (overlaps(p) ? 'overlap' : blocked(p) ? 'blocked' : occupied(p) ? 'occupied' : null);
+
+  /** Where it stands: off the roads if it has to be, then the ground itself. */
+  const site = (p: Piece, s: Structure): Refusal | null => (keepsOffRoads(s) && onRoad(p) ? 'road' : ground(p));
 
   const check = (p: Piece): Refusal | null => {
     if (!content.structures.has(p.structure) || !Number.isInteger(p.x) || !Number.isInteger(p.z)) return 'unknown';
@@ -262,7 +289,7 @@ export function registerBuilding(sim: Simulation, content: Content, base: BaseHa
     const outpost = home ? 'ok' : outpostRoom(p, s);
     if (outpost !== 'ok') return outpost;
     if (home && lv && homeFull(s, lv.walls(), lv.limit(s.id))) return 'limit';
-    return ground(p) ?? (home && !mazeSafe(p, s) ? 'maze' : affordable(s) ? null : 'cost');
+    return site(p, s) ?? (home && !mazeSafe(p, s) ? 'maze' : affordable(s) ? null : 'cost');
   };
   const checkUpgrade = (i: number): Refusal | null => {
     if (!live(i)) return 'unknown';
@@ -304,10 +331,69 @@ export function registerBuilding(sim: Simulation, content: Content, base: BaseHa
     ctx.events.emit('build/refund', { items });
   };
 
+  /**
+   * After a save loads (B64): pieces that stand on a road now (the street moved under them) move to
+   * the nearest open cell to home, off the road, in the build area; with none left, they're taken
+   * down and their whole cost goes to the stash. Ids, HP and state stay, so stations keep their jobs.
+   */
+  let loaded = false;
+  sim.events.on('base/changed', (e) => {
+    if (e.what === 'loaded' && e.wall >= 0) loaded = true;
+  });
+  const relocate = (ctx: SimContext) => {
+    let moved = 0,
+      stashed = 0;
+    const radius = levelOf(sim)?.radius() ?? rules.radius;
+    for (let i = 0; i < W.box.length; i++) {
+      if (!W.exists[i] || !content.structures.has(W.structure[i]!)) continue;
+      const s = content.structures.get(W.structure[i]!);
+      const at = W.cell[i]!;
+      if (!keepsOffRoads(s) || !onRoad({ structure: s.id, ...at })) continue;
+      const spot = nearestSpot(s, radius, i);
+      if (spot) {
+        base.edit.move(ctx, i, spot.x, spot.z, spot.rot);
+        moved++;
+      } else {
+        base.edit.remove(ctx, i);
+        for (const c of s.cost) inventory.stash?.add(c.item, c.count, inventory.rules);
+        inventory.bump();
+        stashed++;
+      }
+    }
+    if (moved + stashed > 0) ctx.events.emit('build/relocated', { moved, stashed });
+  };
+  /** The open cell nearest home for a piece (ignoring the piece itself), off the roads, or null. */
+  const nearestSpot = (s: Structure, radius: number, self: number): Piece | null => {
+    const cells: { x: number; z: number; d: number }[] = [];
+    const r = Math.floor(radius);
+    for (let dx = -r; dx <= r; dx++)
+      for (let dz = -r; dz <= r; dz++) {
+        const d = Math.hypot(dx, dz);
+        if (d <= radius) cells.push({ x: Math.round(base.home.x) + dx, z: Math.round(base.home.z) + dz, d });
+      }
+    cells.sort((a, b) => a.d - b.d || a.x - b.x || a.z - b.z);
+    const exists = W.exists[self]!;
+    W.exists[self] = 0; // out of its own way while we look (its collider stands on the road it leaves)
+    try {
+      for (const c of cells)
+        for (const rot of [0, 1] as const) {
+          const p = { structure: s.id, x: c.x, z: c.z, rot };
+          if (!onRoad(p) && !ground(p) && mazeSafe(p, s)) return p;
+        }
+      return null;
+    } finally {
+      W.exists[self] = exists;
+    }
+  };
+
   // Before the base's repairs and movement; commands only.
   sim.addSystem(
     'build/commands',
     (ctx) => {
+      if (loaded) {
+        loaded = false;
+        relocate(ctx);
+      }
       for (const c of ctx.commands) {
         if (c.type === 'build/mode') {
           modeOpen = c.payload.open;

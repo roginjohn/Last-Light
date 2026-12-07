@@ -6,6 +6,7 @@ import { CONTENT } from '../../src/content';
 import { SAVE_VERSION } from '../../src/save';
 import { SaveFileSchema } from '../../src/save/format';
 import { migrate } from '../../src/save/migrations';
+import { WorldMap } from '../../src/world';
 
 /**
  * Saves from every shipped build (B58, ADR 0063): the envelope side, headless. Each fixture is a real
@@ -40,6 +41,29 @@ describe('save fixtures from every shipped build (B58)', () => {
     if (r.success) {
       expect(CONTENT.nights.has(r.output.night)).toBe(true);
       expect(Object.keys(r.output.game).length).toBeGreaterThanOrEqual(10);
+    }
+  });
+
+  /** B64: the home street bends round the lot; nobody who saved at home wakes up on a road. */
+  const maps = { pinewood: new WorldMap(CONTENT.maps.get('pinewood')), harbor: new WorldMap(CONTENT.maps.get('harbor')) };
+  it.each(names)('%s loads with Rook inside his walls and nothing that must stay off roads on one', (name) => {
+    const game = migrate(read(name)).game as {
+      player: { x: number; z: number };
+      base: { x: number; z: number; structure: string }[];
+    };
+    const map = maps[name.endsWith('-harbor') ? 'harbor' : 'pinewood'];
+    const walls = game.base.filter((w) => CONTENT.structures.get(w.structure).kind !== 'station');
+    const xs = walls.map((w) => w.x),
+      zs = walls.map((w) => w.z);
+    const { x, z } = game.player;
+    expect(x).toBeGreaterThan(Math.min(...xs));
+    expect(x).toBeLessThan(Math.max(...xs));
+    expect(z).toBeGreaterThan(Math.min(...zs));
+    expect(z).toBeLessThan(Math.max(...zs));
+    expect(map.roadDistance(x, z)).toBeGreaterThan(0);
+    for (const w of game.base) {
+      const kind = CONTENT.structures.get(w.structure).kind;
+      if (kind !== 'wall' && kind !== 'gate' && kind !== 'trap') expect(map.roadDistance(w.x, w.z), w.structure).toBeGreaterThan(0);
     }
   });
 });

@@ -17,7 +17,7 @@ declare module '../../core/events' {
     /** A breached wall stands again. */
     'base/wallRebuilt': { wall: number };
     /** Walls were built, upgraded or demolished (B17): views rebuild. */
-    'base/changed': { wall: number; what: 'built' | 'upgraded' | 'demolished' | 'damaged' | 'repaired' | 'loaded' };
+    'base/changed': { wall: number; what: 'built' | 'upgraded' | 'demolished' | 'damaged' | 'repaired' | 'loaded' | 'moved' };
   }
 }
 
@@ -98,6 +98,8 @@ export interface BaseHandle {
     add(ctx: SimContext, s: Structure, x: number, z: number, rot: 0 | 1): number;
     upgrade(ctx: SimContext, wall: number, s: Structure): void;
     remove(ctx: SimContext, wall: number): void;
+    /** Moves a piece to another cell, as it is (its id, HP and state stay; B64 load fix-up). */
+    move(ctx: SimContext, wall: number, x: number, z: number, rot: 0 | 1): void;
   };
 }
 
@@ -332,6 +334,15 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
         lower(i);
         walls.exists[i] = 0;
         ctx.events.emit('base/changed', { wall: i, what: 'demolished' });
+      },
+      move(ctx, i, x, z, rot) {
+        const s = content.structures.get(walls.structure[i]!);
+        const up = walls.active[i] === 1;
+        if (up) lower(i);
+        walls.box[i] = boxOf(s, x, z, rot);
+        walls.cell[i] = { x, z, rot };
+        if (up) raise(i);
+        ctx.events.emit('base/changed', { wall: i, what: 'moved' });
       },
     },
   };
