@@ -44,6 +44,12 @@ const Chance = v.pipe(v.number(), v.minValue(0), v.maxValue(1));
 /** Equipment slots (GAME_PLAN §9). Weapons go to primary (melee) or ranged by their weapon class. */
 export { EQUIP_SLOTS };
 
+/**
+ * How an item sits in Rook's hand (B63): the hand pose and carry follow the kind of item, not its id.
+ * Weapons default by class (`defaultGrip`); a holdable tool sets one. `light` is the off hand (the flashlight).
+ */
+export const GRIPS = ['blunt', 'blade', 'heavy', 'pistol', 'long', 'bow', 'throw', 'rod', 'carry', 'light'] as const;
+
 const ITEM_CATEGORIES = ['material', 'food', 'water', 'medical', 'tool', 'weapon', 'ammo', 'part', 'clothing', 'blueprint'] as const;
 
 export const ItemSchema = v.strictObject({
@@ -71,6 +77,8 @@ export const ItemSchema = v.strictObject({
   throw: v.optional(ThrowSchema),
   /** A weapon mod (B50): grip tape, nails, a scope, a silencer. */
   mod: v.optional(ModSchema),
+  /** How it's held (B63). Weapons default by class; a tool Rook can hold sets one. */
+  grip: v.optional(v.picklist(GRIPS)),
 });
 
 /** Combat stats for an item. `id` is the item's id, and that item must have category "weapon". */

@@ -419,6 +419,23 @@ function checkWeaponItems(
     for (const id of entry.mod?.fits ?? []) if (!weapons.has(id)) ref(file, index, 'mod.fits', 'weapon', id, weapons);
 }
 
+/**
+ * Grips (B63): an item that counts as a tool is held while it's used, so it needs a grip (weapons have
+ * one by class). Weapons keep weapon grips; the off-hand `light` is for a worn light with a charge.
+ */
+function checkGrips(c: Collected, issues: ContentIssue[]): void {
+  const notForWeapons = new Set(['rod', 'carry', 'light']);
+  for (const { file, index, entry } of c.items) {
+    const where = `[${index}].grip`;
+    if (entry.category === 'weapon' && entry.grip && notForWeapons.has(entry.grip))
+      issues.push({ file, where, message: `weapon "${entry.id}" can't use the "${entry.grip}" grip` });
+    else if (entry.category !== 'weapon' && entry.tool && !entry.grip)
+      issues.push({ file, where, message: `tool "${entry.id}" needs a grip: Rook holds it while he uses it` });
+    if (entry.grip === 'light' && !(entry.equip === 'tool' && entry.charge))
+      issues.push({ file, where, message: `only a worn light with a charge goes in the off hand ("light")` });
+  }
+}
+
 function checkReferences(c: Collected, issues: ContentIssue[]): void {
   const ids = (k: CollectionName) => new Set(c[k].map((e) => e.entry.id));
   const items = new Map(c.items.map((e) => [e.entry.id, e.entry]));
@@ -430,6 +447,7 @@ function checkReferences(c: Collected, issues: ContentIssue[]): void {
   };
 
   checkWeaponItems(c, items, weapons, issues, ref);
+  checkGrips(c, issues);
   checkScavenge(c, items, loot, issues);
   checkStructures(c, items, issues);
   for (const { file, index, entry } of c.zombies) ref(file, index, 'loot', 'loot table', entry.loot, loot);

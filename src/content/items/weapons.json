@@ -36,6 +36,7 @@
     "id": "fire-axe",
     "name": "Fire axe",
     "category": "weapon",
+    "grip": "heavy",
     "stack": 1,
     "weight": 2.6,
     "description": "Heavy and slow. Also chops trees.",
@@ -45,6 +46,7 @@
     "id": "slingshot",
     "name": "Slingshot",
     "category": "weapon",
+    "grip": "pistol",
     "stack": 1,
     "weight": 0.3,
     "description": "Forked stick and rubber. Pebbles cost nothing and make no sound. Staggers more than it kills."
@@ -53,6 +55,7 @@
     "id": "bow",
     "name": "Hunting bow",
     "category": "weapon",
+    "grip": "bow",
     "stack": 1,
     "weight": 1.2,
     "description": "A recurve and a quiver. Silent, strong at range; you can find most arrows again."
@@ -69,6 +72,7 @@
     "id": "pistol",
     "name": "Pistol",
     "category": "weapon",
+    "grip": "pistol",
     "stack": 1,
     "weight": 0.9,
     "description": "A police sidearm. Quick shots, but every one is heard across the block."
