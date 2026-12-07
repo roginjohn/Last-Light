@@ -9,6 +9,9 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 ### Changed
 - B62: CI runs on pull requests and by hand only, not again on the merge to `main` (roadmap decision 31).
 
+### Fixed
+- B62: photo mode no longer opens on its own after you pressed P and then backed out (Esc, a menu or P again) while it was still loading the first time.
+
 ## [1.0.0] - 2026-12-06
 The first release: everything below, B01 to B61 (B61, the audit, fixed the iPhone flicker before the tag). What's in it, the controls and the known issues are in [`docs/RELEASE_NOTES.md`](RELEASE_NOTES.md).
 

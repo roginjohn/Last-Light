@@ -11,6 +11,8 @@ import type { Screen, ScreenStack } from './screens';
 export class PhotoGate {
   private mode: PhotoMode | null = null;
   private loading = false;
+  /** Bumped to cancel an open still loading (a menu came up, P again, or close()). */
+  private ticket = 0;
   private readonly screen: Screen;
 
   constructor(
@@ -49,7 +51,9 @@ export class PhotoGate {
    */
   input(input: InputState, touch: { reset(): void } | null): boolean {
     if (this.mode && this.ui.hud.menu.peek() !== 'photo') this.close(); // another screen came up over it
-    if (!this.mode && input.wasPressed('photo')) this.open();
+    if (this.loading && (this.ui.menuOpen || input.wasPressed('photo')))
+      this.cancel(); // changed their mind
+    else if (!this.mode && input.wasPressed('photo')) this.open();
     if (this.mode) touch?.reset();
     return this.mode !== null;
   }
@@ -67,7 +71,9 @@ export class PhotoGate {
     if (this.screens.top?.id === 'settings') this.ui.toggleSettings();
     if (this.ui.menuOpen || this.ui.hud.build.peek() !== null) return;
     this.loading = true;
+    const ticket = ++this.ticket;
     void import('./photo/photoMode').then(({ createPhotoMode }) => {
+      if (ticket !== this.ticket) return; // cancelled while it loaded
       this.loading = false;
       if (this.ui.menuOpen) return; // something else opened while it loaded
       this.mode = createPhotoMode({ ...this.host(), hud: this.ui.hud, close: () => this.close() });
@@ -77,10 +83,17 @@ export class PhotoGate {
   }
 
   close(): void {
+    this.cancel();
     if (!this.mode) return;
     this.mode.dispose();
     this.mode = null;
     this.screens.remove('photo');
     this.resized();
+  }
+
+  /** Drops an open that is still loading: the player's last word wins over a slow first load. */
+  private cancel(): void {
+    this.ticket++;
+    this.loading = false;
   }
 }

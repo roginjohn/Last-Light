@@ -192,10 +192,15 @@
   - **Also recorded:** sizes, goldens (unchanged) and saves.
 - **Previews:** `?features=+name` (or `-name`) turns a feature module on or off, the same as `?flags=`. B72–B80 merge off by default, and each one's flag goes in the baseline's preview list when it merges.
 - **CI (decision 31):** pull requests and by hand only. The run on the merge to `main` is gone. The full run on 1 January 2027 is started by hand.
+- **Fix: photo mode opened after the player had backed out.** Found by the single-core e2e run (`rapidInput`). P starts loading photo mode's code the first time. If Esc, a menu or P again came before that load finished, photo mode still opened once it did, and the game paused with nobody asking. Now any of those cancels the pending open (`app/photoGate`, with a unit test that holds the load open).
 - `CURRENT_BATCH` is B62. `SAVE_VERSION` stays 2. The version stays 1.0.0.
 
 **Verified**
-- VERIFIED_PLACEHOLDER
+- Static checks (typecheck, lint, format, file sizes, dependency rules, knip, content), 940 unit tests, the build and the size budgets, in a clean clone and after the photo-mode fix.
+- Save fixtures B21–B61 load on both maps (54). The downgrade test passes. The 12 goldens are unchanged since B56.
+- The full e2e suite on one core in a clean clone (`taskset -c 0`, 1 worker; Chromium, WebKit, mobile Chromium and mobile WebKit): 236 passed and 23 skipped. One failure (`rapidInput`) was the photo-mode bug above, now fixed.
+- CI didn't start on the PR (the Actions spending limit). B62 merges on the full local gate (decision 31).
+- The PR's preview deploy passed the smoke test, 9/9.
 
 ---
 

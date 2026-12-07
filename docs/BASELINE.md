@@ -71,16 +71,16 @@ Each cell is **draw calls · triangles · script time per frame** (the game's wh
 - **One run failed and was rerun.** The browser crashed once during the first run, at late-night on High, and the scenes after it didn't run. Those were measured again in a second and third run with the same settings. `tests/baseline/perf.json` holds all 28 results.
 
 ## Sizes (`npm run size`, brotli)
-These are measured with B62 in. B62 adds 0.25 kB to startup over B61, for the kept-data code and the feed line.
+These are measured with B62 in. B62 adds 0.4 kB to startup over B61, for the kept-data code, the feed line and the photo-mode fix.
 
 | Budget | Size | Limit | Headroom |
 |---|---|---|---|
-| Startup JS | 256.95 kB | 262 kB | 5.05 kB |
-| All JS players can load | 492.08 kB | 520 kB | 27.9 kB |
+| Startup JS | 257.1 kB | 262 kB | 4.9 kB |
+| All JS players can load | 492.33 kB | 520 kB | 27.67 kB |
 | Largest lazy chunk | 8.67 kB | 12 kB | 3.3 kB |
-| Dev tools | 13.25 kB | 14 kB | 0.75 kB |
+| Dev tools | 13.26 kB | 14 kB | 0.74 kB |
 | Tile worker | 60.17 kB | 72 kB | 11.8 kB |
-| Service worker | 4.64 kB | 8 kB | 3.4 kB |
+| Service worker | 4.62 kB | 8 kB | 3.38 kB |
 | Audio | 3.4 MB | 4 MB | 0.6 MB |
 
 **Startup has 5 kB left.** Every 1.1 system loads lazily, behind its feature module, and adds nothing to startup. The intro (B65) and the companion core (B68) are the batches to watch.
