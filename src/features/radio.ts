@@ -1,5 +1,4 @@
 import type { FeatureModule } from '../app/featureModule';
-import { BuildKit, supplyCrate } from '../assets';
 import { getBase } from '../sim/base';
 import { getInventory } from '../sim/inventory';
 import { playerOf } from '../sim/player';
@@ -36,8 +35,7 @@ export const radio: FeatureModule = {
     let views: typeof RadioViews | null = null;
     void import('./views/radioView').then((m) => (views = m));
     let fx: ReturnType<typeof RadioRender.createRadioFx> | null = null;
-    const kit = new BuildKit('radio-visuals');
-    void import('../render/features/radio').then((m) => (fx = m.createRadioFx(scene, radio, groundHeight, () => supplyCrate(kit))));
+    void import('../render/features/radio').then((m) => (fx = m.createRadioFx(scene, radio, groundHeight)));
 
     const feed = (text: string) => hud.pushFeed(text, '', performance.now() / 1000);
     const itemName = (id: string) => (content.items.has(id) ? content.items.get(id).name : id);

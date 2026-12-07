@@ -7,7 +7,7 @@ import { claimHand, gripOf } from '../player/held';
 import { modifiersOf } from '../progression/modifiers';
 import { MOVEMENT_ORDER, type Simulation } from '../simulation';
 import { ToolHand } from './toolHand';
-import { Container, moveStack, quickMove, type ItemRules, type Stack } from './containers';
+import { Container, forceAdd, moveStack, quickMove, type ItemRules, type Stack } from './containers';
 
 const SIDE_ORDER = ['vehicle', 'outpost']; // the side pane's sources, first wins (B38)
 
@@ -26,7 +26,9 @@ export type InventoryOp =
   /** Swap (touch button, X key): wield the next weapon, in quickbar order, then any other in the backpack. */
   | { kind: 'cycle' }
   /** Binds quickbar key 1–5 to an item ("" clears it). */
-  | { kind: 'bind'; key: number; item: string };
+  | { kind: 'bind'; key: number; item: string }
+  /** Debug only (tests, B63): `count` of an item into the backpack (making room when it's full). */
+  | { kind: 'debugGive'; item: string; count: number };
 
 declare module '../../core/commands' {
   interface GameCommandMap {
@@ -214,14 +216,14 @@ export function registerInventory(
     return changed;
   };
 
+  /** Quickbar key 1–5 to an item ("" clears it). */
+  const bind = (key: number, item: string): boolean =>
+    key >= 1 && key <= 5 && (!item || items.has(item)) && quickbar.splice(key - 1, 1, item).length === 1;
   const dispatch = (op: InventoryOp): boolean => {
-    if (op.kind === 'bind') {
-      if (op.key < 1 || op.key > 5 || (op.item && !items.has(op.item))) return false;
-      quickbar[op.key - 1] = op.item;
-      return true;
-    }
+    if (op.kind === 'bind') return bind(op.key, op.item);
     if (op.kind === 'select') return select(op.key);
     if (op.kind === 'cycle') return cycle();
+    if (op.kind === 'debugGive') return items.has(op.item) && forceAdd(backpack, op.item, op.count, rules, durabilityOf(op.item));
     const from = container(op.from);
     if (!from || !usable(from)) return false;
     if (op.kind === 'move') {

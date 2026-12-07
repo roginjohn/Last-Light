@@ -71,6 +71,16 @@ export class Animator {
     this.clips = new Map(actions.map((c) => [c.id, c]));
   }
 
+  /** Adds clips that load later (B63: the use clips come in a chunk after startup). */
+  addClips(clips: readonly Clip[]): void {
+    for (const c of clips) this.clips.set(c.id, c);
+  }
+
+  /** Whether a clip can be played. */
+  has(id: string): boolean {
+    return this.clips.has(id);
+  }
+
   /** Ground speed (m/s) and whether crouched. */
   setLocomotion(speed: number, crouched: boolean): void {
     this.targetSpeed = Math.max(0, speed);

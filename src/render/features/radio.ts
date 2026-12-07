@@ -1,4 +1,7 @@
 import * as THREE from 'three';
+import { radioBench, supplyCrate } from '../../assets/builders/stations';
+import { BuildKit } from '../../assets/kit';
+import { addPieceModels } from './base';
 import type { Radio } from '../../sim/radio';
 
 /** How long the crate takes to come down (s) and from how high (m). */
@@ -14,20 +17,16 @@ export interface RadioFx {
 
 /**
  * The supply drop on screen (B25): the crate falls in under its parachute when it lands, and a red
- * smoke column rises from it (seen from far off) until it's emptied. The crate's model comes from
- * the startup bundle through `crate` (this chunk shares nothing with it but three.js).
+ * smoke column rises from it (seen from far off) until it's emptied. The radio bench's model comes
+ * with this chunk too (B63: out of startup).
  */
-export function createRadioFx(
-  scene: THREE.Scene,
-  radio: Radio,
-  groundHeight: (x: number, z: number) => number,
-  crate: () => THREE.Object3D,
-): RadioFx {
+export function createRadioFx(scene: THREE.Scene, radio: Radio, groundHeight: (x: number, z: number) => number): RadioFx {
+  addPieceModels({ radio: radioBench });
   const root = new THREE.Group();
   root.name = 'radio-fx';
   root.visible = false;
   scene.add(root);
-  const model = crate();
+  const model = supplyCrate(new BuildKit('radio-visuals'));
   root.add(model);
 
   const smokeMat = new THREE.MeshBasicMaterial({ color: '#d0503c', transparent: true, opacity: 0.45, depthWrite: false });

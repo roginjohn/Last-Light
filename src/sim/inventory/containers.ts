@@ -111,6 +111,12 @@ const valid = (c: Container, slot: number) => Number.isInteger(slot) && slot >= 
  * - onto a different item: the two whole stacks swap, if each may sit in the other's slot
  * Returns how many moved (0 = nothing changed).
  */
+/** Debug only (tests): adds an item; when the container is full, its last slot's stack is thrown away to make room. */
+export function forceAdd(c: Container, item: string, count: number, rules: ItemRules, durability: number): boolean {
+  if (c.slots.every(Boolean)) c.slots[c.slots.length - 1] = null;
+  return c.add(item, count, rules, durability) < count;
+}
+
 export function moveStack(from: Container, fromSlot: number, to: Container, toSlot: number, rules: ItemRules, count?: number): number {
   if (!valid(from, fromSlot) || !valid(to, toSlot) || (from === to && fromSlot === toSlot)) return 0;
   const src = from.slots[fromSlot];

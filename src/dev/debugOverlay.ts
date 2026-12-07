@@ -41,6 +41,8 @@ export interface DebugApi {
   tideKit(): void;
   /** B48: Rook beside a signature site's point, or outside its front door. */
   siteGo(site: string, point?: string): void;
+  /** B63: `count` of an item into the backpack, bound to quickbar key `key` (1–5) when given. */
+  give(item: string, count?: number, key?: number): void;
   /** B50: that ranged weapon raised in Rook's hand, `ammo` rounds and one of each throwable. */
   arsenalKit(weapon: string, ammo?: number): void;
   /** B49: the shipyard's next stage, started and done for nothing (the last launches the trawler). */

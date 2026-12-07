@@ -1,25 +1,5 @@
 import * as THREE from 'three';
-import {
-  barbedWire,
-  barricade,
-  barricadeRubble,
-  batteryBank,
-  BuildKit,
-  floodlight,
-  gardenBed,
-  garageLift,
-  dockSlip,
-  bunk,
-  generator,
-  kitchen,
-  radioBench,
-  smoker,
-  sawhorse,
-  solarPanel,
-  spikeStrip,
-  tripwire,
-  workbench,
-} from '../../assets';
+import { barricade, barricadeRubble, BuildKit, kitchen, sawhorse, workbench } from '../../assets';
 import type { Structure } from '../../content/schemas';
 import { Rng } from '../../core/rng';
 import { MAX_WALLS, type BaseHandle } from '../../sim/base';
@@ -40,26 +20,14 @@ type PieceModel = NonNullable<Structure['model']>;
 type PieceBuilder = (k: BuildKit, depth: number) => THREE.Object3D;
 /**
  * Every piece that isn't a wall or gate draws its own model (stations B18; power, lights and traps
- * B23). The farm's pieces (B42) come with the farming chunk after startup (`addPieceModels`); until
- * then such a piece shows as a plain slab.
+ * B23, whose models come with the power chunk since B63). The farm's pieces (B42) come with the farming chunk after startup (`addPieceModels`), the
+ * workshop and station pieces (B63) with their features' chunks; until then such a piece shows as a
+ * plain slab.
  */
 const PIECE_MODELS: Partial<Record<PieceModel, PieceBuilder>> = {
   workbench,
   sawhorse,
   kitchen,
-  radio: radioBench,
-  smoker,
-  generator,
-  solar: solarPanel,
-  battery: batteryBank,
-  floodlight,
-  spikes: spikeStrip,
-  barbed: barbedWire,
-  tripwire,
-  bed: gardenBed,
-  garage: garageLift,
-  dock: dockSlip,
-  bunk,
 };
 
 let modelsAdded = 0;

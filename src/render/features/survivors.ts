@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { BuildKit, character, type CharacterRig } from '../../assets';
+import { bunk } from '../../assets/builders/stations';
 import { disposeObject } from '../dispose';
+import { addPieceModels } from './base';
 import { skinRig, type SkinnedRig } from '../skinnedRig';
 
 /** One figure to draw: where, which way it walks, and the pill over its head (empty: none). */
@@ -32,6 +34,7 @@ interface Live {
  * bunk, with a pill over their head ("Mara · repairing a wall"). The caller at a distress site too.
  */
 export function createSurvivorFx(scene: THREE.Scene, overlay: HTMLElement, groundHeight: (x: number, z: number) => number) {
+  addPieceModels({ bunk }); // the bunk's model comes with this chunk (B63: out of startup)
   const kit = new BuildKit('survivors');
   const live = new Map<string, Live>();
   const v = new THREE.Vector3();

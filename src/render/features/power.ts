@@ -1,4 +1,15 @@
 import * as THREE from 'three';
+import {
+  barbedWire,
+  batteryBank,
+  floodlight,
+  FLOODLIGHT_HEIGHT,
+  generator,
+  solarPanel,
+  spikeStrip,
+  tripwire,
+} from '../../assets/builders/power';
+import { addPieceModels } from './base';
 import type { BaseHandle } from '../../sim/base';
 import type { Power } from '../../sim/power';
 import type { Traps } from '../../sim/traps';
@@ -29,9 +40,18 @@ export function createPowerVisuals(
   preset: QualityPreset,
   groundHeight: (x: number, z: number) => number,
   radius: (wall: number) => number,
-  /** Where a floodlight's lamp is (the builder's FLOODLIGHT_HEIGHT; passed in so this lazy chunk shares nothing with startup). */
-  lampHeight: number,
 ): PowerVisuals {
+  // The power and trap pieces' models come with this chunk (B63: out of startup).
+  addPieceModels({
+    generator,
+    solar: solarPanel,
+    battery: batteryBank,
+    floodlight,
+    spikes: spikeStrip,
+    barbed: barbedWire,
+    tripwire,
+  });
+  const lampHeight = FLOODLIGHT_HEIGHT;
   const W = base.walls;
   const root = new THREE.Group();
   root.name = 'power';

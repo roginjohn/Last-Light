@@ -23,7 +23,7 @@ export function wieldables(content: Content): string[] {
 }
 
 /** What Rook's hands are doing (B63). */
-export type HeldKind = 'empty' | 'melee' | 'ranged' | 'tool' | 'rod' | 'vehicle';
+type HeldKind = 'empty' | 'melee' | 'ranged' | 'tool' | 'rod' | 'vehicle';
 
 /** One answer to "what is he holding?", read by the renderer, the HUD and tests. */
 export interface Held {

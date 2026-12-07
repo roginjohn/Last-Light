@@ -23,20 +23,4 @@ export { slipway, boatShed } from './builders/yard';
 export { siteBuilding } from './builders/sites';
 export { attachItem, character, JOINT_NAMES, rigJoints, type CharacterKind, type CharacterRig } from './builders/characters';
 export { crowbar } from './builders/items';
-export {
-  barricade,
-  barricadeRubble,
-  backpack,
-  workbench,
-  sawhorse,
-  kitchen,
-  radioBench,
-  garageLift,
-  dockSlip,
-  bunk,
-  supplyCrate,
-  smoker,
-  gardenBed,
-  fishingRod,
-} from './builders/structures';
-export { generator, solarPanel, batteryBank, floodlight, spikeStrip, barbedWire, tripwire, FLOODLIGHT_HEIGHT } from './builders/power';
+export { barricade, barricadeRubble, backpack, workbench, sawhorse, kitchen } from './builders/structures';

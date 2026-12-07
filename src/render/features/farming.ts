@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { compostBin, fieldPlot, greenhouse, oilPress, scarecrow, seedStore, sprinkler } from '../../assets/builders/farm';
+import { gardenBed } from '../../assets/builders/stations';
 import type { BaseHandle } from '../../sim/base';
 import type { Farming } from '../../sim/farming';
 import { addPieceModels } from './base';
@@ -55,6 +56,7 @@ export function createFarmingFx(
 ): { update(dt: number): void } {
   // The farm's pieces (B42) are drawn by the base's renderer once they're here.
   addPieceModels({
+    bed: gardenBed,
     field: fieldPlot,
     greenhouse,
     compost: compostBin,

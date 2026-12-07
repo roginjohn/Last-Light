@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { BuildKit } from '../../assets/kit';
+import { dockSlip, garageLift } from '../../assets/builders/workshop';
 import type { Garage } from '../../sim/garage';
 import { disposeObject } from '../dispose';
 import { bakeStatic } from '../staticBatch';
+import { addPieceModels } from './base';
 import { vehicleModel } from './vehicleModel';
 
 export interface GarageFx {
@@ -19,6 +21,7 @@ const RUST = '#6d5a48';
  * when the donors change.
  */
 export function createGarageFx(scene: THREE.Scene, garage: Garage, groundHeight: (x: number, z: number) => number): GarageFx {
+  addPieceModels({ garage: garageLift, dock: dockSlip }); // the workshop's pieces (B63: out of startup)
   const root = new THREE.Group();
   root.name = 'garage-fx';
   scene.add(root);
