@@ -198,7 +198,7 @@
 - **Contrast at midnight, no flashlight** (look-dev, Medium): Rook 3.3:1 (was 1.2:1), a walker 4.2:1 (was 1.0:1), the near fence 2.3:1; each ≥ 2:1 required, and Low is the same within a few per cent.
 - The first 12 goldens are unchanged (a clear day is exactly neutral); 24 in all now. Before/after captures on Low and Medium (20:06, midnight, flashlight) were reviewed before merging.
 - Startup 261.29 of 262 kB (+2.73 kB over B65; 0.71 kB left, so B67 needs a trim or a decision before it adds to startup), all JS 517.09 of 520 kB, largest lazy chunk 8.78 of 12 kB, dev tools 13.92 of 14 kB.
-- **Frame cost:** PERF_PLACEHOLDER
+- **Frame cost** (`tools/perf/measure.mjs`, main against B66 on the same machine): draws on Medium +3 at home-day (2 mist layers and particles at that hour), −1 to +5 at night (particles, the beam, and fence/road materials split from untagged ones of the same colour, 0–2 a tile); Mobile +0 to +5; High +8 to +19, most at golden hour (shafts and 4 mist layers, High only). Triangles unchanged. Every scene is inside its tier's draw budget (highest: Mobile 104 of 120, Medium 111 of 150, High 216 of 250). The CPU cost of the grade and atmosphere update is 1–2 µs a frame. `--breakdown` found the first cut drawing four mist planes at 1% opacity on rainy nights; mist now hides when it's too faint to see, and Medium has two layers. The GPU here is software, so the 1 ms Medium check needs a device: `?bench=1` on a mid-range phone at 20:06 and at dawn in fog, against main.
 - E2E_PLACEHOLDER
 
 ---
