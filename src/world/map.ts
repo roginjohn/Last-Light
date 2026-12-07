@@ -1,7 +1,8 @@
 import { fbm2 } from '../core/noise';
 import { mapTiles } from '../content/assemble';
-import type { MapDef, Road, TileDef } from '../content/schemas';
+import type { MapDef, StraightRoad, TileDef } from '../content/schemas';
 import { Decks } from './decks';
+import { centreLine, clipLine, isStraight, lineDistance, type Pt } from '../core/roadLine';
 import { Water } from './water';
 
 /** A tile placed on the map: its definition and world bounds (min inclusive, max exclusive). */
@@ -16,8 +17,11 @@ export interface Tile {
   readonly maxZ: number;
 }
 
-/** The part of a map road inside one tile (same fields as a road; it's built as one). */
-export type RoadPiece = Road;
+/**
+ * The part of a map road inside one tile: a straight road's piece has a straight road's fields; a
+ * road with a path (B64) gives the run of its centre line inside the tile.
+ */
+export type RoadPiece = StraightRoad | { path: Pt[]; width: number };
 
 const smooth = (t: number): number => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
@@ -50,9 +54,12 @@ export class WorldMap {
     this.water = new Water(def.water);
     this.decks = new Decks(def.decks, (x, z) => this.height(x, z));
     this.ids = new Map(this.tiles.map((t) => [t.id, t]));
+    this.lines = def.roads.map(centreLine);
     this.kits = new Map(def.kits.map((k) => [k.id, k]));
   }
   private readonly ids: Map<string, Tile>;
+  /** Each road's centre line (B64), in `def.roads` order. */
+  readonly lines: readonly Pt[][];
   private readonly kits: Map<string, MapDef['kits'][number]>;
 
   get home(): Tile {
@@ -107,7 +114,7 @@ export class WorldMap {
   height(x: number, z: number): number {
     const h = this.def.height;
     let flat = 1;
-    for (const r of this.def.roads) flat = Math.min(flat, smooth(roadDistance(r, x, z) / h.blend));
+    for (let i = 0; i < this.lines.length; i++) flat = Math.min(flat, smooth(this.roadDistanceOf(i, x, z) / h.blend));
     for (const f of h.flats) flat = Math.min(flat, smooth((Math.hypot(x - f.x, z - f.z) - f.r) / h.blend));
     // Flat at the map's edge too, where it meets the backdrop's ground.
     const b = this.bounds;
@@ -163,31 +170,42 @@ export class WorldMap {
   /** The pieces of the map's roads inside a tile. */
   roadsIn(t: Tile): RoadPiece[] {
     const out: RoadPiece[] = [];
-    for (const r of this.def.roads) {
+    this.def.roads.forEach((r, i) => {
+      if (!isStraight(r)) {
+        for (const path of clipLine(this.lines[i] ?? [], t.minX, t.minZ, t.maxX, t.maxZ)) out.push({ path, width: r.width });
+        return;
+      }
       const [from, to] = r.axis === 'x' ? [t.minX, t.maxX] : [t.minZ, t.maxZ];
       const across = r.axis === 'x' ? r.z : r.x;
       const [lo, hi] = r.axis === 'x' ? [t.minZ, t.maxZ] : [t.minX, t.maxX];
-      if (across < lo || across >= hi) continue;
+      if (across < lo || across >= hi) return;
       const centre = r.axis === 'x' ? r.x : r.z;
       const a = Math.max(from, centre - r.len / 2),
         b = Math.min(to, centre + r.len / 2);
-      if (b - a < 0.01) continue;
+      if (b - a < 0.01) return;
       const mid = (a + b) / 2;
       out.push({ ...r, len: b - a, x: r.axis === 'x' ? mid : r.x, z: r.axis === 'x' ? r.z : mid });
-    }
+    });
     return out;
   }
 
   /** Metres from a point to the nearest road edge (negative on the road). */
   roadDistance(x: number, z: number): number {
     let d = Infinity;
-    for (const r of this.def.roads) d = Math.min(d, roadDistance(r, x, z));
+    for (let i = 0; i < this.lines.length; i++) d = Math.min(d, this.roadDistanceOf(i, x, z));
     return d;
+  }
+
+  /** Metres from a point to one road's edge (negative on it), by its index in `def.roads`. */
+  roadDistanceOf(i: number, x: number, z: number): number {
+    const r = this.def.roads[i];
+    if (!r) return Infinity;
+    return isStraight(r) ? roadDistance(r, x, z) : lineDistance(this.lines[i] ?? [], r.width / 2, x, z);
   }
 }
 
-/** Distance from a point to a road's edge (negative inside it). */
-function roadDistance(r: Road, x: number, z: number): number {
+/** Distance from a point to a straight road's edge (negative inside it). */
+function roadDistance(r: StraightRoad, x: number, z: number): number {
   const [hl, hw] = [r.len / 2, r.width / 2];
   const [a, c] = r.axis === 'x' ? [Math.abs(x - r.x) - hl, Math.abs(z - r.z) - hw] : [Math.abs(z - r.z) - hl, Math.abs(x - r.x) - hw];
   return a > 0 ? Math.hypot(a, Math.max(c, 0)) : c;

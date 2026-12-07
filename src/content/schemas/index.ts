@@ -476,7 +476,7 @@ export {
   type TileDef,
   type Prop,
   type PropKind,
-  type Road,
+  type StraightRoad,
   type WaterDef,
   type PierDef,
   type KitProp,

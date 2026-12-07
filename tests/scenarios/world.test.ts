@@ -7,6 +7,7 @@ import { buildTile } from '../../src/render/world/tileBuilder';
 import { packTile, unpackTile } from '../../src/render/world/packTile';
 import { TileStreamer, type TileSource } from '../../src/render/world/streaming';
 import { World, type Tile } from '../../src/world';
+import { lotOf } from '../../src/world/roadLogic';
 import { validateWorld, type WorldPoints } from '../../src/world/validate';
 
 const world = new World(CONTENT);
@@ -24,6 +25,7 @@ const points: WorldPoints = {
     ...base.spawnPoints.map((p) => ({ x: p.x, z: p.z, r: p.radius, label: `spawn point ${p.id}` })),
     ...CONTENT.balance.radio.drop.sites.map((d) => ({ x: d.x, z: d.z, r: 1, label: `supply drop at ${d.name}` })),
   ],
+  lots: [lotOf(base.id, base.walls)],
 };
 const checks = CONTENT.balance.world.checks;
 
@@ -86,6 +88,20 @@ describe('the map (B22)', () => {
 describe('the world checks (B22)', () => {
   it('pass on Pinewood: footprints, road lanes, home, crossings, every site and spawn point reachable', () => {
     expect(validateWorld(world, boxes, points, checks)).toEqual([]);
+  });
+
+  it('catch a road that ends at the compound, and one that ends with nowhere to go (B64)', () => {
+    const def = map.def;
+    const stub = { x: 21.5, z: 0, len: 3, width: 7, axis: 'x' as const }; // 1.0's street, up to x 23
+    const lonely = { x: 0, z: -190, len: 10, width: 7, axis: 'x' as const }; // in the forest, trees all round
+    const w = new World({
+      ...CONTENT,
+      maps: { ...CONTENT.maps, get: () => ({ ...def, roads: [...def.roads, stub, lonely] }) },
+    } as unknown as typeof CONTENT);
+    const issues = validateWorld(w, boxes, points, checks).filter((i) => i.check === 'ends');
+    expect(issues.some((i) => i.message.includes('pinewood-home lot'))).toBe(true);
+    expect(issues.some((i) => i.message.includes('(5.0, -190.0) with nowhere to go'))).toBe(true);
+    expect(issues).toHaveLength(4); // the stub: against the lot and boxed in; both ends of the lonely road
   });
 
   it('catch a car parked across the road', () => {

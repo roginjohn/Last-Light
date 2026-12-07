@@ -112,6 +112,11 @@ const KitSchema = v.strictObject({
   grass: NonNegative,
   /** The ground's look: meadow, or paved city blocks and quays (B52, Harbor City). */
   ground: v.optional(v.picklist(['grass', 'paved']), 'grass'),
+  /**
+   * What stands along the map's edge where a tile of this kit meets it (B64): fallen trees, a farm
+   * fence or a quarantine fence. Unset: a quarantine fence on paved kits, fallen trees elsewhere.
+   */
+  edge: v.optional(v.picklist(['trees', 'fence', 'quarantine'])),
   scatter: v.optional(v.array(ScatterSchema), []),
   /** Hand-dressed props in tile-local metres (B31). */
   props: v.optional(v.array(KitPropSchema), []),
@@ -126,7 +131,7 @@ const TileSchema = v.strictObject({
 });
 export type TileDef = v.InferOutput<typeof TileSchema>;
 
-const RoadSchema = v.strictObject({
+const StraightRoadSchema = v.strictObject({
   /** Centre of the road. */
   x: v.number(),
   z: v.number(),
@@ -135,7 +140,17 @@ const RoadSchema = v.strictObject({
   /** The direction it runs. */
   axis: v.picklist(['x', 'z']),
 });
-export type Road = v.InferOutput<typeof RoadSchema>;
+/**
+ * A road that follows a path (B64): its centre line through these points, each corner rounded to
+ * `radius` metres (less where the legs are too short for it).
+ */
+const PathRoadSchema = v.strictObject({
+  path: v.pipe(v.array(Point), v.minLength(2)),
+  radius: v.optional(NonNegative, 0),
+  width: Positive,
+});
+const RoadSchema = v.union([StraightRoadSchema, PathRoadSchema]);
+export type StraightRoad = v.InferOutput<typeof StraightRoadSchema>;
 
 /**
  * Water bodies (B26, GAME_PLAN §4.3): each has its own surface level, and the ground is carved below

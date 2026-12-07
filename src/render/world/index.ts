@@ -17,6 +17,8 @@ export class WorldModels {
   private readonly source: WorkerTileSource;
   private readonly backdrop: THREE.Group;
   private water: WaterView | null = null;
+  private edges: THREE.Group | null = null;
+  private disposed = false;
   private last = 0;
   private readonly cutaways = new Cutaways();
   private seen = -1;
@@ -29,7 +31,13 @@ export class WorldModels {
     );
     this.backdrop = buildBackdrop(map, map.def.seed);
     scene.add(this.backdrop);
-    // Lakes and rivers (B26) load in their own chunk just after startup.
+    // The barriers along the map's edge (B64) and the lakes and rivers (B26) load in their own
+    // chunks just after startup.
+    void import('./edges').then((m) => {
+      if (this.disposed) return;
+      this.edges = m.buildEdges(map, map.def.seed);
+      scene.add(this.edges);
+    });
     if (map.water.list.length > 0) void import('./water').then((m) => (this.water = m.createWater(scene, map, waves)));
   }
 
@@ -61,11 +69,14 @@ export class WorldModels {
   }
 
   dispose(): void {
+    this.disposed = true;
     this.streamer.dispose();
     this.water?.dispose();
-    this.backdrop.removeFromParent();
-    this.backdrop.traverse((o) => {
-      if ('geometry' in o) (o as THREE.Mesh).geometry.dispose();
-    });
+    for (const g of [this.backdrop, this.edges]) {
+      g?.removeFromParent();
+      g?.traverse((o) => {
+        if ('geometry' in o) (o as THREE.Mesh).geometry.dispose();
+      });
+    }
   }
 }

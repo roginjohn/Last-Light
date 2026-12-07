@@ -1,3 +1,4 @@
+import { centreLine } from '../core/roadLine';
 import { CONTENT } from '../content';
 import type { MapDef, PropKind } from '../content/schemas';
 import { MapDraft } from './mapDraft';
@@ -215,10 +216,12 @@ function drawMap(g: CanvasRenderingContext2D, d: MapDef, draft: MapDraft): void 
         g.strokeRect(col * CELL + 2, row * CELL + 2, CELL - 4, CELL - 4);
       }
     }
-  g.fillStyle = 'rgba(60,62,66,.85)';
+  g.strokeStyle = 'rgba(60,62,66,.85)';
   for (const r of d.roads) {
-    const [w, h] = r.axis === 'x' ? [r.len, r.width] : [r.width, r.len];
-    g.fillRect(px(r.x - w / 2), pz(r.z - h / 2), w * m, h * m);
+    g.lineWidth = r.width * m;
+    g.beginPath();
+    centreLine(r).forEach((p, i) => (i ? g.lineTo(px(p.x), pz(p.z)) : g.moveTo(px(p.x), pz(p.z))));
+    g.stroke();
   }
   g.strokeStyle = g.fillStyle = 'rgba(70,130,180,.9)';
   for (const river of d.water.rivers) {

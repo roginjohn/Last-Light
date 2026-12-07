@@ -666,7 +666,8 @@
               "kind": "trash"
             }
           }
-        ]
+        ],
+        "edge": "quarantine"
       },
       {
         "id": "docks",
@@ -860,7 +861,8 @@
         "id": "harbor",
         "name": "the harbor",
         "grass": 0,
-        "scatter": []
+        "scatter": [],
+        "edge": "quarantine"
       },
       {
         "id": "rooftop-yard",

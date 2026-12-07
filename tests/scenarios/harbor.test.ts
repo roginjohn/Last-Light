@@ -16,6 +16,7 @@ import { enableSiege } from '../../src/sim/siege';
 import { Simulation } from '../../src/sim/simulation';
 import { registerClock } from '../../src/sim/time';
 import { World, type Tile } from '../../src/world';
+import { lotOf } from '../../src/world/roadLogic';
 import { validateWorld, type WorldPoints } from '../../src/world/validate';
 
 /** Harbor City (B52, GAME_PLAN §17): the second campaign, played with its overlay over the base balance. */
@@ -75,7 +76,8 @@ describe('Harbor City (B52): the map', () => {
       ...H.balance.grid!.substations.map((s) => ({ x: s.x, z: s.z, r: 2, label: s.name })),
       ...map.def.ziplines.map((z) => ({ x: z.from.x, z: z.from.z, r: 0.5, label: `zipline ${z.id}` })),
     ];
-    expect(validateWorld(world, boxes, { home: base.home, targets }, H.balance.world.checks)).toEqual([]);
+    const lots = [lotOf(base.id, base.walls)];
+    expect(validateWorld(world, boxes, { home: base.home, targets, lots }, H.balance.world.checks)).toEqual([]);
   }, 60_000);
 
   it('nothing a player needs is under water; boats launch from the harbor', () => {
