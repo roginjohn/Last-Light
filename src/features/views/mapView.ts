@@ -1,3 +1,4 @@
+import { centreLine } from '../../core/roadLine';
 import type { Content } from '../../content';
 import { mapTiles } from '../../content/assemble';
 import type { MapBase, MapPin } from '../../ui/map/types';
@@ -71,7 +72,7 @@ export function mapBase(content: Content, home: { x: number; z: number }): MapBa
     size: def.tileSize,
     origin: def.origin,
     tiles,
-    roads: def.roads.map(({ x, z, len, width, axis }) => ({ x, z, len, width, axis })),
+    roads: def.roads.map((r) => ({ points: centreLine(r), width: r.width })),
     rivers: def.water.rivers.map((r) => ({ points: r.points, width: r.width })),
     lakes: def.water.lakes.map(({ x, z, rx, rz, rot, islands }) => ({ x, z, rx, rz, rot, islands })),
     regions: def.water.regions.map((r) => ({ points: r.points, islands: r.islands.map((i) => ({ points: i.points })) })),

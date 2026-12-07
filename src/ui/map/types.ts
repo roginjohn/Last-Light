@@ -7,7 +7,8 @@ export interface MapBase {
   origin: { x: number; z: number };
   /** Row by row: each tile's place name and fill colour. */
   tiles: { name: string; color: string }[];
-  roads: { x: number; z: number; len: number; width: number; axis: 'x' | 'z' }[];
+  /** Each road's centre line (straight roads have two points; B64's curves more) and width. */
+  roads: { points: { x: number; z: number }[]; width: number }[];
   rivers: { points: { x: number; z: number }[]; width: number }[];
   lakes: { x: number; z: number; rx: number; rz: number; rot: number; islands: { x: number; z: number; r: number }[] }[];
   /** The sea, the marsh, flooded towns (B33), with their islands. */

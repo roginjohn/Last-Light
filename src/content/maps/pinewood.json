@@ -37,18 +37,33 @@
     },
     "roads": [
       {
-        "x": -120.5,
+        "x": -122.25,
         "z": 0,
-        "len": 287,
+        "len": 283.5,
         "width": 7,
         "axis": "x"
       },
       {
-        "x": 112.25,
-        "z": 0,
-        "len": 150.5,
-        "width": 7,
-        "axis": "x"
+        "path": [
+          {
+            "x": 19.5,
+            "z": 16
+          },
+          {
+            "x": 38,
+            "z": 16
+          },
+          {
+            "x": 52,
+            "z": 0
+          },
+          {
+            "x": 187.5,
+            "z": 0
+          }
+        ],
+        "radius": 12,
+        "width": 7
       },
       {
         "x": 16,
@@ -73,8 +88,8 @@
       },
       {
         "x": -168,
-        "z": 30,
-        "len": 120,
+        "z": 55.5,
+        "len": 171,
         "width": 7,
         "axis": "z"
       },
@@ -449,7 +464,8 @@
         "id": "street",
         "grass": 60,
         "scatter": [],
-        "name": "Pinewood Street"
+        "name": "Pinewood Street",
+        "edge": "quarantine"
       },
       {
         "id": "outskirts",
@@ -492,7 +508,8 @@
             "roadMargin": 3
           }
         ],
-        "name": "Pinewood outskirts"
+        "name": "Pinewood outskirts",
+        "edge": "quarantine"
       },
       {
         "id": "forest",
@@ -578,7 +595,8 @@
             "scale": [0.8, 1.2]
           }
         ],
-        "name": "Open fields"
+        "name": "Open fields",
+        "edge": "fence"
       },
       {
         "id": "meadow",
@@ -617,7 +635,8 @@
             "scale": [0.8, 1.2],
             "roadMargin": 3
           }
-        ]
+        ],
+        "edge": "fence"
       },
       {
         "id": "town",
@@ -861,7 +880,8 @@
               "kind": "crate"
             }
           }
-        ]
+        ],
+        "edge": "quarantine"
       },
       {
         "id": "town-centre",
@@ -1035,7 +1055,8 @@
             "z": 4,
             "rot": 0.3
           }
-        ]
+        ],
+        "edge": "quarantine"
       },
       {
         "id": "gas-stop",
@@ -1319,7 +1340,8 @@
               "kind": "trash"
             }
           }
-        ]
+        ],
+        "edge": "quarantine"
       },
       {
         "id": "clinic",
@@ -1628,7 +1650,8 @@
               "dx": -2.6
             }
           }
-        ]
+        ],
+        "edge": "fence"
       },
       {
         "id": "farmland",
@@ -1904,7 +1927,8 @@
               "kind": "crate"
             }
           }
-        ]
+        ],
+        "edge": "fence"
       },
       {
         "id": "quarry",
@@ -2825,7 +2849,8 @@
             "chance": 0.6,
             "wet": true
           }
-        ]
+        ],
+        "edge": "quarantine"
       },
       {
         "id": "police",
@@ -3453,13 +3478,13 @@
           },
           {
             "kind": "slab",
-            "x": 23.5,
+            "x": 22.25,
             "z": -1,
             "o": {
-              "w": 3.2,
-              "d": 2.4,
-              "color": "#7A6A52",
-              "y": 0.015
+              "w": 5.5,
+              "d": 2.6,
+              "color": "#9A9284",
+              "y": 0.02
             }
           },
           {
@@ -3477,6 +3502,23 @@
             "o": {
               "size": 0.7
             }
+          },
+          {
+            "kind": "mailbox",
+            "x": 20.9,
+            "z": -2.9,
+            "rot": 1.5708
+          },
+          {
+            "kind": "shed",
+            "x": 21.6,
+            "z": -4.6
+          },
+          {
+            "kind": "utility-van",
+            "x": 21.8,
+            "z": 5.2,
+            "rot": 1.5708
           }
         ]
       },
@@ -3542,7 +3584,7 @@
           },
           {
             "kind": "crate",
-            "x": 47,
+            "x": 57,
             "z": 6.8,
             "rot": 0.3,
             "o": {
@@ -3551,7 +3593,7 @@
           },
           {
             "kind": "crate",
-            "x": 47.8,
+            "x": 57.8,
             "z": 7.3,
             "rot": -0.2,
             "o": {
@@ -3569,9 +3611,9 @@
           },
           {
             "kind": "lamp-post",
-            "x": 44,
-            "z": 4.4,
-            "rot": 1.5708
+            "x": 48.5,
+            "z": 12.5,
+            "rot": -0.85
           },
           {
             "kind": "trash",
@@ -3614,6 +3656,22 @@
             "z": 3.4,
             "o": {
               "color": "#4A5A44"
+            }
+          },
+          {
+            "kind": "garden-bed",
+            "x": 28,
+            "z": 7,
+            "o": {
+              "len": 3
+            }
+          },
+          {
+            "kind": "garden-bed",
+            "x": 32.2,
+            "z": 7,
+            "o": {
+              "len": 3
             }
           }
         ]

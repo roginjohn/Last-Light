@@ -72,19 +72,19 @@ Each cell is **draw calls · triangles · script time per frame** (the game's wh
 - **One run failed and was rerun.** The browser crashed once during the first run, at late-night on High, and the scenes after it didn't run. Those were measured again in a second and third run with the same settings. `tests/baseline/perf.json` holds all 28 results.
 
 ## Sizes (`npm run size`, brotli)
-These are measured with B63 in. B63 takes 0.34 kB off startup: the held models load after startup, and the late-game piece models (garage lift, dock slip, radio bench, bunk, smoker, garden bed, supply crate, the power pieces) moved from startup into their features' chunks. B62 had added 0.4 kB over B61.
+These are measured with B64 in. B64 adds 1.36 kB to startup over B63: the road centre-line maths that the world, its terrain and the map screen share (0.74 kB), then the build check that keeps pieces off roads, the load fix-up and its feed line (0.62 kB). The edge barriers (a 2.2 kB chunk) load after startup. Path roads and the lot's props add 2.05 kB to the tile worker. B63 had taken 0.34 kB off startup.
 
 | Budget | Size | Limit | Headroom |
 |---|---|---|---|
-| Startup JS | 256.76 kB | 262 kB | 5.24 kB |
-| All JS players can load | 496.89 kB | 520 kB | 23.11 kB |
-| Largest lazy chunk | 8.67 kB | 12 kB | 3.33 kB |
-| Dev tools | 13.28 kB | 14 kB | 0.72 kB |
-| Tile worker | 60.17 kB | 72 kB | 11.83 kB |
-| Service worker | 4.67 kB | 8 kB | 3.33 kB |
+| Startup JS | 258.12 kB | 262 kB | 3.88 kB |
+| All JS players can load | 502.24 kB | 520 kB | 17.76 kB |
+| Largest lazy chunk | 8.78 kB | 12 kB | 3.22 kB |
+| Dev tools | 13.27 kB | 14 kB | 0.73 kB |
+| Tile worker | 62.22 kB | 72 kB | 9.78 kB |
+| Service worker | 4.71 kB | 8 kB | 3.29 kB |
 | Audio | 3.4 MB | 4 MB | 0.6 MB |
 
-**Startup has 5 kB left.** Every 1.1 system loads lazily, behind its feature module, and adds nothing to startup. The intro (B65) and the companion core (B68) are the batches to watch.
+**Startup has 3.9 kB left.** Every 1.1 system loads lazily, behind its feature module, and adds nothing to startup. The intro (B65) and the companion core (B68) are the batches to watch.
 
 ## Goldens
 There are 12 reference screenshots in `tests/visual/__screenshots__/`, last changed in B56:
@@ -92,7 +92,7 @@ There are 12 reference screenshots in `tests/visual/__screenshots__/`, last chan
 - the phone HUD, inventory and pause at two sizes each
 - the rotate prompt at two sizes
 
-B62 and B63 change none of them. B63 adds a pose golden, `tests/baseline/held-grips.json`: the hand's position and turn for each grip, checked by `src/render/features/heldPose.test.ts` (`UPDATE_GOLDENS=1` rewrites it). A 1.1 batch that changes the look updates the goldens it changes in the same pull request, and says which in its notes.
+B62, B63 and B64 change none of them (no golden shows the home lot or the map edge; B64's lot and edges were checked by screenshot in review). B63 adds a pose golden, `tests/baseline/held-grips.json`: the hand's position and turn for each grip, checked by `src/render/features/heldPose.test.ts` (`UPDATE_GOLDENS=1` rewrites it). A 1.1 batch that changes the look updates the goldens it changes in the same pull request, and says which in its notes.
 
 ## Saves
 - **Fixtures:** one save from every build that went live since saving began, B21–B61. There's a Harbor City save for each build since B52. B60 and B61 were captured in B62 with `tools/saves/capture-fixtures.mjs`.

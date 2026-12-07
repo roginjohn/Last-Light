@@ -78,7 +78,6 @@ No P0 or P1 bug is open. These are known and accepted for 1.0:
 - Looting takes everything that fits; there's no per-item loot sheet. The inventory has no Drop: spare materials go to the stash.
 - Building pieces have no build time and there's no "Repair all".
 - Saves never happen at night: closing the game mid-night continues from that evening's dusk save. Zombies aren't saved. One save slot per map.
-- The map ends at invisible walls just inside its tree line.
 - Zombies overlap a little at the front of a big crowd before they sidestep.
 - A graphics tier change applies after a reload (there's a Reload button).
 - The UI asks for the Outfit font and uses the system font where it isn't installed, so text looks slightly different between devices.

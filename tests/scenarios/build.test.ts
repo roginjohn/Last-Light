@@ -8,7 +8,9 @@ import { getNav } from '../../src/sim/ai/nav';
 import { getNoise } from '../../src/sim/ai/senses';
 import { registerBase } from '../../src/sim/base';
 import { registerBuilding, type Piece } from '../../src/sim/base/build';
+import { techOf } from '../../src/sim/crafting/tech';
 import { registerInventory } from '../../src/sim/inventory';
+import { loadParts, saveParts } from '../../src/sim/persist';
 import { registerPlayer } from '../../src/sim/player';
 import { Simulation } from '../../src/sim/simulation';
 import { registerClock } from '../../src/sim/time';
@@ -176,5 +178,37 @@ describe('building (B17): defense', () => {
     expect(clock.speed()).toBe(CONTENT.balance.time.buildSlowdown);
     cmd('build/mode', { open: false });
     expect(clock.speed()).toBe(1);
+  });
+});
+
+describe('building (B64): the street', () => {
+  const sawhorse = (x: number, z: number): Piece => ({ structure: 'sawhorse', x, z, rot: 0 });
+
+  it('stations, lights and yard pieces stay off the road; walls, gates and traps may barricade it', () => {
+    const { sim, b } = scene();
+    techOf(sim, CONTENT).add('basic-tools');
+    expect(b.check(sawhorse(30, 13))).toBe('road'); // the street bends north of the walls at z 12.5..19.5
+    expect(b.check(sawhorse(30, 9))).toBeNull();
+    expect(b.check(wall(30, 13, 0))).not.toBe('road');
+  });
+
+  it('a save with a station where the street now runs moves it into the yard, once, and says so', () => {
+    const { sim, base, b, step } = scene();
+    const relocated: { moved: number; stashed: number }[] = [];
+    sim.events.on('build/relocated', (e) => relocated.push(e));
+    const data = saveParts(sim) as { base: { x: number; z: number; rot: 0 | 1; structure: string }[] };
+    const at = data.base.length;
+    data.base.push({ ...sawhorse(30, 13), hp: 50, max: 90, active: true, exists: true } as never);
+    data.base.push({ ...wall(26, 13, 0), hp: 120, max: 120, active: true, exists: true } as never);
+    loadParts(sim, data);
+    step(2);
+    expect(relocated).toEqual([{ moved: 1, stashed: 0 }]);
+    const cell = base.walls.cell[at]!;
+    expect(base.walls.exists[at]).toBe(1);
+    expect(base.walls.hp[at]).toBe(50); // the same piece, as it was
+    expect(base.walls.structure[at]).toBe('sawhorse');
+    expect(Math.hypot(cell.x - 30, cell.z)).toBeLessThanOrEqual(CONTENT.balance.build.radius);
+    expect(b.check({ ...sawhorse(cell.x, cell.z), rot: cell.rot })).not.toBe('road');
+    expect(base.walls.cell[at + 1]).toEqual({ x: 26, z: 13, rot: 0 }); // the wall stays on the street
   });
 });

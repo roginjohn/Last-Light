@@ -1,3 +1,4 @@
+import { centreLine, isStraight } from '../core/roadLine';
 import { mapTiles } from './assemble';
 import type { MapDef } from './schemas';
 import { checkDecks } from './validateDecks';
@@ -50,8 +51,9 @@ export function checkMaps(maps: readonly Entry<MapDef>[], world: unknown, issues
     if (!ids.has(m.home)) at('.home', `unknown tile "${m.home}"`);
     const [x0, z0, x1, z1] = [m.origin.x, m.origin.z, m.origin.x + m.cols * m.tileSize, m.origin.z + m.rows * m.tileSize];
     m.roads.forEach((r, ri) => {
-      const [hx, hz] = r.axis === 'x' ? [r.len / 2, r.width / 2] : [r.width / 2, r.len / 2];
-      if (r.x - hx < x0 - 1e-6 || r.x + hx > x1 + 1e-6 || r.z - hz < z0 - 1e-6 || r.z + hz > z1 + 1e-6)
+      // A straight road's sides must be on the map too; a path's centre line must be (B64).
+      const [hx, hz] = !isStraight(r) ? [0, 0] : r.axis === 'x' ? [0, r.width / 2] : [r.width / 2, 0];
+      if (centreLine(r).some((p) => p.x - hx < x0 - 1e-6 || p.x + hx > x1 + 1e-6 || p.z - hz < z0 - 1e-6 || p.z + hz > z1 + 1e-6))
         at(`.roads[${ri}]`, 'the road runs off the map');
     });
   }

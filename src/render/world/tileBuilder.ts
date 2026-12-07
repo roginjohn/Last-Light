@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BuildKit, grassField, road, terrain } from '../../assets';
+import { BuildKit, grassField, road, roadPath, terrain } from '../../assets';
 import type { MapDef } from '../../content/schemas';
 import type { BoxCollider } from '../../sim/collision';
 import { assembleTile, type Clearing, type Placed } from '../../world/assemble';
@@ -80,7 +80,7 @@ export function buildTile(job: TileJob, kit?: BuildKit): THREE.Group {
   );
   map.roadsIn(t).forEach((r, i) => {
     k.reseed(`${job.map.seed}/${t.id}/road${i}`);
-    g.add(road(k, r.x, r.z, r.len, r.width, r.axis));
+    g.add('path' in r ? roadPath(k, r.path, r.width) : road(k, r.x, r.z, r.len, r.width, r.axis));
   });
   const boxes: BoxCollider[] = [];
   for (const p of assembleTile(map, t, job.clearings)) {

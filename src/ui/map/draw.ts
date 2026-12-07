@@ -205,16 +205,18 @@ function drawGround(g: CanvasRenderingContext2D, v: MapView, cam: MapCamera): vo
     });
     g.stroke();
   }
-  g.fillStyle = '#8E8577';
+  // Roads as their centre lines (B64: some curve), square at the ends like the strips they are.
+  g.strokeStyle = '#8E8577';
+  g.lineCap = 'butt';
   for (const r of b.roads) {
-    const [hx, hz] = r.axis === 'x' ? [r.len / 2, r.width / 2] : [r.width / 2, r.len / 2];
-    poly(g, cam, [
-      [r.x - hx, r.z - hz],
-      [r.x + hx, r.z - hz],
-      [r.x + hx, r.z + hz],
-      [r.x - hx, r.z + hz],
-    ]);
-    g.fill();
+    g.lineWidth = r.width * cam.scale;
+    g.beginPath();
+    r.points.forEach((p, i) => {
+      const [sx, sy] = toScreen(cam, p.x, p.z);
+      if (i) g.lineTo(sx, sy);
+      else g.moveTo(sx, sy);
+    });
+    g.stroke();
   }
 }
 
