@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { BuildKit, character } from '../assets';
 import { Rng } from '../core/rng';
 import { createZombieCrowd, CROWD_CLIP, CROWD_TINTS, type CrowdArchetype } from '../render/crowd';
+import { isGradeWeather } from '../render/grade';
 import type { LightPresetName } from '../render/lighting';
 import { QUALITY_PRESETS, type QualityTier } from '../render/quality';
 import { createRenderer } from '../render/renderer';
@@ -18,17 +19,48 @@ import { WorldView } from '../render/worldView';
  *   walker wading at the shore (B26).
  * - `?lookdev=interior`: the street tile with Rook inside a house: its roof cut away, and the wall
  *   dither on (B30).
+ * Any of them takes `&hour=` and `&weather=` (B66): the light, grade and atmosphere for that time of
+ * day and weather, frozen at a fixed moment (the lighting goldens).
  */
 export async function startLookdev(canvas: HTMLCanvasElement, tier: QualityTier, light: LightPresetName, mode: string): Promise<void> {
-  const preset = QUALITY_PRESETS[tier];
+  const params = new URLSearchParams(location.search);
+  // `&look=off` (B66, comparisons): the tier without its light and atmosphere switches.
+  const base = QUALITY_PRESETS[tier];
+  const preset =
+    params.get('look') === 'off'
+      ? {
+          ...base,
+          look: {
+            rim: false,
+            grade: false,
+            beam: false,
+            windows: false,
+            mist: false,
+            motes: 0,
+            sway: false,
+            shafts: false,
+            wetRoads: false,
+          },
+        }
+      : base;
   const renderer = createRenderer(canvas, preset);
   const view = new WorldView(renderer, preset, light, { fov: 38, pitch: 42 }, 16.5);
+  view.lookTime = 1.7; // sway and atmosphere frozen at a fixed moment (B66)
+  // Lighting goldens (B66): `&hour=0..24&weather=clear|fog|rain|...` grade the scene for that time.
+  const hour = params.get('hour');
+  if (hour !== null && Number.isFinite(Number(hour))) {
+    const w = params.get('weather');
+    view.lighting.weather = isGradeWeather(w) ? w : 'clear';
+    view.lighting.setHour(Number(hour));
+    await view.initAtmosphere();
+  }
   if (mode === 'water') await lake(view, preset.grassDensity, tier !== 'low');
   else if (mode === 'interior') await interior(view, preset.grassDensity);
   else {
     const scenery = buildStreet(new BuildKit('pinewood-street'), preset.grassDensity);
     if (mode !== 'crowd') scenery.add(figures(new BuildKit('lookdev-figures')));
-    view.scene.add(bakeStatic(scenery));
+    // The contrast check (B66) hides objects one by one, so the street stays unbaked for it.
+    view.scene.add(params.has('contrast') ? scenery : bakeStatic(scenery));
     view.rig.snapTo(0.4, 0.9, 0.5);
   }
   view.resize(canvas.clientWidth, canvas.clientHeight);
@@ -36,6 +68,8 @@ export async function startLookdev(canvas: HTMLCanvasElement, tier: QualityTier,
   camera.updateMatrixWorld();
   if (mode === 'crowd') horde(view.scene, camera, preset.shadows);
   await view.initPost();
+
+  if (params.has('contrast')) exposeContrast(view);
 
   // The scene is static: render a few frames (shadow maps, AO settle), then stop and redraw only on resize.
   let frames = 0;
@@ -129,7 +163,7 @@ function figures(k: BuildKit): THREE.Group {
     g.add(root);
     return root;
   };
-  place(character(k, 'rook', { swing: true }).root, -2.4, 0.6, Math.PI / 2 - 0.15);
+  place(character(k, 'rook', { swing: true }).root, -2.4, 0.6, Math.PI / 2 - 0.15).name = 'rook';
   const dying = character(k, 'walker', { shirt: '#5D6E80' });
   dying.root.children[0]?.rotation.set(-0.75, 0, 0);
   dying.root.children[0]?.position.set(0.25, -0.05, 0);
@@ -137,9 +171,72 @@ function figures(k: BuildKit): THREE.Group {
   const corpse = place(character(k, 'walker', { shirt: '#7A6A55' }).root, 3.8, -0.9, 0.4);
   corpse.rotation.x = -Math.PI / 2 + 0.08;
   corpse.position.y = 0.22;
-  place(character(k, 'walker').root, 1.6, 2.9, -Math.PI / 2 - 0.5);
+  place(character(k, 'walker').root, 1.6, 2.9, -Math.PI / 2 - 0.5).name = 'zombie-near';
   place(character(k, 'walker').root, 2.9, 0.1, -Math.PI / 2 + 0.2);
   place(character(k, 'walker').root, 5.4, 2.3, -Math.PI / 2 - 0.2);
   place(character(k, 'runner').root, 7.8, -2.6, -Math.PI / 2 + 0.3);
   return g;
+}
+
+/** Luminance floor for the night contrast ratio (B66). */
+const DARK_FLOOR = 0.005;
+
+/** Relative luminance (WCAG) of an 8-bit sRGB pixel. */
+function luminance(r: number, g: number, b: number): number {
+  const lin = (c: number): number => {
+    const v = c / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+/**
+ * The luminance-contrast check (B66, `&contrast=1`): for each named object, the frame is drawn with
+ * and without it (its own shadow off in both, so only its pixels change), and the mean luminance of
+ * the pixels it covers is compared with what is behind it there, as a WCAG contrast ratio. Read in
+ * the same task as the draw, so no preserved drawing buffer is needed.
+ */
+function exposeContrast(view: WorldView): void {
+  const gl = view.renderer.getContext();
+  const read = (): Uint8Array => {
+    view.render();
+    const px = new Uint8Array(gl.drawingBufferWidth * gl.drawingBufferHeight * 4);
+    gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    return px;
+  };
+  const contrast = (name: string): { ratio: number; pixels: number; object: number; behind: number } | null => {
+    const o = view.scene.getObjectByName(name);
+    if (!o) return null;
+    o.traverse((c) => (c.castShadow = false));
+    const withIt = read();
+    o.visible = false;
+    const without = read();
+    o.visible = true;
+    let a = 0,
+      b = 0,
+      n = 0;
+    for (let i = 0; i < withIt.length; i += 4) {
+      const [r1 = 0, g1 = 0, b1 = 0] = withIt.subarray(i, i + 3);
+      const [r0 = 0, g0 = 0, b0 = 0] = without.subarray(i, i + 3);
+      if (Math.abs(r1 - r0) + Math.abs(g1 - g0) + Math.abs(b1 - b0) < 3) continue;
+      a += luminance(r1, g1, b1);
+      b += luminance(r0, g0, b0);
+      n++;
+    }
+    if (!n) return { ratio: 1, pixels: 0, object: 0, behind: 0 };
+    const [hi, lo] = a > b ? [a / n, b / n] : [b / n, a / n];
+    // WCAG's flare term (0.05) is for daylight screens and flattens every night pixel to ~1:1; a
+    // dark-adapted floor (0.005) keeps night contrast measurable.
+    return { ratio: (hi + DARK_FLOOR) / (lo + DARK_FLOOR), pixels: n, object: a / n, behind: b / n };
+  };
+  // Frame cost (B66 benchmark): n full frames, each waited out with gl.finish(), in ms per frame.
+  const bench = (frames: number): number => {
+    const t0 = performance.now();
+    for (let i = 0; i < frames; i++) {
+      view.render();
+      gl.finish();
+    }
+    return (performance.now() - t0) / frames;
+  };
+  (window as Window & { __lookdev?: unknown }).__lookdev = { contrast, bench };
 }

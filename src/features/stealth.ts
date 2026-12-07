@@ -21,7 +21,7 @@ export const stealth: FeatureModule = {
   description:
     'Noise, light and stealth (B15): footsteps (walk quiet, sprint loud, crouch silent) with a noise ring, darkness hides an unlit Rook, the flashlight slows zombies and uses batteries (L), silent takedowns from behind (E), ? and ! markers.',
   defaultEnabled: true,
-  install({ sim, content, scene, hud, onFrame, groundHeight, cameraFocus, debugValue }) {
+  install({ sim, content, scene, hud, onFrame, groundHeight, cameraFocus, debugValue, quality }) {
     const player = playerOf(sim),
       inv = getInventory(sim);
     if (!player || !inv) return;
@@ -65,6 +65,7 @@ export const stealth: FeatureModule = {
         },
       },
       groundHeight,
+      quality.look.beam,
     );
     let counts = { suspicious: 0, alerted: 0 };
 

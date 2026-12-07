@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { addRim } from './rim';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /**
@@ -78,6 +79,7 @@ export function skinRig(root: THREE.Object3D): SkinnedRig {
     material.vertexColors = true;
     material.onBeforeCompile = (s) => patch(s, uniforms, true);
     material.customProgramCacheKey = () => 'rig';
+    addRim(material); // B66: the clone dropped the kit material's patch
     const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
     depth.onBeforeCompile = (s) => patch(s, uniforms, false);
     depth.customProgramCacheKey = () => 'rig-depth';

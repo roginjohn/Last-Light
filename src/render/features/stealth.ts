@@ -1,5 +1,7 @@
 import * as THREE from 'three';
+import { comfort } from '../comfort';
 import { disposeObject } from '../dispose';
+import { createBeamCone } from './beam';
 
 /** What the stealth visuals read each frame. */
 export interface StealthSource {
@@ -55,6 +57,8 @@ export function createStealthVisuals(
   scene: THREE.Scene,
   src: StealthSource,
   groundHeight: (x: number, z: number) => number,
+  /** The visible cone with dust (B66, Medium and up); else the faint flat beam. */
+  dustyBeam = false,
 ): { update(dt: number, camera: THREE.Camera): { suspicious: number; alerted: number }; dispose(): void } {
   const root = new THREE.Group();
   root.name = 'stealth';
@@ -70,7 +74,8 @@ export function createStealthVisuals(
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   });
-  const beam = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 20, 1, true).translate(0, -0.5, 0).rotateX(-Math.PI / 2), beamMat);
+  const cone = dustyBeam ? createBeamCone() : null;
+  const beam = cone?.mesh ?? new THREE.Mesh(new THREE.ConeGeometry(1, 1, 20, 1, true).translate(0, -0.5, 0).rotateX(-Math.PI / 2), beamMat);
   root.add(beam);
 
   const ringMat = new THREE.MeshBasicMaterial({ color: '#f2efe6', transparent: true, opacity: 0, depthWrite: false, depthTest: false }); // drawn on top: the ground undulates
@@ -95,6 +100,7 @@ export function createStealthVisuals(
       spot.intensity = lit ? 26 : 0;
       beamMat.opacity = lit ? 0.05 : 0;
       beam.visible = lit; // a faded-out beam would still cost a draw (B58)
+      cone?.update(lit ? 0.16 : 0, dt, comfort.flash);
       if (rook) {
         const fx = Math.sin(rook.rot),
           fz = Math.cos(rook.rot);
@@ -103,7 +109,7 @@ export function createStealthVisuals(
         spot.target.position.set(rook.x + fx * 6, y, rook.z + fz * 6);
         spot.distance = l.range;
         spot.angle = l.angle / 2;
-        const len = l.range * 0.7;
+        const len = l.range * (cone ? 0.85 : 0.7);
         beam.position.copy(spot.position);
         beam.scale.set(Math.tan(l.angle / 2) * len, Math.tan(l.angle / 2) * len, len);
         beam.lookAt(spot.target.position);
@@ -135,6 +141,7 @@ export function createStealthVisuals(
     },
     dispose() {
       scene.remove(root);
+      cone?.dispose();
       disposeObject(root);
     },
   };

@@ -99,6 +99,7 @@ export function createBaseVisuals(
   stations: Readonly<Record<string, { model: PieceModel; depth: number }>> = {},
 ): BaseVisuals {
   const kit = new BuildKit('base-visuals');
+  kit.rim = true; // B66: fences and base pieces outline at night
   const { walls } = base;
   const n = MAX_WALLS;
   const standing = new SegmentBatch(barricade(kit, 2), n);

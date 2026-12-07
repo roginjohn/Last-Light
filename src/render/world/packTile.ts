@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { applyLook, applySway, tagOfName } from '../looks';
 
 /** One baked mesh as plain arrays (B22): crosses from the tile worker without copying (transfer). */
 interface PackedMesh {
@@ -109,6 +110,9 @@ export function unpackTile(p: PackedTile, grain: THREE.Texture | null): THREE.Gr
     });
     material.name = s.name;
     if (grain && s.name.split('|')[1] === 'world') material.map = grain;
+    if (pm.name === 'grass')
+      applySway(material); // B66: looks (tags travel in the name)
+    else applyLook(material, tagOfName(s.name));
     let mesh: THREE.Mesh;
     if (pm.instances) {
       const im = new THREE.InstancedMesh(g, material, Math.max(1, pm.instances.count));

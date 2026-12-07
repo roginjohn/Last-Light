@@ -63,11 +63,13 @@ export const radio: FeatureModule = {
       t = content.balance.time;
     const effects = hz ? { wet: hz.warmth.wet, tankEvery: hz.tank.every, hourSeconds: (t.day + t.dusk + t.night + t.dawn) / 24 } : null;
     let key = '',
-      haze = -1;
+      weather = '';
     onFrame((dt) => {
       fx?.update(dt);
-      // Fog days close the fog in (also after a load, which sets the weather without a morning).
-      if (radio.weather().haze !== haze) setHaze((haze = radio.weather().haze), radio.weather().smoke);
+      // Fog days close the fog in (also after a load, which sets the weather without a morning); the
+      // weather also grades the light (B66).
+      const w = radio.weather();
+      if (w.id !== weather) setHaze(w.haze, w.smoke, (weather = w.id));
       cratePrompt();
       // The Radio tab: rebuilt while the inventory is open, when something it shows changed.
       if (hud.menu.peek() !== 'inventory' || !views) return;

@@ -60,7 +60,7 @@ function band(pts: readonly { x: number; z: number }[], from: number, to: number
 export function roadPath(k: BuildKit, pts: readonly { x: number; z: number }[], width: number): THREE.Group {
   const g = new THREE.Group();
   const hw = width / 2;
-  g.add(k.mesh(band(pts, -hw, hw, 0.06), PALETTE.asphalt, { castShadow: false }));
+  g.add(k.mesh(band(pts, -hw, hw, 0.06), PALETTE.asphalt, { castShadow: false, tag: 'wet' })); // B66: glossy in rain
   for (const s of [-1, 1]) g.add(k.mesh(band(pts, s * hw, s * (hw + 0.9), 0.11), PALETTE.concrete2, { castShadow: false }));
   // Dashes every 3 m and a patch every 4 m or so, along the line.
   let carry = 1;
@@ -75,7 +75,9 @@ export function roadPath(k: BuildKit, pts: readonly { x: number; z: number }[], 
     carry -= len;
     for (let n = 0; n < len / 4; n++) {
       const [px, pz] = along(k.rr(0, len), k.rr(-width / 2.6, width / 2.6));
-      g.add(slab(k, px, pz, k.rr(0.8, 2.4), k.rr(0.6, 1.6), k.pick([PALETTE.asphaltL, PALETTE.asphaltD]), 0.04, ry + k.rr(-0.3, 0.3)));
+      g.add(
+        slab(k, px, pz, k.rr(0.8, 2.4), k.rr(0.6, 1.6), k.pick([PALETTE.asphaltL, PALETTE.asphaltD]), 0.04, ry + k.rr(-0.3, 0.3), 'wet'),
+      );
     }
   }
   return g;

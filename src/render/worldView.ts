@@ -4,6 +4,12 @@ import { disposeObject } from './dispose';
 import { SceneLighting, type LightPresetName } from './lighting';
 import type { PostPipeline } from './post';
 import type { QualityPreset } from './quality';
+import type { Atmosphere } from './atmosphere';
+import { comfort } from './comfort';
+import { LOOK } from './looks';
+import { BASE_EXPOSURE } from './renderer';
+
+const FALLBACK_FOG = new THREE.Color('#1C2440');
 
 /**
  * Everything needed to draw the world for one quality tier: scene, lighting with fitted shadows,
@@ -115,12 +121,53 @@ export class WorldView {
     this.scaler?.setSize(this.width, this.height);
   }
 
+  /** Mist, particles and light shafts (B66), loaded lazily on tiers that have any of them. */
+  private atmosphere: Atmosphere | null = null;
+  private readonly bufferSize = new THREE.Vector2();
+
+  /** Loads the atmosphere for tiers that use it. Safe to call more than once. */
+  async initAtmosphere(): Promise<void> {
+    const look = this.quality.look;
+    if (this.atmosphere || !(look.mist || look.motes > 0 || look.shafts)) return;
+    const mod = await import('./atmosphere').catch(() => null); // offline before it was cached: no atmosphere
+    if (!mod || this.atmosphere) return;
+    this.atmosphere = mod.createAtmosphere(this.scene, look);
+  }
+
+  /** What the atmosphere shows (debug, tests). */
+  get atmosphereState(): Atmosphere['state'] | null {
+    return this.atmosphere?.state ?? null;
+  }
+
+  /** Holds the wind sway at this time (look-dev goldens); null runs it on the wall clock (B66). */
+  lookTime: number | null = null;
+  private lastFrame = 0;
+
   /** Draws the frame instead of the usual path while set (B54: photo mode's looks, blur and capture). */
   override: (() => void) | null = null;
 
   render(): void {
     this.renderer.info.reset();
     this.lighting.update(this.rig.focusPoint, this.rig.distance * 1.5);
+    this.renderer.toneMappingExposure = BASE_EXPOSURE * this.lighting.exposure; // the grade (B66)
+    const now = performance.now() / 1000;
+    LOOK.llTime.value = this.lookTime ?? LOOK.llTime.value + Math.min(0.1, Math.max(0, now - (this.lastFrame || now)));
+    this.lastFrame = now;
+    if (this.atmosphere) {
+      const L = this.lighting;
+      this.renderer.getDrawingBufferSize(this.bufferSize);
+      this.atmosphere.update({
+        hour: L.shownHour,
+        weather: L.weather,
+        smoke: L.smoke,
+        focus: this.rig.focusPoint,
+        sunDir: L.sunDir,
+        fog: this.scene.fog instanceof THREE.Fog ? this.scene.fog.color : FALLBACK_FOG,
+        flash: comfort.flash,
+        viewHeight: this.bufferSize.y,
+        fov: this.rig.camera instanceof THREE.PerspectiveCamera ? this.rig.camera.fov : 38,
+      });
+    }
     if (this.override) this.override();
     else if (this.post) this.post.render();
     else if (this.scaler && this.renderScale < 1) this.scaler.render();
@@ -128,6 +175,7 @@ export class WorldView {
   }
 
   dispose(): void {
+    this.atmosphere?.dispose();
     this.post?.dispose();
     this.dropScaler();
     disposeObject(this.scene);

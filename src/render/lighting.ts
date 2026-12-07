@@ -1,5 +1,8 @@
 import * as THREE from 'three';
+import { gradeAt, newGrade, nightness, type GradeWeather } from './grade';
+import { LOOK } from './looks';
 import type { QualityPreset } from './quality';
+import { RIM } from './rim';
 
 export type LightPresetName = 'day' | 'golden' | 'dusk' | 'night' | 'overcast';
 
@@ -51,13 +54,15 @@ export const LIGHT_PRESETS: Readonly<Record<LightPresetName, LightPreset>> = {
     fogNear: 40,
     fogFar: 120,
   },
+  // The moon (B66): a cooler, stronger key from lower in the sky (longer shadows, lit fence tops and
+  // paths), over a slightly darker fill, so the night keeps its dark but things separate.
   night: {
-    sky: '#3A4C78',
-    ground: '#141820',
-    hemi: 0.42,
-    sun: '#9DB6E8',
-    sunIntensity: 0.55,
-    dir: [-0.4, 1, 0.5],
+    sky: '#36486F',
+    ground: '#12161E',
+    hemi: 0.4,
+    sun: '#A9C3F2',
+    sunIntensity: 0.95,
+    dir: [-0.55, 0.85, 0.6],
     fog: '#1C2440',
     fogNear: 30,
     fogFar: 95,
@@ -210,11 +215,16 @@ const HAZE_GREY = new THREE.Color('#9aa3a6');
 /** Smoke's haze (B52): ash brown-grey. */
 const HAZE_SMOKE = new THREE.Color('#7A6D60');
 const HAZE_TMP = new THREE.Color();
+/** Wind sway amplitude by weather (B66), metres per metre of height. */
+const WIND: Readonly<Record<GradeWeather, number>> = { clear: 0.05, heat: 0.025, fog: 0.02, rain: 0.09, storm: 0.16 };
+/** Road wetness by weather (B66, High). */
+const WET: Readonly<Record<GradeWeather, number>> = { clear: 0, heat: 0, fog: 0.25, rain: 0.85, storm: 1 };
 
 export class SceneLighting {
   private readonly hemi = new THREE.HemisphereLight();
   readonly sun = new THREE.DirectionalLight();
   private readonly light = newMixedLight();
+  private readonly grade = newGrade();
   private radius = 26;
 
   constructor(
@@ -230,14 +240,26 @@ export class SceneLighting {
     this.apply(name);
   }
 
+  /** Direction toward the sun or moon (normalised; read-only). */
+  get sunDir(): THREE.Vector3 {
+    return this.light.dir;
+  }
+
+  /** The hour the picture shows: the held hour, else the clock's (B66). */
+  get shownHour(): number {
+    return this.hold ?? this.hour;
+  }
+
+  /** A fixed preset (look-dev, the sandbox): graded only for night (as at midnight), else neutral. */
   apply(name: LightPresetName): void {
-    this.set(blendLight(name, name, 0, this.light));
+    this.set(blendLight(name, name, 0, this.light), name === 'night' ? 0 : null);
   }
 
   /** Light for a clock hour (B12): blends between presets through the day, without allocating. */
   setHour(hour: number): void {
     this.hour = hour;
-    this.set(lightAtHour(this.hold ?? hour, this.light));
+    const h = this.hold ?? hour;
+    this.set(lightAtHour(h, this.light), h);
   }
 
   /** The clock hour last set (B54: photo mode starts its time of day here); noon without a clock. */
@@ -248,13 +270,38 @@ export class SceneLighting {
   haze = 0;
   /** Smoke rather than fog (B52): the haze is browner. */
   smoke = false;
+  /** Today's weather (B66): grades the light. Applied with the next light change. */
+  weather: GradeWeather = 'clear';
+  /** Exposure multiplier from the grade (B66); WorldView applies it to the renderer each frame. */
+  exposure = 1;
 
-  private set(L: MixedLight): void {
+  /** Sets the lights from `L`, graded for `gradeHour` (B66) unless null (neutral). */
+  private set(L: MixedLight, gradeHour: number | null): void {
+    const look = this.quality.look;
+    const g = gradeHour !== null && look.grade ? gradeAt(gradeHour, this.weather, this.grade) : null;
     this.hemi.color.copy(L.sky);
     this.hemi.groundColor.copy(L.ground);
     this.hemi.intensity = L.hemi;
     this.sun.color.copy(L.sun);
     this.sun.intensity = L.sunIntensity;
+    if (g) {
+      this.sun.color.r *= g.key[0];
+      this.sun.color.g *= g.key[1];
+      this.sun.color.b *= g.key[2];
+      this.hemi.color.r *= g.fill[0];
+      this.hemi.color.g *= g.fill[1];
+      this.hemi.color.b *= g.fill[2];
+    }
+    this.exposure = g ? g.exposure : 1;
+    // The rim takes the moon's colour; its strength follows the night (gradeAt) even where grading is off.
+    const rim = gradeHour === null ? 0 : (g ?? gradeAt(gradeHour, this.weather, this.grade)).rim;
+    RIM.llRim.value = look.rim ? rim : 0;
+    RIM.llRimColor.value.copy(this.sun.color);
+    // Material looks (B66): lit windows and lamps glow up at night, wind by weather, wet roads in rain.
+    const n = gradeHour === null ? 0 : nightness(gradeHour);
+    LOOK.llGlow.value = look.windows ? 1 + 1.3 * n : 1;
+    LOOK.llWind.value = look.sway && gradeHour !== null ? WIND[this.weather] : 0;
+    LOOK.llWet.value = look.wetRoads && gradeHour !== null ? WET[this.weather] : 0;
     const h = this.haze;
     if (h > 0) HAZE_TMP.copy(L.fog).lerp(this.smoke ? HAZE_SMOKE : HAZE_GREY, (this.smoke ? 0.7 : 0.55) * h);
     const color = h > 0 ? HAZE_TMP : L.fog;

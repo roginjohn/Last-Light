@@ -25,6 +25,33 @@ export interface QualityPreset {
    */
   floodSpots: number;
   floodShadows: number;
+  /** Light and atmosphere (B66): an on/off switch per feature. */
+  look: LookSwitches;
+}
+
+/**
+ * Light and atmosphere switches (B66). Low gets only the rim light and the grading (no extra draws);
+ * light shafts and wet roads are High only. Picture only: none of these touch the simulation.
+ */
+export interface LookSwitches {
+  /** Rim light on Rook, zombies, survivors and fences at night. */
+  rim: boolean;
+  /** Colour grading by time of day and weather (light tint and exposure). */
+  grade: boolean;
+  /** The flashlight's visible cone with dust in it. */
+  beam: boolean;
+  /** Lit windows at night. */
+  windows: boolean;
+  /** Dawn mist: a few large soft planes over the ground. */
+  mist: boolean;
+  /** Particles (fireflies at night, leaves by day, embers in heat): how many, 0 = off. */
+  motes: number;
+  /** Wind sway in grass and trees. */
+  sway: boolean;
+  /** Light shafts under lit lamps and through the trees at golden hours. */
+  shafts: boolean;
+  /** Wet roads in rain and storms (darker, glossy). */
+  wetRoads: boolean;
 }
 
 export const QUALITY_PRESETS: Readonly<Record<QualityTier, QualityPreset>> = {
@@ -40,6 +67,7 @@ export const QUALITY_PRESETS: Readonly<Record<QualityTier, QualityPreset>> = {
     minScale: 0.6,
     floodSpots: 2,
     floodShadows: 0,
+    look: { rim: true, grade: true, beam: false, windows: false, mist: false, motes: 0, sway: false, shafts: false, wetRoads: false },
   },
   // Phones (M1, MOBILE_PLAN §6): sharp on a 3× screen at 2× pixel ratio (no MSAA needed), one 1024
   // shadow map without crowd shadows, a third of the grass, no AO, and a render scale that follows
@@ -56,6 +84,7 @@ export const QUALITY_PRESETS: Readonly<Record<QualityTier, QualityPreset>> = {
     minScale: 0.6,
     floodSpots: 2,
     floodShadows: 0,
+    look: { rim: true, grade: true, beam: true, windows: true, mist: false, motes: 48, sway: true, shafts: false, wetRoads: false },
   },
   medium: {
     pixelRatioCap: 1.25,
@@ -69,6 +98,7 @@ export const QUALITY_PRESETS: Readonly<Record<QualityTier, QualityPreset>> = {
     minScale: 0.75,
     floodSpots: 4,
     floodShadows: 0,
+    look: { rim: true, grade: true, beam: true, windows: true, mist: true, motes: 96, sway: true, shafts: false, wetRoads: false },
   },
   high: {
     pixelRatioCap: 1.5,
@@ -82,6 +112,7 @@ export const QUALITY_PRESETS: Readonly<Record<QualityTier, QualityPreset>> = {
     minScale: 0.75,
     floodSpots: 6,
     floodShadows: 1,
+    look: { rim: true, grade: true, beam: true, windows: true, mist: true, motes: 220, sway: true, shafts: true, wetRoads: true },
   },
 };
 

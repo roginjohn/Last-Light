@@ -115,6 +115,7 @@ async function boot(): Promise<void> {
         renderScale: (scale) => game.setRenderScale(scale),
         clearWave: () => game.sim.commands.push('night/clearWave', {}),
         skipTo: (phase) => getClock(game.sim)?.jumpTo(phase, 2),
+        holdLight: (hour, weather) => game.holdLight(hour, weather),
         giveXp: (amount) => game.sim.commands.push('progress/debugXp', { amount }),
         place: (structure, x, z, rot = 0) => game.sim.commands.push('build/debugPlace', { structure, x, z, rot }),
         scoutJoin: () => game.sim.commands.push('scout/debugJoin', {}),

@@ -81,7 +81,7 @@ export function buildStreet(k: BuildKit, grassDensity: number, o: { nodes?: bool
     woodFence(k, -11, -6.6, 8, 0, true),
     woodFence(k, -24, -6.6, 6),
     woodFence(k, 2, -6.7, 6, 0, true),
-    woodFence(k, -6, 6.4, 14, 0, true),
+    Object.assign(woodFence(k, -6, 6.4, 14, 0, true), { name: 'fence-near' }), // B66's contrast check reads it by name
   );
   let prev: ReturnType<typeof powerPole> | null = null;
   for (const x of [-30, -15, 0, 15]) {

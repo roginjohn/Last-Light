@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import { at, solid, type BuildKit } from '../kit';
 import { PALETTE } from '../palette';
 
+/** Foliage moves in the wind (B66). */
+const SWAY = { tag: 'sway' } as const;
+
 /** Three-tier low-poly pine. */
 export function pine(k: BuildKit, x: number, z: number, s = 1): THREE.Group {
   const g = new THREE.Group();
@@ -11,7 +14,7 @@ export function pine(k: BuildKit, x: number, z: number, s = 1): THREE.Group {
       h = (1.9 - i * 0.25) * s;
     const cone = k.jitter(new THREE.ConeGeometry(r, h, 7, 1), 0.08 * s);
     const color = PALETTE.pine[(i + Math.floor(k.rr(0, 2))) % PALETTE.pine.length] ?? PALETTE.pine[0];
-    g.add(at(k.mesh(cone, color), 0, (1.4 + i * 0.95) * s + h * 0.2, 0, k.rr(0, 3)));
+    g.add(at(k.mesh(cone, color, SWAY), 0, (1.4 + i * 0.95) * s + h * 0.2, 0, k.rr(0, 3)));
   }
   return solid(at(g, x, 0, z, k.rr(0, Math.PI * 2)), 0.17 * s, 0.17 * s);
 }
@@ -25,7 +28,7 @@ export function broadleaf(k: BuildKit, x: number, z: number, s = 1): THREE.Group
     const r = k.rr(0.8, 1.2) * s;
     g.add(
       at(
-        k.mesh(k.jitter(new THREE.IcosahedronGeometry(r, 0), 0.12 * s), k.pick(PALETTE.leaf)),
+        k.mesh(k.jitter(new THREE.IcosahedronGeometry(r, 0), 0.12 * s), k.pick(PALETTE.leaf), SWAY),
         k.rr(-0.7, 0.7) * s,
         k.rr(2.6, 3.6) * s,
         k.rr(-0.7, 0.7) * s,
@@ -55,7 +58,7 @@ export function bush(k: BuildKit, x: number, z: number, s = 1): THREE.Group {
   for (let i = 0; i < 3; i++) {
     g.add(
       at(
-        k.mesh(k.jitter(new THREE.IcosahedronGeometry(k.rr(0.35, 0.55) * s, 0), 0.06), k.pick(PALETTE.leaf)),
+        k.mesh(k.jitter(new THREE.IcosahedronGeometry(k.rr(0.35, 0.55) * s, 0), 0.06), k.pick(PALETTE.leaf), SWAY),
         k.rr(-0.35, 0.35) * s,
         0.3 * s,
         k.rr(-0.35, 0.35) * s,

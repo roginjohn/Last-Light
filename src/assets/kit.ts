@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { hash2, valueNoise2 } from '../core/noise';
 import { Rng } from '../core/rng';
+import { applyLook, type LookTag } from '../render/looks';
+import { addRim, RIM_STRUCTURE } from '../render/rim';
 
 /** "world" = flat-shaded + surface grain; "char" = smooth-shaded characters (mockup-16 look, GAME_PLAN §18). */
 type MaterialRole = 'world' | 'char';
@@ -13,6 +15,8 @@ export interface MatOptions {
   emissive?: string;
   emissiveIntensity?: number;
   doubleSide?: boolean;
+  /** A look (B66): rim (outlined at night), sway (moves in the wind) or wet (glossy in rain). */
+  tag?: LookTag | undefined;
 }
 
 export interface MeshOptions extends MatOptions {
@@ -21,7 +25,7 @@ export interface MeshOptions extends MatOptions {
 }
 
 /** Fills in material defaults. Characters are capped at roughness 0.8 so they read smoother than the world. */
-function resolveMat(o: MatOptions): Required<MatOptions> {
+function resolveMat(o: MatOptions): Required<Omit<MatOptions, 'tag'>> & Pick<MatOptions, 'tag'> {
   const role = o.role ?? 'world';
   const roughness = o.roughness ?? 0.9;
   return {
@@ -31,6 +35,7 @@ function resolveMat(o: MatOptions): Required<MatOptions> {
     emissive: o.emissive ?? '',
     emissiveIntensity: o.emissiveIntensity ?? 1,
     doubleSide: o.doubleSide ?? false,
+    tag: o.tag,
   };
 }
 
@@ -40,6 +45,11 @@ function resolveMat(o: MatOptions): Required<MatOptions> {
  */
 export class BuildKit {
   rng: Rng;
+  /**
+   * Rim light (B66) on every material this kit makes, not only characters' (which always have it):
+   * set right after construction for kits of things that should outline at night (base pieces).
+   */
+  rim = false;
   private readonly materials = new Map<string, THREE.MeshStandardMaterial>();
   private grain: THREE.Texture | null | undefined;
 
@@ -66,7 +76,7 @@ export class BuildKit {
 
   mat(color: string, o: MatOptions = {}): THREE.MeshStandardMaterial {
     const r = resolveMat(o);
-    const key = [color, r.role, r.roughness, r.metalness, r.emissive, r.emissiveIntensity, r.doubleSide ? 1 : 0].join('|');
+    const key = [color, r.role, r.roughness, r.metalness, r.emissive, r.emissiveIntensity, r.doubleSide ? 1 : 0, r.tag ?? ''].join('|');
     let m = this.materials.get(key);
     if (!m) {
       m = new THREE.MeshStandardMaterial({
@@ -82,6 +92,9 @@ export class BuildKit {
         const g = this.grainTexture();
         if (g) m.map = g;
       }
+      if (r.role === 'char') addRim(m);
+      else if (this.rim) addRim(m, RIM_STRUCTURE);
+      applyLook(m, r.tag); // B66: tags, and the night glow on emissive materials
       m.name = key;
       this.materials.set(key, m);
     }

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { addRim } from '../rim';
 
 /**
  * Crowd shader (BUILD_PLAN.md §5.3, rigid-part skinning): the standard lit material, with the
@@ -68,6 +69,7 @@ export function createCrowdMaterials(texture: THREE.DataTexture): CrowdMaterials
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0 });
   material.onBeforeCompile = (s) => patch(s, uniforms, true);
   material.customProgramCacheKey = () => 'crowd';
+  addRim(material); // B66: zombies outline at night
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   depth.onBeforeCompile = (s) => patch(s, uniforms, false);
   depth.customProgramCacheKey = () => 'crowd-depth';

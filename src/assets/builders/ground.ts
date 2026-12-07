@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { fbm2 } from '../../core/noise';
+import { applySway } from '../../render/looks';
 import { at, box, type BuildKit } from '../kit';
 import { PALETTE } from '../palette';
 
@@ -53,8 +54,8 @@ export function terrain(k: BuildKit, o: TerrainOptions = {}): THREE.Mesh {
 }
 
 /** A thin flat strip (road, path, slab) laid on the ground. */
-export function slab(k: BuildKit, x: number, z: number, w: number, d: number, color: string, y = 0.02, ry = 0): THREE.Mesh {
-  return at(k.mesh(box(w, 0.06, d), color, { castShadow: false }), x, y, z, ry);
+export function slab(k: BuildKit, x: number, z: number, w: number, d: number, color: string, y = 0.02, ry = 0, tag?: 'wet'): THREE.Mesh {
+  return at(k.mesh(box(w, 0.06, d), color, { castShadow: false, tag }), x, y, z, ry);
 }
 
 export interface RoadOptions {
@@ -75,10 +76,10 @@ export function road(
   const g = new THREE.Group();
   const along = (a: number, b: number): [number, number] => (axis === 'x' ? [x + a, z + b] : [x + b, z + a]);
   const size = (l: number, w: number): [number, number] => (axis === 'x' ? [l, w] : [w, l]);
-  g.add(slab(k, x, z, ...size(len, width), PALETTE.asphalt, 0.03));
+  g.add(slab(k, x, z, ...size(len, width), PALETTE.asphalt, 0.03, 0, 'wet')); // B66: glossy in rain
   for (let i = 0; i < len / 4; i++) {
     const [px, pz] = along(k.rr(-len / 2, len / 2), k.rr(-width / 2.6, width / 2.6));
-    g.add(slab(k, px, pz, k.rr(0.8, 2.4), k.rr(0.6, 1.6), k.pick([PALETTE.asphaltL, PALETTE.asphaltD]), 0.04, k.rr(0, 3)));
+    g.add(slab(k, px, pz, k.rr(0.8, 2.4), k.rr(0.6, 1.6), k.pick([PALETTE.asphaltL, PALETTE.asphaltD]), 0.04, k.rr(0, 3), 'wet'));
   }
   if (o.lines !== false)
     for (let a = -len / 2 + 1; a < len / 2; a += 3) g.add(slab(k, ...along(a, 0), ...size(1.4, 0.14), PALETTE.line, 0.05));
@@ -108,11 +109,9 @@ export function grassField(
     ),
   );
   blade.dispose();
-  const im = new THREE.InstancedMesh(
-    tuft,
-    new THREE.MeshStandardMaterial({ color: '#ffffff', flatShading: true, roughness: 1 }),
-    Math.max(count, 1),
-  );
+  const grass = new THREE.MeshStandardMaterial({ color: '#ffffff', flatShading: true, roughness: 1 });
+  applySway(grass); // B66: tips move in the wind (tiles from the worker get it again in unpackTile)
+  const im = new THREE.InstancedMesh(tuft, grass, Math.max(count, 1));
   const d = new THREE.Object3D(),
     c = new THREE.Color();
   const colors = ['#7D9A52', '#8BA65A', '#6E8C47', '#99AE62', '#A3A55E'];

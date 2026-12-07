@@ -262,14 +262,17 @@ export function shop(k: BuildKit, x: number, z: number, ry = 0, o: ShopOptions =
   return solid(at(g, x, 0, z, ry), w / 2, d / 2);
 }
 
+/** Fences outline at night (B66). */
+const RIM = { tag: 'rim' } as const;
+
 /** Picket fence; `broken` drops roughly a third of the pickets. */
 export function woodFence(k: BuildKit, x: number, z: number, len: number, ry = 0, broken = false): THREE.Group {
   const g = new THREE.Group();
-  for (let i = 0; i <= len; i += 2) g.add(at(k.mesh(box(0.12, 1.2, 0.12), PALETTE.woodD), -len / 2 + i, 0.6, 0));
-  for (const y of [0.4, 0.9]) g.add(at(k.mesh(box(len, 0.1, 0.05), PALETTE.woodGrey), 0, y, 0));
+  for (let i = 0; i <= len; i += 2) g.add(at(k.mesh(box(0.12, 1.2, 0.12), PALETTE.woodD, RIM), -len / 2 + i, 0.6, 0));
+  for (const y of [0.4, 0.9]) g.add(at(k.mesh(box(len, 0.1, 0.05), PALETTE.woodGrey, RIM), 0, y, 0));
   for (let i = 0.2; i < len; i += 0.22) {
     if (broken && k.rr(0, 1) <= 0.3) continue;
-    g.add(at(k.mesh(box(0.14, k.rr(1.0, 1.15), 0.03), k.pick([PALETTE.woodGrey, '#9A8E7C', '#8A7F6E'])), -len / 2 + i, 0.55, 0.04));
+    g.add(at(k.mesh(box(0.14, k.rr(1.0, 1.15), 0.03), k.pick([PALETTE.woodGrey, '#9A8E7C', '#8A7F6E']), RIM), -len / 2 + i, 0.55, 0.04));
   }
   return solid(at(g, x, 0, z, ry), len / 2 + 0.06, 0.08);
 }

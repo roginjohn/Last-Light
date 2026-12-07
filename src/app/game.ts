@@ -8,6 +8,7 @@ import { clampDelta } from '../core/time';
 import { measureLayout, watchLayout } from '../platform/device';
 import { RenderBridge } from '../render/bridge';
 import type { CameraMode } from '../render/cameraRig';
+import { isGradeWeather } from '../render/grade';
 import type { LightPresetName } from '../render/lighting';
 import { QUALITY_PRESETS, resolutionPlan, type DeviceHints, type QualityTier } from '../render/quality';
 import { createRenderer } from '../render/renderer';
@@ -193,6 +194,11 @@ export class Game {
     // The flicker fix (ADR 0066): canvas reallocations so far, and whether frames draw at a reduced scale.
     this.debugReaders.set('render.canvasResizes', () => this.size.resizes);
     this.debugReaders.set('render.scaled', () => this.view.scaled);
+    // Light and atmosphere (B66): the picture's hour and weather grade, and what the atmosphere shows.
+    this.debugReaders.set('look.hour', () => Math.round(this.view.lighting.shownHour * 10) / 10);
+    this.debugReaders.set('look.weather', () => this.view.lighting.weather);
+    this.debugReaders.set('look.exposure', () => Math.round(this.view.lighting.exposure * 1000) / 1000);
+    this.debugReaders.set('look.atmosphere', () => JSON.stringify(this.view.atmosphereState));
     // GPU memory (B31's full-map soak test watches these stay flat as tiles come and go).
     this.debugReaders.set('render.geometries', () => this.renderer.info.memory.geometries);
     this.debugReaders.set('render.textures', () => this.renderer.info.memory.textures);
@@ -209,7 +215,8 @@ export class Game {
         night: this.night,
         time: opts.time ?? null,
         setHour: (h) => this.view.lighting.setHour(h),
-        setHaze: (h, smoke = false) => void Object.assign(this.view.lighting, { haze: h, smoke }),
+        setHaze: (h, smoke = false, weather) =>
+          void Object.assign(this.view.lighting, { haze: h, smoke, weather: isGradeWeather(weather) ? weather : 'clear' }),
         setCameraFocus: (eid) => (this.focusEntity = eid),
         cameraFocus: () => this.focusPosition(),
         debugValue: (key, read) => this.debugReaders.set(key, read),
@@ -281,6 +288,7 @@ export class Game {
     }
     this.streamWorld();
     void this.view.initPost();
+    void this.view.initAtmosphere(); // B66: mist, particles, shafts (lazy; not on Low)
     this.renderer.setAnimationLoop(() => this.frame());
   }
 
@@ -484,6 +492,18 @@ export class Game {
     const ratio = Math.min(window.devicePixelRatio, photo ? Math.max(this.pixelRatioCap, 2) : this.pixelRatioCap);
     const scale = photo ? 1 : (this.size.pinned ?? this.governor?.scale ?? 1);
     this.size.apply(this.view, ratio, this.canvas.clientWidth, this.canvas.clientHeight, scale);
+  }
+
+  /**
+   * Debug and tests (B66): pins the picture's hour (null gives it back to the clock) and, if given,
+   * grades for that weather. Picture only: the clock, the stealth light field and the weather in the
+   * simulation are unchanged.
+   */
+  holdLight(hour: number | null, weather?: string): void {
+    const L = this.view.lighting;
+    L.hold = hour;
+    if (weather !== undefined) L.weather = isGradeWeather(weather) ? weather : 'clear';
+    L.setHour(L.hour);
   }
 
   /** Debug and tests: pins the render scale (0.5..1), or gives it back to dynamic resolution with null. */

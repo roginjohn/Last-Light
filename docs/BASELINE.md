@@ -72,27 +72,30 @@ Each cell is **draw calls · triangles · script time per frame** (the game's wh
 - **One run failed and was rerun.** The browser crashed once during the first run, at late-night on High, and the scenes after it didn't run. Those were measured again in a second and third run with the same settings. `tests/baseline/perf.json` holds all 28 results.
 
 ## Sizes (`npm run size`, brotli)
-These are measured with B65 in. B65 adds 0.44 kB to startup over B64: boot's hook that starts the opening, the camera director hook and the objective line under the clock. The title screen, the intro, the tutorial's new words, the hints and Field notes load after the content warning (9.5 kB more JS players can load). B64 had added 1.36 kB: the road centre-line maths (0.74 kB), and the build check, load fix-up and feed line (0.62 kB).
+These are measured with B66 in. B66 adds 2.88 kB to startup over B65: the grade, the rim and material-look patches, the flashlight beam and the light's new fields. The atmosphere (mist, particles, shafts) is a 2.6 kB lazy chunk. B65 had added 0.44 kB (boot's hook that starts the opening, the camera director hook and the objective line), and B64 1.36 kB.
 
 | Budget | Size | Limit | Headroom |
 |---|---|---|---|
-| Startup JS | 258.56 kB | 262 kB | 3.44 kB |
-| All JS players can load | 511.79 kB | 520 kB | 8.21 kB |
+| Startup JS | 261.44 kB | 262 kB | 0.56 kB |
+| All JS players can load | 517.12 kB | 520 kB | 2.88 kB |
 | Largest lazy chunk | 8.78 kB | 12 kB | 3.22 kB |
-| Dev tools | 13.29 kB | 14 kB | 0.71 kB |
-| Tile worker | 62.22 kB | 72 kB | 9.78 kB |
-| Service worker | 4.89 kB | 8 kB | 3.11 kB |
+| Dev tools | 13.85 kB | 14 kB | 0.15 kB |
+| Tile worker | 63.18 kB | 72 kB | 8.82 kB |
+| Service worker | 4.81 kB | 8 kB | 3.19 kB |
 | Audio | 3.4 MB | 4 MB | 0.6 MB |
 
-**Startup has 3.4 kB left; all JS has 8.2 kB.** Every 1.1 system loads lazily, behind its feature module, and adds little or nothing to startup. The companion core (B68) is the next batch to watch, and the all-JS budget will need a decision (a raise or a trim) within the next few batches.
+**Startup has 0.56 kB left; all JS has 2.9 kB.** B67 can't add to startup without a trim first, and the all-JS budget needs its decision (the approved raise, or a trim) before B67 or B68.
+
+**A trap B66 found:** a shader module with module-level objects such as `new THREE.Color()` or `new WeakMap()` makes every module that imports it look side-effectful to the bundler. Imported by the kit, that pulled the map's prop builders (about 35 kB, 9 kB brotli) back into startup. Mark such objects `/* @__PURE__ */`, and run `npm run size` after touching anything the kit or the builders import.
 
 ## Goldens
-There are 12 reference screenshots in `tests/visual/__screenshots__/`, last changed in B56:
-- four look-dev scenes
+There are 24 reference screenshots in `tests/visual/__screenshots__/`:
+- four look-dev scenes (daytime, High), unchanged since B56
 - the phone HUD, inventory and pause at two sizes each
 - the rotate prompt at two sizes
+- B66's lighting goldens: the look-dev street on Medium at midnight, Night 1 at 20:06, dawn and noon, each clear, in fog and in rain (`light-*.png`, `tests/visual/light.spec.ts`)
 
-B62–B65 change none of them (no golden shows the home lot, the map edge, the title or the intro; those were checked by screenshot in review). The goldens' pages use `?seed=`, which turns the opening, tutorial and hints off. B63 adds a pose golden, `tests/baseline/held-grips.json`: the hand's position and turn for each grip, checked by `src/render/features/heldPose.test.ts` (`UPDATE_GOLDENS=1` rewrites it). A 1.1 batch that changes the look updates the goldens it changes in the same pull request, and says which in its notes.
+B62–B66 change none of the first twelve: B66's grade, rim and looks are exactly neutral on a clear day. The goldens' pages use `?seed=`, which turns the opening, tutorial and hints off. B63 adds a pose golden, `tests/baseline/held-grips.json`: the hand's position and turn for each grip, checked by `src/render/features/heldPose.test.ts` (`UPDATE_GOLDENS=1` rewrites it). A 1.1 batch that changes the look updates the goldens it changes in the same pull request, and says which in its notes.
 
 ## Saves
 - **Fixtures:** one save from every build that went live since saving began, B21–B61. There's a Harbor City save for each build since B52. B60 and B61 were captured in B62 with `tools/saves/capture-fixtures.mjs`.

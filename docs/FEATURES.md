@@ -5,7 +5,7 @@
 
 | ID | Feature | Release | Batch | Status |
 |---|---|---|---|---|
-| F01 | Three.js engine core, loop, tiers, mockup-16 look | 1.0 | B01–B05 | Done |
+| F01 | Three.js engine core, loop, tiers, mockup-16 look; night light and atmosphere (moon key, rim light, flashlight beam, grading, mist, particles, sway, B66) | 1.0 | B01–B05, B66 | Done |
 | F02 | Perspective/ortho camera, follow, zoom | 1.0 | B03 | Done |
 | F03 | Rook controller (move, sprint, crouch, dodge, stamina) | 1.0 | B06 | Done |
 | F04 | Segmented character animation (Rook, zombies, survivors, Scout; eat, drink and bandage clips, B63) | 1.0 | B07, B24 | Done |
