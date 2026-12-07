@@ -115,6 +115,7 @@ export function registerRadio(sim: Simulation, content: Content, base: BaseHandl
     heard = false,
     events: RadioEvent[] = [],
     drop: SupplyDrop | null = null,
+    foreignDrop: Found[] = [],
     weather = rules.weather.kinds[0]!,
     opening = false,
     held = 0,
@@ -171,7 +172,7 @@ export function registerRadio(sim: Simulation, content: Content, base: BaseHandl
     day = d;
     heard = false;
     events = [];
-    drop = null;
+    [drop, foreignDrop] = [null, []];
     warnTonight(sim, null);
     applyWeather(d);
     bump();
@@ -202,6 +203,7 @@ export function registerRadio(sim: Simulation, content: Content, base: BaseHandl
       ...events.filter((x) => x.kind !== 'drop'),
       { kind: 'drop', id: t.id, danger: t.danger, site: 'here', hour, loot: t.loot ?? '' },
     ];
+    foreignDrop = [];
     drop = { site: 'here', name: 'here', x, z, hour, danger: t.danger, landed: false, opened: false, contents: [] };
     heard = true;
     bump();
@@ -241,7 +243,7 @@ export function registerRadio(sim: Simulation, content: Content, base: BaseHandl
     d.contents = left;
     const count = left.reduce((n, f) => n + f.count, 0);
     ctx.events.emit('radio/opened', { got, left: count });
-    if (count === 0) drop = null;
+    if (count === 0) [drop, foreignDrop] = [null, []];
   };
 
   /** Holding interact beside the landed crate. */
@@ -309,7 +311,7 @@ export function registerRadio(sim: Simulation, content: Content, base: BaseHandl
     save: () => ({
       day,
       heard,
-      drop: drop ? { ...drop, contents: drop.contents.map((c) => ({ ...c })) } : null,
+      drop: drop ? { ...drop, contents: [...drop.contents, ...foreignDrop].map((c) => ({ ...c })) } : null,
     }),
     load: (d) => {
       day = d.day;
@@ -317,6 +319,8 @@ export function registerRadio(sim: Simulation, content: Content, base: BaseHandl
       // Messages are re-rolled from the world and the day (the same ones); the crate's state is what was saved.
       events = heard ? rollMorning(rules, { seed: sim.seed, day, bigNight: nightBudget(content, day).big, points, ...channels() }) : [];
       drop = d.drop ? { ...d.drop, contents: d.drop.contents.filter((c) => content.items.has(c.item)).map((c) => ({ ...c })) } : null;
+      // Items from a newer build (B62) stay in the crate's save, never in its loot.
+      foreignDrop = d.drop?.contents.filter((c) => !content.items.has(c.item)) ?? [];
       const h = events.find((x) => x.kind === 'horde');
       warnTonight(sim, h?.kind === 'horde' ? { point: h.point, budget: rules.horde.budget } : null);
       if (day > 0) applyWeather(day);

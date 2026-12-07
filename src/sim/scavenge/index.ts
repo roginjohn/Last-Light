@@ -231,19 +231,21 @@ export function registerScavenge(sim: Simulation, content: Content, player: Play
   const slots = siteSlots(content);
   const fresh = (x: SiteData) =>
     x.state === 'ready' && !x.opened && x.contents.length === 0 && x.uses === (x.kind.uses ?? 1) && x.readyAt === 0;
+  // Items from a newer build (B62), by site: never lootable here, written back unchanged.
+  const foreignLoot = new Map<number, Found[]>();
   persist(sim, {
     key: 'scavenge',
     schema: v.record(v.string(), v.array(SiteDelta)),
     save: () => {
       const out: Record<string, v.InferOutput<typeof SiteDelta>[]> = {};
       sites.forEach((x, n) => {
-        if (fresh(x)) return;
+        if (fresh(x) && !foreignLoot.has(n)) return;
         const { tile, i } = slots[n]!;
         (out[tile] ??= []).push({
           i,
           state: x.state,
           opened: x.opened,
-          contents: x.contents.map((c) => ({ ...c })),
+          contents: [...x.contents, ...(foreignLoot.get(n) ?? [])].map((c) => ({ ...c })),
           uses: x.uses,
           readyAt: x.readyAt,
         });
@@ -251,12 +253,15 @@ export function registerScavenge(sim: Simulation, content: Content, player: Play
       return out;
     },
     load: (tiles) => {
+      foreignLoot.clear();
       sites.forEach((x, n) => {
         const { tile, i } = slots[n]!;
         const d = tiles[tile]?.find((e) => e.i === i);
         if (!d) return;
         [x.opened, x.uses, x.readyAt] = [d.opened, d.uses, d.readyAt];
         x.contents = d.contents.filter((c) => content.items.has(c.item)).map((c) => ({ ...c }));
+        const theirs = d.contents.filter((c) => !content.items.has(c.item));
+        if (theirs.length) foreignLoot.set(n, theirs);
         changed(n, d.state);
       });
     },

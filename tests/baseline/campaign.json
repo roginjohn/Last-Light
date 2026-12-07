@@ -1,0 +1,35 @@
+{
+  "easy": {
+    "runs": 100,
+    "cleanWin": 0.91,
+    "rescued": 1,
+    "medianNight": 12,
+    "earlyHeld": 0.6933333333333334,
+    "midHeld": 0.30658105939004815,
+    "bigBreached": 1,
+    "finalDown": 0.07,
+    "downs": 0.09
+  },
+  "normal": {
+    "runs": 100,
+    "cleanWin": 0.43,
+    "rescued": 1,
+    "medianNight": 13,
+    "earlyHeld": 0.5966666666666667,
+    "midHeld": 0.2088235294117647,
+    "bigBreached": 1,
+    "finalDown": 0.55,
+    "downs": 0.57
+  },
+  "hard": {
+    "runs": 100,
+    "cleanWin": 0.18,
+    "rescued": 1,
+    "medianNight": 14,
+    "earlyHeld": 0.5233333333333333,
+    "midHeld": 0.12987012987012986,
+    "bigBreached": 1,
+    "finalDown": 0.75,
+    "downs": 0.95
+  }
+}

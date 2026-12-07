@@ -279,6 +279,9 @@ export function registerCrafting(sim: Simulation, content: Content, inventory: I
     MOVEMENT_ORDER - 9,
   );
 
+  type Job = { recipe: string; progress: number; blocked: boolean };
+  let foreign: { tech: string[]; blueprints: string[]; jobs: Map<string, Job[]> } = { tech: [], blueprints: [], jobs: new Map() };
+
   // Saves (B21): the tech and blueprints learned, and every station's queue (a craft held by hand isn't kept).
   persist(sim, {
     key: 'crafting',
@@ -287,21 +290,43 @@ export function registerCrafting(sim: Simulation, content: Content, inventory: I
       blueprints: v.array(v.string()),
       queues: v.record(v.string(), v.array(v.object({ recipe: v.string(), progress: S.num, blocked: v.boolean() }))),
     }),
+    // Ids from a newer build (B62) are kept aside and written back unchanged; play never sees them.
     save: () => ({
-      tech: [...known],
-      blueprints: [...blueprintsOf(sim)],
-      queues: Object.fromEntries([...queues].map(([k, q]) => [k, q.map((j) => ({ ...j }))])),
+      tech: [...known, ...foreign.tech],
+      blueprints: [...blueprintsOf(sim), ...foreign.blueprints],
+      queues: Object.fromEntries(
+        [...new Set([...queues.keys(), ...foreign.jobs.keys()])].map((k) => [
+          k,
+          [...(queues.get(k) ?? []), ...(foreign.jobs.get(k) ?? [])].map((j) => ({ ...j })),
+        ]),
+      ),
     }),
     load: (d) => {
-      for (const t of d.tech) if (content.tech.has(t)) known.add(t);
+      foreign = { tech: [], blueprints: [], jobs: new Map() };
+      for (const t of d.tech) {
+        if (content.tech.has(t)) known.add(t);
+        else foreign.tech.push(t);
+      }
       const bp = blueprintsOf(sim);
-      for (const r of d.blueprints) if (content.recipes.has(r)) bp.add(r);
+      for (const r of d.blueprints) {
+        if (content.recipes.has(r)) bp.add(r);
+        else foreign.blueprints.push(r);
+      }
       queues.clear();
-      for (const [k, q] of Object.entries(d.queues))
-        queues.set(
-          k,
-          q.filter((j) => content.recipes.has(j.recipe)).map((j) => ({ ...j })),
-        );
+      for (const [k, q] of Object.entries(d.queues)) {
+        const ours = q.filter((j) => content.recipes.has(j.recipe));
+        const theirs = q.filter((j) => !content.recipes.has(j.recipe));
+        if (ours.length || !theirs.length)
+          queues.set(
+            k,
+            ours.map((j) => ({ ...j })),
+          );
+        if (theirs.length)
+          foreign.jobs.set(
+            k,
+            theirs.map((j) => ({ ...j })),
+          );
+      }
       version++;
     },
   });

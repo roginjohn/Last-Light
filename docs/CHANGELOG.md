@@ -3,6 +3,14 @@
 All notable changes, newest first. Versions follow semantic versioning (`v0.1.0` at G1 … `v1.0.0` at G6).
 
 ## [Unreleased]
+### Added
+- B62: the safety net for 1.1 ([ADR 0067](adr/0067-rollback-safety-and-baseline.md), [`docs/BASELINE.md`](BASELINE.md)): a save written by a newer build now loads in an older one and saves back without losing anything it didn't know. Unknown base pieces become inert placeholders that keep every later piece's id. A slice a lazy system can't read is kept, written back and reported once in the feed. Unknown tech, blueprints, queued crafts, perks, outposts and items in loot sites, outpost stashes and the supply crate are kept apart and written back. There's a downgrade test for all of it. Save fixtures from B60 and B61 on both maps. The 1.1 baseline: the 100-seed campaign held to ±5% by a test, plus draw calls, triangles and frame times on every tier, sizes and goldens. `?features=+name` turns on a preview system (the same list as `?flags=`).
+
+### Changed
+- B62: CI runs on pull requests and by hand only, not again on the merge to `main` (roadmap decision 31).
+
+### Fixed
+- B62: photo mode no longer opens on its own after you pressed P and then backed out (Esc, a menu or P again) while it was still loading the first time.
 
 ## [1.0.0] - 2026-12-06
 The first release: everything below, B01 to B61 (B61, the audit, fixed the iPhone flicker before the tag). What's in it, the controls and the known issues are in [`docs/RELEASE_NOTES.md`](RELEASE_NOTES.md).

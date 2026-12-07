@@ -77,7 +77,7 @@ export interface BaseHandle {
   rating(): number;
   /** Adds to the defense rating (traps and lights, B23). */
   addRating(points: () => number): void;
-  /** Whether a structure is a piece of that kind (B23). */
+  /** Whether a structure is a piece of that kind (B23). A placeholder for a piece this build doesn't know (B62) reads as yard. */
   kindOf(wall: number): Structure['kind'];
   /**
    * The wall or gate with the least HP (a breach counts as 0), or −1 with none. Stations don't
@@ -99,6 +99,18 @@ export interface BaseHandle {
     upgrade(ctx: SimContext, wall: number, s: Structure): void;
     remove(ctx: SimContext, wall: number): void;
   };
+}
+
+/** One segment as a save holds it (B21). */
+interface SavedWall {
+  x: number;
+  z: number;
+  rot: 0 | 1;
+  structure: string;
+  hp: number;
+  max: number;
+  active: boolean;
+  exists: boolean;
 }
 
 /** A wall segment's box from its grid cell. */
@@ -283,7 +295,7 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
       Math.round((defenses().reduce((n, i) => n + (walls.active[i] ? walls.hp[i]! : 0), 0) * build.ratingPerHp) / 100) +
       bonus.reduce((n, f) => n + f(), 0),
     addRating: (points) => bonus.push(points),
-    kindOf: (i) => content.structures.get(walls.structure[i] ?? '').kind,
+    kindOf: (i) => (content.structures.has(walls.structure[i] ?? '') ? content.structures.get(walls.structure[i]!).kind : 'yard'),
     weakest: (standingOnly = false) => {
       let best = -1;
       for (const i of defenses()) {
@@ -323,6 +335,24 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
       },
     },
   };
+  /** Placeholders for pieces this build doesn't know (B62), by id: what the save said, to write back. */
+  const foreign = new Map<number, SavedWall>();
+  const placeholder = (i: number, w: SavedWall) => {
+    foreign.set(i, { ...w });
+    // Over one of the base's own pieces (a newer tier of a starting wall): this build keeps its own piece standing.
+    if (i < walls.box.length) return;
+    walls.box.push({ x: w.x, z: w.z, hw: 0, hd: 0, rot: 0 });
+    walls.cell.push({ x: w.x, z: w.z, rot: w.rot });
+    walls.structure.push('');
+    walls.hp.push(0);
+    walls.max.push(0);
+    walls.active.push(0);
+    walls.gate.push(0);
+    walls.station.push(1);
+    walls.solid.push(0);
+    walls.exists.push(0); // like a demolished piece: every system skips it
+    colliders.push(-1);
+  };
   // Saves (B21): every segment in id order (built, upgraded, breached or demolished since the start).
   persist(sim, {
     key: 'base',
@@ -339,22 +369,29 @@ export function registerBase(sim: Simulation, content: Content, baseId: string, 
       }),
     ),
     save: () =>
-      walls.box.map((_, i) => ({
-        ...walls.cell[i]!,
-        structure: walls.structure[i]!,
-        hp: walls.hp[i]!,
-        max: walls.max[i]!,
-        active: walls.active[i] === 1,
-        exists: walls.exists[i] === 1,
-      })),
+      walls.box.map(
+        (_, i) =>
+          foreign.get(i) ?? {
+            ...walls.cell[i]!,
+            structure: walls.structure[i]!,
+            hp: walls.hp[i]!,
+            max: walls.max[i]!,
+            active: walls.active[i] === 1,
+            exists: walls.exists[i] === 1,
+          },
+      ),
     load: (list) => list.forEach((w, i) => restore(i, w)),
   });
-  /** One saved segment back in place: added if new, rebuilt if its structure changed, standing or not. */
-  const restore = (
-    i: number,
-    w: { x: number; z: number; rot: 0 | 1; structure: string; hp: number; max: number; active: boolean; exists: boolean },
-  ) => {
-    if (!content.structures.has(w.structure) || i > walls.box.length) return;
+  /**
+   * One saved segment back in place: added if new, rebuilt if its structure changed, standing or not.
+   * A piece this build doesn't know (saved by a newer build, then rolled back) holds its id as a
+   * placeholder (B62): nothing to see, bump into or defend, and saved back as it came. Ids are
+   * positions, so skipping it would shift (and lose) every piece after it.
+   */
+  const restore = (i: number, w: SavedWall) => {
+    if (i > walls.box.length) return;
+    if (!content.structures.has(w.structure)) return placeholder(i, w);
+    foreign.delete(i);
     const s = content.structures.get(w.structure);
     if (i === walls.box.length) add(s, w.x, w.z, w.rot);
     if (walls.active[i]) lower(i);

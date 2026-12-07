@@ -17,9 +17,10 @@ export const tutorial: FeatureModule = {
 
 /**
  * The page's flag overrides with the tutorial's gate first: off unless this is Pinewood in a real game
- * (no `?seed=` test page), so `?flags=tutorial` can still turn it on.
+ * (no `?seed=` test page), so `?flags=tutorial` can still turn it on. `?features=` is the same list
+ * (B62: how a preview turns on a system that is off by default, e.g. `?features=+horses`).
  */
 export function withTutorialGate(params: URLSearchParams, map: string): string {
   const wanted = map === 'pinewood' && !params.has('seed');
-  return [wanted ? '' : '-tutorial', params.get('flags') ?? ''].filter(Boolean).join(',');
+  return [wanted ? '' : '-tutorial', params.get('flags') ?? '', params.get('features') ?? ''].filter(Boolean).join(',');
 }

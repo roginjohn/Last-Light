@@ -1,9 +1,11 @@
 name: CI
 
+# Pull requests only (B62, roadmap decision 31): every change reaches main through a pull request that
+# ran this already, so a second run on the merge commit only spent minutes. workflow_dispatch runs it
+# by hand (on main for the full check on 1 January 2027, when the minutes reset).
 on:
-  push:
-    branches: [main]
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}

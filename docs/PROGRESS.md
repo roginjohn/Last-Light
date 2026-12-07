@@ -4,7 +4,7 @@
 
 ## Current state
 - **Milestone:** Milestone M6 · Polish and launch (B52–B60) is built: **Last Light 1.0 is live** at https://last-light-35i.pages.dev. M6 closes, and 1.0 is final, when you pass gate **G6**. Milestone M5 · Depth (B40–B51) is built; it closes when you pass gate **G5**. Milestone M4 · World and travel (B31–B39) is built. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B61 · Audit (a full audit after the release: it found and fixed the cause of the iPhone screen flicker, shadow shimmer and an unbounded save import; the report is [`docs/AUDIT.md`](AUDIT.md); below). B60 · Release (1.0.0) is live. The earlier checks below (B55–B59, G3–G5 and the feel gates) are still open, and they all feed G6.
+- **Last completed batch:** B62 · Safety net (the first 1.1 batch: rollback-safe saves, the 1.1 baseline, previews and the CI plan; [`docs/BASELINE.md`](BASELINE.md); below). Before it, B61 · Audit (a full audit after the release: it found and fixed the cause of the iPhone screen flicker, shadow shimmer and an unbounded save import; the report is [`docs/AUDIT.md`](AUDIT.md); below). B60 · Release (1.0.0) is live. The earlier checks below (B55–B59, G3–G5 and the feel gates) are still open, and they all feed G6.
 - **Waiting on you: G6, the 1.0 sign-off** (the last gate). On the live build:
   - Open https://last-light-35i.pages.dev/about/ : is the page right (words, screenshots, controls)? Would you share it?
   - Play from the content warning as a new player would (a private window has no saves): does the first day and night feel like a finished game?
@@ -14,7 +14,7 @@
   - **The flicker (B61):** on your iPhone 17 Pro Max, play a day and a night with Low Power Mode on, then off; walk and zoom (watch shadow edges); pull Safari's toolbar in and out and rotate. Any flash left? The fix is verified in WebKit and Chromium emulation, not on a device ([`docs/AUDIT.md`](AUDIT.md) §D, §F).
 
   Say **"G6 signed off"** and I'll tag `v1.0.0` on `main` (I'll ask before pushing the tag). Anything that should block 1.0, tell me and I'll fix it first.
-- **GitHub CI runs again** (GitHub Pro, 2026-12-05). B31–B56 were merged on the local checks while GitHub couldn't start the job. CI came back during B55: B55's run passed, and B56's failed on Prettier formatting in three files, which B57 fixes. From B57 on, a batch merges only when CI is green, on top of the local verify and the single-core e2e.
+- **GitHub CI runs again** (GitHub Pro, 2026-12-05). B31–B56 were merged on the local checks while GitHub couldn't start the job. CI came back during B55: B55's run passed, and B56's failed on Prettier formatting in three files, which B57 fixes. From B57 to B61, a batch merged only when CI was green, on top of the local verify and the single-core e2e. **Since B62 (decision 31):** this month's GitHub Actions minutes are used up, so the 1.1 batches merge on the full local gate: verify, the single-core e2e in a clean clone, and an iPhone check for batches that change rendering. CI runs on pull requests only, and the full run on `main` on 1 January 2027 is started by hand.
 - **Waiting on you: G3, the vertical slice.** Play the live build (a day and a night, inside the street houses, at home) and sign it off or tell me what to fix. Please also listen to B29's mix.
 - **Waiting on you: the driving feel gate (B35).** Drive the pickup and the motorbike on the live build: on the road, off it, into a crowd, and turn round with the stick pointing behind you. Does it feel good? If not, what's wrong: too slidey, too stiff, too slow, the camera? (If it can't be made to feel right, the plan's fallback is a physics engine for vehicles.) A quick way in: `?debug=1`, then in the console `__lastLight.vehicleReady('pickup')` or `('motorbike')` beside you.
 - **Waiting on you: the boat feel gate (B36).** Row on Mirror Lake and the Alder River: pull away from the pier, turn, run into the shallows, tie up at the pier and leave one loose to watch it drift. Does rowing feel right (too slow, too twitchy, too tiring)? Does the bob and roll read as water? A quick way in: `?debug=1`, then `__lastLight.vehicleReady('rowboat')` or `('raft')` and walk to the Mirror Lake pier (the boat waits at its end).
@@ -175,6 +175,32 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 8 **moderate** advisories, all in **dev-only** tooling (the ESLint chain). B59's `npm audit fix` cleared a critical and a high one in dev tooling. Production dependencies have none, and the CI gate audits those at high severity. Re-check when ESLint publishes fixes.
+
+---
+
+## B62 · Safety net (2026-12-07)
+**Done** (ADR 0067; the baseline: [`docs/BASELINE.md`](BASELINE.md)). This is the first 1.1 batch, the one every other batch needs. Nothing a player sees changes, apart from one feed line that only a newer save can cause.
+- **Rollback safety.** A save from a newer build loads here and saves back whole, so a bad batch can be rolled back after players used it, then rolled forward again.
+  - **Base pieces this build doesn't know** become inert placeholders: no wall, no collider, no defence. Every later piece keeps its id. A newer tier over a starting wall leaves this build's wall standing. The original records are written back.
+  - **A slice a lazy system can't read** is kept and written back, never dropped (`sim/persist`). The system starts fresh and the feed says once: "Part of this save is from a newer version…".
+  - **Ids that were filtered out on load are now kept and written back:** unknown tech, blueprints, queued crafts and perks; unknown outposts and their stashes; unknown items in outpost stashes, loot sites and the supply crate.
+  - **Tests:** `tests/scenarios/downgrade.test.ts` loads a save with an unknown piece, a newer tier, items, tech, blueprint, perk, loot and a whole slice. It plays on, and checks that two round trips write it all back. An outposts test does the same for an unknown outpost and item.
+- **Save fixtures:** B60 and B61, on Pinewood and Harbor City, captured from the shipped commits. That's 44 from Pinewood (B21–B61) and 10 from Harbor City (B52–B61). The e2e test plays on from B21 and B61.
+- **The 1.1 baseline** ([`docs/BASELINE.md`](BASELINE.md)): the ±5% reference for every later batch.
+  - **The campaign:** the 100-seed campaign on Easy, Normal and Hard, in `tests/baseline/campaign.json`. The tuning test now fails if a number moves more than 5%, so a balance change has to be deliberate (`BASELINE=write`).
+  - **Performance:** draw calls, triangles, frame and sim time for seven scenes on all four tiers, in `tests/baseline/perf.json`.
+  - **Also recorded:** sizes, goldens (unchanged) and saves.
+- **Previews:** `?features=+name` (or `-name`) turns a feature module on or off, the same as `?flags=`. B72–B80 merge off by default, and each one's flag goes in the baseline's preview list when it merges.
+- **CI (decision 31):** pull requests and by hand only. The run on the merge to `main` is gone. The full run on 1 January 2027 is started by hand.
+- **Fix: photo mode opened after the player had backed out.** Found by the single-core e2e run (`rapidInput`). P starts loading photo mode's code the first time. If Esc, a menu or P again came before that load finished, photo mode still opened once it did, and the game paused with nobody asking. Now any of those cancels the pending open (`app/photoGate`, with a unit test that holds the load open).
+- `CURRENT_BATCH` is B62. `SAVE_VERSION` stays 2. The version stays 1.0.0.
+
+**Verified**
+- Static checks (typecheck, lint, format, file sizes, dependency rules, knip, content), 940 unit tests, the build and the size budgets, in a clean clone and after the photo-mode fix.
+- Save fixtures B21–B61 load on both maps (54). The downgrade test passes. The 12 goldens are unchanged since B56.
+- The full e2e suite on one core in a clean clone (`taskset -c 0`, 1 worker; Chromium, WebKit, mobile Chromium and mobile WebKit): 236 passed and 23 skipped. One failure (`rapidInput`) was the photo-mode bug above, now fixed. After the fix, `rapidInput` and the photo-mode e2e passed three times each on one core (6/6).
+- CI didn't start on the PR (the Actions spending limit). B62 merges on the full local gate (decision 31).
+- The PR's preview deploy passed the smoke test, 9/9.
 
 ---
 
