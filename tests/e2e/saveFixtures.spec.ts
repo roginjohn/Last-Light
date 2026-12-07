@@ -93,7 +93,7 @@ async function plant(page: Page, raw: unknown): Promise<void> {
   );
 }
 
-for (const name of ['B21', 'B59']) {
+for (const name of ['B21', 'B61']) {
   test(`the ${name} save loads and plays on`, async ({ page }) => {
     test.setTimeout(240_000);
     const errors: string[] = [];

@@ -14,9 +14,22 @@ export interface Part<T> {
   load(data: T): void;
 }
 
+declare module '../core/events' {
+  interface GameEventMap {
+    /**
+     * A part registered after the save loaded found a slice it can't read (B62): a save from a newer
+     * build, played in an older one after a rollback. The slice is kept and saved back unchanged; the
+     * part starts fresh.
+     */
+    'save/sliceKept': { key: string; issue: string };
+  }
+}
+
 const parts = new WeakMap<Simulation, Map<string, Part<unknown>>>();
 /** Slices loaded before their part was registered (a feature that loads after startup, B37): kept until it does. */
 const held = new WeakMap<Simulation, Map<string, unknown>>();
+/** Slices a late part couldn't read (B62), by key: written back as they came, never over by the part's fresh state. */
+const kept = new WeakMap<Simulation, Map<string, { slice: unknown; issue: string }>>();
 
 /** Registers a module's part of the save. One per key. */
 export function persist<T>(sim: Simulation, part: Part<T>): void {
@@ -27,9 +40,22 @@ export function persist<T>(sim: Simulation, part: Part<T>): void {
   // A part registered after the save was loaded gets its slice now (if it still fits its schema).
   const late = held.get(sim);
   if (!late?.has(part.key)) return;
-  const r = v.safeParse(part.schema, late.get(part.key));
+  const slice = late.get(part.key);
   late.delete(part.key);
-  if (r.success) part.load(r.output);
+  const r = v.safeParse(part.schema, slice);
+  if (r.success) return part.load(r.output);
+  // It doesn't fit (a newer build's slice, after a rollback): keep it whole for that build, say so, start fresh.
+  const first = r.issues[0];
+  const issue = first ? `${v.getDotPath(first) ?? ''} ${first.message}`.trim() : 'unreadable';
+  let unread = kept.get(sim);
+  if (!unread) kept.set(sim, (unread = new Map()));
+  unread.set(part.key, { slice, issue });
+  sim.events.emit('save/sliceKept', { key: part.key, issue });
+}
+
+/** Slices kept unread because their late part couldn't read them (B62): key → the first problem. */
+export function keptSlices(sim: Simulation): Record<string, string> {
+  return Object.fromEntries([...(kept.get(sim) ?? [])].map(([key, k]) => [key, k.issue]));
 }
 
 /** The keys of the parts registered so far (tests check that a save has no slice nothing reads). */
@@ -43,6 +69,8 @@ export function saveParts(sim: Simulation): Record<string, unknown> {
   // Slices still waiting for their part are kept, so saving before it loads loses nothing.
   for (const [key, slice] of held.get(sim) ?? []) out[key] = slice;
   for (const [key, p] of parts.get(sim) ?? []) out[key] = p.save();
+  // A slice its part couldn't read goes back as it came, so the build that wrote it gets it whole (B62).
+  for (const [key, k] of kept.get(sim) ?? []) out[key] = k.slice;
   return out;
 }
 
@@ -65,6 +93,7 @@ export function loadParts(sim: Simulation, data: Readonly<Record<string, unknown
   const map = parts.get(sim) ?? new Map<string, Part<unknown>>();
   for (const [key, p] of map) if (key in data) p.load(v.parse(p.schema, data[key]));
   held.set(sim, new Map(Object.entries(data).filter(([key]) => !map.has(key))));
+  kept.delete(sim);
 }
 
 /** Common pieces for slice schemas. */

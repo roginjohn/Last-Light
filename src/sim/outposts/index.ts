@@ -205,22 +205,32 @@ export function registerOutposts(
     MOVEMENT_ORDER - 3,
   );
 
+  let foreign: { claimed: string[]; stashes: Record<string, v.InferOutput<typeof S.slot>[]> } = { claimed: [], stashes: {} };
   persist(sim, {
     key: 'outposts',
     schema: v.object({ claimed: v.array(v.string()), stashes: v.record(v.string(), v.array(S.slot)) }),
+    // Outposts from a newer build (B62) are kept aside and written back; unknown items stay in their
+    // slots, as in the backpack (the inventory shows them by id and never uses them).
     save: () => ({
-      claimed: [...claimed],
-      stashes: Object.fromEntries([...stashes].map(([id, c]) => [id, c.slots.map((s) => (s ? { ...s } : null))])),
+      claimed: [...claimed, ...foreign.claimed],
+      stashes: {
+        ...foreign.stashes,
+        ...Object.fromEntries([...stashes].map(([id, c]) => [id, c.slots.map((s) => (s ? { ...s } : null))])),
+      },
     }),
     load: (d) => {
       claimed.clear();
       stashes.clear();
+      foreign = { claimed: d.claimed.filter((id) => !byId(id)), stashes: {} };
       for (const id of d.claimed) if (byId(id)) claimed.add(id);
       for (const [id, list] of Object.entries(d.stashes)) {
-        if (!byId(id)) continue;
+        if (!byId(id)) {
+          foreign.stashes[id] = list;
+          continue;
+        }
         const c = stashOf(id);
         c.grow(list.length);
-        list.forEach((s, i) => (c.slots[i] = s && content.items.has(s.item) ? { ...s } : null));
+        list.forEach((s, i) => (c.slots[i] = s ? { ...s } : null));
       }
       bump();
     },

@@ -107,6 +107,25 @@ describe('outposts (B38): the camp', () => {
     expect(t.o.stash('millbrook')?.count('planks')).toBe(7);
   });
 
+  it('an outpost or item from a newer build is kept and saved back unchanged (B62 rollback safety)', () => {
+    const s = scene();
+    s.pay();
+    s.claim('millbrook');
+    s.inv.side()?.c.add('planks', 3, s.inv.rules);
+    type Slice = { claimed: string[]; stashes: Record<string, ({ item: string } | null)[]> };
+    const saved = JSON.parse(JSON.stringify(saveParts(s.sim))) as { outposts: Slice };
+    saved.outposts.claimed.push('future-ranch');
+    saved.outposts.stashes['future-ranch'] = [{ item: 'future-saddle', count: 1, durability: 50 } as never, null];
+    saved.outposts.stashes.millbrook![5] = { item: 'future-saddle', count: 2, durability: 0 } as never;
+    const t = scene();
+    loadParts(t.sim, saved);
+    expect(t.o.claimed('millbrook')).toBe(true);
+    expect(t.o.claimed('future-ranch')).toBe(false);
+    expect(t.o.stash('millbrook')?.count('planks')).toBe(3);
+    const back = JSON.parse(JSON.stringify(saveParts(t.sim))) as { outposts: Slice };
+    expect(back.outposts).toEqual(saved.outposts);
+  });
+
   it('a claimed outpost takes a few walls and gates (no stations); its walls aren’t home’s defences', () => {
     const s = scene();
     s.pay();

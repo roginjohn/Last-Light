@@ -65,6 +65,15 @@ export class GameSaves {
    * A new game instead starts with what the account carries (B52): perks and known blueprints.
    */
   async load(): Promise<boolean> {
+    // B62: a lazy system that can't read its part of the save keeps it unread; say so once.
+    let told = false;
+    this.stop.push(
+      this.sim.events.on('save/sliceKept', () => {
+        if (told) return;
+        told = true;
+        this.hud.pushFeed(S.keptNewer, '', performance.now() / 1000);
+      }),
+    );
     const r = await this.store.load(this.sim, { night: this.night });
     if (r.file) restore(this.sim, r.file);
     else {

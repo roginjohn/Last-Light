@@ -242,6 +242,8 @@ export const EN_MENUS = {
     playing: 'Playing',
     play: 'Continue',
     carry: 'Perks and blueprints you learn carry to every new game, on any map.',
+    /** B62: part of a save this version can't read (written by a newer one) is kept as it was. */
+    keptNewer: 'Part of this save is from a newer version. It’s kept as it was and saved with your game.',
     carried: (perks: number, blueprints: number) =>
       `Carried over: ${[perks ? `${perks} perk${perks === 1 ? '' : 's'}` : '', blueprints ? `${blueprints} blueprint${blueprints === 1 ? '' : 's'}` : ''].filter(Boolean).join(' and ')}`,
     /** The new game's setup (B39, GAME_PLAN §3). */

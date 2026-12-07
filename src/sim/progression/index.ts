@@ -226,12 +226,16 @@ export function registerProgression(sim: Simulation, content: Content, player: P
     readBlueprints(ctx);
   });
 
+  let foreignPerks: string[] = [];
+
   // Saves (B21): level, XP, points and the perks (their modifiers are rebuilt from them).
   persist(sim, {
     key: 'progression',
     schema: v.object({ level: v.pipe(v.number(), v.integer(), v.minValue(1)), xp: S.num, points: S.int, perks: v.array(v.string()) }),
-    save: () => ({ level, xp, points, perks: [...perks] }),
+    save: () => ({ level, xp, points, perks: [...perks, ...foreignPerks] }),
     load: (d) => {
+      // Perks from a newer build (B62) are kept and written back; they give nothing here.
+      foreignPerks = d.perks.filter((id) => !content.skills.has(id));
       [level, xp, points] = [Math.min(d.level, rules.levels.max), Math.max(0, d.xp), Math.max(0, d.points)];
       for (const id of perks) mods.remove(`perk:${id}`);
       perks.clear();
