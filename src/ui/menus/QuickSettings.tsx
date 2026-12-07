@@ -2,6 +2,7 @@ import type { JSX } from 'preact';
 import { SETTING_RANGES, type GoreLevel } from '../../core/settings';
 import { Choice, Slider, Switch } from '../controls';
 import { EN_MENUS } from '../strings/enMenus';
+import { EN_HINTS } from '../strings/enTutorial';
 import type { SettingsStore } from '../store';
 import { ParentalLock } from './ParentalLock';
 
@@ -142,6 +143,8 @@ export function QuickSettings(props: QuickSettingsProps): JSX.Element {
         <p class="ll-note">{S.infectionNote}</p>
         <Switch label={S.quickFish} checked={s.quickFish} onChange={(quickFish) => set({ quickFish })} />
         <p class="ll-note">{S.quickFishNote}</p>
+        <Switch label={EN_HINTS.setting} checked={s.hints} onChange={(hints) => set({ hints })} />
+        <p class="ll-note">{EN_HINTS.settingNote}</p>
       </section>
     </>
   );

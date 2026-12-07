@@ -2,10 +2,11 @@ import { expect, test, type Page } from '@playwright/test';
 import { ticks } from '../support/mobile';
 
 /**
- * The Pinewood tutorial (B59, ADR 0064) in the running game: the coach card teaches in order, never
- * asks again for something done out of order, keeps its place across a save and reload, can be
- * skipped (and stays skipped), and Help starts it over. Test pages (`?seed=`) turn it off, so this
- * one turns it back on with `flags=tutorial`.
+ * Tutorial 2.0 (B65, ADR 0070; B59's tutorial before it) in the running game: Day 1's seven steps in
+ * order, never asking again for something done out of order, its place kept across a save and reload,
+ * skippable (and staying skipped), replayed from Help; dusk starts the first night's test and Day 2
+ * moves on to Scout; the words follow the input in use (keyboard, touch, gamepad). Test pages
+ * (`?seed=`) turn it off, so these turn it back on with `flags=tutorial`.
  */
 type Api = {
   teleport(x: number, z: number): void;
@@ -33,7 +34,7 @@ async function saveNow(page: Page): Promise<void> {
   await expect(page.locator('#ui')).toHaveAttribute('data-menu', 'none', { timeout: 30_000 });
 }
 
-test('tutorial: teaches in order, survives a reload, skips, and Help replays it', async ({ page }) => {
+test('tutorial: Day 1 teaches in order, survives a reload, skips, and Help replays it', async ({ page }) => {
   test.setTimeout(240_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -41,16 +42,20 @@ test('tutorial: teaches in order, survives a reload, skips, and Help replays it'
   await page.goto('/?debug=1&seed=4&quality=low&flags=-zombies,-audio,tutorial');
   await boot(page);
   const coach = page.locator('#ui .ll-coach');
-  await expect(coach).toContainText('Step 1 of 4', { timeout: 30_000 });
+  const goal = page.locator('#ui .ll-goal');
+  await expect(coach).toContainText('Day 1 · Step 1 of 7', { timeout: 30_000 });
   await expect(coach).toContainText('W A S D');
+  await expect(goal).toContainText('Look around the yard');
 
   // Walking a few metres teaches "move"; the next step names the key in use.
   await call(page, (a) => a.teleport(a.stats().focus.x + 8, a.stats().focus.z));
-  await expect(coach).toContainText('Step 2 of 4', { timeout: 30_000 });
+  await expect(coach).toContainText('Step 2 of 7', { timeout: 30_000 });
   await expect(coach.locator('kbd')).toHaveText('E');
+  await expect(goal).toContainText('Search the yard');
 
-  // A wall built early isn't asked for again: still "search", but "build" is already done.
-  await call(page, (a) => a.place('wood-wall', 36, 4));
+  // The bat taken in hand early isn't asked for again: still "search", "equip" already done.
+  await page.keyboard.press('Digit2');
+  await expect(page.locator('#ui .ll-weapon')).toContainText('Baseball bat', { timeout: 30_000 });
   await ticks(page, 10);
   expect(await step(page)).toBe('search');
 
@@ -58,7 +63,7 @@ test('tutorial: teaches in order, survives a reload, skips, and Help replays it'
   await saveNow(page);
   await page.reload();
   await boot(page);
-  await expect(coach).toContainText('Step 2 of 4', { timeout: 30_000 });
+  await expect(coach).toContainText('Step 2 of 7', { timeout: 30_000 });
 
   // Skip: gone, and gone after a reload too (the save and the account both remember).
   await coach.getByRole('button', { name: 'Skip tutorial' }).click();
@@ -77,7 +82,7 @@ test('tutorial: teaches in order, survives a reload, skips, and Help replays it'
   await page.getByRole('button', { name: 'Play the tutorial again' }).click();
   await expect(page.getByText('Tutorial restarted.')).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(coach).toContainText('Step 1 of 4', { timeout: 30_000 });
+  await expect(coach).toContainText('Step 1 of 7', { timeout: 30_000 });
   expect(errors).toEqual([]);
 });
 
@@ -90,13 +95,13 @@ test('tutorial: off on test pages, so nothing else sees the card', async ({ page
   expect(await step(page)).toBe('undefined');
 });
 
-test('tutorial: dusk starts the test, the night is survived, dawn completes it', async ({ page }) => {
+test('tutorial: dusk starts the first night, and Day 2 moves on to Scout', async ({ page }) => {
   test.setTimeout(180_000);
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/?debug=1&seed=4&quality=low&flags=-zombies,-audio,tutorial');
   await boot(page);
   const coach = page.locator('#ui .ll-coach');
-  await expect(coach).toContainText('Step 1 of 4', { timeout: 30_000 });
+  await expect(coach).toContainText('Step 1 of 7', { timeout: 30_000 });
   const skip = (phase: string) => page.evaluate(`window.__lastLight.skipTo(${JSON.stringify(phase)})`);
   await skip('dusk');
   await expect(coach).toContainText('The first night', { timeout: 30_000 });
@@ -104,6 +109,60 @@ test('tutorial: dusk starts the test, the night is survived, dawn completes it',
   await skip('night');
   await expect(coach).toContainText('Survive until dawn', { timeout: 30_000 });
   await skip('dawn');
-  await expect.poll(() => step(page), { timeout: 60_000 }).toBe('done');
-  expect(await page.evaluate(() => localStorage.getItem('last-light:tutorial'))).toBe('done');
+  // The dawn report holds the world until Start day (Esc); then Day 2 begins.
+  const ui = page.locator('#ui');
+  await expect
+    .poll(
+      async () => {
+        if ((await ui.getAttribute('data-menu')) === 'dawn') await page.keyboard.press('Escape');
+        return step(page);
+      },
+      { timeout: 90_000 },
+    )
+    .toBe('scout');
+  await expect(coach).toContainText('Day 2 · Step 1 of 2');
+  await expect(page.locator('#ui .ll-goal')).toContainText('Find the dog');
+  await page.evaluate('window.__lastLight.scoutJoin()');
+  await expect(coach).toContainText('Follow, Stay and Guard', { timeout: 30_000 });
+  await expect(coach.locator('.ll-coach-parts')).toHaveText('0 of 3 done');
+});
+
+test('tutorial: a phone gets touch words', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('/?debug=1&seed=4&quality=low&flags=-zombies,-audio,tutorial&device=phone');
+  await boot(page);
+  await expect(page.locator('#ui .ll-coach')).toContainText('Drag your left thumb', { timeout: 30_000 });
+});
+
+test('tutorial: a gamepad gets its buttons', async ({ page }) => {
+  await page.addInitScript(() => {
+    const pad = { buttons: new Array<number>(17).fill(0), axes: [0, 0, 0, 0] };
+    (window as unknown as { __pad: typeof pad }).__pad = pad;
+    navigator.getGamepads = () =>
+      [
+        {
+          id: 'Test pad (STANDARD GAMEPAD)',
+          index: 0,
+          connected: true,
+          mapping: 'standard',
+          timestamp: performance.now(),
+          axes: [...pad.axes],
+          buttons: pad.buttons.map((v) => ({ pressed: v > 0.5, touched: v > 0, value: v })),
+          hapticActuators: [],
+          vibrationActuator: null,
+        },
+      ] as unknown as (Gamepad | null)[];
+  });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/?debug=1&seed=4&quality=low&flags=-zombies,-audio,tutorial');
+  await boot(page);
+  const coach = page.locator('#ui .ll-coach');
+  await expect(coach).toContainText('W A S D', { timeout: 30_000 });
+  // A tilt of the stick makes the pad the input in use.
+  await page.evaluate(() => ((window as unknown as { __pad: { axes: number[] } }).__pad.axes = [0, 0.9, 0, 0]));
+  await expect(coach).toContainText('left stick', { timeout: 30_000 });
+  // Walking on with it teaches "move"; the next step names the pad's button.
+  await expect(coach).toContainText('Step 2 of 7', { timeout: 30_000 });
+  await page.evaluate(() => ((window as unknown as { __pad: { axes: number[] } }).__pad.axes = [0, 0, 0, 0]));
+  await expect(coach.locator('kbd')).toHaveText('A');
 });

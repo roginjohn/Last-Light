@@ -75,6 +75,8 @@ export interface Settings {
   colorVision: ColorVision;
   /** Subtitles for sound cues (B56): what was heard and from which side. */
   subtitles: boolean;
+  /** Field notes (B65): a hint at the moment it matters, at most one every 90 s. */
+  hints: boolean;
   /** Rebinding (B56): actions whose keys or buttons the player changed, action → codes. The rest keep their defaults. */
   keyBindings: Readonly<Record<string, readonly string[]>>;
 }
@@ -114,6 +116,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   reduceFlashing: false,
   colorVision: 'off',
   subtitles: false,
+  hints: true,
   keyBindings: {},
 };
 

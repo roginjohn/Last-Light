@@ -32,7 +32,7 @@ export class GameUi {
   readonly paused = computed(() => {
     const menu = this.hud.menu.value;
     if (menu === 'none' || menu === 'inventory') return false;
-    if (menu === 'warning' || menu === 'dawn' || menu === 'ending') return true;
+    if (menu === 'warning' || menu === 'dawn' || menu === 'ending' || menu === 'title' || menu === 'intro') return true;
     // Night pause off: a menu doesn't stop the night (nightfall to dawn), so the horde keeps coming.
     return this.settings.settings.value.nightPause || this.hud.clock.value?.phase !== 'night';
   });
@@ -53,13 +53,13 @@ export class GameUi {
         return paused.value;
       },
       onEnter: () => (this.hud.menu.value = 'settings'),
-      onExit: () => (this.hud.menu.value = 'none'),
+      onExit: () => this.back(),
     };
     this.warningScreen = {
       id: 'warning',
       pausesSim: true,
       onEnter: () => (this.hud.menu.value = 'warning'),
-      onExit: () => (this.hud.menu.value = 'none'),
+      onExit: () => this.back(),
     };
     this.inventoryScreen = {
       id: 'inventory',
@@ -138,9 +138,26 @@ export class GameUi {
     if (!this.settings.settings.peek().contentWarningSeen) this.screens.push(this.warningScreen);
   }
 
+  /**
+   * The opening (B65): the title or the intro as a screen that pauses the world; the warning and the
+   * settings come up over it and give it back. Returns what takes it away.
+   */
+  cover(id: 'title' | 'intro'): () => void {
+    this.screens.push({ id, pausesSim: true, onEnter: () => (this.hud.menu.value = id), onExit: () => this.back() });
+    return () => this.screens.remove(id);
+  }
+
+  /** A menu closed: the one under it is on screen again (the title under the settings), or none. */
+  private back(): void {
+    const id = this.screens.top?.id;
+    this.hud.menu.value = id === 'title' || id === 'intro' ? id : 'none';
+  }
+
   /** Esc: closes the inventory if it's open, otherwise opens or closes quick settings (the content warning can't be skipped). */
   toggleSettings(): void {
     if (this.screens.has('warning')) return;
+    if (this.screens.top?.id === 'intro') return this.hud.actions.opening.skip(); // Esc skips the intro (B65)
+    if (this.screens.top?.id === 'title') return this.screens.push(this.settingsScreen); // over the title, which stays
     if (this.screens.has('dawn')) return this.hud.actions.progress.startDay();
     if (this.screens.has('inventory')) return this.screens.toggle(this.inventoryScreen);
     this.screens.toggle(this.settingsScreen);
@@ -154,7 +171,7 @@ export class GameUi {
 
   /** Tab / I: opens or closes the inventory (not over another menu, and only with an inventory). */
   toggleInventory(tab?: string): void {
-    if (this.screens.has('warning') || this.screens.has('settings') || this.screens.has('dawn') || !this.hud.inventory.peek()) return;
+    if (['warning', 'settings', 'dawn', 'title', 'intro'].some((id) => this.screens.has(id)) || !this.hud.inventory.peek()) return;
     const open = this.screens.has('inventory');
     // M with the menu open on another tab switches to the map rather than closing (B32).
     if (open && tab && this.hud.menuTab.peek() !== tab) {

@@ -1,0 +1,148 @@
+/* The opening (B65): the title over the dusk diorama, and the intro's captions, fades and card. */
+.ll-title,
+.ll-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: auto;
+  color: var(--ll-text);
+  font-family: var(--ll-font);
+}
+.ll-title {
+  display: grid;
+  align-items: center;
+  justify-items: start;
+  padding: calc(24px + var(--safe-t, 0px)) calc(24px + var(--safe-r, 0px)) calc(24px + var(--safe-b, 0px))
+    calc(clamp(24px, 7vw, 96px) + var(--safe-l, 0px));
+  background: linear-gradient(90deg, rgba(8, 10, 12, 0.72) 0%, rgba(8, 10, 12, 0.35) 45%, rgba(8, 10, 12, 0) 75%);
+  overflow-y: auto;
+}
+.ll-title-card {
+  width: min(440px, 100%);
+}
+.ll-title h1 {
+  margin: 0;
+  font-size: calc(56px * var(--ll-scale, 1));
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6);
+}
+.ll-title-tag {
+  margin: 8px 0 22px;
+  color: var(--ll-muted);
+  font-size: calc(16px * var(--ll-scale, 1));
+}
+.ll-title-menu {
+  display: grid;
+  gap: 10px;
+}
+#ui .ll-title-menu .ll-btn {
+  min-height: 48px;
+  justify-content: flex-start;
+  text-align: left;
+  font-size: calc(17px * var(--ll-scale, 1));
+}
+#ui .ll-title-menu .ll-btn.primary {
+  color: #1a1205; /* dark on the orange: white on it is under 3:1 */
+  font-weight: 600;
+}
+.ll-title .ll-newgame,
+.ll-title-credits {
+  background: var(--ll-panel);
+  border-radius: var(--ll-radius);
+  padding: 14px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+.ll-title-credits .ll-btn {
+  margin-top: 10px;
+}
+
+.ll-intro-black {
+  position: absolute;
+  inset: 0;
+  background: #050607;
+  transition: opacity 0.25s linear;
+}
+.ll-intro-bars::before,
+.ll-intro-bars::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 9vh;
+  background: #050607;
+}
+.ll-intro-bars::before {
+  top: 0;
+}
+.ll-intro-bars::after {
+  bottom: 0;
+}
+.ll-intro-caption {
+  position: absolute;
+  left: 50%;
+  bottom: calc(12vh + var(--safe-b, 0px));
+  transform: translateX(-50%);
+  width: min(760px, 88vw);
+  text-align: center;
+}
+.ll-intro-caption p {
+  display: inline-block;
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: rgba(8, 10, 12, 0.66);
+  font-size: calc(18px * var(--ll-scale, 1));
+  line-height: 1.4;
+}
+.ll-intro-caption b {
+  display: block;
+  color: var(--ll-accent);
+  font-size: 0.75em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+.ll-intro-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(420px, 88vw);
+  padding: 20px 22px;
+  border-radius: var(--ll-radius);
+  background: var(--ll-panel);
+  border-left: 4px solid var(--ll-accent);
+}
+.ll-intro-card h2 {
+  margin: 0 0 10px;
+  font-size: calc(22px * var(--ll-scale, 1));
+}
+.ll-intro-card ul {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.6;
+}
+.ll-intro-skip {
+  position: absolute;
+  right: calc(16px + var(--safe-r, 0px));
+  top: calc(9vh + 12px + var(--safe-t, 0px));
+  display: grid;
+  gap: 2px;
+  text-align: right;
+  min-height: 44px;
+}
+.ll-intro-skip small {
+  color: var(--ll-muted);
+  font-size: 0.75em;
+}
+#ui[data-motion='reduced'] .ll-intro-black {
+  transition: none;
+}
+#ui[data-size^='phone'] .ll-title h1 {
+  font-size: calc(40px * var(--ll-scale, 1));
+}
+#ui[data-size^='phone'] .ll-title-tag {
+  margin-bottom: 12px;
+}

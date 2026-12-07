@@ -241,6 +241,29 @@
   font-weight: 500;
   font-size: 14px;
 }
+/* The objective line (B65): the goal under the clock; a field note under it while one shows. */
+.ll-goal,
+.ll-hint {
+  margin: 6px 0 0;
+  font-size: 14px;
+  max-width: 420px;
+}
+.ll-goal small {
+  color: var(--ll-muted);
+}
+.ll-hint {
+  padding-top: 6px;
+  border-top: 1px solid var(--ll-track);
+  color: var(--ll-muted);
+  text-align: left;
+}
+.ll-hint b {
+  color: var(--ll-accent);
+}
+#ui[data-size^='phone'] .ll-goal,
+#ui[data-size^='phone'] .ll-hint {
+  display: none;
+}
 /* The right-hand column under the top buttons: Track (B18), then the wave card (B19). */
 .ll-right {
   position: absolute;

@@ -159,7 +159,29 @@ function ClockCard({ hud }: { hud: HudStore }): JSX.Element | null {
       <span>{t.detail}</span>
       {t.hint && !n?.repairing && !n?.canRepair && <span>{` · ${t.hint}`}</span>}
       {c && <Cycle c={c} />}
+      <Goal hud={hud} />
     </section>
+  );
+}
+
+/** The objective line (B65): what to do next and how far along; under it a field note, while one shows. */
+function Goal({ hud }: { hud: HudStore }): JSX.Element {
+  const o = hud.objective.value,
+    h = hud.hint.value;
+  return (
+    <>
+      {o && (
+        <p class="ll-goal" role="status">
+          {o.text}
+          {o.progress && <small>{` · ${o.progress}`}</small>}
+        </p>
+      )}
+      {h && (
+        <p class="ll-hint" role="note">
+          <b>{h.title}</b> {h.text}
+        </p>
+      )}
+    </>
   );
 }
 

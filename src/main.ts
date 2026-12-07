@@ -9,7 +9,7 @@ import { CURRENT_BATCH } from './core/batch';
 import { applyMap, CONTENT, loadMaps, playableMaps } from './content';
 import { chooseMap, slotOf } from './app/mapChoice';
 import { FEATURES } from './features';
-import { withTutorialGate } from './features/tutorial';
+import { withPageGates } from './features/tutorial';
 import { evaluateCapabilities, probeBrowser } from './platform/capabilities';
 import { probeDevice } from './platform/device';
 import { setupOffline, watchForUpdate } from './platform/offline/register';
@@ -32,6 +32,7 @@ import { resolveTier, type QualityTier } from './render/quality';
  *   ?lookdev=1 | ?lookdev=crowd the visual-target scenes (static)
  *   ?animdev=1                  animation viewer: every clip with blends (← → step, Space pause)
  *   ?editor=1                   the dev map editor (B31): paint kits, place kit props, export the map
+ *   ?intro=1                    play the intro (B65; with ?flags=opening on a test page)
  *   ?tune=1                     the tuning panel (B57): can tonight's walls hold; 100 seeded campaigns on live knobs
  */
 async function boot(): Promise<void> {
@@ -63,21 +64,23 @@ async function boot(): Promise<void> {
   if (startDevScene(params, canvas, tier, light)) return;
 
   const bench = params.has('bench');
+  const run = nextRun(safeStorage());
   const game = new Game(canvas, FEATURES, {
     ...worldOptions(params, bench),
     tier,
     device,
     light,
-    flagOverrides: withTutorialGate(params, map), // the tutorial (B59) only in a real Pinewood game
+    flagOverrides: withPageGates(params, map), // the tutorial (B59) only in a real Pinewood game; the opening (B65) not on test pages
     settings,
     saveSettings: (s) => saveSettings(safeStorage(), s),
     colliders: worldColliders,
     touch: TouchControls,
-    run: nextRun(safeStorage()),
+    run,
   });
   // Saves (B21): the normal game continues its save; test and scenario pages (?night=, ?time=, ?day=, ?spawns=…) never touch it.
   const persistent = game.night !== null && !['night', 'time', 'day', 'spawns', 'bench'].some((k) => params.has(k));
   let saves: { updateReady(): void } | null = null;
+  let continued = false;
   if (persistent && game.night) {
     const { GameSaves } = await import('./app/saves');
     const store = await GameSaves.open(game.sim, CONTENT, game.night, game.sim.seed, game.ui.hud, {
@@ -86,9 +89,14 @@ async function boot(): Promise<void> {
       slot: (m) => slotOf(m, maps[0] ?? m),
       storage: safeStorage(),
     });
-    await store.load();
+    continued = await store.load();
     store.start();
     saves = store;
+  }
+  // The opening (B65): the title over a dusk scene, or the intro on a new game; its own chunk, before the first frame.
+  if (game.flags.isEnabled('opening') && game.night) {
+    const { startOpening } = await import('./app/opening');
+    startOpening(game, { continued, fresh: run !== undefined || params.has('intro'), intro: map === 'pinewood' });
   }
   game.start();
 

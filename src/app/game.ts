@@ -30,6 +30,7 @@ import { syncBindings } from './rebinding';
 import { SimDriver } from './simDriver';
 import { ScreenStack } from './screens';
 import { PhotoGate } from './photoGate';
+import type { PhotoHost } from './photo/photoMode';
 
 /** Render rate while the world is frozen behind a menu (B55 battery): the menu still animates. */
 const IDLE_FPS = 10;
@@ -126,6 +127,10 @@ export class Game {
   private readonly worldModels: WorldModels;
   /** Photo mode (B54): P or the pause menu's button; its code loads the first time. */
   private readonly photo: PhotoGate;
+  private readonly restoreLight: () => void;
+  private readonly ao: boolean;
+  /** The opening (B65): while set, the title's diorama or the intro drives the camera, and the world streams around it. */
+  director: { readonly focus: { x: number; z: number }; frame(dt: number): void } | null = null;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -175,21 +180,12 @@ export class Game {
     for (const k of ['tile', 'loaded', 'pending', 'loads', 'unloads', 'inline', 'roofsHidden'] as const)
       this.debugReaders.set(`world.${k}`, () => this.worldModels.stats[k]);
     this.debugReaders.set('render.scale', () => this.governor?.scale ?? 1);
+    this.ao = preset.ambientOcclusion;
+    this.restoreLight = () => (opts.time ? this.view.lighting.setHour(this.view.lighting.hour) : this.view.lighting.apply(opts.light));
     this.photo = new PhotoGate(
       this.screens,
       this.ui,
-      () => ({
-        view: this.view,
-        canvas,
-        input: this.controls.input,
-        ao: preset.ambientOcclusion,
-        rook: () => this.rookAt(),
-        standAt: (x, z) => this.world.map.standAt(x, z),
-        paused: () => this.screens.simPaused,
-        day: () => this.ui.hud.clock.peek()?.day ?? null,
-        place: this.world.map.def.name ?? this.world.map.def.id,
-        restoreLight: () => (opts.time ? this.view.lighting.setHour(this.view.lighting.hour) : this.view.lighting.apply(opts.light)),
-      }),
+      () => this.stage(),
       () => this.resize(),
     );
     this.debugReaders.set('photo', () => this.photo.debug());
@@ -288,6 +284,23 @@ export class Game {
     this.renderer.setAnimationLoop(() => this.frame());
   }
 
+  /** What a camera director (photo mode, the opening) works with: the view, input and the light. */
+  stage(): Omit<PhotoHost, 'close' | 'hud'> {
+    const map = this.world.map;
+    return {
+      view: this.view,
+      canvas: this.canvas,
+      input: this.controls.input,
+      ao: this.ao,
+      rook: () => this.rookAt(),
+      standAt: (x, z) => map.standAt(x, z),
+      paused: () => this.screens.simPaused,
+      day: () => this.ui.hud.clock.peek()?.day ?? null,
+      place: map.def.name ?? map.def.id,
+      restoreLight: this.restoreLight,
+    };
+  }
+
   /** Resolves once the tiles around the camera are in (boot shows the world whole, not tile by tile). */
   worldReady(): Promise<void> {
     return this.worldModels.ready();
@@ -295,7 +308,7 @@ export class Game {
 
   /** Streams tiles around the camera's focus (Rook, or the map's middle with no one to follow). */
   private streamWorld(): void {
-    const f = this.photo.focus ?? this.focusPosition();
+    const f = this.photo.focus ?? this.director?.focus ?? this.focusPosition();
     this.worldModels.update(f?.x ?? 0, f?.z ?? 0, this.world.map.standAt(f?.x ?? 0, f?.z ?? 0));
   }
 
@@ -324,7 +337,7 @@ export class Game {
     const t0 = performance.now();
     this.controls.pollPad(this.ui.menuOpen); // before the pacer: a quick tap behind a 10 fps menu still counts
     this.timer.update();
-    const idle = this.screens.simPaused && !this.photo.active;
+    const idle = this.screens.simPaused && !this.photo.active && !this.director;
     const paced = this.pace(t0, idle);
     if (paced === null) return;
     if (this.size.pending) this.applySize(); // before this frame's draw, which paints over the cleared canvas
@@ -343,6 +356,7 @@ export class Game {
     }
 
     if (this.photo.active) this.photo.frame(dt);
+    else if (this.director) this.director.frame(dt);
     else this.followFocus(dt);
     this.streamWorld();
     const camera = this.view.rig.camera;
