@@ -192,7 +192,11 @@
 - `CURRENT_BATCH` is B65. The version stays 1.0.0.
 
 **Verified**
-VERIFIED_PLACEHOLDER
+- Static checks (typecheck, lint, format, file sizes, dependency rules, knip, content), the 1,031 unit tests, the build and the size budgets.
+- New tests: the shot table (beats, black dips, lights-out timing, `beats.test.ts`); Tutorial 2.0's steps (order, any order, dusk, Days 2 and 3, B59's renamed marks, `tutorialSteps.test.ts`); the hint queue (gap, once a game, order, `hintRules.test.ts`); e2e for the title, credits, settings and axe, the intro and its skip by key and click, reduced motion's still panels and Skip button, Continue after a reload and New game's setup (`opening.spec.ts`); every Day 1 step, reload mid-tutorial, skip, Help replay, dusk → night → dawn → Day 2, touch and pad words (`tutorial.spec.ts`); the first Brute's hint, Field notes and the Hints switch (`hints.spec.ts`).
+- The 12 goldens are unchanged (their pages use `?seed=`, which turns the opening off); the title and every intro beat were checked by screenshot.
+- Startup 258.56 of 262 kB (+0.44 kB over B64), all JS 511.79 of 520 kB, largest lazy chunk 8.78 of 12 kB.
+- The chromium e2e suite: 113 passed. The full e2e suite on one core in a clean clone (`taskset -c 0`, 1 worker): 247 passed and 23 skipped, no failures, in 1.7 h.
 
 ---
 
