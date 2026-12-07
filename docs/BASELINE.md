@@ -67,20 +67,21 @@ Each cell is **draw calls · triangles · script time per frame** (the game's wh
   - High far view: 207 of 250
   
   The 1.1 batches that add to the scene (B66 night light, B67 streets, B71 models, B73–B76 homestead and horses) have to fit their tiers' budgets as well as the ±5%. They can thin by tier and distance; the roadmap's budget table says how.
+- **B63:** a held model other than the crowbar draws on its own: +1 draw call and under 150 triangles while it's in Rook's hand, and the same again for the flashlight while it's on. The measured scenes hold the crowbar, which is still merged into his rig, so their numbers don't change. The per-tier budgets in `tests/perf/*` passed in the B63 e2e run.
 - **Frame times are for comparison only.** The GPU here is software, and real frame rates come from devices (`?bench=1`). Draw calls and triangles don't depend on the machine. Frame and sim times vary by about 10% between runs on the same build, so a batch compares against a fresh run of this build on the same machine.
 - **One run failed and was rerun.** The browser crashed once during the first run, at late-night on High, and the scenes after it didn't run. Those were measured again in a second and third run with the same settings. `tests/baseline/perf.json` holds all 28 results.
 
 ## Sizes (`npm run size`, brotli)
-These are measured with B62 in. B62 adds 0.4 kB to startup over B61, for the kept-data code, the feed line and the photo-mode fix.
+These are measured with B63 in. B63 takes 0.34 kB off startup: the held models load after startup, and the late-game piece models (garage lift, dock slip, radio bench, bunk, smoker, garden bed, supply crate, the power pieces) moved from startup into their features' chunks. B62 had added 0.4 kB over B61.
 
 | Budget | Size | Limit | Headroom |
 |---|---|---|---|
-| Startup JS | 257.1 kB | 262 kB | 4.9 kB |
-| All JS players can load | 492.33 kB | 520 kB | 27.67 kB |
-| Largest lazy chunk | 8.67 kB | 12 kB | 3.3 kB |
-| Dev tools | 13.26 kB | 14 kB | 0.74 kB |
-| Tile worker | 60.17 kB | 72 kB | 11.8 kB |
-| Service worker | 4.62 kB | 8 kB | 3.38 kB |
+| Startup JS | 256.76 kB | 262 kB | 5.24 kB |
+| All JS players can load | 496.89 kB | 520 kB | 23.11 kB |
+| Largest lazy chunk | 8.67 kB | 12 kB | 3.33 kB |
+| Dev tools | 13.28 kB | 14 kB | 0.72 kB |
+| Tile worker | 60.17 kB | 72 kB | 11.83 kB |
+| Service worker | 4.67 kB | 8 kB | 3.33 kB |
 | Audio | 3.4 MB | 4 MB | 0.6 MB |
 
 **Startup has 5 kB left.** Every 1.1 system loads lazily, behind its feature module, and adds nothing to startup. The intro (B65) and the companion core (B68) are the batches to watch.
@@ -91,7 +92,7 @@ There are 12 reference screenshots in `tests/visual/__screenshots__/`, last chan
 - the phone HUD, inventory and pause at two sizes each
 - the rotate prompt at two sizes
 
-B62 changes none of them. A 1.1 batch that changes the look updates the goldens it changes in the same pull request, and says which in its notes.
+B62 and B63 change none of them. B63 adds a pose golden, `tests/baseline/held-grips.json`: the hand's position and turn for each grip, checked by `src/render/features/heldPose.test.ts` (`UPDATE_GOLDENS=1` rewrites it). A 1.1 batch that changes the look updates the goldens it changes in the same pull request, and says which in its notes.
 
 ## Saves
 - **Fixtures:** one save from every build that went live since saving began, B21–B61. There's a Harbor City save for each build since B52. B60 and B61 were captured in B62 with `tools/saves/capture-fixtures.mjs`.

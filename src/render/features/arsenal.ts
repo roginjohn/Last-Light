@@ -1,11 +1,9 @@
 import * as THREE from 'three';
 import { comfort } from '../comfort';
 import { BuildKit } from '../../assets';
-import { forge, rangedModel, thrownModel } from '../../assets/builders/arsenal';
+import { forge, thrownModel } from '../../assets/builders/arsenal';
 import type { Arsenal, Patch } from '../../sim/arsenal';
-import type { Simulation } from '../../sim/simulation';
 import { addPieceModels } from './base';
-import { setRangedModels } from './player';
 
 const MAX_SHOTS = 64;
 const FLAMES = 6;
@@ -39,12 +37,11 @@ function glow(): THREE.Texture {
  * The combat toolkit on screen (B50): a streak per projectile (an arrow, a bolt, a pebble, a tracer
  * for rounds), a muzzle flash, throwables arcing through the air (a pipe bomb lies blinking on its
  * fuse), a molotov's flames, a firecracker's sparks and a blast's flash and smoke. Also gives the
- * base its forge and Rook his ranged weapons. Loads in its own chunk with the arsenal.
+ * base its forge (Rook's ranged weapons are held items, B63). Loads in its own chunk with the arsenal.
  */
-export function createArsenalFx(sim: Simulation, scene: THREE.Scene, arsenal: Arsenal, ground: (x: number, z: number) => number) {
+export function createArsenalFx(scene: THREE.Scene, arsenal: Arsenal, ground: (x: number, z: number) => number) {
   const kit = new BuildKit('arsenal');
   addPieceModels({ forge: (k, depth) => forge(k, depth) });
-  setRangedModels(sim, (id) => rangedModel(kit, id));
   const root = new THREE.Group();
   root.name = 'arsenal';
   scene.add(root);

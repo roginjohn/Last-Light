@@ -70,6 +70,7 @@
     "id": "flashlight",
     "name": "Flashlight",
     "category": "tool",
+    "grip": "light",
     "stack": 1,
     "weight": 0.3,
     "description": "Lights a cone ahead: you see further and zombies in the beam slow down. One battery lasts 2½ minutes.",

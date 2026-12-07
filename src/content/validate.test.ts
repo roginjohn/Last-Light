@@ -109,6 +109,21 @@ describe('content validation', () => {
     ]);
   });
 
+  it('grips (B63): a tool he uses is held, weapons keep weapon grips, only a worn light goes in the off hand', () => {
+    const files = base();
+    list(files, 'items/a.json').push(
+      { id: 'shovel', name: 'Shovel', category: 'tool', stack: 1, weight: 2, description: '', tool: 'pickaxe' },
+      { id: 'lamp', name: 'Lamp', category: 'tool', stack: 1, weight: 1, description: '', grip: 'light' },
+      { id: 'torch', name: 'Torch', category: 'tool', stack: 1, weight: 1, description: '', equip: 'tool', charge: 60, grip: 'light' },
+    );
+    (list(files, 'items/a.json')[1] as Record<string, unknown>).grip = 'rod'; // the crowbar
+    expect(messages(files)).toEqual([
+      'items/a.json [1].grip: weapon "crowbar" can\'t use the "rod" grip',
+      'items/a.json [2].grip: tool "shovel" needs a grip: Rook holds it while he uses it',
+      'items/a.json [3].grip: only a worn light with a charge goes in the off hand ("light")',
+    ]);
+  });
+
   it('scavenging (B14): real loot tables, kinds and items; nodes need a model and uses; fixed finds only in containers', () => {
     const files = base();
     list(files, 'lootables/a.json').push(

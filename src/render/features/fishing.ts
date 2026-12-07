@@ -3,8 +3,9 @@ import type { Fishing } from '../../sim/fishing';
 import type { Simulation } from '../../sim/simulation';
 import { BuildKit } from '../../assets';
 import { cleaningTable, fishTrap } from '../../assets/builders/farm';
+import { smoker } from '../../assets/builders/stations';
 import { addPieceModels } from './base';
-import { holdRod, rodTip } from './player';
+import { rodTip } from './player';
 
 /** Points along the line (it sags between the rod tip and the bobber). */
 const SEGMENTS = 12;
@@ -22,7 +23,7 @@ export function createFishingFx(
   surface: (x: number, z: number) => number,
 ): { update(dt: number): void } {
   // The cleaning table's model comes with fishing (B43).
-  addPieceModels({ 'cleaning-table': cleaningTable });
+  addPieceModels({ 'cleaning-table': cleaningTable, smoker });
   const root = new THREE.Group();
   root.name = 'fishing';
   root.visible = false;
@@ -79,7 +80,6 @@ export function createFishingFx(
     update(dt) {
       const b = fishing.bobber();
       const state = fishing.state();
-      holdRod(sim, state !== 'idle');
       t += dt;
       drawTraps(t);
       root.visible = b !== null;

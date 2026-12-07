@@ -8,6 +8,7 @@ import { getNoise, setPerception } from '../ai/senses';
 import { getCombat, type StrikeStats } from '../combat';
 import type { Inventory } from '../inventory';
 import { PlayerState, type PlayerHandle } from '../player';
+import { claimOffHand } from '../player/held';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
 import { getClock } from '../time';
 import { peekZombies } from '../zombies';
@@ -87,6 +88,8 @@ export function registerStealth(sim: Simulation, content: Content, player: Playe
     const s = inventory.equipment.slots[TOOL];
     return s && content.items.has(s.item) && content.items.get(s.item).charge ? s : null;
   };
+  // A lit flashlight is in his other hand (B63).
+  claimOffHand(sim, () => (on ? (lamp()?.item ?? '') : ''));
   const switchTo = (ctx: SimContext, want: boolean, why: 'toggle' | 'flat' | 'noBattery' | 'removed') => {
     if (want === on) return;
     on = want;

@@ -6,6 +6,7 @@ import { f32 } from '../components';
 import { modifiersOf } from '../progression/modifiers';
 import { readInput, type Input } from './input';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
+import { claimHand, initHands } from './held';
 import { PlayerAttack, type AttackStores } from './attack';
 import { regen, spend } from './stamina';
 import { waterBand } from '../water';
@@ -263,6 +264,14 @@ export function registerPlayer(sim: Simulation, content: Content, spawn = { x: 0
       combat.Health.hp[eid] = Math.max(1, Math.min(combat.Health.max[eid]!, d.health));
       Player.stamina[eid] = Math.max(0, Math.min(tuning.staminaMax, d.stamina));
     },
+  });
+  // The hand (B63): riding takes it, a swing shows the weapon swung, else the melee weapon in hand.
+  initHands(sim, content);
+  claimHand(sim, 100, (e) => (Player.seated[e] ? { kind: 'vehicle', item: '' } : null));
+  claimHand(sim, 90, (e) => (attack.swinging(e) ? { kind: 'melee', item: attack.weaponId(e) ?? '' } : null));
+  claimHand(sim, 0, (e) => {
+    const id = attack.weaponId(e);
+    return id ? { kind: 'melee', item: id } : null;
   });
   players.set(sim, handle);
   return handle;

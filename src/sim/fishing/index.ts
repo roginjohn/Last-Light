@@ -6,6 +6,7 @@ import { getCombat } from '../combat';
 import type { Inventory } from '../inventory';
 import { persist, S } from '../persist';
 import { PlayerState, type PlayerHandle } from '../player';
+import { claimHand } from '../player/held';
 import { getScavenge } from '../scavenge';
 import { rollLoot, type Found } from '../scavenge/loot';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
@@ -363,6 +364,17 @@ export function registerFishing(sim: Simulation, content: Content, player: Playe
       stop(null);
       bump();
     },
+  });
+
+  // The rod is in his hand while he fishes, from a boat's seat too (B63: above riding); the spear while he strikes.
+  claimHand(sim, 110, () => {
+    if (state !== 'idle') {
+      const rod = rodOf()?.item;
+      return rod ? { kind: 'rod', item: rod } : null;
+    }
+    if (gear.spear().progress <= 0) return null;
+    const spear = content.items.all.find((i) => i.tool === 'spear' && carried(i.id));
+    return spear ? { kind: 'tool', item: spear.id } : null;
   });
 
   const handle: Fishing = {

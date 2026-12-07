@@ -8,14 +8,14 @@
 | F01 | Three.js engine core, loop, tiers, mockup-16 look | 1.0 | B01–B05 | Done |
 | F02 | Perspective/ortho camera, follow, zoom | 1.0 | B03 | Done |
 | F03 | Rook controller (move, sprint, crouch, dodge, stamina) | 1.0 | B06 | Done |
-| F04 | Segmented character animation (Rook, zombies, survivors, Scout) | 1.0 | B07, B24 | Done |
+| F04 | Segmented character animation (Rook, zombies, survivors, Scout; eat, drink and bandage clips, B63) | 1.0 | B07, B24 | Done |
 | F05 | Melee combat, durability, feedback tiers | 1.0 | B08 | Done |
 | F06 | Blood/gore setting, warning, parental lock | 1.0 | B08, B11 | Done |
 | F07 | Zombie AI (BT + utility + flow fields), Walker and Runner | 1.0 | B09 | Done |
 | F08 | Walls, breach, repair, first wave; death and backpack drop | 1.0 | B10 | Done |
 | F09 | HUD (dark/light/auto/opacity), quick settings, pause | 1.0 | B11 | Done |
 | F10 | Day/night phases | 1.0 | B12 | Done |
-| F11 | Items, inventory, equipment, quickbar, stash | 1.0 | B13 | Done |
+| F11 | Items, inventory, equipment, quickbar, stash (the selected item in Rook's hand, B63) | 1.0 | B13 | Done |
 | F12 | Scavenging, tool tiers, drop tables, regrowth | 1.0 | B14 | Done |
 | F13 | Noise and light systems, stealth, takedowns, flashlight | 1.0 | B15 | Done |
 | F14 | Survival meters, graded consequences, infection (Hard) | 1.0 | B16 | Done |

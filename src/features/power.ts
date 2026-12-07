@@ -1,6 +1,5 @@
 import type { FeatureModule } from '../app/featureModule';
 import type { Content } from '../content';
-import { FLOODLIGHT_HEIGHT } from '../assets';
 import type * as PowerRender from '../render/features/power';
 import { getBase, type BaseHandle } from '../sim/base';
 import { getInventory } from '../sim/inventory';
@@ -68,7 +67,7 @@ export const power: FeatureModule = {
     // Cables, floodlight spots and trap rings load in their own chunk after startup (the startup budget).
     let visuals: ReturnType<typeof PowerRender.createPowerVisuals> | null = null;
     void import('../render/features/power').then(
-      (m) => (visuals = m.createPowerVisuals(scene, base, pw, traps, quality, groundHeight, radius, FLOODLIGHT_HEIGHT)),
+      (m) => (visuals = m.createPowerVisuals(scene, base, pw, traps, quality, groundHeight, radius)),
     );
     const feed = (text: string) => hud.pushFeed(text, '', performance.now() / 1000);
 

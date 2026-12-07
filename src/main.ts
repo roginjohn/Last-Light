@@ -128,6 +128,10 @@ async function boot(): Promise<void> {
         tidePlace: (x, z, size = 140, goal = 'home') => game.sim.commands.push('tides/debugPlace', { x, z, size, goal }),
         tideKit: () => game.sim.commands.push('tides/debugKit', {}),
         siteGo: (site, point) => game.sim.commands.push('sites/debugGo', point ? { site, point } : { site }),
+        give: (item, count = 1, key) => {
+          game.sim.commands.push('inventory/op', { kind: 'debugGive', item, count });
+          if (key) game.sim.commands.push('inventory/op', { kind: 'bind', key, item });
+        },
         arsenalKit: (weapon, ammo = 20) => game.sim.commands.push('arsenal/debugKit', { weapon, ammo }),
         shipyardStage: () => game.sim.commands.push('shipyard/debugStage', {}),
         levelUp: () => game.sim.commands.push('levels/debugRaise', {}),

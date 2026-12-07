@@ -8,6 +8,7 @@ import { getBase } from '../base';
 import { getCombat } from '../combat';
 import type { Inventory } from '../inventory';
 import { PlayerState, ZIPLINE_SEAT, type PlayerHandle } from '../player';
+import { claimHand } from '../player/held';
 import { MOVEMENT_ORDER, type SimContext, type Simulation } from '../simulation';
 import { rollLoot, type Found } from './loot';
 import { modifiersOf } from '../progression/modifiers';
@@ -273,6 +274,16 @@ export function registerScavenge(sim: Simulation, content: Content, player: Play
     blocked: () => blocked,
     version: () => version,
   };
+  // While a search needs a tool (an axe on a tree, a pickaxe on rock), that tool is in his hand (B63).
+  claimHand(sim, 70, () => {
+    const s = holding >= 0 && holding === target && held > 0 ? sites[target] : undefined;
+    const need = s?.kind.tool;
+    if (!need) return null;
+    const has = (id: string) => content.items.has(id) && content.items.get(id).tool === need;
+    const hand = inventory.inHand();
+    const item = has(hand) ? hand : [...inventory.equipment.slots, ...inventory.backpack.slots].find((x) => !!x && has(x.item))?.item;
+    return item ? { kind: content.weapons.has(item) ? 'melee' : 'tool', item } : null;
+  });
   handles.set(sim, handle);
   return handle;
 }

@@ -3,9 +3,11 @@ import { persist } from '../persist';
 import { bagOf, fill, InventorySave, slots } from './save';
 import { EQUIP_SLOTS } from '../../content/slots';
 import type { PlayerHandle } from '../player';
+import { claimHand, gripOf } from '../player/held';
 import { modifiersOf } from '../progression/modifiers';
 import { MOVEMENT_ORDER, type Simulation } from '../simulation';
-import { Container, moveStack, quickMove, type ItemRules, type Stack } from './containers';
+import { ToolHand } from './toolHand';
+import { Container, forceAdd, moveStack, quickMove, type ItemRules, type Stack } from './containers';
 
 const SIDE_ORDER = ['vehicle', 'outpost']; // the side pane's sources, first wins (B38)
 
@@ -24,7 +26,9 @@ export type InventoryOp =
   /** Swap (touch button, X key): wield the next weapon, in quickbar order, then any other in the backpack. */
   | { kind: 'cycle' }
   /** Binds quickbar key 1–5 to an item ("" clears it). */
-  | { kind: 'bind'; key: number; item: string };
+  | { kind: 'bind'; key: number; item: string }
+  /** Debug only (tests, B63): `count` of an item into the backpack (making room when it's full). */
+  | { kind: 'debugGive'; item: string; count: number };
 
 declare module '../../core/commands' {
   interface GameCommandMap {
@@ -89,6 +93,8 @@ export interface Inventory {
   wearOf(item: string): number;
   /** Whether the ranged weapon (B50) is in Rook's hands instead of the melee one. */
   raised(): boolean;
+  /** The item the quickbar put in his hand (B63): a picked tool, the raised ranged weapon or the melee one ("" for none). */
+  inHand(): string;
   rules: ItemRules;
 }
 
@@ -124,6 +130,12 @@ export function registerInventory(
   const RANGED = EQUIP_SLOTS.indexOf('ranged');
   let raised = false; // the ranged weapon in hand (B50)
   const isRaised = () => raised && !!equipment.slots[RANGED];
+  const carried = (id: string) => backpack.count(id) + equipment.count(id) > 0;
+  const hand = new ToolHand(
+    (id) => !content.weapons.has(id) && ![null, 'light'].includes(gripOf(content, id)),
+    carried,
+    () => A.swingId[e] ?? 0,
+  );
   const backpack = new Container('backpack', cfg.backpackSlots);
   const stash = opts.stash ? new Container('stash', cfg.stashSlots) : null;
   const equipment = new Container('equipment', EQUIP_SLOTS.length, (id, slot) => slotOf(id) === EQUIP_SLOTS[slot]);
@@ -204,14 +216,14 @@ export function registerInventory(
     return changed;
   };
 
+  /** Quickbar key 1–5 to an item ("" clears it). */
+  const bind = (key: number, item: string): boolean =>
+    key >= 1 && key <= 5 && (!item || items.has(item)) && quickbar.splice(key - 1, 1, item).length === 1;
   const dispatch = (op: InventoryOp): boolean => {
-    if (op.kind === 'bind') {
-      if (op.key < 1 || op.key > 5 || (op.item && !items.has(op.item))) return false;
-      quickbar[op.key - 1] = op.item;
-      return true;
-    }
+    if (op.kind === 'bind') return bind(op.key, op.item);
     if (op.kind === 'select') return select(op.key);
     if (op.kind === 'cycle') return cycle();
+    if (op.kind === 'debugGive') return items.has(op.item) && forceAdd(backpack, op.item, op.count, rules, durabilityOf(op.item));
     const from = container(op.from);
     if (!from || !usable(from)) return false;
     if (op.kind === 'move') {
@@ -236,15 +248,24 @@ export function registerInventory(
     if (!s) return false;
     if (from === equipment) return quickMove(equipment, slot, backpack, rules) > 0;
     const target = slotOf(s.item);
+    if (!target && hand.holdable(s.item) && from !== stash) return hand.toggle(s.item); // into his hand (B63)
     if (!target) {
       sim.events.emit('inventory/use', { item: s.item, from: from === stash ? 'stash' : 'backpack', slot });
       return false;
     }
     const moved = moveStack(from, slot, equipment, EQUIP_SLOTS.indexOf(target), rules) > 0;
-    // Wielding a weapon puts it in hand (B50): a ranged one is raised, a melee one lowers it.
-    if (moved && target === 'ranged') raised = true;
-    else if (moved && target === 'primary') raised = false;
+    if (moved) inHandAfterWearing(s.item, target);
     return moved;
+  };
+
+  /**
+   * Wielding a weapon puts it in hand (B50): a ranged one is raised, a melee one lowers it. A worn tool
+   * he can hold (a pickaxe, a wrench) goes into his hand as well, and a weapon puts it away (B63).
+   */
+  const inHandAfterWearing = (item: string, target: EquipSlot) => {
+    if (target === 'ranged' || target === 'primary') raised = target === 'ranged';
+    if (hand.holdable(item)) hand.pick(item);
+    else if (target !== 'tool') hand.drop();
   };
 
   /**
@@ -252,6 +273,7 @@ export function registerInventory(
    * (quickbar keys pick another melee weapon); without one, the next melee weapon.
    */
   const cycle = (): boolean => {
+    if (hand.drop()) return true; // the swap key puts the tool away first (B63)
     if (!equipment.slots[RANGED]) return cycleMelee();
     raised = !raised;
     return true;
@@ -278,6 +300,11 @@ export function registerInventory(
   const select = (key: number): boolean => {
     const id = quickbar[key - 1];
     if (!id) return false;
+    if (hand.holdable(id) && carried(id)) return selectTool(id);
+    if (hand.drop() && equipment.slots.some((s, i) => s?.item === id && (i === PRIMARY || i === RANGED))) {
+      raised = equipment.slots[RANGED]?.item === id;
+      return true; // from the tool back to the weapon already worn
+    }
     // The worn ranged weapon is raised (B50); the melee one in the belt lowers it.
     if (equipment.slots[RANGED]?.item === id) return !raised && (raised = true);
     if (equipment.slots[PRIMARY]?.item === id) return raised && !(raised = false);
@@ -285,6 +312,13 @@ export function registerInventory(
     const slot = backpack.slots.findIndex((s) => s?.item === id);
     if (slot < 0) return false;
     return use(backpack, slot);
+  };
+
+  /** A tool he can hold (B63): into his hand (worn first if it's worn gear), or put away if it's there. */
+  const selectTool = (id: string): boolean => {
+    const slot = backpack.slots.findIndex((s) => s?.item === id);
+    if (hand.current() !== id && slotOf(id) && slot >= 0 && !equipment.count(id)) return use(backpack, slot);
+    return hand.toggle(id);
   };
 
   // A weapon that breaks is gone (the swing system already dropped it from Rook's hands).
@@ -307,6 +341,7 @@ export function registerInventory(
     if (weapon) bag.slots[backpack.size] = weapon;
     equipment.slots[PRIMARY] = null;
     raised = false;
+    hand.drop();
     wield();
     applyMods();
     version++;
@@ -413,6 +448,7 @@ export function registerInventory(
     },
     wearOf: durabilityOf,
     raised: isRaised,
+    inHand: () => hand.current() || (isRaised() ? (equipment.slots[RANGED]?.item ?? '') : (equipment.slots[PRIMARY]?.item ?? '')),
     hasTool: (tool) => [backpack, equipment].some((c) => c.slots.some((s) => !!s && items.has(s.item) && items.get(s.item).tool === tool)),
     rules,
   };
@@ -444,6 +480,13 @@ export function registerInventory(
       applyMods();
       version++;
     },
+  });
+  // The hand (B63): the quickbar's choice of a tool or the raised ranged weapon (the melee one is the player's).
+  claimHand(sim, 10, () => {
+    const t = hand.current();
+    if (t) return { kind: gripOf(content, t) === 'rod' ? 'rod' : 'tool', item: t };
+    const r = isRaised() ? equipment.slots[RANGED]?.item : undefined;
+    return r ? { kind: 'ranged', item: r } : null;
   });
   inventories.set(sim, inventory);
   return inventory;

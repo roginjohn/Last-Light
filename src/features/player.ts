@@ -1,5 +1,5 @@
 import type { FeatureModule } from '../app/featureModule';
-import { createRookVisual, rookAnimation } from '../render/features/player';
+import { createRookVisual, rookAnimation, shownHeld } from '../render/features/player';
 import { arsenalOf } from '../sim/arsenal/hook';
 import { getCombat } from '../sim/combat';
 import { PLAYER_VISUAL, registerPlayer } from '../sim/player';
@@ -48,6 +48,8 @@ export const player: FeatureModule = {
     });
     setCameraFocus(player.eid);
     bridge.register(PLAYER_VISUAL, createRookVisual, rookAnimation(sim, player, content));
+    // B63: the held-item models load right after startup, so the first swap doesn't wait on them.
+    void import('../render/features/heldModels').then((m) => m.installHeldModels(content));
     const names = ['idle', 'walk', 'sprint', 'crouch', 'crouch-walk', 'dodge', 'attack', 'down', 'repair'];
     let downs = 0;
     sim.events.on('combat/hit', (e) => void (e.killed && e.target === player.eid && downs++));
@@ -57,6 +59,8 @@ export const player: FeatureModule = {
     debugValue('player.stamina', () => Math.round(player.Player.stamina[player.eid] ?? 0));
     debugValue('player.invulnerable', () => player.isInvulnerable(player.eid));
     debugValue('player.weapon', () => arsenalOf(sim)?.ranged()?.weapon ?? player.attack.weaponId(player.eid) ?? 'fists');
+    debugValue('render.heldItem', () => shownHeld(sim).item);
+    debugValue('render.offHand', () => shownHeld(sim).off);
     debugValue('player.durability', () => Math.round(player.Attack.durability[player.eid] ?? 0));
   },
   onInput(input, sim) {

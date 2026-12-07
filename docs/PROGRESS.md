@@ -4,7 +4,7 @@
 
 ## Current state
 - **Milestone:** Milestone M6 · Polish and launch (B52–B60) is built: **Last Light 1.0 is live** at https://last-light-35i.pages.dev. M6 closes, and 1.0 is final, when you pass gate **G6**. Milestone M5 · Depth (B40–B51) is built; it closes when you pass gate **G5**. Milestone M4 · World and travel (B31–B39) is built. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B62 · Safety net (the first 1.1 batch: rollback-safe saves, the 1.1 baseline, previews and the CI plan; [`docs/BASELINE.md`](BASELINE.md); below). Before it, B61 · Audit (a full audit after the release: it found and fixed the cause of the iPhone screen flicker, shadow shimmer and an unbounded save import; the report is [`docs/AUDIT.md`](AUDIT.md); below). B60 · Release (1.0.0) is live. The earlier checks below (B55–B59, G3–G5 and the feel gates) are still open, and they all feed G6.
+- **Last completed batch:** B63 · Held items (the quickbar and Rook's hands always agree; below). Before it, B62 · Safety net (the first 1.1 batch: rollback-safe saves, the 1.1 baseline, previews and the CI plan; [`docs/BASELINE.md`](BASELINE.md)). Before that, B61 · Audit (a full audit after the release: it found and fixed the cause of the iPhone screen flicker, shadow shimmer and an unbounded save import; the report is [`docs/AUDIT.md`](AUDIT.md); below). B60 · Release (1.0.0) is live. The earlier checks below (B55–B59, G3–G5 and the feel gates) are still open, and they all feed G6.
 - **Waiting on you: G6, the 1.0 sign-off** (the last gate). On the live build:
   - Open https://last-light-35i.pages.dev/about/ : is the page right (words, screenshots, controls)? Would you share it?
   - Play from the content warning as a new player would (a private window has no saves): does the first day and night feel like a finished game?
@@ -175,6 +175,29 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 8 **moderate** advisories, all in **dev-only** tooling (the ESLint chain). B59's `npm audit fix` cleared a critical and a high one in dev tooling. Production dependencies have none, and the CI gate audits those at high severity. Re-check when ESLint publishes fixes.
+
+---
+
+## B63 · Held items (2026-12-07)
+**Done** (ADR 0068). The quickbar and Rook's hands always agree: what the quickbar picks is what he holds, and nothing else.
+- **One hand slot.** `heldItem()` (`sim/player/held.ts`) says what each hand holds, from claims by priority: fishing, riding, a swing, searching, the inventory's pick, then the melee weapon. It replaces the fixed crowbar and the separate swap-ins for ranged weapons and rods. The other hand holds the flashlight while it's on. Nothing wieldable picked means empty hands; the crowbar shows only when it's the one picked.
+- **Grips.** Every wieldable item has a `grip` (blunt, blade, heavy, pistol, long, bow, throw, rod, carry, or light for the off hand). Weapons default by class; a tool sets its own. The content validator requires a grip and a model for each one.
+- **Models, built when first held.** Bat, spiked bat, machete, fire axe, pickaxe, wrench, watering can (empty and full), the three rods, the fish spear and the flashlight, in a chunk that loads after startup (`assets/builders/held.ts`). Each is built once and kept, and each is under 150 triangles. The ranged weapons reuse their B50 models. The crowbar stays in startup, merged into Rook's rig as before.
+- **The swap:** the hand lowers over 0.12 s, the model changes at the bottom, and the hand rises over 0.18 s (`render/features/handSlot.ts`). No allocation per frame.
+- **Carry poses:** every melee weapon and tool in the right hand when idle, walking and running. Two hands only for pistol aim, bow draw and the heavy swings coming in B69; 1.0 had no two-handed carry, and B63 adds none.
+- **Clips:** searching plays the pry clip; new clips for eating, drinking and bandaging (`assets/clips/use.ts`), played on the upper body when an item is used.
+- **A weapon that breaks snaps in two:** both halves fall, spin, rest and fade (`render/features/weaponSnap.ts`).
+- **Kept:** vehicle seating, photo-mode poses and the rod line from the tip of the rod in his hand.
+- **Startup didn't grow:** the late-game piece models (garage lift, dock slip, radio bench, bunk, smoker, garden bed, supply crate and the power pieces) moved from startup into their features' chunks. Each piece shows as a slab until its model loads. Startup is 256.76 kB, 0.34 kB less than B62.
+- **Dev:** `__lastLight.give(item, count, key)` puts an item in the backpack (making room if it's full) and can bind it to a quickbar key.
+- `CURRENT_BATCH` is B63. `SAVE_VERSION` stays 2 (held items aren't saved; they follow from the inventory). The version stays 1.0.0.
+
+**Verified**
+- Static checks (typecheck, lint, format, file sizes, dependency rules, knip, content), 954 unit tests, the build and the size budgets, in a clean clone.
+- New tests: the selector's claims and priorities (`tests/scenarios/held.test.ts`); every wieldable item has a grip and a model under 150 triangles (`held.test.ts` and the validator); the swap's timing and cache (`handSlot.test.ts`); a pose golden for each grip (`tests/baseline/held-grips.json`); an e2e that picks 19 weapons and tools on the quickbar and reads `render.heldItem`, plus the flashlight in the other hand.
+- **Key to model in his hand:** 8–351 ms across the 19 items in Chromium on this machine's software GPU, most under 130 ms (the 351 ms one, the watering can, was its first build). The swap itself is 0.12 s to the change and 0.3 s to fully raised.
+- Save fixtures B21–B61 load on both maps. The 12 goldens are unchanged.
+- The full e2e suite on one core in a clean clone (`taskset -c 0`, 1 worker): 238 passed and 23 skipped. One failure: the Firefox smoke test can't start here because Firefox isn't installed in this container (CI runs it).
 
 ---
 

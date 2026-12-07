@@ -15,7 +15,7 @@ export function installArsenal({ sim, content, scene, hud, onFrame, groundHeight
   if (!arsenal) return;
 
   let fx: ReturnType<typeof ArsenalRender.createArsenalFx> | null = null;
-  void import('../render/features/arsenal').then((m) => (fx = m.createArsenalFx(sim, scene, arsenal, groundHeight)));
+  void import('../render/features/arsenal').then((m) => (fx = m.createArsenalFx(scene, arsenal, groundHeight)));
 
   const name = (id: string) => (content.items.has(id) ? content.items.get(id).name : id);
   const feed = feedOf(hud);

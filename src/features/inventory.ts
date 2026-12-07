@@ -88,7 +88,7 @@ function buildView(content: Content, inv: Inventory, primaryWear: number): Inven
         key: i + 1,
         item: id ? slotView(content, where ?? { item: id, count: 0, durability: 0 }) : null,
         total: id ? total(id) : 0,
-        active: !!id && inv.equipment.slots.some((s) => s?.item === id),
+        active: !!id && inv.inHand() === id, // B63: lit when it's the thing in his hand
       };
     }),
   };
