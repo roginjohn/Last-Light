@@ -4,7 +4,7 @@
 
 ## Current state
 - **Milestone:** Milestone M6 · Polish and launch (B52–B60) is built: **Last Light 1.0 is live** at https://last-light-35i.pages.dev. M6 closes, and 1.0 is final, when you pass gate **G6**. Milestone M5 · Depth (B40–B51) is built; it closes when you pass gate **G5**. Milestone M4 · World and travel (B31–B39) is built. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B63 · Held items (the quickbar and Rook's hands always agree; below). Before it, B62 · Safety net (the first 1.1 batch: rollback-safe saves, the 1.1 baseline, previews and the CI plan; [`docs/BASELINE.md`](BASELINE.md)). Before that, B61 · Audit (a full audit after the release: it found and fixed the cause of the iPhone screen flicker, shadow shimmer and an unbounded save import; the report is [`docs/AUDIT.md`](AUDIT.md); below). B60 · Release (1.0.0) is live. The earlier checks below (B55–B59, G3–G5 and the feel gates) are still open, and they all feed G6.
+- **Last completed batch:** B64 · Home lot (Rook's home sits on a real street, and the map's edges look like edges; below). Before it, B63 · Held items (the quickbar and Rook's hands always agree). Before that, B62 · Safety net (the first 1.1 batch: rollback-safe saves, the 1.1 baseline, previews and the CI plan; [`docs/BASELINE.md`](BASELINE.md)). Then B61 · Audit (a full audit after the release: it found and fixed the cause of the iPhone screen flicker, shadow shimmer and an unbounded save import; the report is [`docs/AUDIT.md`](AUDIT.md); below). B60 · Release (1.0.0) is live. The earlier checks below (B55–B59, G3–G5 and the feel gates) are still open, and they all feed G6.
 - **Waiting on you: G6, the 1.0 sign-off** (the last gate). On the live build:
   - Open https://last-light-35i.pages.dev/about/ : is the page right (words, screenshots, controls)? Would you share it?
   - Play from the content warning as a new player would (a private window has no saves): does the first day and night feel like a finished game?
@@ -162,9 +162,9 @@
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- **Startup JS is 256.7 of 262 kB; all JS players can load is 491.7 of 520 kB; the largest lazy chunk is 8.7 of 12 kB; dev tools are 13.3 of 14 kB; the tile worker is 60.2 of 72 kB.** B40's policy (ADR 0045): the total has room, and each lazy chunk is capped instead. **Audio is 3.4 of 4 MB**, loaded after startup. Every heavy scene is within its tier's triangle and draw-call budgets ([`docs/PERFORMANCE.md`](PERFORMANCE.md), B58).
+- **Startup JS is 258.1 of 262 kB; all JS players can load is 502.2 of 520 kB; the largest lazy chunk is 8.8 of 12 kB; dev tools are 13.3 of 14 kB; the tile worker is 62.2 of 72 kB.** B40's policy (ADR 0045): the total has room, and each lazy chunk is capped instead. **Audio is 3.4 of 4 MB**, loaded after startup. Every heavy scene is within its tier's triangle and draw-call budgets ([`docs/PERFORMANCE.md`](PERFORMANCE.md), B58).
 - The UI font (Outfit) isn't shipped; the game uses the system font where Outfit isn't installed (B60, CREDITS).
-- The map ends at invisible walls just inside its tree line (the roads run on out of reach). The isle, the wrecks and Lowtown are reached by boat (B36–B37, B49) or by swimming.
+- The isle, the wrecks and Lowtown are reached by boat (B36–B37, B49) or by swimming. Since B64 the map's edge shows what stops you (roadblocks, deadfall, fences, hoarding, buoys); the barriers are scenery, and the invisible walls behind them do the stopping.
 - Grass is a little thinner than the old street's, and the terrain is sampled every 2 m.
 - The mobile UI goldens use the system font. If CI's fonts render differently, the baselines are refreshed from CI's images.
 - The inventory has no Drop (onto the ground) yet: spare materials go to the stash.
@@ -175,6 +175,25 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 8 **moderate** advisories, all in **dev-only** tooling (the ESLint chain). B59's `npm audit fix` cleared a critical and a high one in dev tooling. Production dependencies have none, and the CI gate audits those at high severity. Re-check when ESLint publishes fixes.
+
+---
+
+## B64 · Home lot (2026-12-07)
+**Done** (ADR 0069). The starting home sits on a real street, and the map's edges look like edges.
+- **Roads that bend.** A road can be a path with rounded corners (`path`, `radius`, `width`) as well as a straight band. One centre line (`core/roadLine.ts`) serves road distance, terrain flattening, the tile worker's meshes (mitred bands, `assets/builders/roadPath.ts`) and the map screen. Pinewood's main street from the east now bends south round the home lot to meet the cross street, instead of running past the walls; the west street ends at that junction, by the driveway.
+- **The road check, on both maps** (`world/roadLogic.ts`): every road end must meet another road, a bridge or the map edge, or have room to turn, and no end may stop in or against a lot.
+- **Visible edges** (`world/edges.ts`, `render/world/edges.ts`): each side of the map is split into runs: roadblocks (jersey barriers, a closed sign, a rusted car, sandbags) where roads leave; a buoy line on the sea or deep water; otherwise the kit's `edge`: deadfall, farm fence or quarantine hoarding. Built after startup, batched by side and tile chunk. The backdrop past the edge is ground or sea per stretch, so the northern forest no longer shows sea behind it.
+- **The lot:** the gate slab is a driveway, with a mailbox, a shed, two garden beds and the Crew 7 utility van (`assets/builders/lot.ts`). The walls and gate keep their coordinates. Crates and a street lamp on the old line of the road moved clear of it.
+- **Off the road:** stations, lights, beds and yard pieces are refused on a road ("Not on the street: walls, gates and traps only"); walls, gates and traps may still barricade it.
+- **Load fix-up:** after a save loads, a piece standing on a road moves to the nearest open, maze-safe cell to home, or is taken down with its whole cost in the stash; one feed line says how many. Ids, HP and state are kept; `SAVE_VERSION` stays 2.
+- **Night 1 unchanged:** the east-road spawn stays at (44, 0), on the verge inside the bend. A spawn on the bent street would be at least 16.6 m from home instead of 14 m, and that pushed the 100-seed clean-win rates below their bands on all three difficulties.
+- `CURRENT_BATCH` is B64. The version stays 1.0.0.
+
+**Verified**
+- Static checks (typecheck, lint, format, file sizes, dependency rules, knip, content), the unit tests, the build and the size budgets, in a clean clone.
+- New tests: the centre line's corners, short legs and distances (`roadLine.test.ts`); the road check catches a road that ends nowhere (`world.test.ts`); the edge plan covers every side, a roadblock spans every road exit, and the barriers build in under 25 meshes a chunk on both maps (`edges.test.ts`); the road refusal and the load relocation (`build.test.ts`); every save fixture, B21–B61 on both maps, has Rook inside his walls and off the road (`saveFixtures.test.ts`); an e2e that walks from inside the walls through the gate, down the driveway and onto the main street (`homeLot.spec.ts`).
+- The 100-seed campaign and Night 1 are within the baseline's ±5% (the tuning test). The 12 goldens are unchanged; the lot and every edge style were checked by screenshot.
+- Startup 258.12 of 262 kB (+1.36 kB over B63), all JS 502.24 of 520 kB, tile worker 62.22 of 72 kB.
 
 ---
 
