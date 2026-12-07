@@ -7,6 +7,7 @@ import { RadioPanel } from '../radio/RadioPanel';
 import { GaragePanel } from '../garage/GaragePanel';
 import { lazyComponent } from '../lazy';
 import { EN } from '../strings/en';
+import { withFieldNotes } from '../journal/fieldNotes';
 import type { HudStore } from '../store';
 import { ActionPanel, Details } from './Details';
 import { ItemIcon } from './ItemIcon';
@@ -265,7 +266,7 @@ function panels(
     garage = hud.garage.value,
     survivors = hud.survivors.value,
     trader = hud.trader.value,
-    journal = hud.journal.value;
+    journal = withFieldNotes(hud.journal.value, hud.fieldNotes.value);
   return {
     crafting: craft ? <CraftingPanel v={craft} a={hud.actions.craft} phone={phone} /> : null,
     skills: skills ? <SkillsPanel v={skills} take={hud.actions.progress.perk} phone={phone} /> : null,

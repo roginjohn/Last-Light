@@ -55,3 +55,10 @@
   min-height: 44px; /* a finger's target (B55) */
   font-size: 11px;
 }
+/* B65: how far along a step with several parts is (eat and drink, Scout's three commands). */
+.ll-coach .ll-coach-parts {
+  color: var(--ll-muted, inherit);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}

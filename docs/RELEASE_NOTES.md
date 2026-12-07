@@ -15,6 +15,13 @@ Last Light is an open-world zombie survival game with a top-down camera. You pla
 - **The world:** fishing (sixteen species), farming (eight crops, fields and greenhouses), weather and hazards (rain, fog, heat, storms, lightning, fire, toxic zones, cold), the power grid to bring back, two signature sites with keys and safe rooms.
 - **Polish:** a Pinewood tutorial, tooltips, photo mode, an offline-ready app, phones, tablets and desktops, sound and music, and the accessibility list below.
 
+## Since 1.0 (on the live build, toward 1.1)
+The version stays 1.0.0 until 1.1. These are already live:
+- **The opening (B65).** A title screen over a live dusk scene (Continue · Day N, New game, Settings, Credits). A new Pinewood game starts with a 45-second intro in the game's engine: the Crew 7 radio call, the town's lights going out, the van, the cabin and the relay mast. It's captioned, skippable with one press, and still panels with reduce motion. Tutorial 2.0 teaches Days 1–3 (Day 1: move, search, pick a weapon, fight, eat and drink, craft, repair the gate; Day 2: Scout's commands and water; Day 3: the first mast), with an objective line under the clock. Hints, at most one every 90 seconds, can be turned off in Settings → Gameplay, and each one shown is kept on the Journal's Field notes page.
+- **The home lot (B64).** Rook's home sits on a bending street, with a driveway, a shed and the Crew 7 van, and the map's edges show what stops you.
+- **Held items (B63).** What the quickbar picks is what Rook holds, each with its own model.
+- **Safety net (B62).** A save from a newer build loads in an older one and saves back whole.
+
 ## Controls
 Every key and gamepad button can be changed in Settings → Controls. The full list is in the game under Pause → Help.
 
@@ -65,7 +72,7 @@ In menus the d-pad moves between controls, A chooses, B goes back, and LB and RB
 | Inventory | tap an item, then an action; hold to drag |
 
 ## Accessibility and settings
-Text size 100–150%, reduce motion, reduce flashing, two colour-blind palettes (with shape cues, never colour alone), subtitles for important sounds with a direction arrow, rebinding for keys and pad, gamepad menus, blood and gore off/low/full behind a content warning with an optional PIN lock, HUD theme and opacity, graphics tiers with dynamic resolution, screen shake.
+Text size 100–150%, reduce motion, reduce flashing, two colour-blind palettes (with shape cues, never colour alone), subtitles for important sounds with a direction arrow, rebinding for keys and pad, gamepad menus, blood and gore off/low/full behind a content warning with an optional PIN lock, HUD theme and opacity, hints on or off (B65), graphics tiers with dynamic resolution, screen shake.
 
 ## Requirements
 - A current browser with WebGL 2: Chrome, Edge, Safari or Firefox, on a desktop, tablet or phone (phones in landscape). Tested in CI on desktop Chromium, Android Chromium, iPhone WebKit, desktop WebKit and Firefox.

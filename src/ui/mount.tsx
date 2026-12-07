@@ -28,11 +28,14 @@ const Dawn = lazyComponent(() => import('./progress/DawnReport').then((m) => m.D
 const Ending = lazyComponent(() => import('./newgame/Ending').then((m) => m.Ending));
 // Photo mode's panel (B54) loads with photo mode itself.
 const Photo = lazyComponent(() => import('./photo/PhotoPanel').then((m) => m.PhotoPanel));
+// The opening (B65): the title over the dusk scene, and the intro's captions; loaded only when they're shown.
+const Title = lazyComponent(() => import('./opening/Title').then((m) => m.Title));
+const Intro = lazyComponent(() => import('./opening/Intro').then((m) => m.Intro));
 // The touch overlay (B36) loads the first time touch is the input in use (phones: at once).
 const Touch = lazyComponent(() => import('./touch/TouchOverlay').then((m) => m.TouchOverlay));
 
 /** Menus that take the whole screen: the HUD steps aside for them. */
-const FULL = new Set(['warning', 'inventory', 'dawn', 'ending', 'photo']);
+const FULL = new Set(['warning', 'inventory', 'dawn', 'ending', 'photo', 'title', 'intro']);
 
 function App(o: UiOptions): JSX.Element {
   const menu = o.hud.menu.value;
@@ -44,7 +47,9 @@ function App(o: UiOptions): JSX.Element {
     <>
       {!FULL.has(menu) && !building && <Hud hud={o.hud} />}
       {building && menu === 'none' && <Build.Lazy hud={o.hud} phone={layout.sizeClass.startsWith('phone')} />}
-      {o.hud.inputMode.value === 'touch' && menu !== 'photo' && <Touch.Lazy hud={o.hud} settings={o.settings} />}
+      {o.hud.inputMode.value === 'touch' && menu !== 'photo' && menu !== 'title' && menu !== 'intro' && (
+        <Touch.Lazy hud={o.hud} settings={o.settings} />
+      )}
       <RotateCard hud={o.hud} />
       {menu === 'settings' && (
         <Pause.Lazy
@@ -67,6 +72,8 @@ function App(o: UiOptions): JSX.Element {
       {menu === 'warning' && <Warning.Lazy store={o.settings} onDone={o.closeMenu} />}
       {menu === 'inventory' && <Inventory.Lazy hud={o.hud} onClose={o.closeMenu} phone={layout.sizeClass.startsWith('phone')} />}
       {menu === 'dawn' && <Dawn.Lazy hud={o.hud} phone={layout.sizeClass.startsWith('phone')} />}
+      {menu === 'title' && <Title.Lazy hud={o.hud} />}
+      {menu === 'intro' && <Intro.Lazy hud={o.hud} />}
       {menu === 'ending' && <Ending.Lazy hud={o.hud} onClose={o.closeMenu} />}
       {menu === 'photo' && o.hud.photo.value && <Photo.Lazy v={o.hud.photo.value} a={o.hud.actions.photo} touch={touch} />}
     </>

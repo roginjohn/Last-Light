@@ -19,6 +19,10 @@ const C = {
     called: (night: number) => `The rescue frequency answers: hold out through night ${night}. They land at first light.`,
     arrived: 'The rescue helicopter is down at your base: get home!',
   },
+  /** The objective line (B65) once the tutorial is over. */
+  goal: 'Repair the relay masts',
+  goalOf: (n: number, of: number) => `${n} of ${of} repaired`,
+  hold: 'Hold out until the rescue lands',
 };
 
 /** The campaign on screen: E at a mast, the feed, a beacon on every repaired mast, and the ending. */
@@ -51,9 +55,24 @@ export function installCampaign({ sim, content, scene, hud, onFrame, groundHeigh
     return { key: 'E', text: C.repair(m.name), detail: `hold: ${costList}`, progress: c.progress() };
   };
   const beacons = beaconsFor(scene, c, groundHeight);
+  // The objective line (B65): the masts, then the wait for the rescue. The tutorial has it while it runs.
+  const goal = () => {
+    const t = hud.tutorial.peek();
+    if (t && t.step !== 'done') return;
+    const s = c.state();
+    hud.set(
+      hud.objective,
+      s === 'playing' && c.needed()
+        ? { text: C.goal, progress: C.goalOf(c.repaired(), c.needed()) }
+        : s === 'waiting'
+          ? { text: C.hold, progress: '' }
+          : null,
+    );
+  };
   onFrame((dt) => {
     show(promptFor());
     beacons(dt);
+    goal();
   });
   debugValue('campaign', () => `${c.repaired()}/${c.needed()} ${c.state()}${c.final() !== null ? ` final ${c.final()}` : ''}`);
 }

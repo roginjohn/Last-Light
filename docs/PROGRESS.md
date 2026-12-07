@@ -4,7 +4,7 @@
 
 ## Current state
 - **Milestone:** Milestone M6 · Polish and launch (B52–B60) is built: **Last Light 1.0 is live** at https://last-light-35i.pages.dev. M6 closes, and 1.0 is final, when you pass gate **G6**. Milestone M5 · Depth (B40–B51) is built; it closes when you pass gate **G5**. Milestone M4 · World and travel (B31–B39) is built. Milestone M3 · Vertical slice (B22–B30) is built; it closes when you pass gate **G3**. Milestone M2 · The loop (B12–B21) is built; it closes when you pass gate **G2**. (The mobile batches are also called M1 and M2; the milestones are always written "Milestone M…".)
-- **Last completed batch:** B64 · Home lot (Rook's home sits on a real street, and the map's edges look like edges; below). Before it, B63 · Held items (the quickbar and Rook's hands always agree). Before that, B62 · Safety net (the first 1.1 batch: rollback-safe saves, the 1.1 baseline, previews and the CI plan; [`docs/BASELINE.md`](BASELINE.md)). Then B61 · Audit (a full audit after the release: it found and fixed the cause of the iPhone screen flicker, shadow shimmer and an unbounded save import; the report is [`docs/AUDIT.md`](AUDIT.md); below). B60 · Release (1.0.0) is live. The earlier checks below (B55–B59, G3–G5 and the feel gates) are still open, and they all feed G6.
+- **Last completed batch:** B65 · Opening (a title screen, a 45-second intro made in the engine, and a three-day tutorial with hints; below). Before it, B64 · Home lot (Rook's home sits on a real street, and the map's edges look like edges). Then B63 · Held items (the quickbar and Rook's hands always agree). Then B62 · Safety net (the first 1.1 batch: rollback-safe saves, the 1.1 baseline, previews and the CI plan; [`docs/BASELINE.md`](BASELINE.md)). Then B61 · Audit (a full audit after the release: it found and fixed the cause of the iPhone screen flicker, shadow shimmer and an unbounded save import; the report is [`docs/AUDIT.md`](AUDIT.md); below). B60 · Release (1.0.0) is live. The earlier checks below (B55–B59, G3–G5 and the feel gates) are still open, and they all feed G6.
 - **Waiting on you: G6, the 1.0 sign-off** (the last gate). On the live build:
   - Open https://last-light-35i.pages.dev/about/ : is the page right (words, screenshots, controls)? Would you share it?
   - Play from the content warning as a new player would (a private window has no saves): does the first day and night feel like a finished game?
@@ -162,7 +162,7 @@
 ## Known issues
 - Looting takes everything that fits; there's no per-item loot sheet yet (not needed while containers hand everything over). The backpack fills fast: the stash, building and crafting are where materials go.
 - Building has no build time per piece and no "Repair all" yet (mockup 07); both wait for balancing at G2. Concrete and reinforced tiers cost scavenged stone and machine parts; the furnace and forge that make their real materials are later stations.
-- **Startup JS is 258.1 of 262 kB; all JS players can load is 502.2 of 520 kB; the largest lazy chunk is 8.8 of 12 kB; dev tools are 13.3 of 14 kB; the tile worker is 62.2 of 72 kB.** B40's policy (ADR 0045): the total has room, and each lazy chunk is capped instead. **Audio is 3.4 of 4 MB**, loaded after startup. Every heavy scene is within its tier's triangle and draw-call budgets ([`docs/PERFORMANCE.md`](PERFORMANCE.md), B58).
+- **Startup JS is 258.6 of 262 kB; all JS players can load is 511.8 of 520 kB; the largest lazy chunk is 8.8 of 12 kB; dev tools are 13.3 of 14 kB; the tile worker is 62.2 of 72 kB.** B40's policy (ADR 0045): the total has room, and each lazy chunk is capped instead. **Audio is 3.4 of 4 MB**, loaded after startup. Every heavy scene is within its tier's triangle and draw-call budgets ([`docs/PERFORMANCE.md`](PERFORMANCE.md), B58).
 - The UI font (Outfit) isn't shipped; the game uses the system font where Outfit isn't installed (B60, CREDITS).
 - The isle, the wrecks and Lowtown are reached by boat (B36–B37, B49) or by swimming. Since B64 the map's edge shows what stops you (roadblocks, deadfall, fences, hoarding, buoys); the barriers are scenery, and the invisible walls behind them do the stopping.
 - Grass is a little thinner than the old street's, and the terrain is sampled every 2 m.
@@ -175,6 +175,28 @@
 - Graphics tier changes apply after a reload (there's a Reload button).
 - The High tier's worst case (fully zoomed out over the 300-zombie horde) is 463k of 500k triangles. If G0 shows High struggling, crowd shadows on High are the first thing to trim.
 - `npm audit` reports 8 **moderate** advisories, all in **dev-only** tooling (the ESLint chain). B59's `npm audit fix` cleared a critical and a high one in dev tooling. Production dependencies have none, and the CI gate audits those at high severity. Re-check when ESLint publishes fixes.
+
+---
+
+## B65 · Opening (2026-12-07)
+**Done** (ADR 0070). The game has a front door: a title screen, an intro that says who Rook is and why the masts matter, and a tutorial that covers the first three days.
+- **Title screen** (`ui/opening/Title.tsx`, `app/opening/index.ts`): after the content warning, Continue · Day N (with a save), New game (the existing setup when there's a save; Keep playing goes back), Settings and Credits, over a live dusk scene of the yard with the camera orbiting slowly. It loads after the warning, so the warning is still the first frame.
+- **The intro** (`app/opening/intro.ts`, `beats.ts`): 45 seconds in the engine for a new Pinewood game: the Crew 7 radio call on black; the town at dusk and its lights going out west to east (glows at real windows, porches, shops and lamps); the van on the bend road; the cabin, settling into the game camera; the mast blinking; the Day 1 objective card. Captioned throughout. Any key, click, tap or pad button skips it (after 0.4 s). With reduce motion, each shot is a still panel. `?intro=1` replays it.
+- **The camera director** (`game.director`): an intro or title drives the camera, streams the world around its focus and draws at full rate; photo mode's stage (`game.stage()`) is shared. Letting go puts the light and camera back on Rook.
+- **The objective line** under the clock: the tutorial's step, then the campaign's next goal.
+- **Tutorial 2.0** (`features/tutorialSteps.ts`): Day 1: move, search, pick a weapon (2), fight a walker, eat and drink, craft a bandage, repair the gate, get ready for dusk; Night 1 is the test. Day 2: Scout's Follow, Stay and Guard, then water. Day 3: a waypoint on the first relay mast. Any order; parts counted ("1 of 3 done"); words for keyboard, gamepad and touch.
+- **Old saves:** B59's marks `looted` and `built` become `searched` and `gate`, so a game saved mid-tutorial carries on at the matching step. `SAVE_VERSION` stays 2.
+- **Hints** (`features/hintRules.ts`, `hintsLive.ts`): low stamina, hunger, thirst, a weapon about to break, the first Brute, Scout hurt. Once a game each, at most one every 90 s, never over a menu. Settings → Gameplay → Hints turns them off.
+- **Field notes** in the Journal: each hint shown, newest first, with its day.
+- Off on test pages (`?seed=`, `?debug=`); `?flags=opening,tutorial,hints` turns them on.
+- `CURRENT_BATCH` is B65. The version stays 1.0.0.
+
+**Verified**
+- Static checks (typecheck, lint, format, file sizes, dependency rules, knip, content), the 1,031 unit tests, the build and the size budgets.
+- New tests: the shot table (beats, black dips, lights-out timing, `beats.test.ts`); Tutorial 2.0's steps (order, any order, dusk, Days 2 and 3, B59's renamed marks, `tutorialSteps.test.ts`); the hint queue (gap, once a game, order, `hintRules.test.ts`); e2e for the title, credits, settings and axe, the intro and its skip by key and click, reduced motion's still panels and Skip button, Continue after a reload and New game's setup (`opening.spec.ts`); every Day 1 step, reload mid-tutorial, skip, Help replay, dusk → night → dawn → Day 2, touch and pad words (`tutorial.spec.ts`); the first Brute's hint, Field notes and the Hints switch (`hints.spec.ts`).
+- The 12 goldens are unchanged (their pages use `?seed=`, which turns the opening off); the title and every intro beat were checked by screenshot.
+- Startup 258.56 of 262 kB (+0.44 kB over B64), all JS 511.79 of 520 kB, largest lazy chunk 8.78 of 12 kB.
+- The chromium e2e suite: 113 passed. The full e2e suite on one core in a clean clone (`taskset -c 0`, 1 worker): 247 passed and 23 skipped, no failures, in 1.7 h.
 
 ---
 

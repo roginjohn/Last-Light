@@ -21,7 +21,8 @@ import type { InventoryAction, InventoryView } from './inventory/types';
 import type { Layout } from '../platform/device';
 import type { InputMode } from '../platform/input';
 import type { TouchView } from '../platform/touch';
-import type { TutorialView } from './hud/tutorialTypes';
+import type { FieldNote, ObjectiveView, TutorialView } from './hud/tutorialTypes';
+import type { OpeningView } from './opening/types';
 
 /**
  * UI state as signals (BUILD_PLAN.md §5.17). The game writes facts in (vitals each frame when they
@@ -58,7 +59,7 @@ interface FeedItem {
 }
 
 /** Which menu is open over the game, if any. */
-type Menu = 'none' | 'settings' | 'warning' | 'inventory' | 'dawn' | 'ending' | 'photo';
+type Menu = 'none' | 'settings' | 'warning' | 'inventory' | 'dawn' | 'ending' | 'photo' | 'title' | 'intro';
 
 /** Build mode's buttons and keys (B17). `available` is false without a base (the sandbox). */
 interface BuildActions {
@@ -235,6 +236,8 @@ export interface HudStore {
     photo: PhotoActions;
     /** The tutorial (B59): stop it, or start it over. */
     tutorial: { skip(): void; replay(): void };
+    /** The opening (B65): Continue from the title, start a new game (setup or the intro), skip the intro. */
+    opening: { go(): void; fresh(): void; skip(): void };
   };
   /** Screen size class, orientation and safe areas (M1). */
   layout: Signal<Layout>;
@@ -246,6 +249,13 @@ export interface HudStore {
   captions: Signal<readonly Caption[]>;
   /** The Pinewood tutorial's coach card (B59), or null in a game without the tutorial. */
   tutorial: Signal<TutorialView | null>;
+  /** The objective line under the clock (B65): what to do next, from the tutorial and then the masts. */
+  objective: Signal<ObjectiveView | null>;
+  /** The title screen or the intro (B65) while one is up. */
+  opening: Signal<OpeningView | null>;
+  /** Field notes (B65): the hints shown in this game, for the Journal; and the one on screen now. */
+  fieldNotes: Signal<readonly FieldNote[]>;
+  hint: Signal<FieldNote | null>;
   /** Rebinding and gamepad (B56): a prompt's default key label → what to show now ("E" → "F", or "A" on a pad). */
   keyLabels: Signal<Readonly<Record<string, string>>>;
   /** Sets a signal only if a field changed (no re-render for identical frames). */
@@ -339,6 +349,7 @@ export function createHudStore(): HudStore {
       journal: { wear: () => {} },
       photo: { open: () => {}, set: () => {}, capture: () => {}, close: () => {} },
       tutorial: { skip: () => {}, replay: () => {} },
+      opening: { go: () => {}, fresh: () => {}, skip: () => {} },
     },
     layout: signal<Layout>({
       sizeClass: 'desktop',
@@ -353,6 +364,10 @@ export function createHudStore(): HudStore {
     touch: signal<TouchView>({ stick: null, held: [] }),
     keyLabels: signal({}),
     tutorial: signal(null),
+    objective: signal(null),
+    opening: signal(null),
+    fieldNotes: signal<readonly FieldNote[]>([]),
+    hint: signal(null),
     captions: signal<readonly Caption[]>([]),
     set(s, value) {
       if (!shallowEqual(s.peek(), value)) s.value = value;

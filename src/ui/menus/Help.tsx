@@ -62,7 +62,7 @@ function Replay({ onReplay }: { onReplay(): void }): JSX.Element {
 }
 
 /** The credits (B60): the libraries, the sound authors, and links to the licences and the landing page. */
-function Credits(): JSX.Element {
+export function Credits(): JSX.Element {
   return (
     <section class="ll-section ll-credits">
       <h3>{C.title}</h3>
