@@ -185,8 +185,8 @@
 - **The rim light** (`render/rim.ts`): a moonlit edge on Rook, the crowd's zombies, survivors, the skinned rigs and fences/barricades, by one shared shader patch (0 by day). Tiles built in the worker carry the tag in the material name.
 - **Material looks** (`render/looks.ts`): windows and lamps glow brighter at night; grass, pines, broadleaf and bushes sway with the weather's wind; roads turn wet in rain (High).
 - **The flashlight beam** (`render/features/beam.ts`): a soft additive cone with drifting dust. The spotlight and the stealth light field are unchanged.
-- **Atmosphere** (`render/atmosphere.ts`, a 2.6 kB lazy chunk): dawn and fog mist; fireflies on clear nights, leaves by day, dust in heat, embers near smoke; light shafts at the golden hours on High.
-- **A switch per tier for each feature** (`quality.look`): Low gets only the rim and the grade; Mobile adds the beam, windows, sway and 48 particles; Medium adds mist and 96 particles; High adds shafts, wet roads and 220 particles.
+- **Atmosphere** (`render/atmosphere.ts`, a 2.6 kB lazy chunk): dawn and fog mist (2 layers on Medium, 4 on High, hidden when too faint to see); fireflies on clear nights, leaves by day, dust in heat, embers near smoke; light shafts at the golden hours on High.
+- **A switch per tier for each feature** (`quality.look`): Low gets only the rim and the grade; Mobile adds the beam, windows, sway and 48 particles; Medium adds 2 mist layers and 96 particles; High adds 4 mist layers, shafts, wet roads and 220 particles.
 - **Reduced flashing:** fireflies hold steady and the beam's dust slows and thins.
 - **Test hooks:** `?lookdev=1&hour=&weather=` (and `&look=off`, `&contrast=1`, `__lookdev.contrast()`, `__lookdev.bench()`); `__lastLight.holdLight(hour, weather)` and `look.*` in the debug readers.
 - **A bundler trap** (BASELINE): module-level `new THREE.Color()` in a shader module pulled the map's prop builders (about 35 kB) back into startup; `/* @__PURE__ */` fixed it.
@@ -197,7 +197,7 @@
 - New tests: the grade's curves and neutral day, the scene lighting at midnight and noon, the picture-only hold and High's wet roads (`grade.test.ts`); the rim and look patches, tags, every tier's switches, the atmosphere's kinds, shafts, mist and reduced flashing, and the beam (`looks.test.ts`); 12 lighting goldens, 4 times × 3 weathers on Medium; the midnight contrast check on Low and Medium; fireflies pulsing, and steady with reduce flashing, in the game (`light.spec.ts`).
 - **Contrast at midnight, no flashlight** (look-dev, Medium): Rook 3.3:1 (was 1.2:1), a walker 4.2:1 (was 1.0:1), the near fence 2.3:1; each ≥ 2:1 required, and Low is the same within a few per cent.
 - The first 12 goldens are unchanged (a clear day is exactly neutral); 24 in all now. Before/after captures on Low and Medium (20:06, midnight, flashlight) were reviewed before merging.
-- Startup 261.44 of 262 kB (+2.88 kB over B65; 0.56 kB left, so B67 needs a trim or a decision before it adds to startup), all JS 517.12 of 520 kB, largest lazy chunk 8.78 of 12 kB.
+- Startup 261.29 of 262 kB (+2.73 kB over B65; 0.71 kB left, so B67 needs a trim or a decision before it adds to startup), all JS 517.09 of 520 kB, largest lazy chunk 8.78 of 12 kB, dev tools 13.92 of 14 kB.
 - **Frame cost:** PERF_PLACEHOLDER
 - E2E_PLACEHOLDER
 

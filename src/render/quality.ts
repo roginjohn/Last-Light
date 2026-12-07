@@ -42,8 +42,8 @@ export interface LookSwitches {
   beam: boolean;
   /** Lit windows at night. */
   windows: boolean;
-  /** Dawn mist: a few large soft planes over the ground. */
-  mist: boolean;
+  /** Dawn mist: how many large soft planes over the ground (2 or 4), 0 = off. */
+  mist: number;
   /** Particles (fireflies at night, leaves by day, embers in heat): how many, 0 = off. */
   motes: number;
   /** Wind sway in grass and trees. */
@@ -67,7 +67,7 @@ export const QUALITY_PRESETS: Readonly<Record<QualityTier, QualityPreset>> = {
     minScale: 0.6,
     floodSpots: 2,
     floodShadows: 0,
-    look: { rim: true, grade: true, beam: false, windows: false, mist: false, motes: 0, sway: false, shafts: false, wetRoads: false },
+    look: { rim: true, grade: true, beam: false, windows: false, mist: 0, motes: 0, sway: false, shafts: false, wetRoads: false },
   },
   // Phones (M1, MOBILE_PLAN §6): sharp on a 3× screen at 2× pixel ratio (no MSAA needed), one 1024
   // shadow map without crowd shadows, a third of the grass, no AO, and a render scale that follows
@@ -84,7 +84,7 @@ export const QUALITY_PRESETS: Readonly<Record<QualityTier, QualityPreset>> = {
     minScale: 0.6,
     floodSpots: 2,
     floodShadows: 0,
-    look: { rim: true, grade: true, beam: true, windows: true, mist: false, motes: 48, sway: true, shafts: false, wetRoads: false },
+    look: { rim: true, grade: true, beam: true, windows: true, mist: 0, motes: 48, sway: true, shafts: false, wetRoads: false },
   },
   medium: {
     pixelRatioCap: 1.25,
@@ -98,7 +98,7 @@ export const QUALITY_PRESETS: Readonly<Record<QualityTier, QualityPreset>> = {
     minScale: 0.75,
     floodSpots: 4,
     floodShadows: 0,
-    look: { rim: true, grade: true, beam: true, windows: true, mist: true, motes: 96, sway: true, shafts: false, wetRoads: false },
+    look: { rim: true, grade: true, beam: true, windows: true, mist: 2, motes: 96, sway: true, shafts: false, wetRoads: false },
   },
   high: {
     pixelRatioCap: 1.5,
@@ -112,7 +112,7 @@ export const QUALITY_PRESETS: Readonly<Record<QualityTier, QualityPreset>> = {
     minScale: 0.75,
     floodSpots: 6,
     floodShadows: 1,
-    look: { rim: true, grade: true, beam: true, windows: true, mist: true, motes: 220, sway: true, shafts: true, wetRoads: true },
+    look: { rim: true, grade: true, beam: true, windows: true, mist: 4, motes: 220, sway: true, shafts: true, wetRoads: true },
   },
 };
 

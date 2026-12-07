@@ -128,7 +128,7 @@ export class WorldView {
   /** Loads the atmosphere for tiers that use it. Safe to call more than once. */
   async initAtmosphere(): Promise<void> {
     const look = this.quality.look;
-    if (this.atmosphere || !(look.mist || look.motes > 0 || look.shafts)) return;
+    if (this.atmosphere || !(look.mist > 0 || look.motes > 0 || look.shafts)) return;
     const mod = await import('./atmosphere').catch(() => null); // offline before it was cached: no atmosphere
     if (!mod || this.atmosphere) return;
     this.atmosphere = mod.createAtmosphere(this.scene, look);

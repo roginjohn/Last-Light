@@ -72,19 +72,19 @@ Each cell is **draw calls · triangles · script time per frame** (the game's wh
 - **One run failed and was rerun.** The browser crashed once during the first run, at late-night on High, and the scenes after it didn't run. Those were measured again in a second and third run with the same settings. `tests/baseline/perf.json` holds all 28 results.
 
 ## Sizes (`npm run size`, brotli)
-These are measured with B66 in. B66 adds 2.88 kB to startup over B65: the grade, the rim and material-look patches, the flashlight beam and the light's new fields. The atmosphere (mist, particles, shafts) is a 2.6 kB lazy chunk. B65 had added 0.44 kB (boot's hook that starts the opening, the camera director hook and the objective line), and B64 1.36 kB.
+These are measured with B66 in. B66 adds 2.73 kB to startup over B65: the grade, the rim and material-look patches, the flashlight beam and the light's new fields. The atmosphere (mist, particles, shafts) is a 2.6 kB lazy chunk. B65 had added 0.44 kB (boot's hook that starts the opening, the camera director hook and the objective line), and B64 1.36 kB.
 
 | Budget | Size | Limit | Headroom |
 |---|---|---|---|
-| Startup JS | 261.44 kB | 262 kB | 0.56 kB |
-| All JS players can load | 517.12 kB | 520 kB | 2.88 kB |
+| Startup JS | 261.29 kB | 262 kB | 0.71 kB |
+| All JS players can load | 517.09 kB | 520 kB | 2.91 kB |
 | Largest lazy chunk | 8.78 kB | 12 kB | 3.22 kB |
-| Dev tools | 13.85 kB | 14 kB | 0.15 kB |
+| Dev tools | 13.92 kB | 14 kB | 0.08 kB |
 | Tile worker | 63.18 kB | 72 kB | 8.82 kB |
-| Service worker | 4.81 kB | 8 kB | 3.19 kB |
+| Service worker | 4.9 kB | 8 kB | 3.1 kB |
 | Audio | 3.4 MB | 4 MB | 0.6 MB |
 
-**Startup has 0.56 kB left; all JS has 2.9 kB.** B67 can't add to startup without a trim first, and the all-JS budget needs its decision (the approved raise, or a trim) before B67 or B68.
+**Startup has 0.71 kB left; all JS has 2.9 kB; dev tools 0.08 kB.** B67 can't add to startup without a trim first, and the all-JS budget needs its decision (the approved raise, or a trim) before B67 or B68.
 
 **A trap B66 found:** a shader module with module-level objects such as `new THREE.Color()` or `new WeakMap()` makes every module that imports it look side-effectful to the bundler. Imported by the kit, that pulled the map's prop builders (about 35 kB, 9 kB brotli) back into startup. Mark such objects `/* @__PURE__ */`, and run `npm run size` after touching anything the kit or the builders import.
 

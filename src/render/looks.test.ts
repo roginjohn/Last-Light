@@ -68,7 +68,7 @@ describe('tier switches (B66)', () => {
   it('Low gets only the rim and the grading; shafts and wet roads are High only', () => {
     const low = QUALITY_PRESETS.low.look;
     expect(low.rim && low.grade).toBe(true);
-    expect([low.beam, low.windows, low.mist, low.sway, low.shafts, low.wetRoads, low.motes > 0]).toEqual(Array(7).fill(false));
+    expect([low.beam, low.windows, low.mist > 0, low.sway, low.shafts, low.wetRoads, low.motes > 0]).toEqual(Array(7).fill(false));
     for (const t of ['mobile', 'medium'] as const) {
       expect(QUALITY_PRESETS[t].look.shafts).toBe(false);
       expect(QUALITY_PRESETS[t].look.wetRoads).toBe(false);
@@ -85,7 +85,7 @@ describe('tier switches (B66)', () => {
     const med = createAtmosphere(scene, QUALITY_PRESETS.medium.look);
     const root = scene.getObjectByName('atmosphere');
     expect(root?.children.filter((c) => c instanceof THREE.Points)).toHaveLength(1);
-    expect(root?.children.filter((c) => c instanceof THREE.Mesh)).toHaveLength(4); // mist layers
+    expect(root?.children.filter((c) => c instanceof THREE.Mesh)).toHaveLength(2); // mist layers (High has 4)
     med.dispose();
     expect(scene.getObjectByName('atmosphere')).toBeUndefined();
   });
@@ -130,6 +130,10 @@ describe('atmosphere (B66)', () => {
     expect(a.state.mist).toBeGreaterThan(0.7);
     a.update(frame(12, 'fog'));
     expect(a.state.mist).toBeGreaterThan(0.4);
+    a.update(frame(0, 'rain'));
+    expect(a.state.mist).toBe(0); // too faint to see: no draws
+    a.update(frame(4.5, 'clear'));
+    expect(a.state.mist).toBe(0); // the first minutes of dawn, likewise
     a.dispose();
   });
 

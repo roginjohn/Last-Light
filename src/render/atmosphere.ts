@@ -37,7 +37,24 @@ export interface Atmosphere {
 }
 
 const MIST_SIZE = 44;
-const MIST_LAYERS = [0.25, 0.7, 1.2, 1.8];
+/**
+ * Mist layers by count (quality.look.mist): height over the ground and opacity at full mist. Two
+ * layers (Medium) are thicker each, so the mist reads about as dense with half the fill.
+ */
+const MIST_LAYERS: Readonly<Record<number, readonly (readonly [number, number])[]>> = {
+  2: [
+    [0.4, 0.24],
+    [1.3, 0.19],
+  ],
+  4: [
+    [0.25, 0.16],
+    [0.7, 0.135],
+    [1.2, 0.11],
+    [1.8, 0.085],
+  ],
+};
+/** Below this the mist is too faint to see, so its planes are hidden and cost no draws or fill. */
+const MIST_MIN = 0.12;
 
 const MIST_VERTEX = /* glsl */ `
 varying vec2 vWorld;
@@ -192,10 +209,11 @@ export function createAtmosphere(scene: THREE.Scene, look: LookSwitches): Atmosp
   const disposers: (() => void)[] = [];
 
   // Mist planes.
-  const mist: { mesh: THREE.Mesh; color: THREE.Color; alpha: THREE.IUniform<number> }[] = [];
-  if (look.mist) {
+  const mist: { mesh: THREE.Mesh; color: THREE.Color; alpha: THREE.IUniform<number>; y: number; a: number }[] = [];
+  const layers = MIST_LAYERS[look.mist] ?? [];
+  if (layers.length) {
     const geo = new THREE.PlaneGeometry(MIST_SIZE, MIST_SIZE).rotateX(-Math.PI / 2);
-    MIST_LAYERS.forEach((_, i) => {
+    layers.forEach(([y, a], i) => {
       const color = new THREE.Color();
       const alpha = { value: 0 };
       const mat = new THREE.ShaderMaterial({
@@ -210,7 +228,7 @@ export function createAtmosphere(scene: THREE.Scene, look: LookSwitches): Atmosp
       mesh.renderOrder = 3;
       mesh.visible = false;
       root.add(mesh);
-      mist.push({ mesh, color, alpha });
+      mist.push({ mesh, color, alpha, y, a });
       disposers.push(() => mat.dispose());
     });
     disposers.push(() => geo.dispose());
@@ -291,18 +309,18 @@ export function createAtmosphere(scene: THREE.Scene, look: LookSwitches): Atmosp
   return {
     state,
     update(f) {
-      // Mist: dawn, fog days (thicker), a little after rain.
-      const dawn = dawnness(f.hour);
-      const fogDay = f.weather === 'fog' ? 0.5 : f.weather === 'rain' ? 0.08 : 0;
-      const m = Math.min(1, dawn * 0.85 + fogDay);
-      state.mist = mist.length ? m : 0;
-      mist.forEach(({ mesh, color, alpha }, i) => {
-        mesh.visible = m > 0.02;
-        if (!mesh.visible) return;
-        mesh.position.set(f.focus.x, f.focus.y + (MIST_LAYERS[i] ?? 0), f.focus.z);
+      // Mist: dawn and fog days (thicker); hidden when too faint to see.
+      const fogDay = f.weather === 'fog' ? 0.5 : 0;
+      const m0 = Math.min(1, dawnness(f.hour) * 0.85 + fogDay);
+      const m = mist.length && m0 >= MIST_MIN ? m0 : 0;
+      state.mist = m;
+      for (const { mesh, color, alpha, y, a } of mist) {
+        mesh.visible = m > 0;
+        if (!mesh.visible) continue;
+        mesh.position.set(f.focus.x, f.focus.y + y, f.focus.z);
         color.copy(f.fog).lerp(WHITE, 0.25);
-        alpha.value = m * (0.16 - i * 0.025);
-      });
+        alpha.value = m * a;
+      }
 
       // Particles.
       if (motes) {
