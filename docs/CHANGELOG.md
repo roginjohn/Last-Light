@@ -4,9 +4,11 @@ All notable changes, newest first. Versions follow semantic versioning (`v0.1.0`
 
 ## [Unreleased]
 ### Added
+- B63: held items ([ADR 0068](adr/0068-held-items.md)): the quickbar and Rook's hands always agree. What's picked is what he holds: every melee weapon, tool, rod and ranged weapon has its own model in his right hand (bat, spiked bat, machete, fire axe, pickaxe, wrench, watering can, three rods, the fish spear), with nothing in it when nothing wieldable is picked; the flashlight sits in his other hand while it's on. A change lowers the hand, swaps and raises it (0.3 s). Searching plays the pry clip; eating, drinking and bandaging have their own. A weapon that breaks snaps in two and the halves fall. Each item has a grip in the content, which the validator checks.
 - B62: the safety net for 1.1 ([ADR 0067](adr/0067-rollback-safety-and-baseline.md), [`docs/BASELINE.md`](BASELINE.md)): a save written by a newer build now loads in an older one and saves back without losing anything it didn't know. Unknown base pieces become inert placeholders that keep every later piece's id. A slice a lazy system can't read is kept, written back and reported once in the feed. Unknown tech, blueprints, queued crafts, perks, outposts and items in loot sites, outpost stashes and the supply crate are kept apart and written back. There's a downgrade test for all of it. Save fixtures from B60 and B61 on both maps. The 1.1 baseline: the 100-seed campaign held to ±5% by a test, plus draw calls, triangles and frame times on every tier, sizes and goldens. `?features=+name` turns on a preview system (the same list as `?flags=`).
 
 ### Changed
+- B63: the crowbar is no longer always in Rook's hand; it shows only when it's picked. Late-game piece models (garage lift, dock slip, radio bench, bunk, smoker, garden bed, supply crate, power pieces) load with their systems instead of at startup, so startup shrinks by 0.34 kB.
 - B62: CI runs on pull requests and by hand only, not again on the merge to `main` (roadmap decision 31).
 
 ### Fixed
