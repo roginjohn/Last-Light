@@ -198,7 +198,7 @@
 **Verified**
 - Static checks (typecheck, lint, format, file sizes, dependency rules, knip, content), 940 unit tests, the build and the size budgets, in a clean clone and after the photo-mode fix.
 - Save fixtures B21–B61 load on both maps (54). The downgrade test passes. The 12 goldens are unchanged since B56.
-- The full e2e suite on one core in a clean clone (`taskset -c 0`, 1 worker; Chromium, WebKit, mobile Chromium and mobile WebKit): 236 passed and 23 skipped. One failure (`rapidInput`) was the photo-mode bug above, now fixed.
+- The full e2e suite on one core in a clean clone (`taskset -c 0`, 1 worker; Chromium, WebKit, mobile Chromium and mobile WebKit): 236 passed and 23 skipped. One failure (`rapidInput`) was the photo-mode bug above, now fixed. After the fix, `rapidInput` and the photo-mode e2e passed three times each on one core (6/6).
 - CI didn't start on the PR (the Actions spending limit). B62 merges on the full local gate (decision 31).
 - The PR's preview deploy passed the smoke test, 9/9.
 
