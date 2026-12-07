@@ -194,6 +194,7 @@
 - New tests: the centre line's corners, short legs and distances (`roadLine.test.ts`); the road check catches a road that ends nowhere (`world.test.ts`); the edge plan covers every side, a roadblock spans every road exit, and the barriers build in under 25 meshes a chunk on both maps (`edges.test.ts`); the road refusal and the load relocation (`build.test.ts`); every save fixture, B21–B61 on both maps, has Rook inside his walls and off the road (`saveFixtures.test.ts`); an e2e that walks from inside the walls through the gate, down the driveway and onto the main street (`homeLot.spec.ts`).
 - The 100-seed campaign and Night 1 are within the baseline's ±5% (the tuning test). The 12 goldens are unchanged; the lot and every edge style were checked by screenshot.
 - Startup 258.12 of 262 kB (+1.36 kB over B63), all JS 502.24 of 520 kB, tile worker 62.22 of 72 kB.
+- The full e2e suite on one core in a clean clone (`taskset -c 0`, 1 worker): 239 passed and 23 skipped, no failures, in 1.1 h.
 
 ---
 
